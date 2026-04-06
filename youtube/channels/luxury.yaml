@@ -1,0 +1,28 @@
+channel_name: "NDCH Luxury"
+niche: luxury
+target_audience: "US,UK,AU,CA"
+videos_per_day: 3
+video_length_seconds: 45
+voice_id: ""  # ElevenLabs voice ID — fill after signup (env: ELEVENLABS_VOICE_ID_LUXURY)
+affiliate_file: "affiliates/luxury_affiliates.yaml"
+hooks_file: "hooks/luxury_hooks.txt"
+topics_seed:
+  - "morning routines of billionaires"
+  - "things rich people never waste money on"
+  - "habits that separate the wealthy from everyone else"
+  - "what a $50000 hotel room looks like"
+  - "luxury brands that are actually worth it"
+  - "how billionaires spend their weekends"
+  - "the mindset shift that changed everything"
+  - "rules rich people live by"
+  - "what nobody tells you about being wealthy"
+  - "daily habits that build wealth silently"
+seo_tags:
+  - luxury
+  - billionaire
+  - wealthmindset
+  - richlifestyle
+  - success
+  - motivation
+  - shorts
+  - luxurylifestyle
