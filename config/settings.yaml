@@ -1,0 +1,35 @@
+posting:
+  videos_per_channel_per_day: 3
+  posting_times_utc: [9, 13, 18]
+  video_length_target_seconds: 45
+
+video:
+  resolution_width: 1080
+  resolution_height: 1920
+  fps: 30
+  caption_font_size: 56
+  caption_color: "white"
+  caption_stroke_color: "black"
+  caption_stroke_width: 2
+  music_volume: 0.15
+  outro_duration_seconds: 3
+
+analytics:
+  lookback_days: 30
+  top_videos_to_analyze: 5
+  proven_topic_bias: 0.7
+
+ab_testing:
+  enabled: true
+  test_duration_hours: 24
+
+revenue_estimates:
+  finance_rpm: 30
+  tech_rpm: 20
+  luxury_rpm: 10
+
+notifications:
+  discord_enabled: true
+  report_every_hours: 6
+  alert_on_container_down: true
+  alert_on_upload_failure: true

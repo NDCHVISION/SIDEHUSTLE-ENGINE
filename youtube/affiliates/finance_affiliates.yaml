@@ -1,0 +1,25 @@
+affiliates:
+  - name: "Coinbase"
+    signup_url: "https://coinbase.com/join/"
+    cta: "Get $10 in free Bitcoin when you sign up"
+    niche_fit: high
+  - name: "Robinhood"
+    signup_url: "https://join.robinhood.com/"
+    cta: "Get a free stock worth up to $200"
+    niche_fit: high
+  - name: "Acorns"
+    signup_url: "https://acorns.com/invite/"
+    cta: "Get $20 when you invest your first $5"
+    niche_fit: high
+  - name: "Fundrise"
+    signup_url: "https://fundrise.com/blackfriday"
+    cta: "Start investing in real estate with just $10"
+    niche_fit: high
+  - name: "Personal Capital"
+    signup_url: "https://personalcapital.com"
+    cta: "Track your entire net worth for free"
+    niche_fit: medium
+  - name: "Masterworks"
+    signup_url: "https://masterworks.io"
+    cta: "Invest in blue-chip art like the ultra-wealthy"
+    niche_fit: medium

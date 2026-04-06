@@ -1,0 +1,131 @@
+"""
+youtube/upload_youtube.py
+Uploads a video to YouTube using the Data API v3 with OAuth2 refresh token.
+"""
+
+import os
+import time
+from pathlib import Path
+from typing import Any
+
+import google.oauth2.credentials
+from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
+from googleapiclient.http import MediaFileUpload
+
+YOUTUBE_API_SERVICE = "youtube"
+YOUTUBE_API_VERSION = "v3"
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+MAX_RETRIES = 5
+RETRIABLE_STATUS_CODES = {500, 502, 503, 504}
+
+
+def _get_credentials(channel: str) -> google.oauth2.credentials.Credentials:
+    """Build OAuth2 credentials for the specified channel."""
+    client_id = os.environ.get("YOUTUBE_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("YOUTUBE_CLIENT_SECRET", "").strip()
+    refresh_token_env = f"YOUTUBE_REFRESH_TOKEN_{channel.upper()}"
+    refresh_token = os.environ.get(refresh_token_env, "").strip()
+
+    if not client_id or not client_secret or not refresh_token:
+        raise EnvironmentError(
+            f"Missing YouTube credentials for channel '{channel}'. "
+            f"Ensure YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, and "
+            f"{refresh_token_env} are set."
+        )
+
+    return google.oauth2.credentials.Credentials(
+        token=None,
+        refresh_token=refresh_token,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=client_id,
+        client_secret=client_secret,
+        scopes=SCOPES,
+    )
+
+
+def upload_video(
+    video_path: str,
+    title: str,
+    description: str,
+    tags: list[str],
+    channel: str,
+) -> str:
+    """
+    Upload a video to YouTube.
+
+    Args:
+        video_path:  Local path to the MP4 file.
+        title:       Video title (must be under 100 chars; #Shorts added if missing).
+        description: Video description with hashtags.
+        tags:        List of SEO tags.
+        channel:     Channel identifier: "finance", "tech", or "luxury".
+
+    Returns:
+        YouTube video_id string.
+    """
+    if "#Shorts" not in title and "#shorts" not in title:
+        title = f"{title} #Shorts"
+    title = title[:100]  # YouTube limit
+
+    credentials = _get_credentials(channel)
+    youtube = build(YOUTUBE_API_SERVICE, YOUTUBE_API_VERSION, credentials=credentials)
+
+    body: dict[str, Any] = {
+        "snippet": {
+            "title": title,
+            "description": description,
+            "tags": tags,
+            "categoryId": "22",  # People & Blogs
+        },
+        "status": {
+            "privacyStatus": "public",
+            "madeForKids": False,
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+
+    media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
+    insert_request = youtube.videos().insert(part=",".join(body.keys()), body=body, media_body=media)
+
+    video_id = _resumable_upload(insert_request)
+    print(f"[upload_youtube] Uploaded video_id={video_id} to channel={channel}")
+    return video_id
+
+
+def _resumable_upload(insert_request: Any) -> str:
+    """Execute a resumable upload with retry logic for transient errors."""
+    response = None
+    error = None
+    retry = 0
+
+    while response is None:
+        try:
+            _status, response = insert_request.next_chunk()
+            if response is not None and "id" in response:
+                return response["id"]
+        except HttpError as exc:
+            if exc.resp.status in RETRIABLE_STATUS_CODES:
+                error = exc
+            else:
+                raise
+        except Exception as exc:  # noqa: BLE001
+            error = exc
+
+        if error is not None:
+            retry += 1
+            if retry > MAX_RETRIES:
+                raise RuntimeError(f"Upload failed after {MAX_RETRIES} retries: {error}")
+            wait = min(2**retry, 64)
+            print(f"[upload_youtube] Transient error, retrying in {wait}s… ({error})")
+            time.sleep(wait)
+            error = None
+
+    raise RuntimeError("Upload completed but no video_id returned.")
+
+
+if __name__ == "__main__":
+    import sys
+
+    print("upload_youtube.py — called from pipeline.py")
+    sys.exit(0)

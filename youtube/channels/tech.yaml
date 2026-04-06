@@ -1,0 +1,28 @@
+channel_name: "NDCH Tech"
+niche: tech
+target_audience: "US,UK,AU,CA"
+videos_per_day: 3
+video_length_seconds: 45
+voice_id: ""  # ElevenLabs voice ID — fill after signup (env: ELEVENLABS_VOICE_ID_TECH)
+affiliate_file: "affiliates/tech_affiliates.yaml"
+hooks_file: "hooks/tech_hooks.txt"
+topics_seed:
+  - "AI tools that replace expensive software"
+  - "how to make money with AI in 2025"
+  - "free AI tools nobody talks about"
+  - "apps that pay you real money"
+  - "how to automate your income with AI"
+  - "AI side hustles that actually work"
+  - "tools that make you look like a genius"
+  - "websites that pay you to do nothing"
+  - "the AI tool that replaced my entire team"
+  - "make money online with zero experience"
+seo_tags:
+  - tech
+  - AItools
+  - artificialintelligence
+  - makemoneyonline
+  - automation
+  - sidehustle
+  - shorts
+  - techshorts
