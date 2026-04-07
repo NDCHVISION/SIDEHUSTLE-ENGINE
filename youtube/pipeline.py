@@ -213,7 +213,7 @@ def run_pipeline(channel: str) -> None:
         voice_path = str(TEMP_DIR / f"{channel}_voice_{datetime.now().strftime('%H%M%S')}.mp3")
         voice_path = generate_voice(
             script=script_data["script"],
-            voice_id=cfg.get("voice_id", ""),
+            voice_id=cfg.get("voice_id", "") if os.environ.get("VOICE_MODE", "premium") == "premium" else "",
             output_path=voice_path,
         )
         temp_files.append(voice_path)
