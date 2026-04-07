@@ -243,12 +243,25 @@ def generate_video(
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-        # Convert MP3 to WAV via ffmpeg to fix duration metadata issues
-    import subprocess
+            # Convert MP3 to WAV and hard-trim via ffmpeg to fix duration issues
+    import subprocess, json
     wav_path = str(Path(voice_path).with_suffix('.wav'))
-    subprocess.run(['ffmpeg', '-y', '-i', voice_path, '-acodec', 'pcm_s16le', wav_path], capture_output=True)
+    # Get real duration via ffprobe
+    probe = subprocess.run(
+        ['ffprobe', '-v', 'quiet', '-print_format', 'json', '-show_format', voice_path],
+        capture_output=True, text=True,
+    )
+    try:
+        real_dur = float(json.loads(probe.stdout)['format']['duration'])
+    except Exception:
+        real_dur = 60.0  # fallback
+    trim_dur = max(1.0, real_dur - 1.0)
+    # Hard-trim and convert to WAV
+    subprocess.run(
+        ['ffmpeg', '-y', '-i', voice_path, '-t', str(trim_dur), '-acodec', 'pcm_s16le', wav_path],
+        capture_output=True,
+    )
     voice_audio = AudioFileClip(wav_path)
-    voice_audio = voice_audio.subclip(0, max(0, voice_audio.duration - 0.5))  # trim to avoid rounding overshoot
     total_duration = voice_audio.duration + OUTRO_DURATION
 
     # Load footage
@@ -291,7 +304,7 @@ def generate_video(
     if bg_music:
         mixed_audio = CompositeAudioClip([voice_audio.set_start(0), bg_music.set_start(0)])
     else:
-        mixed_audio = voice_audio
+        mixed_audio = CompositeAudioClip([voice_audio.set_start(0)])
 
     final_video = final_video.set_audio(mixed_audio).set_duration(total_duration)
 
