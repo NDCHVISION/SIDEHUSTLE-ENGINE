@@ -1,0 +1,69 @@
+name: Daily YouTube Upload
+
+on:
+  schedule:
+    - cron: '0 9 * * *'    # 9:00 AM UTC
+    - cron: '0 13 * * *'   # 1:00 PM UTC
+    - cron: '0 18 * * *'   # 6:00 PM UTC
+  workflow_dispatch:        # Allow manual trigger
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install system dependencies (MoviePy / ImageMagick)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y imagemagick ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Finance channel pipeline
+        run: python youtube/pipeline.py --channel finance
+        continue-on-error: false
+
+      - name: Run Tech channel pipeline
+        run: python youtube/pipeline.py --channel tech
+        continue-on-error: false
+
+      - name: Run Luxury channel pipeline
+        run: python youtube/pipeline.py --channel luxury
+        continue-on-error: false
+
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID_FINANCE: ${{ secrets.ELEVENLABS_VOICE_ID_FINANCE }}
+      ELEVENLABS_VOICE_ID_TECH: ${{ secrets.ELEVENLABS_VOICE_ID_TECH }}
+      ELEVENLABS_VOICE_ID_LUXURY: ${{ secrets.ELEVENLABS_VOICE_ID_LUXURY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN_FINANCE: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FINANCE }}
+      YOUTUBE_REFRESH_TOKEN_TECH: ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
+      YOUTUBE_REFRESH_TOKEN_LUXURY: ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
+      TIKTOK_ACCESS_TOKEN_FINANCE: ${{ secrets.TIKTOK_ACCESS_TOKEN_FINANCE }}
+      TIKTOK_ACCESS_TOKEN_TECH: ${{ secrets.TIKTOK_ACCESS_TOKEN_TECH }}
+      TIKTOK_ACCESS_TOKEN_LUXURY: ${{ secrets.TIKTOK_ACCESS_TOKEN_LUXURY }}
+      INSTAGRAM_ACCESS_TOKEN_FINANCE: ${{ secrets.INSTAGRAM_ACCESS_TOKEN_FINANCE }}
+      INSTAGRAM_ACCESS_TOKEN_TECH: ${{ secrets.INSTAGRAM_ACCESS_TOKEN_TECH }}
+      INSTAGRAM_ACCESS_TOKEN_LUXURY: ${{ secrets.INSTAGRAM_ACCESS_TOKEN_LUXURY }}
+      INSTAGRAM_VIDEO_HOST_URL_FINANCE: ${{ secrets.INSTAGRAM_VIDEO_HOST_URL_FINANCE }}
+      INSTAGRAM_VIDEO_HOST_URL_TECH: ${{ secrets.INSTAGRAM_VIDEO_HOST_URL_TECH }}
+      INSTAGRAM_VIDEO_HOST_URL_LUXURY: ${{ secrets.INSTAGRAM_VIDEO_HOST_URL_LUXURY }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

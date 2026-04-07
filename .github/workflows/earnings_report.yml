@@ -1,0 +1,40 @@
+name: Earnings Report
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'  # Every 6 hours
+  workflow_dispatch:        # Allow manual trigger
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Poll bandwidth app APIs
+        run: python bandwidth/earnings_monitor.py
+
+      - name: Generate and post Discord earnings report
+        run: python dashboard/report_generator.py
+
+    env:
+      HONEYGAIN_BEARER: ${{ secrets.HONEYGAIN_BEARER }}
+      EARNAPP_BEARER: ${{ secrets.EARNAPP_BEARER }}
+      PAWNS_BEARER: ${{ secrets.PAWNS_BEARER }}
+      REPOCKET_APIKEY: ${{ secrets.REPOCKET_APIKEY }}
+      TRAFFMONETIZER_BEARER: ${{ secrets.TRAFFMONETIZER_BEARER }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

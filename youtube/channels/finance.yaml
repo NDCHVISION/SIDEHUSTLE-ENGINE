@@ -1,0 +1,28 @@
+channel_name: "NDCH Finance"
+niche: finance
+target_audience: "US,UK,AU,CA"
+videos_per_day: 3
+video_length_seconds: 45
+voice_id: ""  # ElevenLabs voice ID — fill after signup (env: ELEVENLABS_VOICE_ID_FINANCE)
+affiliate_file: "affiliates/finance_affiliates.yaml"
+hooks_file: "hooks/finance_hooks.txt"
+topics_seed:
+  - "passive income ideas with no money"
+  - "investing for beginners under 30"
+  - "financial mistakes that keep you broke"
+  - "how rich people think about money"
+  - "assets that make money while you sleep"
+  - "Warren Buffett money rules"
+  - "how to build wealth from nothing"
+  - "money habits of millionaires"
+  - "why 95% of people never get rich"
+  - "the truth about getting rich"
+seo_tags:
+  - finance
+  - passiveincome
+  - investing
+  - money
+  - financetips
+  - wealthbuilding
+  - shorts
+  - financeshorts

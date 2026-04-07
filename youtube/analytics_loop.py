@@ -1,0 +1,165 @@
+"""
+youtube/analytics_loop.py
+Fetches YouTube Analytics for each channel and identifies winning topics.
+"""
+
+import json
+import os
+import re
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+import google.oauth2.credentials
+from googleapiclient.discovery import build
+
+ANALYTICS_DIR = Path(__file__).parent.parent
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
+]
+LOOKBACK_DAYS = 30
+TOP_N = 5
+
+
+def _get_credentials(channel: str) -> google.oauth2.credentials.Credentials:
+    """Build OAuth2 credentials for the given channel."""
+    client_id = os.environ.get("YOUTUBE_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("YOUTUBE_CLIENT_SECRET", "").strip()
+    refresh_token_env = f"YOUTUBE_REFRESH_TOKEN_{channel.upper()}"
+    refresh_token = os.environ.get(refresh_token_env, "").strip()
+
+    if not client_id or not client_secret or not refresh_token:
+        raise EnvironmentError(
+            f"Missing YouTube credentials for channel '{channel}'."
+        )
+
+    return google.oauth2.credentials.Credentials(
+        token=None,
+        refresh_token=refresh_token,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=client_id,
+        client_secret=client_secret,
+        scopes=SCOPES,
+    )
+
+
+def _extract_keywords(title: str) -> list[str]:
+    """Extract meaningful keywords from a video title."""
+    stop_words = {
+        "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for",
+        "of", "with", "by", "is", "are", "was", "were", "how", "why", "what",
+        "when", "you", "your", "my", "i", "this", "that", "it", "its",
+        "from", "about", "up", "out", "if", "than", "as", "into",
+    }
+    words = re.findall(r"\b[a-zA-Z]{4,}\b", title.lower())
+    return [w for w in words if w not in stop_words][:5]
+
+
+def get_analytics_summary(channel: str) -> dict[str, Any]:
+    """
+    Fetch YouTube Analytics for the past 30 days and identify top performers.
+
+    Args:
+        channel: Channel identifier ("finance", "tech", "luxury").
+
+    Returns:
+        dict with keys: top_topics, avg_ctr, avg_view_duration, top_video_titles
+        Returns an empty summary if API credentials are not available.
+    """
+    empty_summary: dict[str, Any] = {
+        "top_topics": [],
+        "avg_ctr": 0.0,
+        "avg_view_duration": 0.0,
+        "top_video_titles": [],
+    }
+
+    try:
+        credentials = _get_credentials(channel)
+    except EnvironmentError as exc:
+        print(f"[analytics_loop] {exc} — returning empty summary.")
+        return empty_summary
+
+    try:
+        youtube = build("youtube", "v3", credentials=credentials)
+        analytics = build("youtubeAnalytics", "v2", credentials=credentials)
+
+        # Get channel ID
+        channels_resp = youtube.channels().list(part="id", mine=True).execute()
+        channel_items = channels_resp.get("items", [])
+        if not channel_items:
+            print("[analytics_loop] No channel found — returning empty summary.")
+            return empty_summary
+        channel_id = channel_items[0]["id"]
+
+        # Date range
+        end_date = date.today().isoformat()
+        start_date = (date.today() - timedelta(days=LOOKBACK_DAYS)).isoformat()
+
+        # Fetch analytics
+        analytics_resp = analytics.reports().query(
+            ids=f"channel=={channel_id}",
+            startDate=start_date,
+            endDate=end_date,
+            metrics="views,averageViewDuration,clickThroughRate",
+            dimensions="video",
+            sort="-views",
+            maxResults=TOP_N,
+        ).execute()
+
+        rows = analytics_resp.get("rows", [])
+        if not rows:
+            print("[analytics_loop] No analytics rows returned — new channel?")
+            return empty_summary
+
+        video_ids = [row[0] for row in rows]
+        views_list = [row[1] for row in rows]
+        avg_view_durations = [row[2] for row in rows]
+        ctrs = [row[3] for row in rows] if len(rows[0]) > 3 else []
+
+        # Get video titles
+        videos_resp = youtube.videos().list(
+            part="snippet",
+            id=",".join(video_ids),
+        ).execute()
+        titles = {
+            item["id"]: item["snippet"]["title"]
+            for item in videos_resp.get("items", [])
+        }
+
+        top_titles = [titles.get(vid_id, "") for vid_id in video_ids]
+
+        # Extract topic keywords
+        all_keywords: list[str] = []
+        for title in top_titles:
+            all_keywords.extend(_extract_keywords(title))
+
+        avg_vd = sum(avg_view_durations) / len(avg_view_durations) if avg_view_durations else 0.0
+        avg_ctr = sum(ctrs) / len(ctrs) if ctrs else 0.0
+
+        summary: dict[str, Any] = {
+            "top_topics": list(dict.fromkeys(all_keywords)),  # deduplicated
+            "avg_ctr": round(avg_ctr, 4),
+            "avg_view_duration": round(avg_vd, 2),
+            "top_video_titles": top_titles,
+        }
+
+        # Save to file
+        out_path = ANALYTICS_DIR / f"analytics_{channel}.json"
+        with out_path.open("w") as fh:
+            json.dump(summary, fh, indent=2)
+        print(f"[analytics_loop] Saved analytics → {out_path}")
+
+        return summary
+
+    except Exception as exc:  # noqa: BLE001
+        print(f"[analytics_loop] Error fetching analytics: {exc}")
+        return empty_summary
+
+
+if __name__ == "__main__":
+    import sys
+
+    channel = sys.argv[1] if len(sys.argv) > 1 else "finance"
+    summary = get_analytics_summary(channel)
+    print(json.dumps(summary, indent=2))
