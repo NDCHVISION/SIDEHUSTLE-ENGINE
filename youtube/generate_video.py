@@ -21,6 +21,10 @@ from moviepy.editor import (
 )
 from PIL import Image, ImageDraw, ImageFont
 
+# Pillow 10+ removed ANTIALIAS; moviepy.resize still references it
+if not hasattr(Image, "ANTIALIAS"):
+    Image.ANTIALIAS = Image.LANCZOS
+
 TARGET_W = 1080
 TARGET_H = 1920
 FPS = 30
@@ -240,6 +244,7 @@ def generate_video(
     out.parent.mkdir(parents=True, exist_ok=True)
 
     voice_audio = AudioFileClip(voice_path)
+        voice_audio = voice_audio.subclip(0, max(0, voice_audio.duration - 0.15))  # trim to avoid rounding overshoot
     total_duration = voice_audio.duration + OUTRO_DURATION
 
     # Load footage
