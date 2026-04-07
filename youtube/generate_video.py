@@ -31,7 +31,7 @@ FPS = 30
 MUSIC_VOLUME = 0.15
 OUTRO_DURATION = 3
 CAPTION_FONT_SIZE = 56
-CAPTION_WORDS_PER_CHUNK = 5
+CAPTION_WORDS_PER_CHUNK = 7
 WATERMARK_TEXT = "NDCH"
 MUSIC_DIR = Path(__file__).parent.parent / "assets" / "music"
 
@@ -255,7 +255,7 @@ def generate_video(
         real_dur = float(json.loads(probe.stdout)['format']['duration'])
     except Exception:
         real_dur = 60.0  # fallback
-    trim_dur = max(1.0, real_dur - 1.0)
+    trim_dur = max(1.0, real_dur - 0.3)
     # Hard-trim and convert to WAV
     subprocess.run(
         ['ffmpeg', '-y', '-i', voice_path, '-t', str(trim_dur), '-acodec', 'pcm_s16le', wav_path],
