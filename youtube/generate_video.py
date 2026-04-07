@@ -243,7 +243,11 @@ def generate_video(
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    voice_audio = AudioFileClip(voice_path)
+        # Convert MP3 to WAV via ffmpeg to fix duration metadata issues
+    import subprocess
+    wav_path = str(Path(voice_path).with_suffix('.wav'))
+    subprocess.run(['ffmpeg', '-y', '-i', voice_path, '-acodec', 'pcm_s16le', wav_path], capture_output=True)
+    voice_audio = AudioFileClip(wav_path)
     voice_audio = voice_audio.subclip(0, max(0, voice_audio.duration - 0.5))  # trim to avoid rounding overshoot
     total_duration = voice_audio.duration + OUTRO_DURATION
 
