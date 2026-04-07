@@ -1,0 +1,25 @@
+affiliates:
+  - name: "NordVPN"
+    signup_url: "https://nordvpn.com/"
+    cta: "Get 63% off plus 3 months free"
+    niche_fit: high
+  - name: "Hostinger"
+    signup_url: "https://hostinger.com"
+    cta: "Get web hosting for just $2.99 per month"
+    niche_fit: high
+  - name: "Fiverr"
+    signup_url: "https://fiverr.com"
+    cta: "Hire any freelancer starting from $5"
+    niche_fit: high
+  - name: "Canva Pro"
+    signup_url: "https://canva.com/pro"
+    cta: "Try Canva Pro completely free for 30 days"
+    niche_fit: high
+  - name: "Jasper AI"
+    signup_url: "https://jasper.ai"
+    cta: "Write content 10x faster with AI"
+    niche_fit: high
+  - name: "Semrush"
+    signup_url: "https://semrush.com"
+    cta: "Try the SEO tool used by 10 million marketers free"
+    niche_fit: medium
