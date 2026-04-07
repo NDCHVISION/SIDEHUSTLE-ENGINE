@@ -244,7 +244,7 @@ def generate_video(
     out.parent.mkdir(parents=True, exist_ok=True)
 
     voice_audio = AudioFileClip(voice_path)
-        voice_audio = voice_audio.subclip(0, max(0, voice_audio.duration - 0.15))  # trim to avoid rounding overshoot
+    voice_audio = voice_audio.subclip(0, max(0, voice_audio.duration - 0.15))  # trim to avoid rounding overshoot
     total_duration = voice_audio.duration + OUTRO_DURATION
 
     # Load footage
