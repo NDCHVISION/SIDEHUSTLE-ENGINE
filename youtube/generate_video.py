@@ -292,7 +292,14 @@ def generate_video(
     else:
         mixed_audio = CompositeAudioClip([voice_audio.set_start(0)])
 
-    final_video = final_video.set_audio(mixed_audio).set_duration(total_duration)
+    final_video = final_video.set_audio(mixed_audio).set_duration(voice_audio.duration)
+
+    print(f"[generate_video] Exporting Ã¢â€ â€™ {out} ({total_duration:.1f}s)Ã¢â‚¬Â¦")
+    print(f"[DEBUG] final_video.duration before trim: {final_video.duration}")
+    print(f"[DEBUG] mixed_audio.duration: {mixed_audio.duration}")
+    final_video = final_video.subclip(0, mixed_audio.duration)
+    final_video = final_video.set_audio(mixed_audio)
+    print(f"[DEBUG] final_video.duration after trim: {final_video.duration}")
 
     print(f"[generate_video] Exporting {video_format} ({tw}x{th}) -> {out} ({total_duration:.1f}s)...")
     final_video.write_videofile(
@@ -319,3 +326,5 @@ if __name__ == "__main__":
     import sys
     print("generate_video.py -- run via pipeline.py")
     sys.exit(0)
+
+
