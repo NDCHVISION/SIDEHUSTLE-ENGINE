@@ -2,10 +2,8 @@ name: Daily YouTube Upload
 
 on:
   schedule:
-    - cron: '0 9 * * *'    # 9:00 AM UTC — Premium (ElevenLabs)
-    - cron: '0 13 * * *'   # 1:00 PM UTC — Free (gTTS)
-    - cron: '0 18 * * *'   # 6:00 PM UTC — Free (gTTS)
-  workflow_dispatch:        # Allow manual trigger
+    - cron: '0 14 * * *'    # 10:00 AM EDT / 9:00 AM EST — peak YouTube
+  workflow_dispatch:          # Allow manual trigger
 
 permissions:
   contents: read
@@ -32,16 +30,8 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Determine voice mode
-        id: voice
-        run: |
-          HOUR=$(date -u +%H)
-          if [ "$HOUR" = "09" ]; then
-            echo "VOICE_MODE=premium" >> $GITHUB_ENV
-          else
-            echo "VOICE_MODE=free" >> $GITHUB_ENV
-          fi
-          echo "Voice mode: $(cat $GITHUB_ENV)"
+      - name: Set voice mode to premium
+        run: echo "VOICE_MODE=premium" >> $GITHUB_ENV
 
       - name: Run Finance channel pipeline
         run: python youtube/pipeline.py --channel finance
@@ -56,15 +46,16 @@ jobs:
         continue-on-error: false
 
     env:
+      VOICE_MODE: premium
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
       ELEVENLABS_VOICE_ID_FINANCE: ${{ secrets.ELEVENLABS_VOICE_ID_FINANCE }}
-            ELEVENLABS_VOICE_ID_TECH: ${{ secrets.ELEVENLABS_VOICE_ID_TECH }}
+      ELEVENLABS_VOICE_ID_TECH: ${{ secrets.ELEVENLABS_VOICE_ID_TECH }}
       ELEVENLABS_VOICE_ID_LUXURY: ${{ secrets.ELEVENLABS_VOICE_ID_LUXURY }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-                  YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
       YOUTUBE_REFRESH_TOKEN_FINANCE: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FINANCE }}
       YOUTUBE_REFRESH_TOKEN_TECH: ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
       YOUTUBE_REFRESH_TOKEN_LUXURY: ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
