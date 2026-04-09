@@ -5,8 +5,8 @@ Syncs pipeline events to Vercel KV (Upstash Redis) via REST API.
 All writes are intentionally non-fatal — a KV outage never stops the pipeline.
 
 Required env vars (GitHub Secrets + Vercel project env):
-    KV_REST_API_URL    — e.g. https://your-db.upstash.io
-    KV_REST_API_TOKEN  — Upstash REST bearer token
+    UPSTASH_REDIS_REST_URL    — e.g. https://your-db.upstash.io
+    UPSTASH_REDIS_REST_TOKEN  — Upstash REST bearer token
 
 KV data model:
     pipeline:runs                        LIST  max 200  — all pipeline run entries
@@ -40,8 +40,8 @@ REQUEST_TIMEOUT = 8
 
 def _config() -> tuple[str, str] | tuple[None, None]:
     """Return (url, token) or (None, None) if not configured."""
-    url   = os.environ.get("KV_REST_API_URL",   "").strip().rstrip("/")
-    token = os.environ.get("KV_REST_API_TOKEN", "").strip()
+    url   = os.environ.get("UPSTASH_REDIS_REST_URL",   "").strip().rstrip("/")
+    token = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "").strip()
     if not url or not token:
         return None, None
     return url, token
