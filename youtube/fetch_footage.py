@@ -1,8 +1,8 @@
 """
 youtube/fetch_footage.py
 Downloads royalty-free stock footage from Pexels and Pixabay.
+Improved keyword extraction for better footage relevance.
 """
-
 import os
 import re
 from collections import Counter
@@ -31,15 +31,57 @@ STOP_WORDS = {
     "may", "might", "about", "up", "out", "so", "if", "then", "what", "how",
     "why", "when", "who", "which", "all", "every", "most", "more", "some",
     "just", "only", "also", "than", "as", "into", "here", "there", "very",
+    "like", "even", "still", "now", "get", "got", "make", "made", "thing",
+    "things", "really", "want", "need", "know", "think", "say", "said",
+    "people", "way", "take", "come", "going", "good", "new", "first",
+}
+
+# Channel-specific keyword boosts to improve footage relevance
+NICHE_KEYWORDS = {
+    "tech": ["technology", "computer", "software", "coding", "digital", "robot", "AI artificial intelligence"],
+    "finance": ["money", "investment", "stock market", "banking", "wealth", "trading"],
+    "luxury": ["luxury lifestyle", "expensive", "mansion", "supercar", "designer", "wealthy"],
 }
 
 
-def extract_keywords(text: str, top_n: int = 3) -> list[str]:
-    """Extract the top N meaningful keywords from a text block."""
-    words = re.findall(r"\b[a-zA-Z]{4,}\b", text.lower())
+def extract_keywords(text: str, top_n: int = 5, topic: str = "", niche: str = "") -> list[str]:
+    """Extract the top N meaningful keywords from a text block.
+
+    Args:
+        text: The script or text to extract keywords from.
+        top_n: Number of keywords to return from the text.
+        topic: The video topic string (used as a direct search term).
+        niche: The channel niche (e.g. 'tech', 'finance', 'luxury').
+
+    Returns:
+        List of search-ready keyword strings.
+    """
+    # Allow 2+ character words to capture terms like "AI"
+    words = re.findall(r"\b[a-zA-Z]{2,}\b", text.lower())
     filtered = [w for w in words if w not in STOP_WORDS]
     most_common = Counter(filtered).most_common(top_n)
-    return [word for word, _ in most_common]
+    keywords = [word for word, _ in most_common]
+
+    # Prepend the topic itself as the first search term (most relevant)
+    if topic:
+        keywords.insert(0, topic.strip())
+
+    # Append one niche-specific keyword to improve relevance
+    niche_lower = niche.lower().strip()
+    if niche_lower in NICHE_KEYWORDS:
+        for nk in NICHE_KEYWORDS[niche_lower]:
+            if nk not in keywords:
+                keywords.append(nk)
+                break
+
+    # Deduplicate while preserving order
+    seen = set()
+    unique = []
+    for kw in keywords:
+        if kw.lower() not in seen:
+            seen.add(kw.lower())
+            unique.append(kw)
+    return unique
 
 
 # ---------------------------------------------------------------------------
@@ -127,7 +169,7 @@ def _download_clip(url: str, dest: Path) -> str | None:
         with dest.open("wb") as fh:
             for chunk in resp.iter_content(chunk_size=CHUNK_SIZE):
                 fh.write(chunk)
-        print(f"[fetch_footage] Downloaded → {dest}")
+        print(f"[fetch_footage] Downloaded -> {dest}")
         return str(dest)
     except Exception as exc:  # noqa: BLE001
         print(f"[fetch_footage] Download failed for {url}: {exc}")
@@ -149,8 +191,8 @@ def fetch_footage(
     Tries Pexels first, falls back to Pixabay. Downloads clips to temp/footage/.
 
     Args:
-        keywords:    Search terms (e.g. extracted from script).
-        count:       Total number of clips to return.
+        keywords: Search terms (e.g. extracted from script).
+        count: Total number of clips to return.
         orientation: "portrait" or "landscape".
 
     Returns:
@@ -185,7 +227,7 @@ if __name__ == "__main__":
         "Passive income streams assets investment compound interest wealth building "
         "money habits millionaires Warren Buffett"
     )
-    kws = extract_keywords(test_script)
+    kws = extract_keywords(test_script, topic="passive income strategies", niche="finance")
     print(f"Keywords: {kws}")
     clips = fetch_footage(kws, count=4)
     print(f"Clips: {clips}")
