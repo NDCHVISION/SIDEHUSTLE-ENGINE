@@ -1,0 +1,48 @@
+name: A/B Test Evaluator
+
+on:
+  schedule:
+    - cron: '30 */6 * * *'   # Every 6 hours (offset from earnings report)
+  workflow_dispatch:           # Allow manual trigger
+
+permissions:
+  contents: write
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Evaluate pending A/B tests
+        run: python youtube/ab_test.py --check-pending
+        continue-on-error: true
+
+      - name: Commit updated A/B test results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pending_ab_tests.json ab_test_log.jsonl analytics_*.json || true
+          git diff --cached --quiet || git commit -m "chore: a/b test results $(date -u '+%Y-%m-%d %H:%M UTC') [skip ci]"
+          git push || echo "Nothing to push."
+
+    env:
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN_FINANCE: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FINANCE }}
+      YOUTUBE_REFRESH_TOKEN_TECH: ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
+      YOUTUBE_REFRESH_TOKEN_LUXURY: ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

@@ -13,7 +13,6 @@ import json
 import os
 import random
 import shutil
-import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -34,12 +33,17 @@ from upload_tiktok import upload_to_tiktok
 from upload_youtube import upload_video
 
 PIPELINE_LOG = Path(__file__).parent.parent / "pipeline_log.jsonl"
+PENDING_AB_TESTS = Path(__file__).parent.parent / "pending_ab_tests.json"
 TEMP_DIR = Path(__file__).parent.parent / "temp"
 CHANNELS_DIR = Path(__file__).parent / "channels"
 HOOKS_DIR = Path(__file__).parent / "hooks"
 AFFILIATES_DIR = Path(__file__).parent / "affiliates"
 
-PROVEN_TOPIC_BIAS = 0.7  # 70% chance to pick an analytics winner
+# Topic selection probabilities (must sum to ≤ 1.0; remainder = seed topics)
+ANALYTICS_BIAS = 0.60   # 60%: use proven analytics winners
+TRENDING_BIAS = 0.25    # 25%: use live trending topics
+# remaining 15%: random seed topic
+
 REQUEST_TIMEOUT = 10
 
 
@@ -92,12 +96,17 @@ def _load_affiliates(affiliate_file: str) -> list[dict[str, Any]]:
     return data.get("affiliates", [])
 
 
-def _select_topic(channel: str, seed_topics: list[str]) -> str:
+def _select_topic(channel: str, niche: str, seed_topics: list[str]) -> str:
     """
-    Select a topic using analytics (70% of the time) or random seed (30%).
-    Falls back to seed topics if analytics returns nothing.
+    Select a topic using a three-tier priority:
+      60%  — proven analytics winners (top performers from last 30 days + A/B logs)
+      25%  — live trending topics from Google Trends
+      15%  — random seed topic (guaranteed fallback)
     """
-    if random.random() < PROVEN_TOPIC_BIAS:
+    roll = random.random()
+
+    # ── Tier 1: Analytics winners ─────────────────────────────────────────
+    if roll < ANALYTICS_BIAS:
         try:
             analytics_path = Path(__file__).parent.parent / f"analytics_{channel}.json"
             if analytics_path.exists():
@@ -108,6 +117,18 @@ def _select_topic(channel: str, seed_topics: list[str]) -> str:
                     return random.choice(winning_topics)
         except Exception:  # noqa: BLE001
             pass
+
+    # ── Tier 2: Trending topics ───────────────────────────────────────────
+    if roll < ANALYTICS_BIAS + TRENDING_BIAS:
+        try:
+            from trending_topics import get_trending_topics
+            trending = get_trending_topics(niche, count=5)
+            if trending:
+                return random.choice(trending)
+        except Exception:  # noqa: BLE001
+            pass
+
+    # ── Tier 3: Seed topics (always available) ────────────────────────────
     return random.choice(seed_topics)
 
 
@@ -118,6 +139,44 @@ def _cleanup_temp(paths: list[str]) -> None:
             Path(p).unlink(missing_ok=True)
         except Exception:  # noqa: BLE001
             pass
+
+
+def _register_pending_ab_test(
+    video_id: str,
+    title_a: str,
+    title_b: str,
+    channel: str,
+    title_used: str,
+) -> None:
+    """
+    Write a pending A/B test entry to pending_ab_tests.json.
+
+    The ab_test_check.yml workflow reads this file every 6 hours and
+    evaluates any entries that are 24+ hours old.
+    """
+    entry: dict[str, Any] = {
+        "video_id": video_id,
+        "title_a": title_a,
+        "title_b": title_b,
+        "channel": channel,
+        "title_used": title_used,
+        "uploaded_at": datetime.now(timezone.utc).isoformat(),
+        "evaluated": False,
+    }
+
+    existing: list[dict[str, Any]] = []
+    if PENDING_AB_TESTS.exists():
+        try:
+            existing = json.loads(PENDING_AB_TESTS.read_text())
+        except Exception:  # noqa: BLE001
+            existing = []
+
+    # Avoid duplicates (e.g. if pipeline is retried)
+    if not any(e["video_id"] == video_id for e in existing):
+        existing.append(entry)
+
+    PENDING_AB_TESTS.write_text(json.dumps(existing, indent=2))
+    print(f"[pipeline] Registered pending A/B test for video_id={video_id}")
 
 
 # ---------------------------------------------------------------------------
@@ -131,7 +190,7 @@ def run_pipeline(channel: str) -> None:
     Steps:
         1.  Load channel config
         2.  Load analytics summary (bias topics)
-        3.  Select topic
+        3.  Select topic (analytics → trending → seed)
         4.  Select random hook
         5.  Load affiliates
         6.  Generate script
@@ -142,8 +201,8 @@ def run_pipeline(channel: str) -> None:
         11. Cross-post to TikTok (non-fatal)
         12. Cross-post to Instagram (non-fatal)
         13. Log to pipeline_log.jsonl
-        14. Send Discord success notification
-        15. Schedule A/B test (async thread, 24h wait)
+        14. Register pending A/B test in pending_ab_tests.json
+        15. Send Discord success notification
         16. Clean up temp files
     """
     temp_files: list[str] = []
@@ -175,7 +234,8 @@ def run_pipeline(channel: str) -> None:
 
     # ── Step 3: Select topic ──────────────────────────────────────────────
     seed_topics = cfg.get("topics_seed", ["general tips"])
-    topic = _select_topic(channel, seed_topics)
+    niche = cfg.get("niche", channel)
+    topic = _select_topic(channel, niche, seed_topics)
     print(f"[pipeline] Topic: {topic}")
     log_entry["topic"] = topic
 
@@ -256,7 +316,6 @@ def run_pipeline(channel: str) -> None:
     # ── Step 10: Upload to YouTube ────────────────────────────────────────
     try:
         print("[pipeline] Uploading to YouTube…")
-        # Randomly choose title_a or title_b for A/B test
         title_choice = random.choice(["a", "b"])
         chosen_title = script_data["title_a"] if title_choice == "a" else script_data["title_b"]
 
@@ -305,7 +364,17 @@ def run_pipeline(channel: str) -> None:
     with PIPELINE_LOG.open("a") as fh:
         fh.write(json.dumps(log_entry) + "\n")
 
-    # ── Step 14: Discord success notification ─────────────────────────────
+    # ── Step 14: Register pending A/B test ────────────────────────────────
+    # The ab_test_check.yml workflow evaluates this 24h later — no sleep thread needed.
+    _register_pending_ab_test(
+        video_id=video_id,
+        title_a=script_data["title_a"],
+        title_b=script_data["title_b"],
+        channel=channel,
+        title_used=title_choice,
+    )
+
+    # ── Step 15: Discord success notification ─────────────────────────────
     _send_discord(
         f"**[{channel.upper()}]** Video uploaded ✅\n"
         f"Title: {chosen_title[:80]}\n"
@@ -314,21 +383,6 @@ def run_pipeline(channel: str) -> None:
         f"TikTok: {'✅' if log_entry.get('tiktok_ok') else '⏭️ skipped'} | "
         f"Instagram: {'✅' if log_entry.get('instagram_ok') else '⏭️ skipped'}"
     )
-
-    # ── Step 15: Schedule A/B test (async, 24h wait) ──────────────────────
-    def _run_ab():
-        from ab_test import run_ab_test
-        run_ab_test(
-            video_id=video_id,
-            title_a=script_data["title_a"],
-            title_b=script_data["title_b"],
-            channel=channel,
-            title_used=title_choice,
-        )
-
-    ab_thread = threading.Thread(target=_run_ab, daemon=True)
-    ab_thread.start()
-    print("[pipeline] A/B test scheduled (24h).")
 
     # ── Step 16: Clean up temp files ──────────────────────────────────────
     _cleanup_temp([voice_path, video_path] + footage_paths)
