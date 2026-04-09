@@ -272,6 +272,13 @@ def check_pending_tests() -> None:
     PENDING_AB_TESTS.write_text(json.dumps(entries, indent=2))
     print(f"\n[ab_test] Done. Evaluated {evaluated_count} test(s).")
 
+    # Sync updated pending tests to Vercel KV (non-fatal)
+    try:
+        from kv_sync import update_pending_ab_tests
+        update_pending_ab_tests(entries)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[ab_test] KV sync failed (non-fatal): {exc}")
+
 
 # ---------------------------------------------------------------------------
 # Legacy single-run entry point (kept for manual use)

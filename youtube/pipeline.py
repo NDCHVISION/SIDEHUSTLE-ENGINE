@@ -364,6 +364,13 @@ def run_pipeline(channel: str) -> None:
     with PIPELINE_LOG.open("a") as fh:
         fh.write(json.dumps(log_entry) + "\n")
 
+    # ── Step 13b: Sync to Vercel KV (non-fatal) ───────────────────────────
+    try:
+        from kv_sync import push_pipeline_run
+        push_pipeline_run(log_entry)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] KV sync failed (non-fatal): {exc}")
+
     # ── Step 14: Register pending A/B test ────────────────────────────────
     # The ab_test_check.yml workflow evaluates this 24h later — no sleep thread needed.
     _register_pending_ab_test(
