@@ -26,6 +26,11 @@ analytics_*.json
 
 # Secrets — never commit real credentials
 config/secrets.yaml
+client_secrets.json
+get_token.py
+youtube/token_finance.json
+youtube/token_tech.json
+youtube/token_luxury.json
 
 # IDE
 .vscode/
