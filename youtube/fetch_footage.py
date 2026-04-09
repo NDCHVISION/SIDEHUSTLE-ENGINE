@@ -34,6 +34,8 @@ STOP_WORDS = {
     "like", "even", "still", "now", "get", "got", "make", "made", "thing",
     "things", "really", "want", "need", "know", "think", "say", "said",
     "people", "way", "take", "come", "going", "good", "new", "first",
+    "look", "looking", "looks", "use", "using", "used", "work", "working",
+    "pay", "paying", "paid", "give", "start", "keep", "let", "put", "tell",
 }
 
 # Channel-specific keyword boosts to improve footage relevance
@@ -62,9 +64,14 @@ def extract_keywords(text: str, top_n: int = 5, topic: str = "", niche: str = ""
     most_common = Counter(filtered).most_common(top_n)
     keywords = [word for word, _ in most_common]
 
-    # Prepend the topic itself as the first search term (most relevant)
+    # Extract meaningful words from topic (not the raw string)
     if topic:
-        keywords.insert(0, topic.strip())
+        topic_words = re.findall(r"\b[a-zA-Z]{2,}\b", topic.lower())
+        topic_filtered = [w for w in topic_words if w not in STOP_WORDS]
+        # Prepend filtered topic words at the start
+        for tw in reversed(topic_filtered):
+            if tw not in [k.lower() for k in keywords]:
+                keywords.insert(0, tw)
 
     # Append one niche-specific keyword to improve relevance
     niche_lower = niche.lower().strip()
@@ -81,7 +88,9 @@ def extract_keywords(text: str, top_n: int = 5, topic: str = "", niche: str = ""
         if kw.lower() not in seen:
             seen.add(kw.lower())
             unique.append(kw)
+    print(f"[fetch_footage] Keywords for search: {unique}")
     return unique
+
 
 
 # ---------------------------------------------------------------------------
