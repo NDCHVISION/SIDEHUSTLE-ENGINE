@@ -1,188 +1,230 @@
 """
 youtube/generate_script.py
-AI script generator powered by GPT-4o.
+AI script generator powered by Claude (Anthropic).
 
-Supports both YouTube Shorts (45s) and long-form (4-min) formats.
-Generates A/B title variants, SEO description, tags, and a natural affiliate CTA.
+Produces value-first, education-led scripts where the affiliate is
+the TOOL that solves the problem — not the subject of the video.
+
+Supports YouTube Shorts (45s) and long-form (4-min) formats.
+Generates A/B title variants, SEO description, and tags.
 """
 
+import json
 import os
 import random
 import time
 from typing import Any
 
-import openai
+import anthropic
 
 MAX_RETRIES = 3
-BACKOFF_BASE = 2  # seconds
+BACKOFF_BASE = 2
 
 
-SYSTEM_PROMPT_SHORT = """You are an expert scriptwriter for viral faceless YouTube Shorts channels \
-targeting audiences in the US, UK, Australia, and Canada.
+# ---------------------------------------------------------------------------
+# System prompts — value-first philosophy baked in
+# ---------------------------------------------------------------------------
 
-Your scripts follow this EXACT structure:
-1. HOOK (0-3 sec): One punchy sentence that creates instant curiosity or fear of missing out.
-2. VALUE (3-38 sec): Rapid, conversational delivery of the core insight. Short sentences. \
-No jargon. Sound like a smart friend talking, not a textbook.
-3. CTA (38-45 sec): Naturally weave in the affiliate product as the solution, then tell \
-viewers to follow/subscribe for more.
+SYSTEM_PROMPT_SHORT = """You are an expert scriptwriter for viral faceless YouTube Shorts. \
+Your videos are educational and genuinely useful FIRST — the affiliate product is only mentioned \
+at the very end as the tool that makes the solution easy.
 
-Style rules:
-- Write exactly as you would speak out loud. No bullet points in the script itself.
-- Use "you" language -- talk directly to the viewer.
-- Every sentence should make the viewer feel they'd be foolish to stop watching.
-- DO NOT start sentences with "I" too many times.
-- Total word count: 100-130 words (matches 45-second voiceover at ~160 wpm).
+The #1 rule: if someone stripped out the last 5 seconds, the video should STILL be worth watching.
 
-Return a JSON object with these exact keys (no markdown fences):
+STRUCTURE (45 seconds total):
+1. HOOK (0–4 sec): One sentence that creates instant curiosity using a surprising fact, \
+a counterintuitive claim, or a common mistake most people make. Start with the INSIGHT, \
+not the product. Examples: "67% of people with savings accounts are actually losing money." \
+/ "The budgeting method financial advisors won't tell you about..." \
+/ "Here's why working harder is making you poorer."
+
+2. VALUE DELIVERY (4–38 sec): Teach something genuinely useful. Use the research facts provided. \
+Short punchy sentences. Sound like a smart friend, not a textbook. The viewer should feel \
+they learned something real — even if they never click the link.
+
+3. SOFT CTA (38–45 sec): One sentence naturally connecting the insight to the affiliate tool. \
+"The app I use to actually do this is [name] — link in bio." NOT a sales pitch. Just a tip.
+
+STYLE:
+- Write exactly as spoken aloud — conversational, direct, zero jargon.
+- "You" language — talk TO the viewer, not at them.
+- Every sentence must make the viewer feel stupid to stop watching.
+- 100–130 words total (~45 sec at 160 wpm).
+
+Return ONLY a JSON object with these exact keys (no markdown fences, no extra text):
 {
-  "title_a": "<keyword-first SEO title, under 60 chars, no clickbait>",
-  "title_b": "<alternate SEO title, same topic, different angle, under 60 chars>",
-  "description": "<2-3 sentences expanding on the video + affiliate CTA with link + hashtags>",
-  "script": "<the full voiceover script as plain text>",
-  "tags": ["<tag1>", "<tag2>", ..., "<tag10>"],
+  "title_a": "<hook-first SEO title, under 60 chars, no clickbait words like 'SHOCKING'>",
+  "title_b": "<same topic, different angle — curiosity-driven, under 60 chars>",
+  "description": "<2–3 sentences with the core value prop + affiliate CTA with URL + 5 relevant hashtags>",
+  "script": "<full voiceover script as plain text — write exactly as spoken>",
+  "tags": ["<tag1>", ..., "<tag10>"],
   "word_count": <integer>
 }"""
 
 
-SYSTEM_PROMPT_LONG = """You are an expert scriptwriter for faceless YouTube channels \
-targeting audiences in the US, UK, Australia, and Canada.
+SYSTEM_PROMPT_LONG = """You are an expert scriptwriter for educational faceless YouTube channels. \
+Your videos deliver REAL value — viewers should learn something actionable in every video. \
+The affiliate product is the solution tool mentioned naturally at the end, never the subject.
 
-You create engaging 4-minute educational/informational videos with high watch-time retention.
+The test: could this script be a paid course lesson? If yes, it's good enough.
 
-Your scripts follow this EXACT structure:
-1. HOOK (0-15 sec): A compelling opening that immediately grabs attention. Start with a \
-surprising fact, bold claim, or relatable problem.
-2. INTRO (15-30 sec): Brief overview of what the viewer will learn. Set expectations.
-3. SECTION 1 (30 sec - 1:30): First major point with a concrete example or story.
-4. SECTION 2 (1:30 - 2:30): Second major point building on the first. Include data or proof.
-5. SECTION 3 (2:30 - 3:15): Third point or practical application. Make it actionable.
-6. CTA + OUTRO (3:15 - 4:00): Summarize key takeaways, weave in the affiliate product \
-naturally as the solution, and ask viewers to subscribe.
+STRUCTURE (4 minutes):
+1. HOOK (0–15 sec): A surprising fact, bold counterintuitive claim, or relatable failure story. \
+Immediately communicate: "this video will change how you think about [topic]."
 
-Style rules:
-- Write exactly as you would speak out loud. Conversational but authoritative.
-- Use "you" language -- talk directly to the viewer.
-- Include transition phrases between sections to maintain flow.
-- Vary sentence length to keep rhythm interesting.
-- Use rhetorical questions to re-engage the viewer every 30-45 seconds.
-- DO NOT start sentences with "I" too many times.
-- Total word count: 580-650 words (matches 4-minute voiceover at ~155 wpm).
+2. INTRO (15–30 sec): Tell them exactly what they'll learn. Make a specific promise. \
+"By the end of this, you'll know the 3 things that [outcome]."
 
-Return a JSON object with these exact keys (no markdown fences):
+3. SECTION 1 — The Problem (30 sec–1:30): What most people get wrong and WHY. \
+Use a concrete story or real example. Include the research stat here.
+
+4. SECTION 2 — The Insight (1:30–2:30): The actual solution or framework. \
+Give them the method in detail. Make it actionable enough to use TODAY.
+
+5. SECTION 3 — The Application (2:30–3:15): Walk through a real example of the method working. \
+Numbers, steps, specifics. This is where most videos go vague — DON'T.
+
+6. OUTRO + SOFT CTA (3:15–4:00): Summarise the 3 key takeaways. Then: \
+"The tool I personally use to [do the thing] is [affiliate name] — link in the description." \
+Ask for the subscribe naturally.
+
+STYLE:
+- Conversational but authoritative — the knowledgeable friend who's done their research.
+- Vary sentence length. Short for emphasis. Longer for explanation.
+- Use rhetorical questions every 30–45 sec to re-engage.
+- 580–650 words total (~4 min at 155 wpm).
+
+Return ONLY a JSON object with these exact keys (no markdown fences):
 {
-  "title_a": "<keyword-first SEO title, under 70 chars, no clickbait>",
-  "title_b": "<alternate SEO title, same topic, different angle, under 70 chars>",
-  "description": "<3-5 sentences expanding on the video + timestamps + affiliate CTA with link + hashtags>",
-  "script": "<the full voiceover script as plain text>",
-  "tags": ["<tag1>", "<tag2>", ..., "<tag15>"],
+  "title_a": "<keyword-first SEO title, under 70 chars>",
+  "title_b": "<alternate angle on same topic, under 70 chars>",
+  "description": "<3–5 sentences: what they'll learn + timestamps + affiliate CTA with URL + hashtags>",
+  "script": "<full voiceover script as plain text>",
+  "tags": ["<tag1>", ..., "<tag15>"],
   "word_count": <integer>
 }"""
 
+
+# ---------------------------------------------------------------------------
+# Prompt builder
+# ---------------------------------------------------------------------------
 
 def _build_user_prompt(
     channel_config: dict[str, Any],
     hook: str,
     topic: str,
     affiliate: dict[str, Any],
+    research_brief: str = "",
     video_format: str = "short",
 ) -> str:
     niche = channel_config.get("niche", "general")
     seo_tags = channel_config.get("seo_tags", [])
     tags_hint = ", ".join(seo_tags[:5]) if seo_tags else niche
 
-    format_instruction = ""
+    research_section = ""
+    if research_brief:
+        research_section = f"\n\nRESEARCH BRIEF (use these facts — they make the script authoritative):\n{research_brief}\n"
+
+    format_note = ""
     if video_format == "long":
-        format_instruction = (
-            "\nThis is a LONG-FORM video (4 minutes). Write a detailed, "
-            "educational script with 580-650 words. Include concrete examples, "
-            "data points, and actionable advice. Make it worth watching all "
-            "the way through.\n"
-        )
+        format_note = "\n\nThis is a LONG-FORM video (4 minutes / 580–650 words). Be detailed and educational.\n"
+
+    affiliate_note = (
+        f"\nAFFILIATE TOOL (mention once at the end as a natural recommendation — NOT the video's subject):\n"
+        f"  Name: {affiliate.get('name', '')}\n"
+        f"  What it does: {affiliate.get('description', '')}\n"
+        f"  CTA line: \"{affiliate.get('cta', '')}\"\n"
+        f"  URL: {affiliate.get('signup_url', '')}\n"
+    )
 
     return (
         f"Channel niche: {niche}\n"
         f"Topic: {topic}\n"
-        f"Opening hook to use: {hook}\n"
-        f"Affiliate to feature: {affiliate.get('name', '')} -- "
-        f"CTA: \"{affiliate.get('cta', '')}\" -- URL: {affiliate.get('signup_url', '')}\n"
+        f"Opening hook to USE (start with this): {hook}\n"
         f"SEO tags to prioritise: {tags_hint}\n"
-        f"{format_instruction}\n"
-        "Write the script now."
+        f"{affiliate_note}"
+        f"{research_section}"
+        f"{format_note}"
+        "\nWrite the script now. Remember: teach first, sell last."
     )
 
+
+# ---------------------------------------------------------------------------
+# Main generator
+# ---------------------------------------------------------------------------
 
 def generate_script(
     channel_config: dict[str, Any],
     hook: str,
     topic: str,
     affiliates: list[dict[str, Any]],
+    research_brief: str = "",
     video_format: str = "short",
 ) -> dict[str, Any]:
     """
-    Generate a YouTube script using GPT-4o.
+    Generate a YouTube script using Claude.
 
     Args:
-        channel_config: Loaded channel YAML as a dict.
-        hook: Opening hook line for the video.
-        topic: The video topic.
-        affiliates: List of affiliate dicts from the channel's affiliate file.
-        video_format: "short" for Shorts (45s) or "long" for long-form (4min).
+        channel_config:  Loaded channel YAML as a dict.
+        hook:            Opening hook line.
+        topic:           The video topic.
+        affiliates:      List of affiliate dicts.
+        research_brief:  Optional Perplexity research brief to ground the script in facts.
+        video_format:    "short" (45s) or "long" (4min).
 
     Returns:
         dict with keys: title_a, title_b, description, script, tags, affiliate, word_count
     """
-    import json  # local import for clarity
-
-    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not api_key:
-        raise EnvironmentError("OPENAI_API_KEY environment variable not set.")
+        raise EnvironmentError("ANTHROPIC_API_KEY environment variable not set.")
 
-    client = openai.OpenAI(api_key=api_key)
+    client = anthropic.Anthropic(api_key=api_key)
 
-    # Pick a high-fit affiliate, fall back to any
+    # Prefer high-fit affiliates
     high_fit = [a for a in affiliates if a.get("niche_fit") == "high"]
     affiliate = random.choice(high_fit) if high_fit else random.choice(affiliates)
 
-    # Select prompt and max_tokens based on format
-    if video_format == "long":
-        system_prompt = SYSTEM_PROMPT_LONG
-        max_tokens = 2000
-    else:
-        system_prompt = SYSTEM_PROMPT_SHORT
-        max_tokens = 800
+    system_prompt = SYSTEM_PROMPT_LONG if video_format == "long" else SYSTEM_PROMPT_SHORT
+    max_tokens   = 2000 if video_format == "long" else 900
 
-    user_prompt = _build_user_prompt(channel_config, hook, topic, affiliate, video_format)
+    user_prompt = _build_user_prompt(
+        channel_config, hook, topic, affiliate, research_brief, video_format
+    )
 
     last_error: Exception | None = None
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            response = client.chat.completions.create(
-                model="gpt-4o",
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                temperature=0.85,
+            message = client.messages.create(
+                model="claude-opus-4-5",
                 max_tokens=max_tokens,
-                response_format={"type": "json_object"},
+                system=system_prompt,
+                messages=[{"role": "user", "content": user_prompt}],
             )
-            content = response.choices[0].message.content or ""
-            result: dict[str, Any] = json.loads(content)
+            raw = message.content[0].text.strip()
+
+            # Strip markdown fences if Claude adds them
+            if raw.startswith("```"):
+                raw = raw.split("```")[1]
+                if raw.startswith("json"):
+                    raw = raw[4:]
+            raw = raw.strip()
+
+            result: dict[str, Any] = json.loads(raw)
             result["affiliate"] = affiliate
             result["video_format"] = video_format
-            # Ensure word_count is accurate
             result["word_count"] = len(result.get("script", "").split())
             return result
-        except (openai.RateLimitError, openai.APIStatusError) as exc:
+
+        except anthropic.RateLimitError as exc:
             last_error = exc
-            wait = BACKOFF_BASE**attempt
-            print(f"[generate_script] Attempt {attempt} failed ({exc}). Retrying in {wait}s...")
+            wait = BACKOFF_BASE ** attempt
+            print(f"[generate_script] Rate limit (attempt {attempt}). Retrying in {wait}s…")
             time.sleep(wait)
         except Exception as exc:  # noqa: BLE001
             last_error = exc
-            wait = BACKOFF_BASE**attempt
-            print(f"[generate_script] Unexpected error: {exc}. Retrying in {wait}s...")
+            wait = BACKOFF_BASE ** attempt
+            print(f"[generate_script] Error (attempt {attempt}): {exc}. Retrying in {wait}s…")
             time.sleep(wait)
 
     raise RuntimeError(
@@ -193,20 +235,20 @@ def generate_script(
 if __name__ == "__main__":
     import yaml
 
-    channel_path = "channels/finance.yaml"
-    affiliates_path = "affiliates/finance_affiliates.yaml"
-
-    with open(channel_path) as f:
+    with open("channels/finance.yaml") as f:
         cfg = yaml.safe_load(f)
-    with open(affiliates_path) as f:
+    with open("affiliates/finance_affiliates.yaml") as f:
         affs = yaml.safe_load(f)["affiliates"]
 
     result = generate_script(
         channel_config=cfg,
-        hook="The one money habit that separates the rich from everyone else...",
-        topic="passive income ideas with no money",
+        hook="Most people with a savings account are unknowingly losing money every single month.",
+        topic="high yield savings accounts",
         affiliates=affs,
-        video_format="long",
+        research_brief="• High-yield savings accounts pay 4–5% APY vs 0.46% avg at big banks\n"
+                       "• 56% of Americans have less than $1,000 saved\n"
+                       "• Switching banks takes less than 10 minutes online\n"
+                       "• FDIC insures up to $250k — same protection as big banks",
+        video_format="short",
     )
-    import json
     print(json.dumps(result, indent=2))
