@@ -10,3 +10,5 @@ python-dotenv>=1.0.0
 Pillow>=10.0.0
 numpy>=1.24.0
 colorama>=0.4.6
+pytrends>=4.9.0
+boto3>=1.34.0

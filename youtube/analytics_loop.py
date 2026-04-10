@@ -150,6 +150,13 @@ def get_analytics_summary(channel: str) -> dict[str, Any]:
             json.dump(summary, fh, indent=2)
         print(f"[analytics_loop] Saved analytics → {out_path}")
 
+        # Sync to Vercel KV (non-fatal)
+        try:
+            from kv_sync import update_analytics
+            update_analytics(channel, summary)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[analytics_loop] KV sync failed (non-fatal): {exc}")
+
         return summary
 
     except Exception as exc:  # noqa: BLE001

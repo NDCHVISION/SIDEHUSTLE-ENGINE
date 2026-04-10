@@ -1,37 +1,54 @@
 """
 youtube/ab_test.py
-Evaluates A/B title tests on uploaded YouTube videos.
+Evaluates pending A/B title tests and feeds winners back into analytics.
 
-At upload time, one of the two generated titles is chosen at random.
-24 hours later, this module checks view performance and logs the result.
+Design:
+  - pipeline.py registers a pending test in pending_ab_tests.json after each upload.
+  - The ab_test_check.yml workflow calls this module every 6 hours via:
+        python youtube/ab_test.py --check-pending
+  - For every entry that is 24+ hours old and not yet evaluated, this module:
+      1. Fetches the current view count from the YouTube Data API.
+      2. Optionally reverts a low-performing title_b back to title_a.
+      3. Extracts winning-title keywords and injects them into analytics_{channel}.json
+         so the 60% analytics bias in pipeline.py starts picking them up immediately.
+      4. Marks the entry evaluated=True and writes the result to ab_test_log.jsonl.
 """
 
+import argparse
 import json
 import os
-import time
-from datetime import datetime, timezone
+import re
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
 
 import google.oauth2.credentials
 from googleapiclient.discovery import build
+import requests
 
 AB_LOG = Path(__file__).parent.parent / "ab_test_log.jsonl"
-TEST_DURATION_HOURS = 24
-SCOPES = ["https://www.googleapis.com/auth/youtube"]
+PENDING_AB_TESTS = Path(__file__).parent.parent / "pending_ab_tests.json"
+ANALYTICS_DIR = Path(__file__).parent.parent
 
+TEST_DURATION_HOURS = 24
+MIN_VIEWS_TO_KEEP_B = 50        # If title_b gets fewer views, revert to title_a
+MAX_WINNER_KEYWORDS = 5         # Keywords per winning title injected into analytics
+
+SCOPES = ["https://www.googleapis.com/auth/youtube"]
+REQUEST_TIMEOUT = 10
+
+
+# ---------------------------------------------------------------------------
+# Credentials
+# ---------------------------------------------------------------------------
 
 def _get_credentials(channel: str) -> google.oauth2.credentials.Credentials:
-    """Build OAuth2 credentials for the given channel."""
     client_id = os.environ.get("YOUTUBE_CLIENT_ID", "").strip()
     client_secret = os.environ.get("YOUTUBE_CLIENT_SECRET", "").strip()
-    refresh_token_env = f"YOUTUBE_REFRESH_TOKEN_{channel.upper()}"
-    refresh_token = os.environ.get(refresh_token_env, "").strip()
+    refresh_token = os.environ.get(f"YOUTUBE_REFRESH_TOKEN_{channel.upper()}", "").strip()
 
     if not client_id or not client_secret or not refresh_token:
-        raise EnvironmentError(
-            f"Missing YouTube credentials for channel '{channel}'."
-        )
+        raise EnvironmentError(f"Missing YouTube credentials for channel '{channel}'.")
 
     return google.oauth2.credentials.Credentials(
         token=None,
@@ -43,8 +60,11 @@ def _get_credentials(channel: str) -> google.oauth2.credentials.Credentials:
     )
 
 
+# ---------------------------------------------------------------------------
+# YouTube helpers
+# ---------------------------------------------------------------------------
+
 def _get_video_views(youtube: Any, video_id: str) -> int:
-    """Fetch the current view count for a video."""
     try:
         resp = youtube.videos().list(part="statistics", id=video_id).execute()
         items = resp.get("items", [])
@@ -56,16 +76,13 @@ def _get_video_views(youtube: Any, video_id: str) -> int:
 
 
 def _update_video_title(youtube: Any, video_id: str, new_title: str) -> bool:
-    """Update the title of a YouTube video."""
     try:
-        # First fetch current snippet to preserve other fields
         resp = youtube.videos().list(part="snippet", id=video_id).execute()
         items = resp.get("items", [])
         if not items:
             return False
         snippet = items[0]["snippet"]
         snippet["title"] = new_title[:100]
-
         youtube.videos().update(
             part="snippet",
             body={"id": video_id, "snippet": snippet},
@@ -77,49 +94,92 @@ def _update_video_title(youtube: Any, video_id: str, new_title: str) -> bool:
         return False
 
 
-def _log_result(record: dict[str, Any]) -> None:
-    """Append a test result to the JSONL log."""
-    with AB_LOG.open("a") as fh:
-        fh.write(json.dumps(record) + "\n")
+# ---------------------------------------------------------------------------
+# Analytics feedback
+# ---------------------------------------------------------------------------
+
+_STOP_WORDS = {
+    "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for",
+    "of", "with", "by", "is", "are", "was", "were", "how", "why", "what",
+    "when", "you", "your", "my", "i", "this", "that", "it", "its",
+    "from", "about", "up", "out", "if", "than", "as", "into",
+}
 
 
-def run_ab_test(
-    video_id: str,
-    title_a: str,
-    title_b: str,
-    channel: str,
-    title_used: str | None = None,
-) -> dict[str, Any]:
+def _extract_keywords(title: str, n: int = MAX_WINNER_KEYWORDS) -> list[str]:
+    """Extract meaningful keywords from a winning title."""
+    words = re.findall(r"\b[a-zA-Z]{4,}\b", title.lower())
+    return [w for w in words if w not in _STOP_WORDS][:n]
+
+
+def _inject_winning_keywords(channel: str, winning_title: str) -> None:
     """
-    Evaluate an A/B title test after TEST_DURATION_HOURS.
+    Add keywords from the winning title to analytics_{channel}.json top_topics.
 
-    The calling code (pipeline.py) randomly picks title_a or title_b at upload time
-    and passes whichever was used as title_used. After 24 hours this function checks
-    views and logs the outcome.
+    This closes the feedback loop: the 60% analytics bias in pipeline.py will
+    start picking these topics in future runs.
+    """
+    analytics_path = ANALYTICS_DIR / f"analytics_{channel}.json"
+
+    existing: dict[str, Any] = {}
+    if analytics_path.exists():
+        try:
+            existing = json.loads(analytics_path.read_text())
+        except Exception:  # noqa: BLE001
+            existing = {}
+
+    current_topics: list[str] = existing.get("top_topics", [])
+    new_keywords = _extract_keywords(winning_title)
+
+    # Prepend winners so they get picked first; deduplicate preserving order
+    merged = list(dict.fromkeys(new_keywords + current_topics))
+    existing["top_topics"] = merged
+
+    analytics_path.write_text(json.dumps(existing, indent=2))
+    print(f"[ab_test] Injected keywords {new_keywords} → analytics_{channel}.json")
+
+
+# ---------------------------------------------------------------------------
+# Discord notification
+# ---------------------------------------------------------------------------
+
+def _send_discord(message: str) -> None:
+    webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    if not webhook_url:
+        return
+    payload = {
+        "embeds": [{"title": "🧪 A/B Test Result", "description": message, "color": 0x5865F2}]
+    }
+    try:
+        requests.post(webhook_url, json=payload, timeout=REQUEST_TIMEOUT)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+# ---------------------------------------------------------------------------
+# Single-test evaluation (no sleep — called when test is already mature)
+# ---------------------------------------------------------------------------
+
+def _evaluate_test(entry: dict[str, Any]) -> dict[str, Any]:
+    """
+    Evaluate one pending A/B test entry.
 
     Args:
-        video_id:    YouTube video ID.
-        title_a:     Primary title variant.
-        title_b:     Alternate title variant.
-        channel:     Channel identifier.
-        title_used:  Which title was actually used at upload ("a" or "b").
-                     Defaults to "a" if not provided.
+        entry: Dict from pending_ab_tests.json.
 
     Returns:
-        dict with test result details.
+        Updated entry dict with evaluation results filled in.
     """
-    title_used = title_used or "a"
-    wait_seconds = TEST_DURATION_HOURS * 3600
-    print(f"[ab_test] Waiting {TEST_DURATION_HOURS}h before evaluating video {video_id}…")
-    time.sleep(wait_seconds)
+    video_id = entry["video_id"]
+    channel = entry["channel"]
+    title_a = entry["title_a"]
+    title_b = entry["title_b"]
+    title_used = entry.get("title_used", "a")
 
     result: dict[str, Any] = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "video_id": video_id,
-        "channel": channel,
-        "title_a": title_a,
-        "title_b": title_b,
-        "title_used": title_used,
+        **entry,
+        "evaluated": True,
+        "evaluated_at": datetime.now(timezone.utc).isoformat(),
         "views": 0,
         "decision": "kept",
         "winning_title": title_a if title_used == "a" else title_b,
@@ -132,12 +192,8 @@ def run_ab_test(
         views = _get_video_views(youtube, video_id)
         result["views"] = views
 
-        # Baseline heuristic: if title_b was used, compare against typical view counts.
-        # In practice, run two videos with the same topic on alternate days and compare.
-        # Here: if title_b views are below a minimum threshold, revert to title_a.
-        MIN_VIEWS_TO_KEEP_B = 50
         if title_used == "b" and views < MIN_VIEWS_TO_KEEP_B:
-            print(f"[ab_test] Low views ({views}). Reverting to title_a.")
+            print(f"[ab_test] Low views ({views}) for {video_id}. Reverting to title_a.")
             _update_video_title(youtube, video_id, title_a)
             result["decision"] = "reverted_to_a"
             result["winning_title"] = title_a
@@ -145,18 +201,129 @@ def run_ab_test(
             current_title = title_b if title_used == "b" else title_a
             result["decision"] = "kept"
             result["winning_title"] = current_title
-            print(f"[ab_test] Keeping '{current_title[:50]}' with {views} views.")
+            print(f"[ab_test] Keeping '{current_title[:50]}' — {views} views.")
 
     except Exception as exc:  # noqa: BLE001
         result["error"] = str(exc)
-        print(f"[ab_test] Error during test: {exc}")
+        print(f"[ab_test] Error evaluating {video_id}: {exc}")
 
-    _log_result(result)
+    # Feed winner keywords back into the analytics topic pool
+    try:
+        _inject_winning_keywords(channel, result["winning_title"])
+    except Exception as exc:  # noqa: BLE001
+        print(f"[ab_test] Analytics injection failed (non-fatal): {exc}")
+
+    # Append to ab_test_log.jsonl
+    with AB_LOG.open("a") as fh:
+        fh.write(json.dumps(result) + "\n")
+
+    _send_discord(
+        f"**[{channel.upper()}]** `{video_id}`\n"
+        f"Decision: **{result['decision']}**\n"
+        f"Winning title: {result['winning_title'][:80]}\n"
+        f"Views at 24h: {result['views']}"
+    )
+
     return result
 
 
-if __name__ == "__main__":
-    import sys
+# ---------------------------------------------------------------------------
+# Batch evaluator — called by ab_test_check.yml
+# ---------------------------------------------------------------------------
 
-    print("ab_test.py — called from pipeline.py after upload.")
-    sys.exit(0)
+def check_pending_tests() -> None:
+    """
+    Read pending_ab_tests.json, evaluate any tests that are 24+ hours old,
+    and write the updated entries back.
+    """
+    if not PENDING_AB_TESTS.exists():
+        print("[ab_test] pending_ab_tests.json not found — nothing to evaluate.")
+        return
+
+    try:
+        entries: list[dict[str, Any]] = json.loads(PENDING_AB_TESTS.read_text())
+    except Exception as exc:
+        print(f"[ab_test] Could not read pending_ab_tests.json: {exc}")
+        return
+
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=TEST_DURATION_HOURS)
+    evaluated_count = 0
+
+    for i, entry in enumerate(entries):
+        if entry.get("evaluated"):
+            continue
+        try:
+            uploaded_at = datetime.fromisoformat(entry["uploaded_at"])
+        except (KeyError, ValueError):
+            continue
+
+        if uploaded_at > cutoff:
+            hours_remaining = (uploaded_at + timedelta(hours=TEST_DURATION_HOURS) - datetime.now(timezone.utc)).seconds // 3600
+            print(
+                f"[ab_test] Skipping {entry['video_id']} — "
+                f"test matures in ~{hours_remaining}h."
+            )
+            continue
+
+        print(f"\n[ab_test] Evaluating {entry['video_id']} (channel={entry['channel']})…")
+        entries[i] = _evaluate_test(entry)
+        evaluated_count += 1
+
+    PENDING_AB_TESTS.write_text(json.dumps(entries, indent=2))
+    print(f"\n[ab_test] Done. Evaluated {evaluated_count} test(s).")
+
+    # Sync updated pending tests to Vercel KV (non-fatal)
+    try:
+        from kv_sync import update_pending_ab_tests
+        update_pending_ab_tests(entries)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[ab_test] KV sync failed (non-fatal): {exc}")
+
+
+# ---------------------------------------------------------------------------
+# Legacy single-run entry point (kept for manual use)
+# ---------------------------------------------------------------------------
+
+def run_ab_test(
+    video_id: str,
+    title_a: str,
+    title_b: str,
+    channel: str,
+    title_used: str | None = None,
+) -> dict[str, Any]:
+    """
+    Evaluate a single A/B test immediately (no sleep).
+
+    Intended for manual invocation or testing. In normal operation the
+    pipeline registers tests via pending_ab_tests.json and check_pending_tests()
+    evaluates them 24h later.
+    """
+    entry: dict[str, Any] = {
+        "video_id": video_id,
+        "title_a": title_a,
+        "title_b": title_b,
+        "channel": channel,
+        "title_used": title_used or "a",
+        "uploaded_at": datetime.now(timezone.utc).isoformat(),
+        "evaluated": False,
+    }
+    return _evaluate_test(entry)
+
+
+# ---------------------------------------------------------------------------
+# CLI entry point
+# ---------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="NDCH A/B Test Evaluator")
+    parser.add_argument(
+        "--check-pending",
+        action="store_true",
+        help="Evaluate all pending tests that are 24+ hours old.",
+    )
+    args = parser.parse_args()
+
+    if args.check_pending:
+        check_pending_tests()
+    else:
+        print("ab_test.py — pass --check-pending to evaluate pending tests.")
