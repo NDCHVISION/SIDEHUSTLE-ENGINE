@@ -25,9 +25,11 @@ import yaml
 # ---------------------------------------------------------------------------
 from analytics_loop import get_analytics_summary
 from fetch_footage import extract_keywords, fetch_footage
+from generate_ai_footage import generate_ai_footage
 from generate_script import generate_script
 from generate_video import generate_video
 from generate_voice import generate_voice
+from research import research_topic
 from upload_instagram import upload_to_instagram
 from upload_tiktok import upload_to_tiktok
 from upload_youtube import upload_video
@@ -191,11 +193,13 @@ def run_pipeline(channel: str) -> None:
         1.  Load channel config
         2.  Load analytics summary (bias topics)
         3.  Select topic (analytics → trending → seed)
+        3b. Research topic with Perplexity AI (non-fatal)
         4.  Select random hook
         5.  Load affiliates
-        6.  Generate script
-        7.  Generate voice
-        8.  Fetch footage
+        6.  Generate script (Claude, value-first, grounded in research)
+        7.  Generate voice (ElevenLabs Turbo v2.5, per-channel settings)
+        8.  Generate AI footage with Kling (non-fatal, falls back to stock)
+        8b. Fetch stock footage if AI footage unavailable
         9.  Generate video
         10. Upload to YouTube → get video_id
         11. Cross-post to TikTok (non-fatal)
@@ -239,6 +243,16 @@ def run_pipeline(channel: str) -> None:
     print(f"[pipeline] Topic: {topic}")
     log_entry["topic"] = topic
 
+    # ── Step 3b: Research topic (non-fatal) ───────────────────────────────
+    research_brief = ""
+    try:
+        print("[pipeline] Researching topic with Perplexity…")
+        research_brief = research_topic(topic, niche)
+        if research_brief:
+            print(f"[pipeline] Research brief ready ({len(research_brief)} chars)")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Research step failed (non-fatal): {exc}")
+
     # ── Step 4: Select hook ───────────────────────────────────────────────
     try:
         hooks = _load_hooks(channel)
@@ -259,7 +273,9 @@ def run_pipeline(channel: str) -> None:
     # ── Step 6: Generate script ───────────────────────────────────────────
     try:
         print("[pipeline] Generating script…")
-        script_data = generate_script(cfg, hook, topic, affiliates)
+        script_data = generate_script(
+            cfg, hook, topic, affiliates, research_brief=research_brief
+        )
         print(f"[pipeline] Script generated ({script_data.get('word_count', 0)} words)")
         log_entry["title_a"] = script_data.get("title_a")
         log_entry["title_b"] = script_data.get("title_b")
@@ -275,6 +291,7 @@ def run_pipeline(channel: str) -> None:
             script=script_data["script"],
             voice_id=cfg.get("voice_id", "") if os.environ.get("VOICE_MODE", "premium") == "premium" else "",
             output_path=voice_path,
+            channel=channel,
         )
         temp_files.append(voice_path)
         print(f"[pipeline] Voice: {voice_path}")
@@ -282,18 +299,38 @@ def run_pipeline(channel: str) -> None:
         _send_discord(f"[{channel}] Step 7 FAILED (generate voice): {exc}", is_error=True)
         raise
 
-    # ── Step 8: Fetch footage ─────────────────────────────────────────────
+    # ── Step 8: Generate AI footage (Kling) — falls back to stock ────────
+    footage_paths: list[str] = []
     try:
-        print("[pipeline] Fetching footage…")
-        keywords = extract_keywords(script_data["script"], topic=topic, niche=channel)
-        if not keywords:
-            keywords = topic.split()[:3]
-        footage_paths = fetch_footage(keywords, count=8)
-        temp_files.extend(footage_paths)
-        print(f"[pipeline] Footage clips: {len(footage_paths)}")
-    except Exception as exc:
-        _send_discord(f"[{channel}] Step 8 FAILED (fetch footage): {exc}", is_error=True)
-        raise
+        print("[pipeline] Generating AI footage with Kling…")
+        video_format = script_data.get("video_format", "short")
+        footage_paths = generate_ai_footage(
+            script=script_data["script"],
+            niche=niche,
+            output_dir=str(TEMP_DIR),
+            count=6,
+            video_format=video_format,
+        )
+        if footage_paths:
+            temp_files.extend(footage_paths)
+            print(f"[pipeline] AI footage: {len(footage_paths)} clips")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] AI footage failed (non-fatal): {exc}")
+        footage_paths = []
+
+    # ── Step 8b: Stock footage fallback ──────────────────────────────────
+    if not footage_paths:
+        try:
+            print("[pipeline] Falling back to stock footage…")
+            keywords = extract_keywords(script_data["script"], topic=topic, niche=channel)
+            if not keywords:
+                keywords = topic.split()[:3]
+            footage_paths = fetch_footage(keywords, count=8)
+            temp_files.extend(footage_paths)
+            print(f"[pipeline] Stock footage clips: {len(footage_paths)}")
+        except Exception as exc:
+            _send_discord(f"[{channel}] Step 8b FAILED (fetch footage): {exc}", is_error=True)
+            raise
 
     # ── Step 9: Generate video ────────────────────────────────────────────
     try:

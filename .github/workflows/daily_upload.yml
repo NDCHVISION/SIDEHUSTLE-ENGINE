@@ -1,67 +1,191 @@
-name: Daily YouTube Upload
+name: Daily Upload
 
 on:
   schedule:
-    - cron: '0 14 * * *'    # 10:00 AM EDT / 9:00 AM EST — peak YouTube
-  workflow_dispatch:          # Allow manual trigger
+    - cron: '0 14 * * *'   # 10:00 AM EDT / 9:00 AM EST — peak upload window
+  workflow_dispatch:         # Manual trigger
 
 permissions:
-  contents: read
+  contents: write
 
+# ── Shared environment ────────────────────────────────────────────────────────
+# All three channel jobs use identical secrets — defined once here.
+env:
+  VOICE_MODE: premium
+
+  # AI / Script
+  ANTHROPIC_API_KEY:          ${{ secrets.ANTHROPIC_API_KEY }}
+  OPENAI_API_KEY:             ${{ secrets.OPENAI_API_KEY }}
+
+  # Research (optional — gracefully skipped if absent)
+  PERPLEXITY_API_KEY:         ${{ secrets.PERPLEXITY_API_KEY }}
+
+  # AI Video (optional — falls back to stock footage if absent)
+  PIAPI_KEY:                  ${{ secrets.PIAPI_KEY }}
+
+  # Voice
+  ELEVENLABS_API_KEY:         ${{ secrets.ELEVENLABS_API_KEY }}
+  ELEVENLABS_VOICE_ID_FINANCE: ${{ secrets.ELEVENLABS_VOICE_ID_FINANCE }}
+  ELEVENLABS_VOICE_ID_TECH:   ${{ secrets.ELEVENLABS_VOICE_ID_TECH }}
+  ELEVENLABS_VOICE_ID_LUXURY: ${{ secrets.ELEVENLABS_VOICE_ID_LUXURY }}
+
+  # Stock footage fallback
+  PEXELS_API_KEY:             ${{ secrets.PEXELS_API_KEY }}
+  PIXABAY_API_KEY:            ${{ secrets.PIXABAY_API_KEY }}
+
+  # YouTube OAuth
+  YOUTUBE_CLIENT_ID:          ${{ secrets.YOUTUBE_CLIENT_ID }}
+  YOUTUBE_CLIENT_SECRET:      ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+  YOUTUBE_REFRESH_TOKEN_FINANCE: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FINANCE }}
+  YOUTUBE_REFRESH_TOKEN_TECH:    ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
+  YOUTUBE_REFRESH_TOKEN_LUXURY:  ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
+
+  # TikTok
+  TIKTOK_ACCESS_TOKEN_FINANCE: ${{ secrets.TIKTOK_ACCESS_TOKEN_FINANCE }}
+  TIKTOK_ACCESS_TOKEN_TECH:    ${{ secrets.TIKTOK_ACCESS_TOKEN_TECH }}
+  TIKTOK_ACCESS_TOKEN_LUXURY:  ${{ secrets.TIKTOK_ACCESS_TOKEN_LUXURY }}
+
+  # Instagram
+  INSTAGRAM_ACCESS_TOKEN_FINANCE: ${{ secrets.INSTAGRAM_ACCESS_TOKEN_FINANCE }}
+  INSTAGRAM_ACCESS_TOKEN_TECH:    ${{ secrets.INSTAGRAM_ACCESS_TOKEN_TECH }}
+  INSTAGRAM_ACCESS_TOKEN_LUXURY:  ${{ secrets.INSTAGRAM_ACCESS_TOKEN_LUXURY }}
+
+  # S3 (Instagram video hosting)
+  AWS_ACCESS_KEY_ID:          ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY:      ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  AWS_S3_BUCKET:              ${{ secrets.AWS_S3_BUCKET }}
+  AWS_REGION:                 ${{ secrets.AWS_REGION }}
+
+  # Live dashboard data
+  UPSTASH_REDIS_REST_URL:     ${{ secrets.UPSTASH_REDIS_REST_URL }}
+  UPSTASH_REDIS_REST_TOKEN:   ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+
+  # Notifications
+  DISCORD_WEBHOOK_URL:        ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+# ── Parallel channel jobs ─────────────────────────────────────────────────────
 jobs:
-  upload:
+
+  finance:
     runs-on: ubuntu-latest
-
+    continue-on-error: true
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: pip
-
-      - name: Install system dependencies (MoviePy / ImageMagick)
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y imagemagick ffmpeg fonts-dejavu-core
-
-      - name: Install Python dependencies
+      - name: System deps
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Python deps
         run: pip install -r requirements.txt
-
-      - name: Set voice mode to premium
-        run: echo "VOICE_MODE=premium" >> $GITHUB_ENV
-
-      - name: Run Finance channel pipeline
+      - name: Run Finance pipeline
         run: python youtube/pipeline.py --channel finance
-        continue-on-error: false
+      - name: Upload log artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-finance
+          path: |
+            pipeline_log.jsonl
+            pending_ab_tests.json
 
-      - name: Run Tech channel pipeline
+  tech:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: System deps
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Python deps
+        run: pip install -r requirements.txt
+      - name: Run Tech pipeline
         run: python youtube/pipeline.py --channel tech
-        continue-on-error: false
+      - name: Upload log artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-tech
+          path: |
+            pipeline_log.jsonl
+            pending_ab_tests.json
 
-      - name: Run Luxury channel pipeline
+  luxury:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: System deps
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Python deps
+        run: pip install -r requirements.txt
+      - name: Run Luxury pipeline
         run: python youtube/pipeline.py --channel luxury
-        continue-on-error: false
+      - name: Upload log artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-luxury
+          path: |
+            pipeline_log.jsonl
+            pending_ab_tests.json
 
-    env:
-      VOICE_MODE: premium
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-      ELEVENLABS_VOICE_ID_FINANCE: ${{ secrets.ELEVENLABS_VOICE_ID_FINANCE }}
-      ELEVENLABS_VOICE_ID_TECH: ${{ secrets.ELEVENLABS_VOICE_ID_TECH }}
-      ELEVENLABS_VOICE_ID_LUXURY: ${{ secrets.ELEVENLABS_VOICE_ID_LUXURY }}
-      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-      YOUTUBE_REFRESH_TOKEN_FINANCE: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FINANCE }}
-      YOUTUBE_REFRESH_TOKEN_TECH: ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
-      YOUTUBE_REFRESH_TOKEN_LUXURY: ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
-      TIKTOK_ACCESS_TOKEN_FINANCE: ${{ secrets.TIKTOK_ACCESS_TOKEN_FINANCE }}
-      TIKTOK_ACCESS_TOKEN_TECH: ${{ secrets.TIKTOK_ACCESS_TOKEN_TECH }}
-      TIKTOK_ACCESS_TOKEN_LUXURY: ${{ secrets.TIKTOK_ACCESS_TOKEN_LUXURY }}
-      INSTAGRAM_ACCESS_TOKEN_FINANCE: ${{ secrets.INSTAGRAM_ACCESS_TOKEN_FINANCE }}
-      INSTAGRAM_ACCESS_TOKEN_TECH: ${{ secrets.INSTAGRAM_ACCESS_TOKEN_TECH }}
-      INSTAGRAM_ACCESS_TOKEN_LUXURY: ${{ secrets.INSTAGRAM_ACCESS_TOKEN_LUXURY }}
+  # ── Merge logs back to repo ───────────────────────────────────────────────
+  commit-logs:
+    runs-on: ubuntu-latest
+    needs: [finance, tech, luxury]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download all log artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts/
+      - name: Merge pipeline logs
+        run: |
+          for f in artifacts/log-*/pipeline_log.jsonl; do
+            [ -f "$f" ] && cat "$f" >> pipeline_log.jsonl
+          done
+          sort -u pipeline_log.jsonl -o pipeline_log.jsonl 2>/dev/null || true
+      - name: Merge pending AB tests
+        run: |
+          python3 - <<'EOF'
+          import json, glob, os
+          merged = []
+          seen = set()
+          for path in glob.glob("artifacts/log-*/pending_ab_tests.json"):
+              try:
+                  for entry in json.load(open(path)):
+                      vid = entry.get("video_id","")
+                      if vid not in seen:
+                          seen.add(vid)
+                          merged.append(entry)
+              except Exception:
+                  pass
+          if os.path.exists("pending_ab_tests.json"):
+              try:
+                  for entry in json.load(open("pending_ab_tests.json")):
+                      vid = entry.get("video_id","")
+                      if vid not in seen:
+                          seen.add(vid)
+                          merged.append(entry)
+              except Exception:
+                  pass
+          json.dump(merged, open("pending_ab_tests.json","w"), indent=2)
+          print(f"Merged {len(merged)} pending AB tests")
+          EOF
+      - name: Commit logs
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pipeline_log.jsonl pending_ab_tests.json
+          git diff --cached --quiet || git commit -m "chore: pipeline logs [skip ci]"
+          git push
