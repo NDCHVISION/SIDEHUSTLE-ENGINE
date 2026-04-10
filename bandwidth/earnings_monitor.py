@@ -177,6 +177,15 @@ def main() -> None:
     print_table(earnings)
     save_to_log(earnings)
 
+    # Sync to Vercel KV (non-fatal)
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).parent.parent / "youtube"))
+        from kv_sync import push_earnings
+        push_earnings(earnings)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[earnings_monitor] KV sync failed (non-fatal): {exc}")
+
 
 if __name__ == "__main__":
     main()

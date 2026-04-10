@@ -1,6 +1,13 @@
 """
 youtube/upload_instagram.py
 Cross-posts videos to Instagram Reels using the Graph API.
+
+Video hosting strategy (checked in order):
+  1. INSTAGRAM_VIDEO_HOST_URL_{CHANNEL} env var  — manually-managed CDN / static host
+  2. S3 auto-upload via s3_upload.py             — requires AWS_* env vars
+  3. Skip with a clear error message             — neither configured
+
+After a successful publish the S3 object is deleted to avoid storage accumulation.
 """
 
 import os
@@ -10,10 +17,12 @@ import requests
 
 GRAPH_BASE = "https://graph.facebook.com/v19.0"
 REQUEST_TIMEOUT = 30
+# Instagram needs time to transcode the video before publishing
+TRANSCODE_WAIT_SECONDS = 20
 
 
 def _get_ig_user_id(access_token: str) -> str | None:
-    """Retrieve the Instagram Business account user ID."""
+    """Retrieve the Instagram Business account user ID linked to the page token."""
     try:
         resp = requests.get(
             f"{GRAPH_BASE}/me/accounts",
@@ -32,29 +41,51 @@ def _get_ig_user_id(access_token: str) -> str | None:
         return None
 
 
+def _resolve_video_url(video_path: str, channel: str) -> tuple[str | None, bool]:
+    """
+    Resolve a publicly accessible URL for the video.
+
+    Returns:
+        (url, uploaded_to_s3) — url is None if no hosting is available.
+        uploaded_to_s3 is True when s3_upload was used (caller should delete after publish).
+    """
+    # Priority 1: static host URL configured via env
+    host_env = f"INSTAGRAM_VIDEO_HOST_URL_{channel.upper()}"
+    video_host_base = os.environ.get(host_env, "").strip()
+    if video_host_base:
+        filename = os.path.basename(video_path)
+        return f"{video_host_base.rstrip('/')}/{filename}", False
+
+    # Priority 2: auto-upload to S3 and get a pre-signed URL
+    try:
+        from s3_upload import upload_and_presign
+        url = upload_and_presign(video_path)
+        if url:
+            return url, True
+    except Exception as exc:  # noqa: BLE001
+        print(f"[upload_instagram] S3 upload attempt failed: {exc}")
+
+    return None, False
+
+
 def upload_to_instagram(video_path: str, caption: str, channel: str) -> bool:
     """
     Upload a video as an Instagram Reel for the specified channel.
 
     Uses the two-step Instagram Graph API:
-    1. Create media container (returns container_id)
-    2. Publish the container
-
-    NOTE: The video must be hosted at a publicly accessible URL.
-    For GitHub Actions, host the video temporarily (e.g. via a pre-signed S3 URL
-    or a publicly accessible CDN). Set INSTAGRAM_VIDEO_HOST_URL_{CHANNEL} to the
-    base URL where videos are temporarily accessible.
-
-    Returns True on success, False on failure or missing credentials.
+      1. Create media container  →  container_id
+      2. Publish the container
 
     Args:
         video_path:  Local path to the MP4 file.
-        caption:     Caption text for the Instagram post.
+        caption:     Caption text (truncated to 2200 chars per IG limit).
         channel:     Channel identifier: "finance", "tech", or "luxury".
+
+    Returns:
+        True on successful publish, False on failure or missing credentials.
     """
     token_env = f"INSTAGRAM_ACCESS_TOKEN_{channel.upper()}"
     access_token = os.environ.get(token_env, "").strip()
-
     if not access_token:
         print(f"[upload_instagram] {token_env} not set — skipping Instagram upload.")
         return False
@@ -64,20 +95,16 @@ def upload_to_instagram(video_path: str, caption: str, channel: str) -> bool:
         print("[upload_instagram] Could not determine IG user ID — skipping.")
         return False
 
-    # The Graph API requires a publicly accessible video URL, not a local path.
-    host_env = f"INSTAGRAM_VIDEO_HOST_URL_{channel.upper()}"
-    video_host_base = os.environ.get(host_env, "").strip()
-    if not video_host_base:
+    video_url, uploaded_to_s3 = _resolve_video_url(video_path, channel)
+    if not video_url:
         print(
-            f"[upload_instagram] {host_env} not set. "
-            "Provide a publicly accessible base URL for the video. Skipping."
+            "[upload_instagram] No video hosting available. "
+            "Set INSTAGRAM_VIDEO_HOST_URL_{CHANNEL} or configure AWS_* credentials for S3. "
+            "Skipping."
         )
         return False
 
-    video_filename = os.path.basename(video_path)
-    video_url = f"{video_host_base.rstrip('/')}/{video_filename}"
-
-    # Step 1: Create media container
+    # ── Step 1: Create media container ───────────────────────────────────────
     try:
         container_resp = requests.post(
             f"{GRAPH_BASE}/{ig_user_id}/media",
@@ -100,10 +127,11 @@ def upload_to_instagram(video_path: str, caption: str, channel: str) -> bool:
         print(f"[upload_instagram] Container creation failed: {exc}")
         return False
 
-    # Wait for processing (Instagram needs time to transcode)
-    time.sleep(15)
+    # Wait for Instagram to transcode the video
+    time.sleep(TRANSCODE_WAIT_SECONDS)
 
-    # Step 2: Publish
+    # ── Step 2: Publish ───────────────────────────────────────────────────────
+    published = False
     try:
         publish_resp = requests.post(
             f"{GRAPH_BASE}/{ig_user_id}/media_publish",
@@ -112,15 +140,23 @@ def upload_to_instagram(video_path: str, caption: str, channel: str) -> bool:
         )
         publish_resp.raise_for_status()
         media_id = publish_resp.json().get("id")
-        print(f"[upload_instagram] Published Reel media_id={media_id} on channel={channel}")
-        return True
+        print(f"[upload_instagram] Published Reel media_id={media_id} channel={channel}")
+        published = True
     except Exception as exc:  # noqa: BLE001
         print(f"[upload_instagram] Publish failed: {exc}")
-        return False
+
+    # ── Cleanup S3 object if we uploaded it ──────────────────────────────────
+    if uploaded_to_s3:
+        try:
+            from s3_upload import delete_from_s3
+            delete_from_s3(video_path)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[upload_instagram] S3 cleanup failed (non-fatal): {exc}")
+
+    return published
 
 
 if __name__ == "__main__":
     import sys
-
     print("upload_instagram.py — called from pipeline.py")
     sys.exit(0)

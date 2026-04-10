@@ -39,5 +39,8 @@ youtube/token_luxury.json
 *.swo
 .DS_Store
 
-# Node (if any tooling is added)
+# Node / Next.js frontend
 node_modules/
+web/node_modules/
+web/.next/
+web/.env.local
