@@ -3,19 +3,32 @@ affiliates:
     signup_url: "https://masterclass.com"
     cta: "Learn from the world's greatest minds"
     niche_fit: high
+    status: blocked
+    notes: "Requires Impact.com (declined)"
+    channel: "NDCH Luxury"
   - name: "Audible"
     signup_url: "https://audible.com"
     cta: "Get 2 free audiobooks right now"
     niche_fit: high
+    status: blocked
+    notes: "Requires Impact.com (declined)"
+    channel: "NDCH Luxury"
   - name: "Away Luggage"
     signup_url: "https://awaytravel.com"
     cta: "The last suitcase you will ever need to buy"
     niche_fit: high
+    status: unavailable
+    notes: "Refer-a-friend only, no affiliate program"
+    channel: "NDCH Luxury"
   - name: "Established Titles"
     signup_url: "https://establishedtitles.com"
     cta: "Become a Lord or Lady for under $50"
     niche_fit: medium
+    status: unavailable
+    notes: "Affiliate page 404, discontinued"
   - name: "Manscaped"
     signup_url: "https://manscaped.com"
     cta: "Get 20% off plus free shipping"
     niche_fit: medium
+    status: blocked
+    notes: "Requires FlexOffers (audience needed)"
