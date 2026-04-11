@@ -113,7 +113,7 @@ def _build_user_prompt(
     channel_config: dict[str, Any],
     hook: str,
     topic: str,
-    affiliate: dict[str, Any],
+    affiliate: dict[str, Any] | None,
     research_brief: str = "",
     video_format: str = "short",
 ) -> str:
@@ -129,13 +129,21 @@ def _build_user_prompt(
     if video_format == "long":
         format_note = "\n\nThis is a LONG-FORM video (4 minutes / 580–650 words). Be detailed and educational.\n"
 
-    affiliate_note = (
-        f"\nAFFILIATE TOOL (mention once at the end as a natural recommendation — NOT the video's subject):\n"
-        f"  Name: {affiliate.get('name', '')}\n"
-        f"  What it does: {affiliate.get('description', '')}\n"
-        f"  CTA line: \"{affiliate.get('cta', '')}\"\n"
-        f"  URL: {affiliate.get('signup_url', '')}\n"
-    )
+    if affiliate:
+        affiliate_note = (
+            f"\nAFFILIATE TOOL (mention once at the end as a natural recommendation — NOT the video's subject):\n"
+            f"  Name: {affiliate.get('name', '')}\n"
+            f"  What it does: {affiliate.get('description', '')}\n"
+            f"  CTA line: \"{affiliate.get('cta', '')}\"\n"
+            f"  URL: {affiliate.get('signup_url', '')}\n"
+        )
+    else:
+        affiliate_note = (
+            "\nNO AFFILIATE: End the video with a genuine call to action — "
+            "tell the viewer to follow/subscribe for more tips like this. "
+            "Do NOT mention any product, app, or service. "
+            "The video should be 100% educational with no commercial angle.\n"
+        )
 
     return (
         f"Channel niche: {niche}\n"
@@ -181,9 +189,10 @@ def generate_script(
 
     client = anthropic.Anthropic(api_key=api_key)
 
-    # Prefer high-fit affiliates
-    high_fit = [a for a in affiliates if a.get("niche_fit") == "high"]
-    affiliate = random.choice(high_fit) if high_fit else random.choice(affiliates)
+    # Only use affiliates that are explicitly active
+    active = [a for a in affiliates if a.get("status") == "active"]
+    high_fit = [a for a in active if a.get("niche_fit") == "high"]
+    affiliate = random.choice(high_fit) if high_fit else (random.choice(active) if active else None)
 
     system_prompt = SYSTEM_PROMPT_LONG if video_format == "long" else SYSTEM_PROMPT_SHORT
     max_tokens   = 2000 if video_format == "long" else 900
@@ -211,7 +220,7 @@ def generate_script(
             raw = raw.strip()
 
             result: dict[str, Any] = json.loads(raw)
-            result["affiliate"] = affiliate
+            result["affiliate"] = affiliate or {}
             result["video_format"] = video_format
             result["word_count"] = len(result.get("script", "").split())
             return result
