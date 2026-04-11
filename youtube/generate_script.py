@@ -1,6 +1,6 @@
 """
 youtube/generate_script.py
-AI script generator powered by Claude (Anthropic).
+AI script generator powered by GPT-4o (OpenAI).
 
 Produces value-first, education-led scripts where the affiliate is
 the TOOL that solves the problem — not the subject of the video.
@@ -15,7 +15,7 @@ import random
 import time
 from typing import Any
 
-import anthropic
+import openai
 
 MAX_RETRIES = 3
 BACKOFF_BASE = 2
@@ -113,7 +113,7 @@ def _build_user_prompt(
     channel_config: dict[str, Any],
     hook: str,
     topic: str,
-    affiliate: dict[str, Any],
+    affiliate: dict[str, Any] | None,
     research_brief: str = "",
     video_format: str = "short",
 ) -> str:
@@ -129,13 +129,21 @@ def _build_user_prompt(
     if video_format == "long":
         format_note = "\n\nThis is a LONG-FORM video (4 minutes / 580–650 words). Be detailed and educational.\n"
 
-    affiliate_note = (
-        f"\nAFFILIATE TOOL (mention once at the end as a natural recommendation — NOT the video's subject):\n"
-        f"  Name: {affiliate.get('name', '')}\n"
-        f"  What it does: {affiliate.get('description', '')}\n"
-        f"  CTA line: \"{affiliate.get('cta', '')}\"\n"
-        f"  URL: {affiliate.get('signup_url', '')}\n"
-    )
+    if affiliate:
+        affiliate_note = (
+            f"\nAFFILIATE TOOL (mention once at the end as a natural recommendation — NOT the video's subject):\n"
+            f"  Name: {affiliate.get('name', '')}\n"
+            f"  What it does: {affiliate.get('description', '')}\n"
+            f"  CTA line: \"{affiliate.get('cta', '')}\"\n"
+            f"  URL: {affiliate.get('signup_url', '')}\n"
+        )
+    else:
+        affiliate_note = (
+            "\nNO AFFILIATE: End the video with a genuine call to action — "
+            "tell the viewer to follow/subscribe for more tips like this. "
+            "Do NOT mention any product, app, or service. "
+            "The video should be 100% educational with no commercial angle.\n"
+        )
 
     return (
         f"Channel niche: {niche}\n"
@@ -175,15 +183,16 @@ def generate_script(
     Returns:
         dict with keys: title_a, title_b, description, script, tags, affiliate, word_count
     """
-    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not api_key:
-        raise EnvironmentError("ANTHROPIC_API_KEY environment variable not set.")
+        raise EnvironmentError("OPENAI_API_KEY environment variable not set.")
 
-    client = anthropic.Anthropic(api_key=api_key)
+    client = openai.OpenAI(api_key=api_key)
 
-    # Prefer high-fit affiliates
-    high_fit = [a for a in affiliates if a.get("niche_fit") == "high"]
-    affiliate = random.choice(high_fit) if high_fit else random.choice(affiliates)
+    # Only use affiliates that are explicitly active
+    active = [a for a in affiliates if a.get("status") == "active"]
+    high_fit = [a for a in active if a.get("niche_fit") == "high"]
+    affiliate = random.choice(high_fit) if high_fit else (random.choice(active) if active else None)
 
     system_prompt = SYSTEM_PROMPT_LONG if video_format == "long" else SYSTEM_PROMPT_SHORT
     max_tokens   = 2000 if video_format == "long" else 900
@@ -195,28 +204,24 @@ def generate_script(
     last_error: Exception | None = None
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            message = client.messages.create(
-                model="claude-opus-4-5",
+            response = client.chat.completions.create(
+                model="gpt-4o",
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                temperature=0.85,
                 max_tokens=max_tokens,
-                system=system_prompt,
-                messages=[{"role": "user", "content": user_prompt}],
+                response_format={"type": "json_object"},
             )
-            raw = message.content[0].text.strip()
-
-            # Strip markdown fences if Claude adds them
-            if raw.startswith("```"):
-                raw = raw.split("```")[1]
-                if raw.startswith("json"):
-                    raw = raw[4:]
-            raw = raw.strip()
-
+            raw = response.choices[0].message.content or ""
             result: dict[str, Any] = json.loads(raw)
-            result["affiliate"] = affiliate
+            result["affiliate"] = affiliate or {}
             result["video_format"] = video_format
             result["word_count"] = len(result.get("script", "").split())
             return result
 
-        except anthropic.RateLimitError as exc:
+        except (openai.RateLimitError, openai.APIStatusError) as exc:
             last_error = exc
             wait = BACKOFF_BASE ** attempt
             print(f"[generate_script] Rate limit (attempt {attempt}). Retrying in {wait}s…")
