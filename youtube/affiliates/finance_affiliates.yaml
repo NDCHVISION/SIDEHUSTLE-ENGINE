@@ -1,38 +1,34 @@
 affiliates:
+  - name: "Robinhood"
+    signup_url: "https://join.robinhood.com/yawn-609b9d450"
+    referral_url: "https://join.robinhood.com/yawn-609b9d450"
+    cta: "Get a free stock worth up to $200 when you sign up"
+    niche_fit: high
+    status: active
+    channel: "NDCH Finance"
+
   - name: "Coinbase"
-    signup_url: "https://coinbase.com/join/"
+    signup_url: "https://coinbase.com/join/YC3F9S2"
     referral_url: "https://coinbase.com/join/YC3F9S2"
     cta: "Get $10 in free Bitcoin when you sign up"
     niche_fit: high
-    status: paused
-    notes: "Paused — confirm active approval before re-enabling"
-    channel: "NDCH Finance"
-
-  - name: "Robinhood"
-    signup_url: "https://join.robinhood.com/"
-    referral_url: "https://join.robinhood.com/yawn-609b9d450"
-    cta: "Get a free stock worth up to $200"
-    niche_fit: high
-    status: paused
-    notes: "Paused — confirm active approval before re-enabling"
+    status: active
     channel: "NDCH Finance"
 
   - name: "Acorns"
-    signup_url: "https://acorns.com/invite/"
+    signup_url: "https://acorns.com/share/?shareable_code=PDWEP16&first_name=Yaw&friend_reward=5"
     referral_url: "https://acorns.com/share/?shareable_code=PDWEP16&first_name=Yaw&friend_reward=5"
     cta: "Get $20 when you invest your first $5"
     niche_fit: high
-    status: paused
-    notes: "Paused — confirm active approval before re-enabling"
+    status: active
     channel: "NDCH Finance"
 
   - name: "Fundrise"
-    signup_url: "https://fundrise.com"
+    signup_url: "https://fundrise.com/r?i=e0pj5j"
     referral_url: "https://fundrise.com/r?i=e0pj5j"
     cta: "Start investing in real estate with just $10"
     niche_fit: high
-    status: paused
-    notes: "Paused — confirm active approval before re-enabling"
+    status: active
     channel: "NDCH Finance"
 
   - name: "Personal Capital"
