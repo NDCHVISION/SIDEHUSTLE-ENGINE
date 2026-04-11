@@ -1,6 +1,6 @@
 """
 youtube/generate_script.py
-AI script generator powered by Claude (Anthropic).
+AI script generator powered by GPT-4o (OpenAI).
 
 Produces value-first, education-led scripts where the affiliate is
 the TOOL that solves the problem — not the subject of the video.
@@ -15,7 +15,7 @@ import random
 import time
 from typing import Any
 
-import anthropic
+import openai
 
 MAX_RETRIES = 3
 BACKOFF_BASE = 2
@@ -183,11 +183,11 @@ def generate_script(
     Returns:
         dict with keys: title_a, title_b, description, script, tags, affiliate, word_count
     """
-    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not api_key:
-        raise EnvironmentError("ANTHROPIC_API_KEY environment variable not set.")
+        raise EnvironmentError("OPENAI_API_KEY environment variable not set.")
 
-    client = anthropic.Anthropic(api_key=api_key)
+    client = openai.OpenAI(api_key=api_key)
 
     # Only use affiliates that are explicitly active
     active = [a for a in affiliates if a.get("status") == "active"]
@@ -204,28 +204,24 @@ def generate_script(
     last_error: Exception | None = None
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            message = client.messages.create(
-                model="claude-opus-4-5",
+            response = client.chat.completions.create(
+                model="gpt-4o",
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                temperature=0.85,
                 max_tokens=max_tokens,
-                system=system_prompt,
-                messages=[{"role": "user", "content": user_prompt}],
+                response_format={"type": "json_object"},
             )
-            raw = message.content[0].text.strip()
-
-            # Strip markdown fences if Claude adds them
-            if raw.startswith("```"):
-                raw = raw.split("```")[1]
-                if raw.startswith("json"):
-                    raw = raw[4:]
-            raw = raw.strip()
-
+            raw = response.choices[0].message.content or ""
             result: dict[str, Any] = json.loads(raw)
             result["affiliate"] = affiliate or {}
             result["video_format"] = video_format
             result["word_count"] = len(result.get("script", "").split())
             return result
 
-        except anthropic.RateLimitError as exc:
+        except (openai.RateLimitError, openai.APIStatusError) as exc:
             last_error = exc
             wait = BACKOFF_BASE ** attempt
             print(f"[generate_script] Rate limit (attempt {attempt}). Retrying in {wait}s…")
