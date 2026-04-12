@@ -1,1 +1,29 @@
-[]
+[
+  {
+    "video_id": "fAaGoPzz2fA",
+    "title_a": "How AI Made Me $500 in Just One Day",
+    "title_b": "Turning AI Into Cash: My $500 Day",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-04-12T01:31:26.892089+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "hcnHWLRgyI0",
+    "title_a": "What the Wealthy Buy That You Don't Expect",
+    "title_b": "Unseen Spending Habits of Billionaires",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-04-12T01:30:43.949456+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "wCwCgzY7q28",
+    "title_a": "The Boring Wealth Strategy Millionaires Use",
+    "title_b": "Millionaires' Secret to Wealth: Simple Yet Effective",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-04-12T01:30:19.591981+00:00",
+    "evaluated": false
+  }
+]
