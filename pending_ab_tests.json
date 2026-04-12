@@ -25,5 +25,32 @@
     "title_used": "a",
     "uploaded_at": "2026-04-12T01:30:19.591981+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "jlwp2ldADGM",
+    "title_a": "Get Paid $60/hr Testing Apps from Home",
+    "title_b": "Earn $60/Hour with This App Testing Gig",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-04-12T14:25:18.267592+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "RBzGtdHeRR0",
+    "title_a": "Billionaires' Weekend Habits You Can Copy",
+    "title_b": "Weekend Routines of the Mega-Rich",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-04-12T14:24:28.106488+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "NMZom26VfMY",
+    "title_a": "This Mistake Stops 95% From Getting Rich",
+    "title_b": "Why Most People Stay Poor: The Hidden Financial Mistake",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-04-12T14:26:15.609853+00:00",
+    "evaluated": false
   }
 ]
