@@ -186,6 +186,6 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pipeline_log.jsonl pending_ab_tests.json
+          git add -f pipeline_log.jsonl pending_ab_tests.json
           git diff --cached --quiet || git commit -m "chore: pipeline logs [skip ci]"
           git push
