@@ -64,5 +64,32 @@
     "title_used": "b",
     "uploaded_at": "2026-04-12T14:26:15.609853+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "iLAWakQaqbw",
+    "title_a": "Create Apps Without Coding: Here's How",
+    "title_b": "Turn Ideas Into Apps Without Code!",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-04-13T14:48:36.278787+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "3mdgAzbkUW8",
+    "title_a": "The Reading Habit of Every Billionaire",
+    "title_b": "Why Billionaires Never Waste Money on Certain Books",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-04-13T14:50:00.193923+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "CriRaQnxLjQ",
+    "title_a": "Keep More Income, Pay Less Tax",
+    "title_b": "Why You Never Get Rich: The Tax Secret",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-04-13T14:49:54.680651+00:00",
+    "evaluated": false
   }
 ]
