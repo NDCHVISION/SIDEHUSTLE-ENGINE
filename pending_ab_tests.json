@@ -6,7 +6,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-04-12T01:31:26.892089+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-13T07:18:44.433040+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "How AI Made Me $500 in Just One Day"
   },
   {
     "video_id": "hcnHWLRgyI0",
@@ -15,7 +19,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-04-12T01:30:43.949456+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-13T07:18:44.871208+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "What the Wealthy Buy That You Don't Expect"
   },
   {
     "video_id": "wCwCgzY7q28",
@@ -24,7 +32,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-04-12T01:30:19.591981+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-13T07:18:45.191753+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Boring Wealth Strategy Millionaires Use"
   },
   {
     "video_id": "jlwp2ldADGM",
