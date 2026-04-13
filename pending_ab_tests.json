@@ -45,7 +45,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-04-12T14:25:18.267592+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-13T18:54:42.694300+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Get Paid $60/hr Testing Apps from Home"
   },
   {
     "video_id": "RBzGtdHeRR0",
@@ -54,7 +58,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-04-12T14:24:28.106488+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-13T18:54:51.982205+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Billionaires' Weekend Habits You Can Copy"
   },
   {
     "video_id": "NMZom26VfMY",
@@ -63,7 +71,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-04-12T14:26:15.609853+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-13T18:54:52.429155+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "This Mistake Stops 95% From Getting Rich"
   },
   {
     "video_id": "iLAWakQaqbw",
