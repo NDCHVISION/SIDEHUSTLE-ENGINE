@@ -103,5 +103,32 @@
     "title_used": "a",
     "uploaded_at": "2026-04-13T14:49:54.680651+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "uX6jvWYxPt0",
+    "title_a": "Automate Social Media for Free",
+    "title_b": "Free AI Tools to Boost Your Social Media",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-04-14T14:49:50.847226+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "bu3k6jt1cFU",
+    "title_a": "What the Wealthy Never Eat",
+    "title_b": "The Surprising Diet of the Wealthy",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-04-14T14:47:55.418512+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Dx99vhq4gqc",
+    "title_a": "The Biggest Lie in Wealth Building",
+    "title_b": "Build Wealth While You Sleep",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-04-14T14:47:37.517538+00:00",
+    "evaluated": false
   }
 ]
