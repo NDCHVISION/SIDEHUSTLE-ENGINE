@@ -142,5 +142,32 @@
     "title_used": "a",
     "uploaded_at": "2026-04-14T14:47:37.517538+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "vJkY_Nkzsjo",
+    "title_a": "Automate Social Media for Free with AI",
+    "title_b": "Free AI Tool Automates My Social Media",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-04-15T14:48:06.511820+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "f70yy9jqcxA",
+    "title_a": "Billionaires' Weekend Secrets Revealed",
+    "title_b": "How the Rich Enjoy Their Weekends",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-04-15T14:45:51.669842+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "ZIGw-aaCYjA",
+    "title_a": "Why Savings Accounts May Cost You Money",
+    "title_b": "The Real Cost of Savings Accounts",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-04-15T14:47:15.719907+00:00",
+    "evaluated": false
   }
 ]
