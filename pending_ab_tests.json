@@ -181,5 +181,32 @@
     "title_used": "b",
     "uploaded_at": "2026-04-15T14:47:15.719907+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "BQkLLPIpLqw",
+    "title_a": "AI Does Your Tax Prep for Free",
+    "title_b": "How AI Finds Tax Deductions You Missed",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-04-16T14:47:54.781664+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "SHKrkzBy5N0",
+    "title_a": "The Mindset Shift Billionaires Use Daily",
+    "title_b": "Jeff Bezos' Morning Sentence That Changes Everything",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-04-16T14:51:09.719732+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "XNFqjA-6yQs",
+    "title_a": "The Account to Open Before 30",
+    "title_b": "Millionaire Habit: Smart Account Setup",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-04-16T14:50:03.511718+00:00",
+    "evaluated": false
   }
 ]
