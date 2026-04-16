@@ -162,7 +162,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-04-15T14:48:06.511820+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-16T18:53:53.536202+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Automate Social Media for Free with AI"
   },
   {
     "video_id": "f70yy9jqcxA",
@@ -171,7 +175,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-04-15T14:45:51.669842+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-16T18:53:54.179244+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Billionaires' Weekend Secrets Revealed"
   },
   {
     "video_id": "ZIGw-aaCYjA",
@@ -180,7 +188,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-04-15T14:47:15.719907+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-16T18:53:54.614661+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Savings Accounts May Cost You Money"
   },
   {
     "video_id": "BQkLLPIpLqw",
