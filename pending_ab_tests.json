@@ -220,5 +220,32 @@
     "title_used": "b",
     "uploaded_at": "2026-04-16T14:50:03.511718+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "TThCzOf78OQ",
+    "title_a": "Turn PDFs into Courses Fast",
+    "title_b": "Make Courses from PDFs in Minutes",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-04-17T14:41:50.242465+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "a6CZYXl5-FU",
+    "title_a": "Inside a $50,000/nt Hotel Room",
+    "title_b": "Billionaire Weekend Secrets",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-04-17T14:38:23.919222+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "dwuO5imLFxI",
+    "title_a": "The Money Mistake Most 30-Year-Olds Make",
+    "title_b": "Why Your Savings Might Be Holding You Back",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-04-17T14:39:38.521970+00:00",
+    "evaluated": false
   }
 ]
