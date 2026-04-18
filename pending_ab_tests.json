@@ -259,5 +259,32 @@
     "title_used": "b",
     "uploaded_at": "2026-04-17T14:39:38.521970+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "BT9qxbEac_s",
+    "title_a": "Why Ignoring AI Can Hurt Your Business in 2025",
+    "title_b": "AI: The Key to Beating Competitors in 2025",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-04-18T14:28:02.988442+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "NWM8cqIR5mo",
+    "title_a": "Wealthy People\u2019s Secret Investment",
+    "title_b": "The Hidden Path to Getting Wealthy",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-04-18T14:27:33.728561+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "PpQYx-0mdxk",
+    "title_a": "Why Hard Work Alone Won't Build Wealth",
+    "title_b": "Make Money While Sleeping: The Secret",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-04-18T14:23:18.535511+00:00",
+    "evaluated": false
   }
 ]
