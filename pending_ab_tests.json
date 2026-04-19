@@ -279,7 +279,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-04-18T14:28:02.988442+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-19T18:50:00.441963+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Ignoring AI Can Hurt Your Business in 2025"
   },
   {
     "video_id": "NWM8cqIR5mo",
@@ -288,7 +292,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-04-18T14:27:33.728561+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-19T18:50:00.889783+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Wealthy People\u2019s Secret Investment"
   },
   {
     "video_id": "PpQYx-0mdxk",
@@ -297,7 +305,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-04-18T14:23:18.535511+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-19T18:50:01.211501+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Hard Work Alone Won't Build Wealth"
   },
   {
     "video_id": "XF4DnN_fGZ0",
