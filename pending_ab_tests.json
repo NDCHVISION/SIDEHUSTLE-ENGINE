@@ -298,5 +298,32 @@
     "title_used": "a",
     "uploaded_at": "2026-04-18T14:23:18.535511+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "XF4DnN_fGZ0",
+    "title_a": "Websites That Pay You to Do Nothing",
+    "title_b": "Passive Income Secrets of Silicon Valley",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-04-19T14:26:34.349284+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Kvz6R66M0k4",
+    "title_a": "Billionaires' Morning Habits Unveiled",
+    "title_b": "The Surprising Routines of the Ultra-Wealthy",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-04-19T14:23:55.859962+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "YkkvyO2YWG4",
+    "title_a": "3 Assets Wealthy People Buy Secretly",
+    "title_b": "What Rich People Buy When No One's Watching",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-04-19T14:26:19.555726+00:00",
+    "evaluated": false
   }
 ]
