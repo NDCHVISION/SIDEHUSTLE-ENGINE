@@ -349,5 +349,32 @@
     "views": 0,
     "decision": "reverted_to_a",
     "winning_title": "3 Assets Wealthy People Buy Secretly"
+  },
+  {
+    "video_id": "eWxwezArVic",
+    "title_a": "The Extension That Boosts Productivity Instantly",
+    "title_b": "Triple Productivity with This Browser Extension",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-04-21T14:47:54.166390+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "k7uVocfTGMo",
+    "title_a": "The Morning Routine of Top Billionaires",
+    "title_b": "Billionaire Weekend Secrets Revealed",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-04-21T14:47:03.092331+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "G4QkJ1l2ZUs",
+    "title_a": "Middle Class Money Traps Revealed",
+    "title_b": "Why Hard Work Isn't Enough for Wealth",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-04-21T14:48:26.739591+00:00",
+    "evaluated": false
   }
 ]
