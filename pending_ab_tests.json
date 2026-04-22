@@ -357,7 +357,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-04-21T14:47:54.166390+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-22T18:53:07.700821+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Extension That Boosts Productivity Instantly"
   },
   {
     "video_id": "k7uVocfTGMo",
@@ -366,7 +370,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-04-21T14:47:03.092331+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-22T18:53:08.208489+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Morning Routine of Top Billionaires"
   },
   {
     "video_id": "G4QkJ1l2ZUs",
@@ -375,7 +383,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-04-21T14:48:26.739591+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-22T18:53:08.694618+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Middle Class Money Traps Revealed"
   },
   {
     "video_id": "eenzmdIMnkA",
