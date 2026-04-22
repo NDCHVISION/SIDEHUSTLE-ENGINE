@@ -376,5 +376,32 @@
     "title_used": "a",
     "uploaded_at": "2026-04-21T14:48:26.739591+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "eenzmdIMnkA",
+    "title_a": "Turn Videos Into 30 Pieces of Content",
+    "title_b": "Automate Content Creation From Videos",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-04-22T14:52:54.138761+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "ZO8XX3UmNm8",
+    "title_a": "Inside a $50K/Night Hotel Room",
+    "title_b": "Wealth-Building Habits of the Ultra-Rich",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-04-22T14:55:33.715520+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Vk62E7iTUg4",
+    "title_a": "The One Account to Open Before 30",
+    "title_b": "Must-Have Account for Young Investors",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-04-22T14:55:45.684747+00:00",
+    "evaluated": false
   }
 ]
