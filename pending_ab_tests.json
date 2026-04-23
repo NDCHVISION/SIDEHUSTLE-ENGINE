@@ -396,7 +396,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-04-22T14:52:54.138761+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-23T18:52:30.079526+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Turn Videos Into 30 Pieces of Content"
   },
   {
     "video_id": "ZO8XX3UmNm8",
@@ -405,7 +409,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-04-22T14:55:33.715520+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-23T18:52:30.761711+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Inside a $50K/Night Hotel Room"
   },
   {
     "video_id": "Vk62E7iTUg4",
@@ -414,7 +422,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-04-22T14:55:45.684747+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-23T18:52:31.243357+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The One Account to Open Before 30"
   },
   {
     "video_id": "2YQybS9Rtxs",
