@@ -415,5 +415,32 @@
     "title_used": "b",
     "uploaded_at": "2026-04-22T14:55:45.684747+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "2YQybS9Rtxs",
+    "title_a": "The Asset That Beats Stocks for 100 Years",
+    "title_b": "How This Asset Outperforms Stocks",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-04-23T14:58:47.936603+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "3nMLxIu0NN0",
+    "title_a": "Free Software That Rivals Photoshop",
+    "title_b": "How to Earn Online Doing Absolutely Nothing",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-04-23T14:58:24.643999+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "wUu8cF4HFm4",
+    "title_a": "The Truth About Feeling Wealthy",
+    "title_b": "What Wealth Actually Feels Like",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-04-23T14:58:56.299571+00:00",
+    "evaluated": false
   }
 ]
