@@ -493,5 +493,32 @@
     "title_used": "a",
     "uploaded_at": "2026-04-24T14:46:17.614568+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "aCrICkwVQ-o",
+    "title_a": "Why Ignoring AI Could End Your Freelancing Career",
+    "title_b": "Future of Freelancing: Embrace AI or Get Left Behind",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-04-25T14:27:19.437169+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "6wShGMzoj5o",
+    "title_a": "Avoid These Costly Lottery Winner Mistakes",
+    "title_b": "Lessons Rich People Teach About Wealth",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-04-25T14:28:48.073838+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "tujC1h3sehQ",
+    "title_a": "Netflix Is Costing You More Than You Think",
+    "title_b": "Your Hidden Netflix Costs Revealed",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-04-25T14:27:02.858320+00:00",
+    "evaluated": false
   }
 ]
