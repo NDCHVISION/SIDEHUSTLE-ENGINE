@@ -513,7 +513,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-04-25T14:27:19.437169+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-26T18:50:10.405920+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Ignoring AI Could End Your Freelancing Career"
   },
   {
     "video_id": "6wShGMzoj5o",
@@ -522,7 +526,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-04-25T14:28:48.073838+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-26T18:50:10.711580+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Avoid These Costly Lottery Winner Mistakes"
   },
   {
     "video_id": "tujC1h3sehQ",
@@ -531,7 +539,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-04-25T14:27:02.858320+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-26T18:50:12.770709+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Netflix Is Costing You More Than You Think"
   },
   {
     "video_id": "IBTXpLS0d34",
