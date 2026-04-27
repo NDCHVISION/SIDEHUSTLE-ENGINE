@@ -571,5 +571,32 @@
     "title_used": "a",
     "uploaded_at": "2026-04-26T14:28:10.372580+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "a342rEyhJVo",
+    "title_a": "AI Tool That Replaced My Team",
+    "title_b": "How One AI Made Me Look Like a Genius",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-04-27T14:54:40.620860+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "4lMHWSd3QUs",
+    "title_a": "Billionaire Morning Habits for Success",
+    "title_b": "Secrets of a Billionaire Morning Routine",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-04-27T14:53:15.034403+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Rw7dl558o-0",
+    "title_a": "Rich vs Poor Mindset: Key Example",
+    "title_b": "Mindset Shift for Passive Income",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-04-27T14:54:35.363960+00:00",
+    "evaluated": false
   }
 ]
