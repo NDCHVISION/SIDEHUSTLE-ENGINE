@@ -591,7 +591,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-04-27T14:54:40.620860+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-28T19:05:29.367117+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "AI Tool That Replaced My Team"
   },
   {
     "video_id": "4lMHWSd3QUs",
@@ -600,7 +604,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-04-27T14:53:15.034403+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-28T19:05:29.826356+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Billionaire Morning Habits for Success"
   },
   {
     "video_id": "Rw7dl558o-0",
@@ -609,6 +617,10 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-04-27T14:54:35.363960+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-28T19:05:30.582663+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Rich vs Poor Mindset: Key Example"
   }
 ]
