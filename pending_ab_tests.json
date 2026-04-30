@@ -630,7 +630,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-04-29T14:59:49.231744+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-30T18:57:59.487340+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Make $500 Daily with AI: Here's How"
   },
   {
     "video_id": "d-VxHHd2QdY",
@@ -639,7 +643,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-04-29T15:01:41.257175+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-30T18:58:00.141061+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Rich People Love Boring Houses"
   },
   {
     "video_id": "znKNO_wPQtk",
@@ -648,7 +656,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-04-29T14:57:34.623586+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-04-30T18:58:00.732651+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Money Habit That Makes Millionaires"
   },
   {
     "video_id": "pZzAhGj29o4",
