@@ -649,5 +649,32 @@
     "title_used": "b",
     "uploaded_at": "2026-04-29T14:57:34.623586+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "pZzAhGj29o4",
+    "title_a": "AI Tools Replacing Costly Software",
+    "title_b": "Upgrade Your Software with AI",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-04-30T14:56:49.695803+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "1WLxokJRK6Y",
+    "title_a": "Inside a $50k Hotel Room Experience",
+    "title_b": "Discover What $50k Buys in a Hotel Stay",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-04-30T14:55:12.285959+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "T6m7tp_NZrc",
+    "title_a": "Your Stock Market Misunderstandings Cost You",
+    "title_b": "Why Your Stock Market Fears Are Unfounded",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-04-30T14:54:38.264219+00:00",
+    "evaluated": false
   }
 ]
