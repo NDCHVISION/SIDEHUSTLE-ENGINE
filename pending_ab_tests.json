@@ -688,5 +688,32 @@
     "title_used": "b",
     "uploaded_at": "2026-04-30T14:54:38.264219+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "D81HAlm9DGA",
+    "title_a": "Make Passive Income with AI \u2014 No Followers Needed",
+    "title_b": "Earning with AI: No Audience Required",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-01T14:38:47.305738+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "gLFcp5PHCLE",
+    "title_a": "The Luxury Item That Divides Old Money from New",
+    "title_b": "Spotting Old Money: A Surprising Luxury Insight",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-01T14:38:04.949181+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "NPCHIYBNpHk",
+    "title_a": "The Greatest Lie About Building Wealth",
+    "title_b": "What Wealth Really Requires from Scratch",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-05-01T14:38:13.577012+00:00",
+    "evaluated": false
   }
 ]
