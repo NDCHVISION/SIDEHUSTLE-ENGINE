@@ -727,5 +727,32 @@
     "title_used": "a",
     "uploaded_at": "2026-05-01T14:38:13.577012+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "-eZJTzHBR3U",
+    "title_a": "AI Transforms Course Creation: Here's How",
+    "title_b": "Create Courses Effortlessly with AI",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-05-02T14:32:42.793965+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "3s9dexg8Nww",
+    "title_a": "How Billionaires Spend Their Weekends",
+    "title_b": "Billionaire Weekend Secrets Revealed",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-02T14:29:25.832797+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "925YKBSYc9c",
+    "title_a": "Rich People Buy These Assets \u2014 Learn Why",
+    "title_b": "Millionaires' Secret Asset List Revealed",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-05-02T14:30:58.384728+00:00",
+    "evaluated": false
   }
 ]
