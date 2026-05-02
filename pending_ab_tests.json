@@ -708,7 +708,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-05-01T14:38:47.305738+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-02T18:50:43.743621+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Make Passive Income with AI \u2014 No Followers Needed"
   },
   {
     "video_id": "gLFcp5PHCLE",
@@ -717,7 +721,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-01T14:38:04.949181+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-02T18:50:43.994600+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Luxury Item That Divides Old Money from New"
   },
   {
     "video_id": "NPCHIYBNpHk",
@@ -726,7 +734,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-05-01T14:38:13.577012+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-02T18:50:44.457001+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Greatest Lie About Building Wealth"
   },
   {
     "video_id": "-eZJTzHBR3U",
