@@ -747,7 +747,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-05-02T14:32:42.793965+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-03T18:50:51.554943+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Transforms Course Creation: Here's How"
   },
   {
     "video_id": "3s9dexg8Nww",
@@ -756,7 +760,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-02T14:29:25.832797+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-03T18:50:52.111286+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "How Billionaires Spend Their Weekends"
   },
   {
     "video_id": "925YKBSYc9c",
@@ -765,7 +773,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-05-02T14:30:58.384728+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-03T18:50:52.534242+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Rich People Buy These Assets \u2014 Learn Why"
   },
   {
     "video_id": "kvsxjUk7rpA",
