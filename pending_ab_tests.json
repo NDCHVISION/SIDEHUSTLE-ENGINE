@@ -766,5 +766,32 @@
     "title_used": "a",
     "uploaded_at": "2026-05-02T14:30:58.384728+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "kvsxjUk7rpA",
+    "title_a": "OpenAI's Secret to Earning Online",
+    "title_b": "Unlocking OpenAI's Money-Making Secrets",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-05-03T14:34:06.710713+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "dHT_VTELJDM",
+    "title_a": "Inside a $50k Hotel Room: Not Just Luxury",
+    "title_b": "What Sets a $50k Hotel Room Apart",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-05-03T14:30:48.169646+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "HWajUCNJ21g",
+    "title_a": "Rich vs Poor Mindsets: One Key Example",
+    "title_b": "Mindset Shift: Making Money While Sleeping",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-03T14:28:40.538599+00:00",
+    "evaluated": false
   }
 ]
