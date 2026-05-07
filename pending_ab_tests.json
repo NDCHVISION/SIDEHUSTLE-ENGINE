@@ -864,7 +864,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-05-06T15:10:20.708825+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-07T19:08:20.974152+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Automate Social Media for Free Using AI"
   },
   {
     "video_id": "EeXBmCmbRC0",
@@ -873,7 +877,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-06T15:10:10.507577+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-07T19:08:21.695661+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Private Aviation Secrets for Luxury Lovers"
   },
   {
     "video_id": "D8EgzYIAdjQ",
@@ -882,7 +890,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-05-06T15:08:54.084329+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-07T19:08:22.056593+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Account You Need Before 30"
   },
   {
     "video_id": "j_NPx21C9uo",
