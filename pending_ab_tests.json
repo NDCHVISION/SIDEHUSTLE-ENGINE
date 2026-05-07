@@ -883,5 +883,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-06T15:08:54.084329+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "j_NPx21C9uo",
+    "title_a": "AI Tool Transforms Videos into Multiple Content",
+    "title_b": "Maximize Content with AI: Turn One Video into 30",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-07T15:23:16.020188+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "P8YFnSpuZjA",
+    "title_a": "Secrets Rich People Won't Share",
+    "title_b": "The Silent Rules of the Wealthy",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-05-07T15:07:41.776104+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "GL4oizxKEAg",
+    "title_a": "True Cost of Your Netflix Subscription",
+    "title_b": "Netflix's Hidden Cost Revealed",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-07T15:41:07.215027+00:00",
+    "evaluated": false
   }
 ]
