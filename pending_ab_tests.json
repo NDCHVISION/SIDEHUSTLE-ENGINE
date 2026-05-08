@@ -922,5 +922,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-07T15:41:07.215027+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "IU83ub69ehc",
+    "title_a": "AI Tools Boosting Graphic Design Speed",
+    "title_b": "AI Side Hustles for Designers Revealed",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-08T14:49:48.465057+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "GQCIe06iC0A",
+    "title_a": "What Life's Like in a $100M Penthouse",
+    "title_b": "Billionaire Weekend Habits You Didn't Know",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-05-08T14:55:41.310880+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "k-5xRCON4pw",
+    "title_a": "Why Millionaires Avoid Flashy Cars",
+    "title_b": "Millionaires' Secret to True Wealth",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-08T14:51:04.534629+00:00",
+    "evaluated": false
   }
 ]
