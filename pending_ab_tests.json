@@ -961,5 +961,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-08T14:51:04.534629+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "Y4fxez4TnFI",
+    "title_a": "The 2025 AI Tool Your Office Doesn't Know",
+    "title_b": "Secret AI Tool for Making Money in 2025",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-09T14:36:42.626667+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "DsubBej2qiY",
+    "title_a": "Travel Hack: First Class for Economy Prices",
+    "title_b": "The Mindset Shift for Luxury Travel Deals",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-09T14:36:48.156683+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "nmMfF1Fj1C0",
+    "title_a": "Side Hustles Ranked: Worst to Best",
+    "title_b": "Best Paying Side Hustles for Beginners",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-09T14:35:38.150616+00:00",
+    "evaluated": false
   }
 ]
