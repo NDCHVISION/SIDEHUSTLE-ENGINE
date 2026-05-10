@@ -1000,5 +1000,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-09T14:35:38.150616+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "i7TO71DXtZI",
+    "title_a": "AI Just Automated Business Tasks",
+    "title_b": "Automate Your Income with AI",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-10T14:35:48.631381+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "1gKKrzecEa4",
+    "title_a": "The Luxury Brands Worth Investing In",
+    "title_b": "Why These Luxury Brands Pay Off Long-Term",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-10T14:37:22.513383+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "4_7d67RsBsI",
+    "title_a": "The 3-Second Rule to Wealth",
+    "title_b": "How 3 Seconds Can Boost Your Savings",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-10T14:37:47.747077+00:00",
+    "evaluated": false
   }
 ]
