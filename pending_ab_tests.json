@@ -981,7 +981,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-05-09T14:36:42.626667+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-10T18:51:00.435499+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The 2025 AI Tool Your Office Doesn't Know"
   },
   {
     "video_id": "DsubBej2qiY",
@@ -990,7 +994,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-09T14:36:48.156683+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-10T18:51:00.778953+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Travel Hack: First Class for Economy Prices"
   },
   {
     "video_id": "nmMfF1Fj1C0",
@@ -999,7 +1007,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-05-09T14:35:38.150616+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-10T18:51:01.141334+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Side Hustles Ranked: Worst to Best"
   },
   {
     "video_id": "i7TO71DXtZI",
