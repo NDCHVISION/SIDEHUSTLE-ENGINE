@@ -2,38 +2,101 @@ affiliates:
   - name: "Robinhood"
     signup_url: "https://join.robinhood.com/yawn-609b9d450"
     referral_url: "https://join.robinhood.com/yawn-609b9d450"
+    description: "A commission-free brokerage app for buying stocks, ETFs, and options - great for beginners and experienced investors alike"
     cta: "Get a free stock worth up to $200 when you sign up"
-        description: "A commission-free brokerage app for buying stocks, ETFs, and options - great for beginners and experienced investors alike"
     niche_fit: high
     status: active
     channel: "NDCH Finance"
+    relevant_keywords:
+      - stock
+      - stocks
+      - investing
+      - investment
+      - index fund
+      - ETF
+      - S&P
+      - dividend
+      - portfolio
+      - market
+      - trading
+      - brokerage
+      - shares
+      - equities
+      - retirement
+      - roth
+      - IRA
+      - 401k
+      - compound interest
+      - wealth building
 
   - name: "Coinbase"
     signup_url: "https://coinbase.com/join/YC3F9S2"
     referral_url: "https://coinbase.com/join/YC3F9S2"
+    description: "The most trusted crypto exchange in the US - buy, sell, and hold Bitcoin, Ethereum, and hundreds of other cryptocurrencies"
     cta: "Get $10 in free Bitcoin when you sign up"
-        description: "The most trusted crypto exchange in the US - buy, sell, and hold Bitcoin, Ethereum, and hundreds of other cryptocurrencies"
     niche_fit: high
     status: active
     channel: "NDCH Finance"
+    relevant_keywords:
+      - crypto
+      - cryptocurrency
+      - bitcoin
+      - ethereum
+      - blockchain
+      - digital asset
+      - altcoin
+      - web3
+      - defi
+      - nft
+      - coinbase
+      - crypto investing
+      - digital currency
 
   - name: "Acorns"
     signup_url: "https://acorns.com/share/?shareable_code=PDWEP16&first_name=Yaw&friend_reward=5"
     referral_url: "https://acorns.com/share/?shareable_code=PDWEP16&first_name=Yaw&friend_reward=5"
+    description: "An app that automatically rounds up your purchases and invests the spare change - the easiest way for beginners to start building wealth"
     cta: "Get $20 when you invest your first $5"
-        description: "An app that automatically rounds up purchases and invests the spare change - the easiest way for beginners to start building wealth"
     niche_fit: high
     status: active
     channel: "NDCH Finance"
+    relevant_keywords:
+      - saving
+      - savings
+      - spare change
+      - micro investing
+      - beginner investing
+      - start investing
+      - no money
+      - small amount
+      - budgeting
+      - spend less
+      - money habits
+      - financial habits
+      - automatic investing
+      - passive investing
+      - round up
 
   - name: "Fundrise"
     signup_url: "https://fundrise.com/r?i=e0pj5j"
     referral_url: "https://fundrise.com/r?i=e0pj5j"
+    description: "A real estate investment platform that lets anyone invest in private real estate portfolios - no landlord headaches, low minimums"
     cta: "Start investing in real estate with just $10"
-        description: "A real estate investment platform that lets anyone invest in private real estate portfolios - no landlord headaches, low minimums"
     niche_fit: high
     status: active
     channel: "NDCH Finance"
+    relevant_keywords:
+      - real estate
+      - property
+      - rental
+      - reit
+      - passive income
+      - cash flow
+      - landlord
+      - real estate investing
+      - housing market
+      - commercial property
+      - real estate crowdfunding
 
   - name: "Personal Capital"
     signup_url: "https://personalcapital.com"
