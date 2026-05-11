@@ -189,10 +189,18 @@ def generate_script(
 
     client = openai.OpenAI(api_key=api_key)
 
-    # Only use affiliates that are explicitly active
+    # Only use affiliates whose keywords actually match the topic
+    # This prevents mismatches like an I-bonds video getting a Coinbase CTA
+    def _topic_matches(aff: dict[str, Any], topic_str: str) -> bool:
+        keywords = aff.get("relevant_keywords", [])
+        topic_lower = topic_str.lower()
+        return any(kw.lower() in topic_lower for kw in keywords)
+
     active = [a for a in affiliates if a.get("status") == "active"]
-    high_fit = [a for a in active if a.get("niche_fit") == "high"]
-    affiliate = random.choice(high_fit) if high_fit else (random.choice(active) if active else None)
+    matched = [a for a in active if _topic_matches(a, topic)]
+    high_fit = [a for a in matched if a.get("niche_fit") == "high"]
+    # If no keyword match at all - educational/no-affiliate mode
+    affiliate = random.choice(high_fit) if high_fit else (random.choice(matched) if matched else None)
 
     system_prompt = SYSTEM_PROMPT_LONG if video_format == "long" else SYSTEM_PROMPT_SHORT
     max_tokens   = 2000 if video_format == "long" else 900
