@@ -325,7 +325,7 @@ def run_pipeline(channel: str) -> None:
             keywords = extract_keywords(script_data["script"], topic=topic, niche=channel)
             if not keywords:
                 keywords = topic.split()[:3]
-            footage_paths = fetch_footage(keywords, count=8)
+            footage_paths = fetch_footage(keywords, count=8, topic=topic)
             temp_files.extend(footage_paths)
             print(f"[pipeline] Stock footage clips: {len(footage_paths)}")
         except Exception as exc:

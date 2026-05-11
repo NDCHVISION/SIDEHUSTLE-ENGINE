@@ -193,6 +193,7 @@ def fetch_footage(
     keywords: list[str],
     count: int = 8,
     orientation: str = "portrait",
+    topic: str = "",
 ) -> list[str]:
     """
     Fetch royalty-free stock video clips matching the given keywords.
@@ -209,9 +210,14 @@ def fetch_footage(
     """
     FOOTAGE_DIR.mkdir(parents=True, exist_ok=True)
     candidates: list[dict[str, Any]] = []
-    per_keyword = max(1, (count + len(keywords) - 1) // len(keywords)) if keywords else count
+    # Topic phrase first - far better relevance than individual keywords
+    search_terms: list[str] = []
+    if topic:
+        search_terms.append(topic)
+    search_terms.extend([kw for kw in keywords if kw.lower() not in topic.lower()])
+    per_keyword = max(1, (count + len(search_terms) - 1) // len(search_terms)) if search_terms else count
 
-    for kw in keywords:
+    for kw in search_terms:
         clips = _search_pexels(kw, per_keyword, orientation)
         if not clips:
             clips = _search_pixabay(kw, per_keyword)
