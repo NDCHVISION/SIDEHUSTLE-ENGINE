@@ -1084,5 +1084,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-11T02:36:01.878821+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "QTcpdY9oaFc",
+    "title_a": "Turn PDFs into Online Courses Fast",
+    "title_b": "Zero Experience? Create Courses Easily",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-11T15:15:10.315168+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "yjCGWBkfo24",
+    "title_a": "Things Rich People Never Say About Money",
+    "title_b": "Secrets Rich People Keep Quiet About Money",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-11T15:15:08.461038+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "2anjgWqvdqc",
+    "title_a": "The Truth About Wealth Your Parents Missed",
+    "title_b": "Why Traditional Money Advice Fails",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-11T15:17:08.249363+00:00",
+    "evaluated": false
   }
 ]
