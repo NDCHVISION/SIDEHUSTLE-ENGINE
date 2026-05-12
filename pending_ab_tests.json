@@ -1124,7 +1124,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-05-11T15:15:10.315168+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-12T19:12:10.642559+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Turn PDFs into Online Courses Fast"
   },
   {
     "video_id": "yjCGWBkfo24",
@@ -1133,7 +1137,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-11T15:15:08.461038+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-12T19:12:10.950707+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Things Rich People Never Say About Money"
   },
   {
     "video_id": "2anjgWqvdqc",
@@ -1142,7 +1150,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-05-11T15:17:08.249363+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-12T19:12:11.521886+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Truth About Wealth Your Parents Missed"
   },
   {
     "video_id": "4qgCHBOr8Mk",
