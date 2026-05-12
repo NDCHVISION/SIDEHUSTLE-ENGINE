@@ -1143,5 +1143,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-11T15:17:08.249363+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "4qgCHBOr8Mk",
+    "title_a": "How ChatGPT Can Boost Your Income Today",
+    "title_b": "Transform ChatGPT Into a Cash Generator Now",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-05-12T15:14:44.445113+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "o-p_4xztCjA",
+    "title_a": "Secrets of Billionaire Weekend Habits",
+    "title_b": "Billionaire Weekend Activities Revealed",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-12T15:14:21.811254+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "8m9NdpXPuZ0",
+    "title_a": "Rich Minds: How Money Works for You",
+    "title_b": "Secrets of Making Money While You Sleep",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-05-12T15:12:15.942936+00:00",
+    "evaluated": false
   }
 ]
