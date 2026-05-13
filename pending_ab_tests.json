@@ -1182,5 +1182,32 @@
     "title_used": "a",
     "uploaded_at": "2026-05-12T15:12:15.942936+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "l5DcLjDFaZo",
+    "title_a": "The App That Replaced My $5000 Software Stack",
+    "title_b": "How to Get Paid Without Lifting a Finger",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-13T15:19:14.914176+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "u5PHruf9e-c",
+    "title_a": "Luxury Concierge Secrets Revealed",
+    "title_b": "What Rich People Never Buy",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-13T15:18:49.188030+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "XgAZxzyS5a4",
+    "title_a": "The Real Secret to Building Wealth Early",
+    "title_b": "Why Age Beats Salary in Wealth Building",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-13T15:19:09.424569+00:00",
+    "evaluated": false
   }
 ]
