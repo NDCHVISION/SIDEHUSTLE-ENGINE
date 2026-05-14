@@ -1202,7 +1202,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-05-13T15:19:14.914176+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-14T19:10:51.460594+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The App That Replaced My $5000 Software Stack"
   },
   {
     "video_id": "u5PHruf9e-c",
@@ -1211,7 +1215,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-13T15:18:49.188030+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-14T19:10:51.933083+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Luxury Concierge Secrets Revealed"
   },
   {
     "video_id": "XgAZxzyS5a4",
@@ -1220,7 +1228,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-05-13T15:19:09.424569+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-14T19:10:52.320669+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Real Secret to Building Wealth Early"
   },
   {
     "video_id": "jooDlMKmIpc",
