@@ -1221,5 +1221,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-13T15:19:09.424569+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "jooDlMKmIpc",
+    "title_a": "The Automation That Earns You Money at the Gym",
+    "title_b": "Earn Money Passively with Automation",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-14T15:35:18.206233+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Irfk3s-hN2w",
+    "title_a": "Inside a $50K Hotel Room: The Luxury Experience",
+    "title_b": "What It Feels Like to Stay in a $50K Hotel Room",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-14T15:05:41.138973+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "OFbCSYOl7_I",
+    "title_a": "The Boring Wealth Strategy That Works",
+    "title_b": "Why Boring Investments Build Wealth Fast",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-05-14T15:04:09.491438+00:00",
+    "evaluated": false
   }
 ]
