@@ -1260,5 +1260,32 @@
     "title_used": "a",
     "uploaded_at": "2026-05-14T15:04:09.491438+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "ZD9zo8l0JG4",
+    "title_a": "Why Most Never Hit $100K \u2014 Fix It Now",
+    "title_b": "Reaching $100K: The Overlooked Secret",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-05-15T14:59:47.625196+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "OuJSEhsxjUE",
+    "title_a": "Inside Billionaire Weekends: Beyond Instagram",
+    "title_b": "What Billionaires Really Do on Weekends",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-15T15:01:50.969253+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "1ESaNFVQwgQ",
+    "title_a": "Free AI Tools to Make Money Online",
+    "title_b": "Unlock Income with Free AI Tools",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-15T15:02:31.562748+00:00",
+    "evaluated": false
   }
 ]
