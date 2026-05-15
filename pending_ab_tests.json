@@ -1241,7 +1241,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-05-14T15:35:18.206233+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-15T19:05:41.205777+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Automation That Earns You Money at the Gym"
   },
   {
     "video_id": "Irfk3s-hN2w",
@@ -1250,7 +1254,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-14T15:05:41.138973+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-15T19:05:41.606097+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Inside a $50K Hotel Room: The Luxury Experience"
   },
   {
     "video_id": "OFbCSYOl7_I",
@@ -1259,7 +1267,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-05-14T15:04:09.491438+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-15T19:05:44.264072+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Boring Wealth Strategy That Works"
   },
   {
     "video_id": "ZD9zo8l0JG4",
