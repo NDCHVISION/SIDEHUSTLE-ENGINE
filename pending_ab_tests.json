@@ -1299,5 +1299,32 @@
     "title_used": "a",
     "uploaded_at": "2026-05-15T15:02:31.562748+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "VvQGBaIvDbk",
+    "title_a": "The Three-Second Rule for Wealth",
+    "title_b": "Get Richer with No Extra Money",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-16T14:40:23.667597+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "XLSLQYdvsOQ",
+    "title_a": "Things Rich People Never Waste Money On",
+    "title_b": "Secrets of the Wealthy: What They Avoid Buying",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-05-16T14:37:23.263282+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "JxoqtHml0SU",
+    "title_a": "This Tool Automates Earnings Easily",
+    "title_b": "Effortless Earnings: Let Tech Work for You",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-16T14:39:15.616758+00:00",
+    "evaluated": false
   }
 ]
