@@ -1280,7 +1280,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-05-15T14:59:47.625196+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-16T18:50:59.040673+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Most Never Hit $100K \u2014 Fix It Now"
   },
   {
     "video_id": "OuJSEhsxjUE",
@@ -1289,7 +1293,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-15T15:01:50.969253+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-16T18:50:59.312903+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Inside Billionaire Weekends: Beyond Instagram"
   },
   {
     "video_id": "1ESaNFVQwgQ",
@@ -1298,7 +1306,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-05-15T15:02:31.562748+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-16T18:50:59.535527+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Free AI Tools to Make Money Online"
   },
   {
     "video_id": "VvQGBaIvDbk",
