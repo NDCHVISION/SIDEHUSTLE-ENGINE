@@ -1338,5 +1338,32 @@
     "title_used": "a",
     "uploaded_at": "2026-05-16T14:39:15.616758+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "any6hWzkI4A",
+    "title_a": "What Financial Freedom Looks Like in Numbers",
+    "title_b": "How to Build Wealth from Scratch",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-05-17T14:40:45.373916+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "FrKkrlAgTVc",
+    "title_a": "Inside a $50,000/Night Hotel Room",
+    "title_b": "Luxury Hotels Worth Every Penny",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-17T14:41:04.970071+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "vkq8tQPkLt8",
+    "title_a": "OpenAI's Secret Side Hustle Trick",
+    "title_b": "AI Side Hustles: The OpenAI Method",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-05-17T14:43:32.800774+00:00",
+    "evaluated": false
   }
 ]
