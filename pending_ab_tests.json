@@ -1377,5 +1377,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-17T14:43:32.800774+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "mx2cXVTEqUE",
+    "title_a": "The Investing Secret Banks Hide",
+    "title_b": "Rich People's Money Mindset",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-05-18T15:18:47.520882+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "8OVb1JvHxPk",
+    "title_a": "Things the Truly Wealthy Never Say About Money",
+    "title_b": "Secrets the Rich Keep About Luxury Brands",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-18T15:16:47.622384+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Nk26lslrhOg",
+    "title_a": "Free Software Like Photoshop \u2014 No Cost!",
+    "title_b": "Why Pay for Photoshop? Try This Free Tool!",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-05-18T15:17:28.050076+00:00",
+    "evaluated": false
   }
 ]
