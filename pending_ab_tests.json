@@ -1416,5 +1416,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-18T15:17:28.050076+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "TzDc9-9HX4A",
+    "title_a": "Retirement Depends on This Financial Choice",
+    "title_b": "How to Create Passive Income Without Cash",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-19T15:19:33.046314+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "7dFwb6EO9Vw",
+    "title_a": "Inside a $100M Penthouse: Daily Life Secrets",
+    "title_b": "What Makes $100M Penthouse Living Unique?",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-19T15:20:05.083418+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "QgzsaBy8GHg",
+    "title_a": "AI in 2025: Essential for Business Survival",
+    "title_b": "Why AI Ignorance Will Cost You in 2025",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-05-19T15:20:53.696728+00:00",
+    "evaluated": false
   }
 ]
