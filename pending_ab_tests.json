@@ -1455,5 +1455,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-19T15:20:53.696728+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "eeEa1dFpciE",
+    "title_a": "Millionaires' Key Financial Decision",
+    "title_b": "Retirement's Make-or-Break Choice",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-20T15:18:58.761725+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "T7MJD3AKeM8",
+    "title_a": "Why Genuine Luxury Has No Logo Outside",
+    "title_b": "Luxury Brands Worth Every Penny",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-20T15:25:12.609667+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "ttF_FHdRQ3s",
+    "title_a": "AI Side Hustle Making $10k Monthly from Home",
+    "title_b": "Earn $10k/Month with This AI Side Hustle",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-05-20T15:20:12.791389+00:00",
+    "evaluated": false
   }
 ]
