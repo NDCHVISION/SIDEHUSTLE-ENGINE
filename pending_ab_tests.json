@@ -1475,7 +1475,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-05-20T15:18:58.761725+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-21T19:14:28.335042+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Millionaires' Key Financial Decision"
   },
   {
     "video_id": "T7MJD3AKeM8",
@@ -1484,7 +1488,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-20T15:25:12.609667+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-21T19:14:28.917852+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Genuine Luxury Has No Logo Outside"
   },
   {
     "video_id": "ttF_FHdRQ3s",
@@ -1493,7 +1501,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-05-20T15:20:12.791389+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-21T19:14:29.320249+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Side Hustle Making $10k Monthly from Home"
   },
   {
     "video_id": "0b6wnqYF0oo",
