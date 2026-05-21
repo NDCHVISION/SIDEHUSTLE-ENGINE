@@ -1494,5 +1494,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-20T15:20:12.791389+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "0b6wnqYF0oo",
+    "title_a": "Stop Chasing Fast Wealth: Here's What Works",
+    "title_b": "Get Rich Slowly: Proven Passive Income Ideas",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-21T15:18:58.533830+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "35TfA5jzcGg",
+    "title_a": "Lottery Winners' Costly Mistakes Explained",
+    "title_b": "Wealthy Mistakes: What Lottery Winners Regret",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-05-21T15:21:30.640962+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "3ODbv3ZlAUk",
+    "title_a": "AI Does Your Taxes for Free",
+    "title_b": "Automate Tax Prep with This AI Tool",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-05-21T15:18:33.055444+00:00",
+    "evaluated": false
   }
 ]
