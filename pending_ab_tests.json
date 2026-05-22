@@ -1533,5 +1533,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-21T15:18:33.055444+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "FfXcs9y69i0",
+    "title_a": "Why 10% Savings Can Keep You Broke",
+    "title_b": "Millionaire Habits You're Missing",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-05-22T15:18:38.244549+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "qljQpR0hbyk",
+    "title_a": "Billionaire Weekend Habits Uncovered",
+    "title_b": "Weekend Secrets of the Ultra Wealthy",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-05-22T15:14:41.300876+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "LNmMEZJ9JyQ",
+    "title_a": "The AI Trick Every Remote Worker Uses",
+    "title_b": "Make Money with AI in 2025: Here's How",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-22T15:17:21.195732+00:00",
+    "evaluated": false
   }
 ]
