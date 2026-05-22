@@ -1514,7 +1514,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-05-21T15:18:58.533830+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-22T19:08:19.434171+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Stop Chasing Fast Wealth: Here's What Works"
   },
   {
     "video_id": "35TfA5jzcGg",
@@ -1523,7 +1527,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-05-21T15:21:30.640962+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-22T19:08:20.009429+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Lottery Winners' Costly Mistakes Explained"
   },
   {
     "video_id": "3ODbv3ZlAUk",
@@ -1532,7 +1540,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-05-21T15:18:33.055444+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-22T19:08:21.093481+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Does Your Taxes for Free"
   },
   {
     "video_id": "FfXcs9y69i0",
