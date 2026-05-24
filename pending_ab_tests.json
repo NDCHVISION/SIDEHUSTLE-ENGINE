@@ -1584,5 +1584,32 @@
     "views": 0,
     "decision": "kept",
     "winning_title": "The AI Trick Every Remote Worker Uses"
+  },
+  {
+    "video_id": "Fk1KU6qfY8A",
+    "title_a": "The Investment That Beat Stocks for a Century",
+    "title_b": "Why the Wealthy Invest Differently",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-05-24T14:40:47.209740+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "lRHz9jFmibg",
+    "title_a": "Inside a $50K/Night Hotel Room",
+    "title_b": "Habits of the Wealthy Few",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-24T14:42:40.293725+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "v0uiTXcxTgg",
+    "title_a": "AI Tools to Boost Your Online Income Today",
+    "title_b": "Start Earning with AI: Must-Have Tools",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-24T14:43:54.506469+00:00",
+    "evaluated": false
   }
 ]
