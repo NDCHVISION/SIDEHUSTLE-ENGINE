@@ -1611,5 +1611,32 @@
     "title_used": "a",
     "uploaded_at": "2026-05-24T14:43:54.506469+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "hrbCxZkvMYU",
+    "title_a": "Advice Millionaires Wish They Knew at 22",
+    "title_b": "Why 95% Never Achieve Wealth",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-05-25T15:15:50.252600+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "JHFwtum1z3o",
+    "title_a": "How Billionaires Approach Risk Differently",
+    "title_b": "Billionaire Weekend Habits Unveiled",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-25T15:15:28.405889+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "ZCTMxyhV--o",
+    "title_a": "AI Tax Prep: Save Money and Time Instantly",
+    "title_b": "Get Your Taxes Done Free with AI Assistance",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-25T15:15:12.921273+00:00",
+    "evaluated": false
   }
 ]
