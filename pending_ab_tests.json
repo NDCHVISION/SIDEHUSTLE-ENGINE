@@ -1592,7 +1592,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-05-24T14:40:47.209740+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-25T19:04:24.372110+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Investment That Beat Stocks for a Century"
   },
   {
     "video_id": "lRHz9jFmibg",
@@ -1601,7 +1605,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-24T14:42:40.293725+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-25T19:04:24.890702+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Inside a $50K/Night Hotel Room"
   },
   {
     "video_id": "v0uiTXcxTgg",
@@ -1610,7 +1618,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-05-24T14:43:54.506469+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-25T19:04:25.272052+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "AI Tools to Boost Your Online Income Today"
   },
   {
     "video_id": "hrbCxZkvMYU",
