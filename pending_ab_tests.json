@@ -1689,5 +1689,32 @@
     "title_used": "a",
     "uploaded_at": "2026-05-26T15:18:43.642521+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "hKLUfqy0cBs",
+    "title_a": "Investing Secret Banks Hide",
+    "title_b": "Build Wealth from Scratch",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-27T15:20:03.696446+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "M0FtDRm6YUM",
+    "title_a": "How Billionaires Spend Their Weekends",
+    "title_b": "The Weekend Habits of the Super Rich",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-27T15:19:58.407924+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "W50nVcslbHs",
+    "title_a": "AI Prompt to Sound Like a Pro Copywriter",
+    "title_b": "Boost Earnings Fast with AI Copywriting",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-05-27T15:22:02.677789+00:00",
+    "evaluated": false
   }
 ]
