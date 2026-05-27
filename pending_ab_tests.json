@@ -1670,7 +1670,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-05-26T15:17:03.174216+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-27T19:20:46.788481+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Must-Have Account Before 30"
   },
   {
     "video_id": "MVUMEZ5JR9o",
@@ -1679,7 +1683,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-26T15:18:00.271441+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-27T19:20:47.172165+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why the Ultra-Wealthy Hide Their True Worth"
   },
   {
     "video_id": "ailKmnQ0OlI",
@@ -1688,7 +1696,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-05-26T15:18:43.642521+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-27T19:20:47.535856+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "5 Websites Paying You with Zero Experience"
   },
   {
     "video_id": "hKLUfqy0cBs",
