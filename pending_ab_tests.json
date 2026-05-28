@@ -1728,5 +1728,32 @@
     "title_used": "a",
     "uploaded_at": "2026-05-27T15:22:02.677789+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "JVWXoIpuG68",
+    "title_a": "The Wardrobe Rule All the Wealthy Follow",
+    "title_b": "Dress Like the Wealthy Without Realizing",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-28T15:23:32.888201+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "1FyXJGI2SUk",
+    "title_a": "Wealthy Think Differently About Money",
+    "title_b": "Why Most Never Get Rich",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-28T15:23:14.819390+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "dieKhe_0qI0",
+    "title_a": "5 No-Code Tools Boosting Newbies' Income",
+    "title_b": "Zero Experience? Earn $5k/Month With These Tools",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-05-28T15:24:13.255893+00:00",
+    "evaluated": false
   }
 ]
