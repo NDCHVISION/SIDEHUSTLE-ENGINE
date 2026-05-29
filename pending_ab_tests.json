@@ -1767,5 +1767,32 @@
     "title_used": "b",
     "uploaded_at": "2026-05-28T15:24:13.255893+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "KRUSjWzP_r8",
+    "title_a": "$200K Watches: The Untold Story",
+    "title_b": "The Truth Behind Expensive Watches",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-05-29T15:23:56.805652+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "kE7oRnOVCcw",
+    "title_a": "The Psychological Trap Keeping You Spending",
+    "title_b": "Why Most People Never Truly Build Wealth",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-05-29T15:20:25.091061+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "DuTyu9rNNPw",
+    "title_a": "The Easiest Side Hustle: Start Today",
+    "title_b": "Cash In with This Simple Side Hustle",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-05-29T15:23:22.112832+00:00",
+    "evaluated": false
   }
 ]
