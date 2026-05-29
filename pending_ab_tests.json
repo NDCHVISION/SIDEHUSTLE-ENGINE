@@ -1748,7 +1748,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-28T15:23:32.888201+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-29T19:24:07.968851+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Wardrobe Rule All the Wealthy Follow"
   },
   {
     "video_id": "1FyXJGI2SUk",
@@ -1757,7 +1761,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-05-28T15:23:14.819390+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-29T19:24:08.624575+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Wealthy Think Differently About Money"
   },
   {
     "video_id": "dieKhe_0qI0",
@@ -1766,7 +1774,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-05-28T15:24:13.255893+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-29T19:24:09.119509+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "5 No-Code Tools Boosting Newbies' Income"
   },
   {
     "video_id": "KRUSjWzP_r8",
