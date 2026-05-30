@@ -1787,7 +1787,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-05-29T15:23:56.805652+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-30T18:52:20.141890+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "$200K Watches: The Untold Story"
   },
   {
     "video_id": "kE7oRnOVCcw",
@@ -1796,7 +1800,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-05-29T15:20:25.091061+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-30T18:52:20.571084+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Psychological Trap Keeping You Spending"
   },
   {
     "video_id": "DuTyu9rNNPw",
@@ -1805,7 +1813,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-05-29T15:23:22.112832+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-30T18:52:21.297040+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Easiest Side Hustle: Start Today"
   },
   {
     "video_id": "po6gzHw16iM",
