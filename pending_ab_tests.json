@@ -1826,7 +1826,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-05-30T14:43:31.039698+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-31T18:54:49.359977+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "What Billionaires Do on Weekends"
   },
   {
     "video_id": "S7IthyCqqFc",
@@ -1835,7 +1839,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-05-30T14:44:22.325093+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-31T18:54:49.999797+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "How Your Daily Coffee Costs You $50K"
   },
   {
     "video_id": "SnAVfNAGxrI",
@@ -1844,7 +1852,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-05-30T14:42:02.183735+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-05-31T18:54:50.461069+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "This AI Tool Repurposes Videos Effortlessly"
   },
   {
     "video_id": "yedYlDgVw7c",
