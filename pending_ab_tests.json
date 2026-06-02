@@ -1904,7 +1904,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-06-01T16:12:28.972192+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-02T19:48:27.631515+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Inside a $50k Hotel Room Experience"
   },
   {
     "video_id": "nVfcF_9Wf8M",
@@ -1913,7 +1917,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-06-01T16:12:55.906105+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-02T19:48:28.014651+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Your Paycheck Vanishes Monthly"
   },
   {
     "video_id": "p_bR85BeADM",
@@ -1922,7 +1930,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-06-01T16:11:47.649946+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-02T19:48:28.396113+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Use AI for Passive Income \u2014 No Followers Needed"
   },
   {
     "video_id": "VypJYtbLpcs",
