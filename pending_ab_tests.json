@@ -1923,5 +1923,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-01T16:11:47.649946+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "VypJYtbLpcs",
+    "title_a": "What a $200,000 Watch Reveals About the Wearer",
+    "title_b": "Habits That Set the Wealthy Apart",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-02T15:38:39.229391+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "kZwIibTI6wY",
+    "title_a": "Why You Can't Hit $100K \u2014 And How To Fix It",
+    "title_b": "Mistakes That Stop You From Reaching $100K",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-02T15:38:38.842184+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "FpyrkwKiyY4",
+    "title_a": "AI Writing: Outperforming Human Copywriters",
+    "title_b": "Boost Your Income with AI Writing in 2025",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-02T15:43:23.559757+00:00",
+    "evaluated": false
   }
 ]
