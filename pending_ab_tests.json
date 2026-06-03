@@ -1962,5 +1962,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-02T15:43:23.559757+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "zcXatpXyoTs",
+    "title_a": "Where Celebrities Truly Disappear",
+    "title_b": "Rules of the Wealthiest: A Deep Dive",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-03T15:48:43.808639+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "lLkQPleH1cU",
+    "title_a": "Real Numbers Behind Financial Freedom",
+    "title_b": "How Millionaires Manage Money Daily",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-03T15:49:35.510440+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "rHU6S_y55JU",
+    "title_a": "The Tech Skill Outpacing College Degrees",
+    "title_b": "Earn Big with This No-Experience Tech Skill",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-03T15:50:40.762476+00:00",
+    "evaluated": false
   }
 ]
