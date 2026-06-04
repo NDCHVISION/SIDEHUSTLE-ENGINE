@@ -2001,5 +2001,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-03T15:50:40.762476+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "jJX_bgn_NQw",
+    "title_a": "Inside a Billionaire's Weekend Routine",
+    "title_b": "How the Ultra-Wealthy Unwind on Weekends",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-04T15:15:41.709239+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "7GlU2fAa0sg",
+    "title_a": "Habits to Hit Your First $100K",
+    "title_b": "Why Millionaires Save Differently",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-04T15:16:59.653751+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "hCPw356dq_g",
+    "title_a": "AI Builds Websites in 45 Seconds",
+    "title_b": "Get Paid for Websites You Don't Build",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-04T15:16:01.727339+00:00",
+    "evaluated": false
   }
 ]
