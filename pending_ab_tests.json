@@ -1982,7 +1982,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-06-03T15:48:43.808639+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-04T19:20:31.424744+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Where Celebrities Truly Disappear"
   },
   {
     "video_id": "lLkQPleH1cU",
@@ -1991,7 +1995,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-06-03T15:49:35.510440+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-04T19:20:31.712665+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Real Numbers Behind Financial Freedom"
   },
   {
     "video_id": "rHU6S_y55JU",
@@ -2000,7 +2008,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-06-03T15:50:40.762476+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-04T19:20:32.074818+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Tech Skill Outpacing College Degrees"
   },
   {
     "video_id": "jJX_bgn_NQw",
