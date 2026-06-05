@@ -2040,5 +2040,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-04T15:16:01.727339+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "IWoIGObENQ8",
+    "title_a": "5-Minute Ritual Billionaires Swear By",
+    "title_b": "Daily Habits of the Ultra-Wealthy",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-05T15:13:09.597505+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "50Y0wzucxGM",
+    "title_a": "Side Hustles Ranked: Worst to Best",
+    "title_b": "Best Side Hustles Revealed: Get Rich Smart",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-05T15:16:09.476660+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "SWjFtfAiQSM",
+    "title_a": "OpenAI's Hidden Tool Revealed!",
+    "title_b": "Unlock Your Genius with This OpenAI Secret",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-05T15:15:42.257901+00:00",
+    "evaluated": false
   }
 ]
