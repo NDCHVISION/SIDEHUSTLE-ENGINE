@@ -2060,7 +2060,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-06-05T15:13:09.597505+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-06T18:55:18.122421+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "5-Minute Ritual Billionaires Swear By"
   },
   {
     "video_id": "50Y0wzucxGM",
@@ -2069,7 +2073,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-06-05T15:16:09.476660+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-06T18:55:18.538267+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Side Hustles Ranked: Worst to Best"
   },
   {
     "video_id": "SWjFtfAiQSM",
@@ -2078,7 +2086,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-06-05T15:15:42.257901+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-06T18:55:18.818493+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "OpenAI's Hidden Tool Revealed!"
   },
   {
     "video_id": "Ruvi84_w4EY",
