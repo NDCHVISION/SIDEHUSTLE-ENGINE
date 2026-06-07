@@ -2099,7 +2099,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-06-06T14:44:05.860180+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-07T18:56:53.088965+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Habit Behind Millionaire Success"
   },
   {
     "video_id": "0VvN095yT78",
@@ -2108,7 +2112,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-06-06T14:45:17.803465+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-07T18:56:53.829905+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Stop Saving Money: Millionaires' Secret"
   },
   {
     "video_id": "MP41ewPsa5o",
@@ -2117,7 +2125,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-06-06T14:42:35.850500+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-07T18:56:54.455304+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "AI Tools for Passive Income Online"
   },
   {
     "video_id": "buBMjMx5250",
