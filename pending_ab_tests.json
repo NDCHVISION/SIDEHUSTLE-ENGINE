@@ -2118,5 +2118,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-06T14:42:35.850500+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "buBMjMx5250",
+    "title_a": "Billionaire Sunday Secrets for Wealth",
+    "title_b": "Sunday Habits of the Ultra-Wealthy",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-07T14:48:35.834577+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "DjbO5ruduGM",
+    "title_a": "Why Millionaires Skip the Ferrari",
+    "title_b": "Millionaires\u2019 Secret to Sleeping Rich",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-06-07T14:48:46.039828+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "ypHE6hcuLSA",
+    "title_a": "Tech Skill Pays More Than Degrees",
+    "title_b": "High-Paying Tech Skill, No Degree Needed",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-07T14:47:21.074296+00:00",
+    "evaluated": false
   }
 ]
