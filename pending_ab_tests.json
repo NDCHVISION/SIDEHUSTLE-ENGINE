@@ -2157,5 +2157,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-07T14:47:21.074296+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "wciLcL_8g0A",
+    "title_a": "Luxury Brands Actually Worth Buying",
+    "title_b": "Avoid Costly Luxury Brand Mistakes",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-08T15:26:08.325317+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "bHUWYWYZzg8",
+    "title_a": "The Bank Trap: Spending Forever Uncovered",
+    "title_b": "Warren Buffett\u2019s Secret to Smarter Spending",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-08T15:21:26.806250+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "zFvfAOK5otM",
+    "title_a": "Transform Text with Simple AI Prompt",
+    "title_b": "Sound Like a Pro Writer Instantly Using AI",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-08T15:22:05.553203+00:00",
+    "evaluated": false
   }
 ]
