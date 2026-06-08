@@ -2138,7 +2138,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-06-07T14:48:35.834577+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-08T19:19:55.631605+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Billionaire Sunday Secrets for Wealth"
   },
   {
     "video_id": "DjbO5ruduGM",
@@ -2147,7 +2151,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-06-07T14:48:46.039828+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-08T19:19:56.149424+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Millionaires Skip the Ferrari"
   },
   {
     "video_id": "ypHE6hcuLSA",
@@ -2156,7 +2164,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-06-07T14:47:21.074296+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-08T19:19:56.596922+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Tech Skill Pays More Than Degrees"
   },
   {
     "video_id": "wciLcL_8g0A",
