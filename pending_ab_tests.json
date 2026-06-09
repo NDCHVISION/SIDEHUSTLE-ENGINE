@@ -2177,7 +2177,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-06-08T15:26:08.325317+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-09T19:18:54.840001+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Luxury Brands Actually Worth Buying"
   },
   {
     "video_id": "bHUWYWYZzg8",
@@ -2186,7 +2190,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-06-08T15:21:26.806250+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-09T19:18:55.314198+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Bank Trap: Spending Forever Uncovered"
   },
   {
     "video_id": "zFvfAOK5otM",
@@ -2195,7 +2203,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-06-08T15:22:05.553203+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-09T19:18:55.796899+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Transform Text with Simple AI Prompt"
   },
   {
     "video_id": "KR6OBBGy7fU",
