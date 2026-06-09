@@ -2196,5 +2196,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-08T15:22:05.553203+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "KR6OBBGy7fU",
+    "title_a": "Habits Wealthy Use Daily for Success",
+    "title_b": "What Rich People Do Differently Every Day",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-09T15:27:24.448068+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "VpPMstaLVfo",
+    "title_a": "How Much Money Do You Need to Never Work Again?",
+    "title_b": "Never Work Again with This Wealth-Building Tip",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-09T15:25:00.119042+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "OciOJbopknw",
+    "title_a": "Websites Paying You While You Sleep",
+    "title_b": "Get Paid Doing Nothing Online",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-09T15:26:30.875621+00:00",
+    "evaluated": false
   }
 ]
