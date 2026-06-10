@@ -2216,7 +2216,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-06-09T15:27:24.448068+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-10T19:24:57.959621+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Habits Wealthy Use Daily for Success"
   },
   {
     "video_id": "VpPMstaLVfo",
@@ -2225,7 +2229,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-06-09T15:25:00.119042+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-10T19:24:58.251404+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "How Much Money Do You Need to Never Work Again?"
   },
   {
     "video_id": "OciOJbopknw",
@@ -2234,7 +2242,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-06-09T15:26:30.875621+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-10T19:24:58.531760+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Websites Paying You While You Sleep"
   },
   {
     "video_id": "n-n4N4mqegc",
