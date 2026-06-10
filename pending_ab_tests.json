@@ -2235,5 +2235,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-09T15:26:30.875621+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "n-n4N4mqegc",
+    "title_a": "The Wardrobe Rule Billionaires Swear By",
+    "title_b": "Unlock Wealth with a Simple Wardrobe Shift",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-10T15:17:43.006279+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "l7IMHTjcLlY",
+    "title_a": "Seven Income Streams Millionaires Build",
+    "title_b": "Secret Income Streams of Millionaires",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-10T15:19:25.198496+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "VjbiHqsWF0o",
+    "title_a": "AI Side Hustles That Actually Pay",
+    "title_b": "How I Made $500 with AI in a Day",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-10T15:22:37.730312+00:00",
+    "evaluated": false
   }
 ]
