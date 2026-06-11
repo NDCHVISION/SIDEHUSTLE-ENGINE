@@ -2274,5 +2274,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-10T15:22:37.730312+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "vtpVqrNB83o",
+    "title_a": "$200k Watches: Real Wealth Signals?",
+    "title_b": "Why Rich People Avoid Certain Expenses",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-11T15:24:44.126312+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "jJR22Mn5Sgk",
+    "title_a": "Warren Buffett's Essential Rule for Under 30s",
+    "title_b": "Key Account to Open Before Turning 30",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-11T15:23:52.268043+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "18LqFd8QTP0",
+    "title_a": "Turn PDFs into Courses in Minutes",
+    "title_b": "Make PDFs Interactive Courses Fast",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-11T15:23:31.322736+00:00",
+    "evaluated": false
   }
 ]
