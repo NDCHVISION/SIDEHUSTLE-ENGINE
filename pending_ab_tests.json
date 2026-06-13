@@ -2352,5 +2352,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-12T15:18:28.210667+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "zx8quMxk7Go",
+    "title_a": "Why 95% Never Achieve Wealth",
+    "title_b": "The Boring Wealth Secret You Need",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-13T14:54:29.765277+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "OrLrYXMIZjU",
+    "title_a": "Rules Rich People Swear By",
+    "title_b": "Secrets of Billionaires' Wealth",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-13T14:54:29.777622+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "YbZ59omp6ks",
+    "title_a": "AI Formula for $1k Content in 10 Mins",
+    "title_b": "Effortless AI Content Creation in 2025",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-13T14:56:38.219970+00:00",
+    "evaluated": false
   }
 ]
