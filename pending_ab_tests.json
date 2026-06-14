@@ -2391,5 +2391,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-13T14:56:38.219970+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "6qP15gh_b7E",
+    "title_a": "Why the Middle Class Stays Stuck Financially",
+    "title_b": "Key Money Rules Middle Class Misses",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-06-14T14:57:13.412573+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "bea4SdoRde0",
+    "title_a": "Things the Truly Wealthy Never Say About Money",
+    "title_b": "Secrets Rich People Keep Quiet About Money",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-14T14:56:13.925196+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Y2zkUarEUAM",
+    "title_a": "Save $1200 With This Smart Browser Tweak",
+    "title_b": "AI Tools That Cut Software Costs \u2014 Here's How",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-14T14:56:43.161983+00:00",
+    "evaluated": false
   }
 ]
