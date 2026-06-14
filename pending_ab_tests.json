@@ -2372,7 +2372,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-06-13T14:54:29.765277+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-14T18:57:21.523600+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why 95% Never Achieve Wealth"
   },
   {
     "video_id": "OrLrYXMIZjU",
@@ -2381,7 +2385,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-06-13T14:54:29.777622+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-14T18:57:21.886478+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Rules Rich People Swear By"
   },
   {
     "video_id": "YbZ59omp6ks",
@@ -2390,7 +2398,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-06-13T14:56:38.219970+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-14T18:57:22.211518+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Formula for $1k Content in 10 Mins"
   },
   {
     "video_id": "6qP15gh_b7E",
