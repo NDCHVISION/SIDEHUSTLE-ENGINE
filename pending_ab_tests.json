@@ -2430,5 +2430,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-14T14:56:43.161983+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "jJMetupUgjA",
+    "title_a": "Beat the Hidden Tax Draining Your Savings",
+    "title_b": "How to Make Money in Your Sleep",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-06-15T16:08:58.780060+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "94OOLKogDT8",
+    "title_a": "The Health Priority of Wealthiest People",
+    "title_b": "Rich People\u2019s Top Health Investment Revealed",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-15T16:10:20.524337+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "5X5UeGHssx8",
+    "title_a": "AI Makes Online Course Creation Effortless",
+    "title_b": "How AI Revolutionizes Course Creation",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-15T16:09:45.381594+00:00",
+    "evaluated": false
   }
 ]
