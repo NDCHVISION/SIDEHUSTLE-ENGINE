@@ -2469,5 +2469,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-15T16:09:45.381594+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "090UlVnDyWI",
+    "title_a": "Financial Freedom by the Numbers",
+    "title_b": "True Financial Freedom Explained",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-16T15:49:37.764841+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "zz-SNIfITIw",
+    "title_a": "The Mindset Shift Billionaires Trust",
+    "title_b": "Unlocking the Wealth Mindset",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-16T15:48:24.271423+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "7xAlysXV1lQ",
+    "title_a": "The Extension That Boosts Productivity Fast",
+    "title_b": "This Browser Trick Boosts Productivity",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-16T15:50:36.076377+00:00",
+    "evaluated": false
   }
 ]
