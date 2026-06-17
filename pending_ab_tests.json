@@ -2508,5 +2508,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-16T15:50:36.076377+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "DpU3hEXzB2Q",
+    "title_a": "The 3-Second Rule Rich People Swear By",
+    "title_b": "Why Rich People Love This Quick Money Habit",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-06-17T15:16:06.109150+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "0h7b26tKib4",
+    "title_a": "Costly Mistakes of Lottery Winners",
+    "title_b": "Lessons from Lottery Winners' Failures",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-17T15:14:10.300023+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "t1wRqjKaANI",
+    "title_a": "Earn Passive Income with AI \u2014 No Followers Needed",
+    "title_b": "AI Strategies for Passive Income Without Followers",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-17T15:18:08.968577+00:00",
+    "evaluated": false
   }
 ]
