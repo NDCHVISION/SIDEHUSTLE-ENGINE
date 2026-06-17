@@ -2489,7 +2489,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-06-16T15:49:37.764841+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-17T19:21:08.307053+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Financial Freedom by the Numbers"
   },
   {
     "video_id": "zz-SNIfITIw",
@@ -2498,7 +2502,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-06-16T15:48:24.271423+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-17T19:21:08.932546+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Mindset Shift Billionaires Trust"
   },
   {
     "video_id": "7xAlysXV1lQ",
@@ -2507,7 +2515,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-06-16T15:50:36.076377+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-17T19:21:09.397682+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Extension That Boosts Productivity Fast"
   },
   {
     "video_id": "DpU3hEXzB2Q",
