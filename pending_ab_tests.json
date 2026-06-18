@@ -2547,5 +2547,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-17T15:18:08.968577+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "9CupdPFNrf4",
+    "title_a": "Why Your Paycheck Vanishes Every Month",
+    "title_b": "Stop Losing Money on Paychecks",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-18T15:18:22.217324+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "rJfO1onBM34",
+    "title_a": "Why the Wealthy Choose Simplicity Over Extravagance",
+    "title_b": "Billionaire Wealth Secret: Boring Homes",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-18T15:35:20.240376+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "RQSzf4tetQk",
+    "title_a": "The Chrome Extension Saving My Day",
+    "title_b": "Daily Time Saver: My Top Chrome Extension",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-18T15:40:39.553141+00:00",
+    "evaluated": false
   }
 ]
