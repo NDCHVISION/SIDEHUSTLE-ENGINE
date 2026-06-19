@@ -2586,5 +2586,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-18T15:40:39.553141+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "3c-4aFWDP6U",
+    "title_a": "Stop This to Grow Wealth in 5 Years",
+    "title_b": "Building Wealth While You Sleep \u2014 Here's How",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-19T15:14:14.712435+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "qn1wHuwHo3I",
+    "title_a": "Jeff Bezos' Morning Wealth Secret",
+    "title_b": "What Jeff Bezos Says Every Morning",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-19T15:13:57.245319+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "T5dMGmSThdE",
+    "title_a": "Turn ChatGPT Into a Money Machine",
+    "title_b": "Make Money with ChatGPT \u2014 Here's How",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-19T15:12:59.544426+00:00",
+    "evaluated": false
   }
 ]
