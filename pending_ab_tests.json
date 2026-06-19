@@ -2567,7 +2567,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-06-18T15:18:22.217324+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-19T19:10:52.275747+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Your Paycheck Vanishes Every Month"
   },
   {
     "video_id": "rJfO1onBM34",
@@ -2576,7 +2580,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-06-18T15:35:20.240376+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-19T19:10:52.702390+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why the Wealthy Choose Simplicity Over Extravagance"
   },
   {
     "video_id": "RQSzf4tetQk",
@@ -2585,7 +2593,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-06-18T15:40:39.553141+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-19T19:10:53.027677+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Chrome Extension Saving My Day"
   },
   {
     "video_id": "3c-4aFWDP6U",
