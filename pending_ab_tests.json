@@ -2625,5 +2625,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-19T15:12:59.544426+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "1s8E6kzuB5Q",
+    "title_a": "Warren Buffett's Money Rules for 25-Year-Olds",
+    "title_b": "Avoid This Money Mistake at 25",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-20T14:56:49.809855+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "MtnlHa8O_h4",
+    "title_a": "Why the Wealthy Choose Experiences Over Things",
+    "title_b": "The Hidden Wealth Secret: Experience vs. Stuff",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-20T14:57:39.446363+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "SiZmLC4sJRc",
+    "title_a": "Why AI Ignorance Could Cost You",
+    "title_b": "Small Business Alert: Embrace AI Now",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-20T14:58:38.813216+00:00",
+    "evaluated": false
   }
 ]
