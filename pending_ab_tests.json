@@ -2664,5 +2664,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-20T14:58:38.813216+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "LiofS7HquJc",
+    "title_a": "Stop Saving Money: The Real Path to Wealth",
+    "title_b": "Why Saving Isn't Making You Rich",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-21T14:58:21.267544+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "b4ynQkFn_n4",
+    "title_a": "Weekend Habits of Billionaires",
+    "title_b": "How the Wealthy Spend Their Weekends",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-21T14:57:52.736475+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "4sSlsKnmD_w",
+    "title_a": "The Best Side Hustle with Zero Barriers",
+    "title_b": "Make Money Online with Zero Investment",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-21T14:56:47.740911+00:00",
+    "evaluated": false
   }
 ]
