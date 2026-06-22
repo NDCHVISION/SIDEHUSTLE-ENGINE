@@ -2703,5 +2703,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-21T14:56:47.740911+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "5_e_zqGDY64",
+    "title_a": "Why You're Still Broke: It's Not Your Income",
+    "title_b": "The Real Reason You're Broke \u2014 And It's Not Income",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-22T15:49:29.129865+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "d79iF7iDSug",
+    "title_a": "Why Rich People Prefer Boring Houses",
+    "title_b": "Billionaires\u2019 Secret to Wealth: Boring Homes",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-22T15:49:12.842838+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "U4QfUoEY1rA",
+    "title_a": "AI Side Hustle: Earn $10k/Month Online",
+    "title_b": "How AI Can Boost Your Income from Home",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-22T15:51:01.844756+00:00",
+    "evaluated": false
   }
 ]
