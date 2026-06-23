@@ -2742,5 +2742,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-22T15:51:01.844756+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "aUyC31CKB8Y",
+    "title_a": "The Secret Investment Beating Stocks for 100 Years",
+    "title_b": "This Investment Outshines Stocks Every Time",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-23T15:12:38.675685+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "isoKeS-xVoQ",
+    "title_a": "The Journaling Habit of Top Performers",
+    "title_b": "Unlock Wealth with This Daily Habit",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-23T15:12:47.319909+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "fZ6J2zm-Z_c",
+    "title_a": "High-Paying AI Skills Without a Degree",
+    "title_b": "Earn Big with AI Skills in 2025\u2014No Degree Needed",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-23T15:14:54.779037+00:00",
+    "evaluated": false
   }
 ]
