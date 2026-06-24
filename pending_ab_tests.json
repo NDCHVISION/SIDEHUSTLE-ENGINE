@@ -2781,5 +2781,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-23T15:14:54.779037+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "_jnj8hzrq4w",
+    "title_a": "How Buying Coffee Costs You $50k Over Time",
+    "title_b": "The $5 Coffee Habit That Drains $50k",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-06-24T15:09:49.430594+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "PiH6h6azH8s",
+    "title_a": "The 5-Minute Billionaire Ritual",
+    "title_b": "Daily Habits of the Wealthy",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-24T15:07:25.618034+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "JjmMdEktd_M",
+    "title_a": "Earn $60/hour testing apps with AI",
+    "title_b": "Automate income: Get paid to test apps",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-24T15:09:22.733827+00:00",
+    "evaluated": false
   }
 ]
