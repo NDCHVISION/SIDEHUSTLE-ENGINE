@@ -2762,7 +2762,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-06-23T15:12:38.675685+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-24T19:06:34.828163+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Secret Investment Beating Stocks for 100 Years"
   },
   {
     "video_id": "isoKeS-xVoQ",
@@ -2771,7 +2775,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-06-23T15:12:47.319909+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-24T19:06:35.320337+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Journaling Habit of Top Performers"
   },
   {
     "video_id": "fZ6J2zm-Z_c",
@@ -2780,7 +2788,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-06-23T15:14:54.779037+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-24T19:06:35.748825+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "High-Paying AI Skills Without a Degree"
   },
   {
     "video_id": "_jnj8hzrq4w",
