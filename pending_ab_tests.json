@@ -2820,5 +2820,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-24T15:09:22.733827+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "FVmMafgR-m4",
+    "title_a": "Secrets About Financial Advisor Fees",
+    "title_b": "Passive Income Without Spending a Dime",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-25T15:10:39.841465+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "efpXRwwjI0U",
+    "title_a": "Habits That Keep the Rich Wealthy",
+    "title_b": "Money-Wasting Mistakes the Wealthy Avoid",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-25T15:11:49.646819+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "M9a1L14w9WY",
+    "title_a": "AI That Preps Taxes for Free",
+    "title_b": "How AI Finds Tax Deductions You Missed",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-25T15:09:24.450047+00:00",
+    "evaluated": false
   }
 ]
