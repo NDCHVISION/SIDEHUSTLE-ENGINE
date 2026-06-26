@@ -2859,5 +2859,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-25T15:09:24.450047+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "Xfv-DtJRWsU",
+    "title_a": "Side Hustles Ranked: Worst to Best for Income",
+    "title_b": "Top Passive Income Ideas You Didn't Know",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-26T15:04:58.390343+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "pfdQC6qrvuQ",
+    "title_a": "The Habit Behind Every Millionaire's Success",
+    "title_b": "Transform Your Life with This Mindset Shift",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-26T15:04:59.823899+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "fCJVnjeREG0",
+    "title_a": "The Automation Earning While You Workout",
+    "title_b": "How AI Can Fund Your Gym Membership",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-06-26T15:06:28.249513+00:00",
+    "evaluated": false
   }
 ]
