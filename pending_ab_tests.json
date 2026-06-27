@@ -2898,5 +2898,32 @@
     "title_used": "b",
     "uploaded_at": "2026-06-26T15:06:28.249513+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "BA8dvkD87Oo",
+    "title_a": "Why Most Never Hit $100K \u2014 Fix It Now",
+    "title_b": "The $100K Barrier: Why Most Never Cross It",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-06-27T14:43:08.080388+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "bICjwZbJNlc",
+    "title_a": "The Luxury Item That Defines Wealth",
+    "title_b": "How Luxury Items Reveal Wealth Levels",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-27T14:43:31.868245+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "28AY1cjmO94",
+    "title_a": "Make Money Online in 2025: Your Essential Guide",
+    "title_b": "Unlock Free AI Tools for 2025 Success",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-27T14:45:05.641857+00:00",
+    "evaluated": false
   }
 ]
