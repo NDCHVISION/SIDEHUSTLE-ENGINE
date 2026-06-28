@@ -2937,5 +2937,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-27T14:45:05.641857+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "6Sp7CfPqXgI",
+    "title_a": "The Worst Money Mistake for 25-Year-Olds",
+    "title_b": "Why Saving Money Might Be Costing You",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-28T14:44:10.258288+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "k7DccgLvCv8",
+    "title_a": "Billionaires' Secret Morning Habits",
+    "title_b": "Inside Billionaires' Unique Morning Routines",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-06-28T14:45:46.526051+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "pf7tMJbofnc",
+    "title_a": "Automate Income with AI: 10-Second Hack",
+    "title_b": "Use AI to Boost Your Income in 10 Seconds",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-28T14:46:12.420671+00:00",
+    "evaluated": false
   }
 ]
