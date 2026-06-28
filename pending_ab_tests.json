@@ -2918,7 +2918,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-06-27T14:43:08.080388+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-28T18:54:29.251060+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Most Never Hit $100K \u2014 Fix It Now"
   },
   {
     "video_id": "bICjwZbJNlc",
@@ -2927,7 +2931,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-06-27T14:43:31.868245+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-28T18:54:29.831431+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Luxury Item That Defines Wealth"
   },
   {
     "video_id": "28AY1cjmO94",
@@ -2936,7 +2944,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-06-27T14:45:05.641857+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-06-28T18:54:30.334334+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Make Money Online in 2025: Your Essential Guide"
   },
   {
     "video_id": "6Sp7CfPqXgI",
