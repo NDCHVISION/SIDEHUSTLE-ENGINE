@@ -2976,5 +2976,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-28T14:46:12.420671+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "g21MB89Yd3w",
+    "title_a": "The Three-Second Rule for Building Wealth",
+    "title_b": "How a Simple Rule Made Me Richer Than Most",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-29T15:21:48.715399+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Oayyyu25c7Y",
+    "title_a": "Michelin Chef's Simple Wealth-Building Habit",
+    "title_b": "Chef's Secret to Silent Wealth Growth",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-29T15:22:04.808907+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "r7C4yg7E_Xo",
+    "title_a": "5 No-Code Tools for Earning $5k a Month",
+    "title_b": "How Beginners Earn $5k Monthly with No-Code Tools",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-29T15:23:44.672778+00:00",
+    "evaluated": false
   }
 ]
