@@ -3015,5 +3015,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-29T15:23:44.672778+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "nMYdMbXKpzs",
+    "title_a": "Secrets of Wealthy Asset Choices",
+    "title_b": "Assets Rich People Quietly Acquire",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-06-30T15:05:39.187420+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "0_JQqqPOSL8",
+    "title_a": "What the Top 1% Buy That You Don't Know About",
+    "title_b": "Unexpected Purchases of the Ultra-Wealthy",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-06-30T15:06:20.992473+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "P3vjDs5Yc9g",
+    "title_a": "OpenAI's Secret Tool Making Waves in AI",
+    "title_b": "Why You Haven't Heard About This OpenAI Release",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-06-30T15:06:21.206590+00:00",
+    "evaluated": false
   }
 ]
