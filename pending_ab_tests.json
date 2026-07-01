@@ -3054,5 +3054,32 @@
     "title_used": "a",
     "uploaded_at": "2026-06-30T15:06:21.206590+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "S4Vw78xMV84",
+    "title_a": "Why You Haven't Made $100K Yet",
+    "title_b": "The Secret to Reaching $100K Faster",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-07-01T15:12:05.462100+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "8jOjPY2VxIg",
+    "title_a": "Inside a $50,000 Hotel Room",
+    "title_b": "Why a $50,000 Hotel Room is Worth It",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-01T15:12:18.451883+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "hSC46I2Q-KM",
+    "title_a": "Make Passive Income with AI \u2014 No Followers Needed",
+    "title_b": "AI Hacks for Earning Money without Followers",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-01T15:13:01.280690+00:00",
+    "evaluated": false
   }
 ]
