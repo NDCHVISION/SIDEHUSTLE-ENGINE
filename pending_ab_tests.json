@@ -3035,7 +3035,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-06-30T15:05:39.187420+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-01T19:11:47.218821+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Secrets of Wealthy Asset Choices"
   },
   {
     "video_id": "0_JQqqPOSL8",
@@ -3044,7 +3048,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-06-30T15:06:20.992473+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-01T19:11:47.591335+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "What the Top 1% Buy That You Don't Know About"
   },
   {
     "video_id": "P3vjDs5Yc9g",
@@ -3053,7 +3061,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-06-30T15:06:21.206590+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-01T19:11:48.040020+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "OpenAI's Secret Tool Making Waves in AI"
   },
   {
     "video_id": "S4Vw78xMV84",
