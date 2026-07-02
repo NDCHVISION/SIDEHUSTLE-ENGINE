@@ -3093,5 +3093,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-01T15:13:01.280690+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "mkTiU4IZ2NA",
+    "title_a": "The Money Mistake Costing You Wealth",
+    "title_b": "Rich People's Secret to Wealth Growth",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-07-02T14:57:21.597980+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "I0n9JXbMeLg",
+    "title_a": "How Billionaires Spend Sunday Mornings",
+    "title_b": "Billionaires' Unique Sunday Rituals",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-02T14:55:41.620911+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "6Q0LAN42ZEM",
+    "title_a": "AI Tools That Save You Hours Daily",
+    "title_b": "Save 2 Hours Daily with This AI Trick",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-02T14:58:05.762501+00:00",
+    "evaluated": false
   }
 ]
