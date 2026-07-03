@@ -3132,5 +3132,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-02T14:58:05.762501+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "1QMI0XIse7k",
+    "title_a": "The Costly Mistake 25-Year-Olds Make",
+    "title_b": "Why Saving Alone Won't Make You Rich",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-07-03T14:54:29.613100+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "3rcDld4v5rc",
+    "title_a": "The Morning Routine Billionaires Share",
+    "title_b": "Billionaire Habits: Morning Secrets",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-07-03T14:54:08.425705+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "w4nwWyt1WMQ",
+    "title_a": "AI That Preps Your Taxes for Free",
+    "title_b": "Boost Tax Refunds with This AI Tool",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-03T14:55:08.379118+00:00",
+    "evaluated": false
   }
 ]
