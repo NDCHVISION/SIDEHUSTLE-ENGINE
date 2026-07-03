@@ -3113,7 +3113,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-07-02T14:57:21.597980+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-03T18:53:41.563629+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Money Mistake Costing You Wealth"
   },
   {
     "video_id": "I0n9JXbMeLg",
@@ -3122,7 +3126,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-07-02T14:55:41.620911+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-03T18:53:42.173444+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "How Billionaires Spend Sunday Mornings"
   },
   {
     "video_id": "6Q0LAN42ZEM",
@@ -3131,7 +3139,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-07-02T14:58:05.762501+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-03T18:53:42.689508+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Tools That Save You Hours Daily"
   },
   {
     "video_id": "1QMI0XIse7k",
