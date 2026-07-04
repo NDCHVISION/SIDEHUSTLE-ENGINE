@@ -3171,5 +3171,32 @@
     "title_used": "a",
     "uploaded_at": "2026-07-03T14:55:08.379118+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "5UjaN9C2h2A",
+    "title_a": "The Habit That Builds Wealth From Scratch",
+    "title_b": "The Wealth-Building Habit Rich People Swear By",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-04T14:39:40.282393+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "rjDq4lKyzFk",
+    "title_a": "Lottery Winners' Costly Mistakes Uncovered",
+    "title_b": "Learn from Lottery Winners' Biggest Failures",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-04T14:41:51.257901+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "hEgyd0-utm4",
+    "title_a": "The Easiest Side Hustle with Huge Potential",
+    "title_b": "Unlocking AI for Budget-Friendly Success",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-04T14:43:32.359950+00:00",
+    "evaluated": false
   }
 ]
