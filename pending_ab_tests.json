@@ -3210,5 +3210,32 @@
     "title_used": "a",
     "uploaded_at": "2026-07-04T14:43:32.359950+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "zbX3Li1_dZw",
+    "title_a": "Warren Buffett's Secret Money Habit",
+    "title_b": "The Key Habit Warren Buffett Swears By",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-05T14:40:41.608233+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Ypsd6dcO_5Y",
+    "title_a": "Why Luxury Hotels Hide Their Opulence",
+    "title_b": "Inside a $50k Hotel Room: No Logos Needed",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-05T14:42:55.134501+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "pAuBHVhowDQ",
+    "title_a": "Free Software That's Like Zero-Cost Photoshop",
+    "title_b": "Photoshop Features Without the Price Tag",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-05T14:42:18.635389+00:00",
+    "evaluated": false
   }
 ]
