@@ -3249,5 +3249,32 @@
     "title_used": "a",
     "uploaded_at": "2026-07-05T14:42:18.635389+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "XETNFn8x6Hg",
+    "title_a": "Stop Saving Money: Millionaire Habits Uncovered",
+    "title_b": "Why Saving Money Is Costing You Wealth",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-06T15:15:17.800634+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "BpAhu4lbcj0",
+    "title_a": "The Secret Investment for Wealth in Your 20s",
+    "title_b": "Wealth-Building Habits You Can't See",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-07-06T15:14:13.691115+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "YzPlyDmEPH4",
+    "title_a": "AI Tool Replaces Half of Google",
+    "title_b": "How AI Made Google Teams Redundant",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-06T15:16:21.748880+00:00",
+    "evaluated": false
   }
 ]
