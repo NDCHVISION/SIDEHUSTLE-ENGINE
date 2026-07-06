@@ -3230,7 +3230,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-05T14:40:41.608233+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-06T19:09:17.054414+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Warren Buffett's Secret Money Habit"
   },
   {
     "video_id": "Ypsd6dcO_5Y",
@@ -3239,7 +3243,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-07-05T14:42:55.134501+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-06T19:09:17.445102+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Luxury Hotels Hide Their Opulence"
   },
   {
     "video_id": "pAuBHVhowDQ",
@@ -3248,7 +3256,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-07-05T14:42:18.635389+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-06T19:09:17.817380+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Free Software That's Like Zero-Cost Photoshop"
   },
   {
     "video_id": "XETNFn8x6Hg",
