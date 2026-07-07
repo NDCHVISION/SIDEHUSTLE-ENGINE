@@ -3269,7 +3269,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-06T15:15:17.800634+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-07T19:13:54.642607+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Stop Saving Money: Millionaire Habits Uncovered"
   },
   {
     "video_id": "BpAhu4lbcj0",
@@ -3278,7 +3282,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-07-06T15:14:13.691115+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-07T19:13:55.018401+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Secret Investment for Wealth in Your 20s"
   },
   {
     "video_id": "YzPlyDmEPH4",
@@ -3287,7 +3295,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-07-06T15:16:21.748880+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-07T19:13:55.408026+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "AI Tool Replaces Half of Google"
   },
   {
     "video_id": "ZCEtkdhyU3A",
