@@ -3308,7 +3308,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-07-07T15:09:21.492892+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-08T18:57:44.130051+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Stop This Mistake to Build Wealth Fast"
   },
   {
     "video_id": "iLkByyoKETE",
@@ -3317,7 +3321,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-07-07T15:10:28.905057+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-08T18:57:44.429744+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "What Rich People Never Waste Money On"
   },
   {
     "video_id": "du4QP5Z7zTc",
@@ -3326,7 +3334,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-07-07T15:10:41.286846+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-08T18:57:44.798889+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "App That Pays You for Walking \u2014 Free & Easy"
   },
   {
     "video_id": "tMsXqS43A-4",
