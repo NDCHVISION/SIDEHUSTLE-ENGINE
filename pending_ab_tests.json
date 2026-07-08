@@ -3327,5 +3327,32 @@
     "title_used": "a",
     "uploaded_at": "2026-07-07T15:10:41.286846+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "tMsXqS43A-4",
+    "title_a": "Millionaires' Top Advice for 22-Year-Olds",
+    "title_b": "What Millionaires Wish They Knew at 22",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-08T14:58:12.248851+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "HhQd_g41sQM",
+    "title_a": "Private Aviation Hacks of the Ultra-Rich",
+    "title_b": "Why Rich People Skip First-Class Seats",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-08T14:57:12.236224+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "jPOjqn9fzqw",
+    "title_a": "Why Ignoring AI Costs Small Businesses",
+    "title_b": "AI: The Key to Business Success in 2025",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-08T14:57:21.944596+00:00",
+    "evaluated": false
   }
 ]
