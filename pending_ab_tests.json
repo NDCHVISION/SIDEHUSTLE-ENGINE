@@ -3347,7 +3347,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-08T14:58:12.248851+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-09T19:05:54.726801+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Millionaires' Top Advice for 22-Year-Olds"
   },
   {
     "video_id": "HhQd_g41sQM",
@@ -3356,7 +3360,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-07-08T14:57:12.236224+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-09T19:05:55.132025+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Private Aviation Hacks of the Ultra-Rich"
   },
   {
     "video_id": "jPOjqn9fzqw",
@@ -3365,7 +3373,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-07-08T14:57:21.944596+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-09T19:05:55.642101+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Ignoring AI Costs Small Businesses"
   },
   {
     "video_id": "y8BXgkL2-lQ",
