@@ -3386,7 +3386,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-09T15:14:18.904740+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-10T19:03:25.949763+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Side Hustles Ranked: Worst to Best for 2023"
   },
   {
     "video_id": "BKBBtB8Y7sM",
@@ -3395,7 +3399,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-07-09T15:11:10.625030+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-10T19:03:26.257060+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "What Billionaires Avoid Eating on Weekends"
   },
   {
     "video_id": "UXflnHg-dTo",
@@ -3404,7 +3412,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-07-09T15:11:04.859254+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-10T19:03:26.607914+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Replace Your Team with AI: How I Did It"
   },
   {
     "video_id": "tOSd_ysTxjc",
