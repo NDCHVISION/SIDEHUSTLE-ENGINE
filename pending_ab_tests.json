@@ -3405,5 +3405,32 @@
     "title_used": "a",
     "uploaded_at": "2026-07-09T15:11:04.859254+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "tOSd_ysTxjc",
+    "title_a": "The Salary That Won't Make You Rich",
+    "title_b": "Why High Salaries Aren't Enough",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-07-10T15:05:34.152614+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "vY80XAaX368",
+    "title_a": "The Wardrobe Rule for Effortless Elegance",
+    "title_b": "How the Wealthy Dress Without Thinking",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-10T15:04:41.064005+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "HYyulHNFTFo",
+    "title_a": "Tech Skill with Highest ROI in 2025",
+    "title_b": "Maximize Your ROI with This Tech Skill",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-10T15:07:04.934522+00:00",
+    "evaluated": false
   }
 ]
