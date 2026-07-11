@@ -3444,5 +3444,32 @@
     "title_used": "a",
     "uploaded_at": "2026-07-10T15:07:04.934522+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "RGQDSxvURss",
+    "title_a": "Why Millionaires Avoid Flashy Cars",
+    "title_b": "Secrets Behind Millionaires' Modest Lifestyles",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-11T14:34:30.456685+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "lAL--G0bPwo",
+    "title_a": "What Billionaires Do on Weekends",
+    "title_b": "Billionaire Weekend Habits Revealed",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-07-11T14:35:44.937338+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "q5LmqgzV8Vs",
+    "title_a": "Free AI Tools You're Missing Out On",
+    "title_b": "Secret AI Tools from Tech Giants",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-11T14:40:10.451268+00:00",
+    "evaluated": false
   }
 ]
