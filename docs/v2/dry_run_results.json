@@ -1,0 +1,191 @@
+[
+  {
+    "channel": "finance",
+    "video_id": "vid_86975f0f4656",
+    "title": "Most people think $100/month is too small to matter. Here's the actual number af",
+    "format_id": "finance.math_behind",
+    "topic_score": 6.81,
+    "topic_cooldown_allowed": true,
+    "hook_cooldown_allowed": true,
+    "hook_score": 7.5,
+    "evidence_validation_status": "passed",
+    "evidence_validation_notes": "1 calculation(s) verified within tolerance.",
+    "scene_count": 3,
+    "media_types_used": [
+      "motion_graphic"
+    ],
+    "quality_gate_passed": true,
+    "requires_human_review": false,
+    "failed_checks": [],
+    "warned_checks": [],
+    "upload_status": "approved"
+  },
+  {
+    "channel": "finance",
+    "video_id": "vid_e74c1cf9d3c9",
+    "title": "A $300,000 mortgage at 6% doesn't cost $300,000. Here's what it actually costs.",
+    "format_id": "finance.hidden_cost",
+    "topic_score": 6.81,
+    "topic_cooldown_allowed": true,
+    "hook_cooldown_allowed": true,
+    "hook_score": 7.5,
+    "evidence_validation_status": "passed",
+    "evidence_validation_notes": "1 calculation(s) verified within tolerance.",
+    "scene_count": 3,
+    "media_types_used": [
+      "motion_graphic"
+    ],
+    "quality_gate_passed": true,
+    "requires_human_review": false,
+    "failed_checks": [],
+    "warned_checks": [],
+    "upload_status": "approved"
+  },
+  {
+    "channel": "finance",
+    "video_id": "vid_f443919271f0",
+    "title": "Same $100 a month, two methods. The gap after a year is bigger than you'd think.",
+    "format_id": "finance.x_vs_x",
+    "topic_score": 6.81,
+    "topic_cooldown_allowed": true,
+    "hook_cooldown_allowed": true,
+    "hook_score": 7.5,
+    "evidence_validation_status": "passed",
+    "evidence_validation_notes": "1 calculation(s) verified within tolerance.",
+    "scene_count": 3,
+    "media_types_used": [
+      "motion_graphic"
+    ],
+    "quality_gate_passed": true,
+    "requires_human_review": false,
+    "failed_checks": [],
+    "warned_checks": [],
+    "upload_status": "approved"
+  },
+  {
+    "channel": "tech",
+    "video_id": "vid_9a1f89a56615",
+    "title": "I gave this tool one real PDF. Watch what it built in under a minute.",
+    "format_id": "tech.watch_this_tool",
+    "topic_score": 6.79,
+    "topic_cooldown_allowed": true,
+    "hook_cooldown_allowed": true,
+    "hook_score": 4.0,
+    "evidence_validation_status": "passed",
+    "evidence_validation_notes": "1 demonstration requirement(s) attached.",
+    "scene_count": 3,
+    "media_types_used": [
+      "screen_recording"
+    ],
+    "quality_gate_passed": true,
+    "requires_human_review": false,
+    "failed_checks": [],
+    "warned_checks": [],
+    "upload_status": "approved"
+  },
+  {
+    "channel": "tech",
+    "video_id": "vid_3d6da7dffb7e",
+    "title": "Sixty seconds, start to finish \u2014 here's the whole workflow.",
+    "format_id": "tech.60_second_workflow",
+    "topic_score": 6.79,
+    "topic_cooldown_allowed": true,
+    "hook_cooldown_allowed": true,
+    "hook_score": 4.0,
+    "evidence_validation_status": "passed",
+    "evidence_validation_notes": "1 demonstration requirement(s) attached.",
+    "scene_count": 3,
+    "media_types_used": [
+      "screen_recording"
+    ],
+    "quality_gate_passed": true,
+    "requires_human_review": false,
+    "failed_checks": [],
+    "warned_checks": [],
+    "upload_status": "approved"
+  },
+  {
+    "channel": "tech",
+    "video_id": "vid_60083b803232",
+    "title": "Same edit, two tools. One of them is free.",
+    "format_id": "tech.replace_this",
+    "topic_score": 6.79,
+    "topic_cooldown_allowed": true,
+    "hook_cooldown_allowed": true,
+    "hook_score": 4.0,
+    "evidence_validation_status": "passed",
+    "evidence_validation_notes": "1 demonstration requirement(s) attached.",
+    "scene_count": 3,
+    "media_types_used": [
+      "screen_recording"
+    ],
+    "quality_gate_passed": true,
+    "requires_human_review": false,
+    "failed_checks": [],
+    "warned_checks": [],
+    "upload_status": "approved"
+  },
+  {
+    "channel": "luxury",
+    "video_id": "vid_474e800dbbc1",
+    "title": "A $12,000 watch isn't 40x better at telling time. Here's what you're actually pa",
+    "format_id": "luxury.price_breakdown",
+    "topic_score": 6.7,
+    "topic_cooldown_allowed": true,
+    "hook_cooldown_allowed": true,
+    "hook_score": 7.5,
+    "evidence_validation_status": "passed",
+    "evidence_validation_notes": "All numeric/date claims sourced.",
+    "scene_count": 3,
+    "media_types_used": [
+      "licensed_stock"
+    ],
+    "quality_gate_passed": true,
+    "requires_human_review": false,
+    "failed_checks": [],
+    "warned_checks": [],
+    "upload_status": "approved"
+  },
+  {
+    "channel": "luxury",
+    "video_id": "vid_5be70f65cd3e",
+    "title": "This jacket took 60 hours before anyone touched a sewing machine.",
+    "format_id": "luxury.inside_the_craft",
+    "topic_score": 6.7,
+    "topic_cooldown_allowed": true,
+    "hook_cooldown_allowed": true,
+    "hook_score": 4.0,
+    "evidence_validation_status": "passed",
+    "evidence_validation_notes": "All numeric/date claims sourced.",
+    "scene_count": 3,
+    "media_types_used": [
+      "licensed_stock"
+    ],
+    "quality_gate_passed": true,
+    "requires_human_review": false,
+    "failed_checks": [],
+    "warned_checks": [],
+    "upload_status": "approved"
+  },
+  {
+    "channel": "luxury",
+    "video_id": "vid_369303918012",
+    "title": "The quietest car in the parking lot is often the most expensive one.",
+    "format_id": "luxury.old_vs_new_money",
+    "topic_score": 6.7,
+    "topic_cooldown_allowed": true,
+    "hook_cooldown_allowed": true,
+    "hook_score": 4.0,
+    "evidence_validation_status": "passed",
+    "evidence_validation_notes": "All numeric/date claims sourced.",
+    "scene_count": 3,
+    "media_types_used": [
+      "licensed_stock"
+    ],
+    "quality_gate_passed": true,
+    "requires_human_review": false,
+    "failed_checks": [],
+    "warned_checks": [],
+    "upload_status": "approved"
+  }
+]
