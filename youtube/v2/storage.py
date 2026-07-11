@@ -28,6 +28,7 @@ from .schema import (
     ExperimentRecord,
     PerformanceSnapshot,
     SceneRecord,
+    UploadIntent,
     VideoRecord,
     now_utc,
 )
@@ -60,6 +61,10 @@ class StorageAdapter(Protocol):
 
     def get_recent_topics(self, channel: str, cluster: str, within_days: int) -> list[str]: ...
     def get_recent_hooks(self, channel: str, within_days: int) -> list[str]: ...
+
+    # Added in the hardening pass — see youtube/v2/idempotency.py.
+    def put_upload_intent(self, record: "UploadIntent") -> None: ...
+    def get_upload_intent_by_key(self, idempotency_key: str) -> Optional["UploadIntent"]: ...
 
 
 class StorageError(RuntimeError):
@@ -171,6 +176,13 @@ class LocalFileStorageAdapter:
             v.hook_id for v in rows
             if v.created_at.replace(tzinfo=timezone.utc) >= cutoff
         ]
+
+    def put_upload_intent(self, record: UploadIntent) -> None:
+        self._append("upload_intents", record.to_dict())
+
+    def get_upload_intent_by_key(self, idempotency_key: str) -> Optional[UploadIntent]:
+        matches = [r for r in self._read_all("upload_intents") if r["idempotency_key"] == idempotency_key]
+        return _dict_to_upload_intent(matches[-1]) if matches else None
 
 
 # ---------------------------------------------------------------------------
@@ -294,6 +306,18 @@ class RedisStorageAdapter:
         videos = self.query_videos(channel=channel)
         return [v.hook_id for v in videos if v.created_at.replace(tzinfo=timezone.utc) >= cutoff]
 
+    def put_upload_intent(self, record: UploadIntent) -> None:
+        # Keyed by idempotency_key (not upload_intent_id) — that's the
+        # actual lookup key reconcile_upload() needs, and SET (not
+        # RPUSH) is correct here since each idempotency_key should only
+        # ever have one current intent record, overwritten in place as
+        # its status advances (in_progress -> succeeded/failed).
+        self._r.set(f"{KEY_PREFIX}:upload_intent:{record.idempotency_key}", json.dumps(record.to_dict()))
+
+    def get_upload_intent_by_key(self, idempotency_key: str) -> Optional[UploadIntent]:
+        raw = self._r.get(f"{KEY_PREFIX}:upload_intent:{idempotency_key}")
+        return _dict_to_upload_intent(json.loads(raw)) if raw else None
+
 
 # ---------------------------------------------------------------------------
 # Factory
@@ -395,3 +419,10 @@ def _dict_to_experiment(d: dict[str, Any]) -> ExperimentRecord:
     d["start_date"] = _parse_dt(d.get("start_date"))
     d["end_date"] = _parse_dt(d.get("end_date"))
     return ExperimentRecord(**d)
+
+
+def _dict_to_upload_intent(d: dict[str, Any]) -> UploadIntent:
+    d = dict(d)
+    d["started_at"] = _parse_dt(d.get("started_at"))
+    d["updated_at"] = _parse_dt(d.get("updated_at"))
+    return UploadIntent(**d)
