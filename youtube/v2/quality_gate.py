@@ -4,11 +4,18 @@ Deterministic rules engine over the outputs of the Topic, Evidence, Scene,
 and Visual engines. A video does not reach upload_status="approved"
 automatically unless every "reject"-severity check passes.
 
+Hardened per docs/v2/ARCHITECTURE_REVIEW.md's Phase 4 pass with three new
+checks, all additive (new inputs default to None/safe values so existing
+callers are unaffected): title quality/truncation, duplicate openings
+against the channel's recent catalog history (not just within-video
+scenes), and non-empty captions.
+
 See docs/v2/QUALITY_GATE_SPEC.md.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Literal, Optional
 
@@ -17,6 +24,22 @@ from v2.schema import SceneRecord
 from v2.visual import CHANNEL_ALLOWED_MEDIA
 
 Severity = Literal["reject", "warn"]
+
+# Title-quality: clickbait/spam patterns that shouldn't appear regardless
+# of channel.
+_BANNED_TITLE_PATTERNS = re.compile(
+    r"\b(SHOCKING|YOU WON'?T BELIEVE|CLICK HERE|MUST WATCH|GONE WRONG)\b|\!\!\!+|\?\?\?+",
+    re.IGNORECASE,
+)
+
+# YouTube's real title limit (confirmed in youtube/ab_test.py:85:
+# `snippet["title"] = new_title[:100]` — a naive character-slice with no
+# word-boundary awareness, the actual historical bug pattern this check
+# targets). A title sitting exactly at this limit AND ending mid-word
+# (no whitespace/punctuation at the cut point) is very likely a truncated
+# title, not an intentionally title-cased 100-character sentence.
+_YOUTUBE_TITLE_LIMIT = 100
+_ENDS_MID_WORD = re.compile(r"[a-zA-Z0-9]$")  # last character is alphanumeric, not punctuation/whitespace
 
 
 @dataclass
@@ -68,6 +91,14 @@ class QualityGateInputs:
     tag_count: int
     scene_asset_files_valid: bool
     near_duplicate_warn_threshold: int = 2
+
+    # ── Hardening additions (docs/v2/ARCHITECTURE_REVIEW.md Phase 4) ────
+    # All optional/default-safe — existing callers that don't set these
+    # are unaffected; the corresponding check reports "n/a" and passes.
+    title: Optional[str] = None
+    opening_frame_near_duplicate: bool = False
+    opening_frame_duplicate_source: Optional[str] = None  # which recent video_id it matched, for the reasoning message
+    captions_text: Optional[str] = None  # None = not supplied (n/a, matches the `title` field's pattern); "" or whitespace = supplied-but-empty (reject)
 
 
 def _check_topic_score(inputs: QualityGateInputs) -> CheckResult:
@@ -213,6 +244,70 @@ def _check_upload_metadata(inputs: QualityGateInputs) -> CheckResult:
     )
 
 
+def _check_title_quality(inputs: QualityGateInputs) -> CheckResult:
+    """
+    Rejects banned clickbait patterns and likely mid-word truncation.
+    n/a (passes) when `title` text isn't supplied — backward compatible
+    with callers that only ever tracked title_length.
+    """
+    if inputs.title is None:
+        return CheckResult("title_quality", "reject", True, "title text not supplied — n/a")
+
+    banned_match = _BANNED_TITLE_PATTERNS.search(inputs.title)
+    if banned_match:
+        return CheckResult(
+            "title_quality", "reject", False,
+            f"banned clickbait pattern matched: {banned_match.group(0)!r}",
+        )
+
+    likely_truncated = (
+        len(inputs.title) >= _YOUTUBE_TITLE_LIMIT
+        and bool(_ENDS_MID_WORD.search(inputs.title))
+    )
+    if likely_truncated:
+        return CheckResult(
+            "title_quality", "reject", False,
+            f"title is {len(inputs.title)} chars (>= {_YOUTUBE_TITLE_LIMIT} limit) and ends mid-word "
+            f"({inputs.title[-15:]!r}) — likely a naive character-slice truncation, not a complete title.",
+        )
+
+    return CheckResult("title_quality", "reject", True, f"title ({len(inputs.title)} chars) looks complete")
+
+
+def _check_no_duplicate_opening_in_catalog(inputs: QualityGateInputs) -> CheckResult:
+    """
+    Distinct from _check_no_static_video (which checks WITHIN this video's
+    own scenes) and _check_duplicates (which checks this video's assets
+    against the asset registry generically) — this specifically targets
+    the confirmed "$50k hotel room" repetition pattern (9x reuse of a
+    near-identical opening across separate videos, docs/audits/
+    VISUAL_REPETITION_REPORT.md) by requiring the opening frame's
+    duplicate-check against the channel's recent catalog history to be
+    computed upstream (Visual Engine) and passed in explicitly.
+    """
+    if inputs.opening_frame_near_duplicate:
+        source = f" (matches {inputs.opening_frame_duplicate_source})" if inputs.opening_frame_duplicate_source else ""
+        return CheckResult(
+            "no_duplicate_opening_in_catalog", "reject", False,
+            f"opening frame is a near-duplicate of a recent upload on this channel{source}",
+        )
+    return CheckResult("no_duplicate_opening_in_catalog", "reject", True, "opening frame is not a recent-catalog near-duplicate")
+
+
+def _check_captions_non_empty(inputs: QualityGateInputs) -> CheckResult:
+    """
+    None (not supplied) is treated as n/a, mirroring `title`'s pattern —
+    this is what keeps the check backward compatible with callers that
+    predate it. A caller that DOES track captions signals an empty result
+    with "" or whitespace, which is what actually gets rejected.
+    """
+    if inputs.captions_text is None:
+        return CheckResult("captions_non_empty", "reject", True, "captions text not supplied — n/a")
+    if not inputs.captions_text.strip():
+        return CheckResult("captions_non_empty", "reject", False, "captions were generated but are empty/whitespace-only")
+    return CheckResult("captions_non_empty", "reject", True, f"captions present ({len(inputs.captions_text)} chars)")
+
+
 ALL_CHECKS = [
     _check_topic_score,
     _check_evidence_sufficient,
@@ -222,6 +317,7 @@ ALL_CHECKS = [
     _check_duplicates,
     _check_min_scenes,
     _check_no_static_video,
+    _check_no_duplicate_opening_in_catalog,
     _check_affiliate_match,
     _check_channel_identity,
     _check_audio,
@@ -229,6 +325,8 @@ ALL_CHECKS = [
     _check_scene_assets_valid,
     _check_output_file,
     _check_upload_metadata,
+    _check_title_quality,
+    _check_captions_non_empty,
 ]
 
 
