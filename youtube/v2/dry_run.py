@@ -39,7 +39,7 @@ from v2.evidence import (
     scan_for_overclaims,
     validate_brief,
 )
-from v2.quality_gate import QualityGateInputs, run_quality_gate
+from v2.quality_gate import CHANNEL_MIN_HOOK_SCORE, QualityGateInputs, run_quality_gate
 from v2.schema import DataState, SceneRecord, VideoRecord
 from v2.storage import LocalFileStorageAdapter
 from v2.topics import TopicCandidate, check_hook_cooldown, check_topic_cooldown, rank_hooks, score_candidate
@@ -83,6 +83,27 @@ STUB_TOPICS: dict[str, list[dict[str, Any]]] = {
          "hook": "The quietest car in the parking lot is often the most expensive one."},
     ],
 }
+
+
+def safe_title(text: str, max_length: int = 100) -> str:
+    """
+    Truncates at a word boundary, never mid-word. Direct fix for the
+    confirmed bug (docs/v2/CODE_DOCUMENT_PARITY_REPORT.md): the prior
+    `topic["hook"][:80]` naive character slice produced titles like
+    "...here's what you're actually pa" (cut mid-word out of "paying") —
+    exactly the pattern youtube/v2/quality_gate.py's _check_title_quality
+    exists to catch, except this function's own output was never checked
+    against it (see the wiring fix below).
+    """
+    text = text.strip()
+    if len(text) <= max_length:
+        return text
+    # Reserve 1 char for the ellipsis so the result never exceeds max_length.
+    truncated = text[: max_length - 1]
+    last_space = truncated.rfind(" ")
+    if last_space > 0:
+        truncated = truncated[:last_space]
+    return truncated.rstrip(" ,;:-") + "…"
 
 
 def build_evidence_brief(channel: str, topic: dict[str, Any], video_id: str) -> EvidenceBrief:
@@ -154,12 +175,22 @@ def run_dry_run_for_channel(channel: str, count: int, storage: LocalFileStorageA
         hook_cooldown = check_hook_cooldown(storage, channel, topic["topic_id"])
         hook_rank = rank_hooks([topic["hook"]])
 
+        title_text = safe_title(topic["hook"])
+        # Stub-mode caption: a real pipeline generates captions from the
+        # actual rendered narration timing; the dry-run stub has no audio
+        # to caption, so it uses the hook text itself as a stand-in —
+        # honestly labeled as a stub value, but non-empty, so
+        # _check_captions_non_empty exercises real content instead of
+        # short-circuiting to "not supplied."
+        captions_stub = topic["hook"]
+
         video = VideoRecord(
-            channel=channel, title=topic["hook"][:80], format_id=topic["format_id"],
+            channel=channel, title=title_text, format_id=topic["format_id"],
             topic_id=topic["topic_id"], topic_cluster=topic["cluster"], question=topic["text"],
             evidence_type=candidate.evidence_type, hook_id=topic["topic_id"], hook_type="dry_run_stub",
             prompt_version="dry_run_v1", model_provider="stub", model_name="stub",
             voice_provider="gtts", duration_seconds=32.0, word_count=95, scene_count=3,
+            monetization_mode="growth_priority",
         )
 
         brief = build_evidence_brief(channel, topic, video.video_id)
@@ -177,6 +208,18 @@ def run_dry_run_for_channel(channel: str, count: int, storage: LocalFileStorageA
             duration_seconds=32.0, target_duration_range=(20.0, 40.0),
             output_file_valid=True, title_length=len(video.title),
             description_length=200, tag_count=6, scene_asset_files_valid=True,
+            # Hardening-pass checks, now actually wired (previously these
+            # 3 inputs were never passed, so their checks always
+            # short-circuited to "not supplied — n/a" regardless of the
+            # real content — see docs/v2/CODE_DOCUMENT_PARITY_REPORT.md):
+            title=title_text,
+            captions_text=captions_stub,
+            hook_score=hook_rank[0].score,
+            # opening_frame_near_duplicate intentionally left at its default
+            # (False) in stub mode: no real image/frame exists for a stub
+            # run to hash-compare. Wired for real in --live mode, where
+            # actual scene assets exist (see run_dry_run_for_channel's
+            # --live path and docs/v2/QUALITY_GATE_SPEC.md).
         )
         gate_result = run_quality_gate(gate_inputs)
 
@@ -188,20 +231,27 @@ def run_dry_run_for_channel(channel: str, count: int, storage: LocalFileStorageA
             "channel": channel,
             "video_id": video.video_id,
             "title": video.title,
+            "title_length": len(video.title),
+            "title_quality_passed": not any(c.name == "title_quality" for c in gate_result.failed_checks),
             "format_id": topic["format_id"],
             "topic_score": round(topic_score, 2),
             "topic_cooldown_allowed": cooldown.allowed,
             "hook_cooldown_allowed": hook_cooldown.allowed,
             "hook_score": round(hook_rank[0].score, 2),
+            "hook_score_required_minimum": CHANNEL_MIN_HOOK_SCORE.get(channel, 6.0),
             "evidence_validation_status": brief.validation_status,
             "evidence_validation_notes": brief.validation_notes,
             "scene_count": len(scenes),
             "media_types_used": gate_inputs.media_types_used,
+            "quality_checks_executed": [c.name for c in (gate_result.passed_checks + gate_result.failed_checks + gate_result.warned_checks)],
             "quality_gate_passed": gate_result.passed,
             "requires_human_review": gate_result.requires_human_review,
-            "failed_checks": [c.name for c in gate_result.failed_checks],
-            "warned_checks": [c.name for c in gate_result.warned_checks],
+            "failed_checks": [{"name": c.name, "message": c.message} for c in gate_result.failed_checks],
+            "warned_checks": [{"name": c.name, "message": c.message} for c in gate_result.warned_checks],
             "upload_status": video.upload_status,
+            "monetization_mode": video.monetization_mode,
+            "affiliate_status": "disabled",  # growth_priority default — see docs/v2/AFFILIATE_AND_REFERRAL_POLICY.md
+            "referral_link_status": "absent",
         })
 
     return results

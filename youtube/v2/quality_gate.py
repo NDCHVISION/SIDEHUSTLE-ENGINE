@@ -67,6 +67,14 @@ DEFAULT_SEMANTIC_RELEVANCE_THRESHOLD = 6.0
 DEFAULT_NOVELTY_THRESHOLD = 5.0
 DEFAULT_TOPIC_SCORE_THRESHOLD = 6.0
 
+# Hook-score gate (docs/v2/CODE_DOCUMENT_PARITY_REPORT.md — youtube/v2/topics.py's
+# score_hook()/rank_hooks() computed a score but nothing gated on it; a hook
+# scoring 4.0 could reach dry_run_results.json with no rejection or review
+# flag). Per-channel minimum, configurable — "the configurable channel
+# minimum" the mission asks for, not a single global constant.
+CHANNEL_MIN_HOOK_SCORE = {"finance": 6.0, "tech": 6.0, "luxury": 6.0}
+HOOK_SCORE_REJECT_BELOW = 3.0  # very weak hooks are rejected outright, not just reviewed
+
 
 @dataclass
 class QualityGateInputs:
@@ -99,6 +107,7 @@ class QualityGateInputs:
     opening_frame_near_duplicate: bool = False
     opening_frame_duplicate_source: Optional[str] = None  # which recent video_id it matched, for the reasoning message
     captions_text: Optional[str] = None  # None = not supplied (n/a, matches the `title` field's pattern); "" or whitespace = supplied-but-empty (reject)
+    hook_score: Optional[float] = None  # None = not supplied (n/a); see CHANNEL_MIN_HOOK_SCORE / HOOK_SCORE_REJECT_BELOW
 
 
 def _check_topic_score(inputs: QualityGateInputs) -> CheckResult:
@@ -308,6 +317,40 @@ def _check_captions_non_empty(inputs: QualityGateInputs) -> CheckResult:
     return CheckResult("captions_non_empty", "reject", True, f"captions present ({len(inputs.captions_text)} chars)")
 
 
+def _check_hook_score(inputs: QualityGateInputs) -> CheckResult:
+    """
+    Direct fix for the confirmed defect: score_hook()/rank_hooks()
+    (youtube/v2/topics.py) computed a score that was reported in
+    dry_run_results.json but never gated on anywhere. Three-tier
+    behavior: below HOOK_SCORE_REJECT_BELOW -> reject outright; between
+    that and the channel's minimum -> borderline, warn (human review);
+    at/above the channel's minimum -> clean pass.
+    """
+    if inputs.hook_score is None:
+        return CheckResult("hook_score_threshold", "reject", True, "hook_score not supplied — n/a")
+
+    minimum = CHANNEL_MIN_HOOK_SCORE.get(inputs.channel, 6.0)
+
+    if inputs.hook_score < HOOK_SCORE_REJECT_BELOW:
+        return CheckResult(
+            "hook_score_threshold", "reject", False,
+            f"hook_score={inputs.hook_score:.1f} is below the reject threshold "
+            f"({HOOK_SCORE_REJECT_BELOW}) — very weak hook, rejected outright.",
+        )
+
+    if inputs.hook_score < minimum:
+        return CheckResult(
+            "hook_score_threshold", "warn", False,
+            f"hook_score={inputs.hook_score:.1f} is below channel={inputs.channel!r}'s minimum "
+            f"({minimum}) but above the reject threshold — borderline, routing to human review.",
+        )
+
+    return CheckResult(
+        "hook_score_threshold", "reject", True,
+        f"hook_score={inputs.hook_score:.1f} meets channel={inputs.channel!r}'s minimum ({minimum}).",
+    )
+
+
 ALL_CHECKS = [
     _check_topic_score,
     _check_evidence_sufficient,
@@ -327,6 +370,7 @@ ALL_CHECKS = [
     _check_upload_metadata,
     _check_title_quality,
     _check_captions_non_empty,
+    _check_hook_score,
 ]
 
 
