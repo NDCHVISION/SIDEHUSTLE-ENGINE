@@ -344,6 +344,36 @@ class ExperimentRecord:
 
 
 # ---------------------------------------------------------------------------
+# UPLOAD_INTENT — added in the hardening pass for the idempotent-upload
+# system (docs/v2/ARCHITECTURE_REVIEW.md finding #8: no idempotency concept
+# existed anywhere). See youtube/v2/idempotency.py for the reconciliation
+# logic that reads/writes these records.
+# ---------------------------------------------------------------------------
+
+UPLOAD_INTENT_SCHEMA_VERSION = 1
+
+UploadIntentStatus = Literal["in_progress", "succeeded", "failed"]
+
+
+@dataclass
+class UploadIntent:
+    video_id: str
+    idempotency_key: str
+    channel: str
+    upload_intent_id: str = field(default_factory=lambda: new_id("upi"))
+    status: UploadIntentStatus = "in_progress"
+    attempt_count: int = 1
+    youtube_video_id: Optional[str] = None
+    last_error: Optional[str] = None
+    started_at: datetime = field(default_factory=now_utc)
+    updated_at: datetime = field(default_factory=now_utc)
+    schema_version: int = UPLOAD_INTENT_SCHEMA_VERSION
+
+    def to_dict(self) -> dict[str, Any]:
+        return _serialize(asdict(self))
+
+
+# ---------------------------------------------------------------------------
 # Schema migrations — lets old persisted records evolve forward instead of
 # breaking deserialization when a record type's shape changes.
 # ---------------------------------------------------------------------------
@@ -417,6 +447,7 @@ CURRENT_VERSIONS: dict[str, int] = {
     "AssetRecord": ASSET_RECORD_SCHEMA_VERSION,
     "PerformanceSnapshot": PERFORMANCE_SNAPSHOT_SCHEMA_VERSION,
     "ExperimentRecord": EXPERIMENT_RECORD_SCHEMA_VERSION,
+    "UploadIntent": UPLOAD_INTENT_SCHEMA_VERSION,
 }
 
 
