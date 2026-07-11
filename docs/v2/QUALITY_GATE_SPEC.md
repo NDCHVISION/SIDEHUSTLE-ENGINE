@@ -1,27 +1,32 @@
 # Quality Gate Spec
 
-The last stop before a video reaches `upload_status="approved"`. A video does not upload automatically unless it passes every enabled check — implemented in `youtube/v2/quality_gate.py`, fully testable since it's a deterministic rules engine over the outputs of the Evidence Engine, Scene Planner, and Visual Engine.
+The last stop before a video reaches `upload_status="approved"`. A video does not upload automatically unless every reject-severity check passes — implemented in `youtube/v2/quality_gate.py`, a deterministic rules engine over the outputs of the Topic, Evidence, Scene, and Visual engines. `ALL_CHECKS` currently runs **19 checks** (confirmed by direct read, kept in sync with this table — see [`CODE_DOCUMENT_PARITY_REPORT.md`](CODE_DOCUMENT_PARITY_REPORT.md) for why this doc previously drifted from the code by 4 checks).
 
-## Checks (each independently configurable on/off, with a pass/fail/warn severity)
+## Checks (each independently severity-tagged: reject or warn)
 
-| Check | Source | Severity if failed |
-|---|---|---|
-| Topic passed scoring | `topics.passes_threshold()` | reject |
-| Evidence sufficient | `EvidenceBrief.validation_status == "passed"` | reject |
-| No unsupported claims | `evidence.scan_for_overclaims()` empty | reject (or force human review if `ALLOW_OVERCLAIM_REVIEW`) |
-| Visual-semantic relevance threshold met | mean `SceneRecord.semantic_relevance_score` ≥ threshold | reject |
-| Visual-novelty threshold met | mean `SceneRecord.novelty_score` ≥ threshold | warn (human review) |
-| Duplicate threshold not exceeded | `visual.check_for_duplicate()` across all scene assets | reject if any exact duplicate; warn if near-duplicate count > threshold |
-| Minimum meaningful scene changes met | `len(scenes) >= CHANNEL_MIN_SCENES[channel]` | reject |
-| Captions readable / don't obscure key content | structural check (caption zone vs. scene's key-content zone, from `SceneRecord.visual_subject` metadata) | warn |
-| Audio present and intelligible | `AudioResult` file exists and duration > 0 | reject |
-| Duration valid | within the channel's configured target range | warn |
-| No blank/corrupted clips | each `SceneRecord.source_asset_ids` resolves to a real, non-zero-byte file | reject |
-| No accidental static video | at least one scene pair with meaningfully different perceptual hashes (direct fix for the audit's zero-view static-video finding) | reject |
-| No forced affiliate mismatch | if `cta_type == "affiliate"`, affiliate keywords must substring-match the topic (confirmed working logic in `generate_script.py`, re-checked here) | reject |
-| Channel identity match | `format_id` and `media_type` choices are in that channel's allowed set ([CHANNEL_STRATEGIES.md](CHANNEL_STRATEGIES.md)) | reject |
-| Output file valid | file exists, playable duration matches expected | reject |
-| Upload metadata valid | title/description/tags within YouTube's length limits | reject |
+| # | Check name (`CheckResult.name`) | What it verifies | Severity | Stub-mode (`dry_run.py`) status |
+|---|---|---|---|---|
+| 1 | `topic_passed_scoring` | `topic_score >= DEFAULT_TOPIC_SCORE_THRESHOLD` (6.0) | reject | fully exercised |
+| 2 | `evidence_sufficient` | `EvidenceBrief.validation_status == "passed"` | reject | fully exercised |
+| 3 | `no_unsupported_claims` | `evidence.scan_for_overclaims()` returns no flags | reject | fully exercised |
+| 4 | `visual_semantic_relevance` | mean `SceneRecord.semantic_relevance_score` ≥ 6.0 | reject | fully exercised |
+| 5 | `visual_novelty` | mean `SceneRecord.novelty_score` ≥ 5.0 | warn | fully exercised |
+| 6 | `duplicate_threshold` | `exact_duplicate_found` / `near_duplicate_count` inputs | reject if exact; warn if near-dup count exceeds threshold | inputs default to no-duplicate — real duplicate detection needs real assets, exercised in `--live` mode only |
+| 7 | `minimum_scene_changes` | `len(scenes) >= CHANNEL_MIN_SCENES[channel]` (3 for all three channels) | reject | fully exercised |
+| 8 | `no_accidental_static_video` | at least one meaningful `novelty_score` spread across scenes (>0.5) — direct fix for the audit's confirmed zero-view static-video finding | reject | fully exercised |
+| 9 | `no_duplicate_opening_in_catalog` | `opening_frame_near_duplicate` input, computed upstream by the Visual Engine comparing the opening scene's perceptual hash against the channel's recent catalog | reject | **stub-mode limited**: defaults `False` (no real image exists in stub mode to hash-compare); real check only fires in `--live` mode |
+| 10 | `no_forced_affiliate_mismatch` | if `cta_type == "affiliate"`, `affiliate_keyword_matched` must be true | reject | n/a in Stage A/B — `cta_type` defaults to `"subscribe"` under growth-priority monetization, see [`AFFILIATE_AND_REFERRAL_POLICY.md`](AFFILIATE_AND_REFERRAL_POLICY.md) |
+| 11 | `channel_identity_match` | `format_id`/`media_type` choices are in the channel's allowed set ([`CHANNEL_STRATEGIES.md`](CHANNEL_STRATEGIES.md), `visual.CHANNEL_ALLOWED_MEDIA`) | reject | fully exercised |
+| 12 | `audio_present_and_intelligible` | audio file exists, duration > 0 | reject | stub audio duration always set — real intelligibility needs `--live` mode |
+| 13 | `duration_valid` | within the channel's configured target range | warn | fully exercised |
+| 14 | `no_blank_or_corrupted_clips` | every scene's assets resolve to a real, valid file | reject | stub always valid — real check needs `--live` mode |
+| 15 | `output_file_valid` | rendered output file exists, playable duration matches | reject | stub always valid — real check needs `--live` mode |
+| 16 | `upload_metadata_valid` | title ≤100 chars, description ≤5000 chars, tags ≤30 | reject | fully exercised |
+| 17 | `title_quality` | no banned clickbait patterns; not truncated mid-word at the 100-char YouTube limit (`youtube/ab_test.py:85`'s confirmed real bug shape) | reject | **fixed in this pass** — previously never received real title text (see [`CODE_DOCUMENT_PARITY_REPORT.md`](CODE_DOCUMENT_PARITY_REPORT.md)); now fully exercised |
+| 18 | `captions_non_empty` | captions text supplied and non-blank | reject | **fixed in this pass** — previously never received real caption text; now exercised with a stub-mode caption derived from the hook text (a real pipeline would generate this from actual rendered narration timing) |
+| 19 | `hook_score_threshold` | `topics.score_hook()`'s 0-10 score vs. `CHANNEL_MIN_HOOK_SCORE` (6.0) / `HOOK_SCORE_REJECT_BELOW` (3.0) | reject below 3.0; warn between 3.0-6.0 | **new in this pass** — previously did not exist at all; `topics.rank_hooks()` computed a score that was reported but never gated on, confirmed root cause of a hook scoring 4.0 reaching `dry_run_results.json` with `upload_status=approved` and zero review signal |
+
+**Correction to the original spec draft**: an earlier version of this document described caption validation as "structural (caption zone vs. scene's key-content zone)" — that richer spatial check was never built. What exists (`captions_non_empty`) is simpler: presence/non-emptiness only. The spatial-placement check remains a real, undone idea, not a mislabeled implementation — flagged here rather than left as an implied-but-false claim.
 
 ## Result
 
@@ -36,17 +41,18 @@ class QualityGateResult:
     passed_checks: list[CheckResult]
 ```
 
-A `reject`-severity failure always sets `passed=False`. A `warn`-severity failure sets `requires_human_review=True` but does not block the video from entering `pending_review` — it blocks *automatic* upload, not generation.
+A `reject`-severity failure always sets `passed=False`. A `warn`-severity failure sets `requires_human_review=True` but does not block the video from entering `pending_review` — it blocks *automatic* upload, not generation. Confirmed live via the regenerated [`dry_run_results.json`](dry_run_results.json): a Tech video with `hook_score=4.0` shows `quality_gate_passed=true, requires_human_review=true, upload_status="pending_review"` — the warn path working exactly as specified.
 
 ## Human approval workflow (rollout-phase, `HUMAN_APPROVAL_REQUIRED` flag)
 
-Every video that reaches `upload_status="pending_review"` (whether from a warn or simply because the flag forces review on everything during Stage A) surfaces, in the dashboard's Human Approval section ([DASHBOARD_SPEC.md](DASHBOARD_SPEC.md)):
-- Preview (rendered video or, if `generate_video.py` step hasn't run yet in DRY_RUN, the scene-by-scene storyboard)
+Every video that reaches `upload_status="pending_review"` (whether from a warn or simply because the flag forces review on everything during Stage A) surfaces, in the dashboard's Human Approval section ([`DASHBOARD_SPEC.md`](DASHBOARD_SPEC.md)):
+- Preview (rendered video, or the scene-by-scene storyboard in stub/`dry_run.py` mode)
 - Full scene plan
 - Full script
 - Evidence summary (central question, core claim, calculation checks with computed vs. claimed values)
-- All Quality Gate scores, pass/fail/warn per check
-- Rejection reasons in plain language
+- All Quality Gate scores, pass/fail/warn per check — now 19, not 15
+- Rejection reasons in plain language (`CheckResult.message`, confirmed human-readable in the regenerated dry-run output, e.g. `"hook_score=4.0 is below channel='tech''s minimum (6.0)..."`)
 - Approve / Revise / Reject control, writing back to `VideoRecord.upload_status`
+- Affiliate/referral status (`monetization_mode`, `affiliate_status`, `referral_link_status` — added this pass, see [`AFFILIATE_AND_REFERRAL_POLICY.md`](AFFILIATE_AND_REFERRAL_POLICY.md))
 
-**Designed to be reduced later without deletion**: `HUMAN_APPROVAL_REQUIRED=false` simply means the gate's `passed=True` result alone is sufficient for `upload_status="approved"` — the review UI and data model stay identical, only the auto-advance behavior changes. No component needs to be removed to reduce review friction later, only a flag flipped once Stage B/C promotion criteria are met ([V2_SYSTEM_DESIGN.md](V2_SYSTEM_DESIGN.md#cadence-rollout)).
+**Designed to be reduced later without deletion**: `HUMAN_APPROVAL_REQUIRED=false` simply means the gate's `passed=True` result alone is sufficient for `upload_status="approved"` — the review UI and data model stay identical, only the auto-advance behavior changes.
