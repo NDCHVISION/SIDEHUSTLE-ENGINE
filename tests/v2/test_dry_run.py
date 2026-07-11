@@ -15,7 +15,7 @@ Run: python -m pytest tests/v2/test_dry_run.py -v
 import tempfile
 
 import pytest
-from v2.dry_run import STUB_TOPICS, run_dry_run_for_channel
+from v2.dry_run import STUB_TOPICS, run_dry_run_for_channel, safe_title
 from v2.storage import LocalFileStorageAdapter
 
 
@@ -112,3 +112,81 @@ class TestDryRunEndToEnd:
         assert set(STUB_TOPICS.keys()) == {"finance", "tech", "luxury"}
         for channel, topics in STUB_TOPICS.items():
             assert len(topics) >= 3, f"{channel} needs at least 3 stub topics for the 3x3 validation run"
+
+
+class TestSafeTitle:
+    """
+    Direct regression tests for the confirmed defect in
+    docs/v2/CODE_DOCUMENT_PARITY_REPORT.md: the old `topic["hook"][:80]`
+    naive slice produced mid-word-truncated titles.
+    """
+
+    def test_short_title_unchanged(self):
+        assert safe_title("A short hook.") == "A short hook."
+
+    def test_long_title_truncates_at_word_boundary_not_mid_word(self):
+        long_hook = (
+            "Most people think $100/month is too small to matter. "
+            "Here's the actual number after 20 years of compounding at 7 percent annually."
+        )
+        result = safe_title(long_hook, max_length=80)
+        assert len(result) <= 80
+        # Must not end mid-word: strip the ellipsis and confirm what's left
+        # ends at a real word boundary (whitespace before it in the source).
+        core = result.rstrip("…").rstrip()
+        assert long_hook.startswith(core)
+        assert long_hook[len(core):len(core) + 1] in (" ", "")
+
+    def test_truncated_title_ends_with_ellipsis_not_a_bare_cut(self):
+        long_hook = "x" * 150
+        result = safe_title(long_hook, max_length=100)
+        assert result.endswith("…")
+
+    def test_never_exceeds_max_length(self):
+        for length in (50, 80, 100, 150, 300):
+            result = safe_title("word " * 40, max_length=length)
+            assert len(result) <= length
+
+
+class TestQualityGateActuallyWiredIntoDryRun:
+    """
+    Direct regression tests proving the fix to the confirmed integration
+    gap: title/captions/hook_score are now real inputs to the Quality
+    Gate, not silently defaulted to 'not supplied.'
+    """
+
+    def test_no_titles_in_output_end_mid_word(self, storage):
+        results = run_dry_run_for_channel("finance", count=3, storage=storage)
+        for r in results:
+            title = r["title"]
+            if len(title) >= 100:
+                assert not title[-1].isalnum(), f"title looks truncated mid-word: {title!r}"
+
+    def test_title_quality_check_actually_executes(self, storage):
+        results = run_dry_run_for_channel("finance", count=1, storage=storage)
+        assert "title_quality" in results[0]["quality_checks_executed"]
+
+    def test_captions_check_actually_executes_with_real_content(self, storage):
+        results = run_dry_run_for_channel("tech", count=1, storage=storage)
+        assert "captions_non_empty" in results[0]["quality_checks_executed"]
+
+    def test_hook_score_check_actually_executes(self, storage):
+        results = run_dry_run_for_channel("luxury", count=1, storage=storage)
+        assert "hook_score_threshold" in results[0]["quality_checks_executed"]
+
+    def test_borderline_hook_score_surfaces_as_requiring_review(self, storage):
+        """
+        The exact confirmed defect: a hook scoring in the borderline range
+        must now show up as requiring human review in the output, not
+        silently pass with zero signal.
+        """
+        results = run_dry_run_for_channel("tech", count=3, storage=storage)
+        for r in results:
+            if r["hook_score"] < r["hook_score_required_minimum"]:
+                assert r["requires_human_review"] is True or r["quality_gate_passed"] is False
+
+    def test_growth_priority_is_the_default_monetization_mode(self, storage):
+        results = run_dry_run_for_channel("finance", count=1, storage=storage)
+        assert results[0]["monetization_mode"] == "growth_priority"
+        assert results[0]["affiliate_status"] == "disabled"
+        assert results[0]["referral_link_status"] == "absent"
