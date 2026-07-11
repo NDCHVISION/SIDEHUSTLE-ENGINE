@@ -68,3 +68,7 @@ No merge to `main`. No credential rotation performed automatically. No cadence i
 | [ROLLBACK_PLAN.md](ROLLBACK_PLAN.md) | Exact steps to revert |
 | [PRODUCTION_READINESS_CHECKLIST.md](PRODUCTION_READINESS_CHECKLIST.md) | Go/no-go gate |
 | [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md) | What was actually built vs. specified-only, final report |
+| [ARCHITECTURE_REVIEW.md](ARCHITECTURE_REVIEW.md) | Hardening pass: critical re-read of the original build, 9 findings |
+| [VISUAL_SYSTEM_REVIEW.md](VISUAL_SYSTEM_REVIEW.md) | Hardening pass: what's proven, what's deliberately deferred and why |
+| [LIVE_VALIDATION_AND_CANARY.md](LIVE_VALIDATION_AND_CANARY.md) | Hardening pass: pre-production validation checklist + canary rollout design |
+| [OBSERVABILITY_PERFORMANCE_SECURITY_REVIEW.md](OBSERVABILITY_PERFORMANCE_SECURITY_REVIEW.md) | Hardening pass: O11y/perf/security/five-year maintainability review |
