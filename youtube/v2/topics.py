@@ -11,6 +11,14 @@ This module implements the scoring and cooldown machinery, which is
 deterministic and fully testable without a live LLM. Candidate *generation*
 (coming up with new topic ideas) still requires an LLM call and is left as
 a pluggable TopicGenerator protocol — see docs/v2/V2_SYSTEM_DESIGN.md.
+
+topic_text_similarity() (added in the hardening pass, see
+docs/v2/ARCHITECTURE_REVIEW.md finding #3) is the free, deterministic
+baseline for TopicCandidate.recent_topic_similarity — previously that
+field had to be hand-supplied by the caller with nothing in the codebase
+actually computing it. An embedding-based similarity is a documented
+future upgrade once a provider is chosen; this baseline requires no new
+dependency and no API call.
 """
 
 from __future__ import annotations
@@ -176,6 +184,57 @@ def check_hook_cooldown(storage: StorageAdapter, channel: str, hook_id: str, coo
             recent_matches=[hook_id],
         )
     return CooldownResult(allowed=True, reason="No blocking cooldown.", recent_matches=recent)
+
+
+# ---------------------------------------------------------------------------
+# Topic-text similarity — the free, deterministic baseline for
+# recent_topic_similarity (ARCHITECTURE_REVIEW.md finding #3).
+# ---------------------------------------------------------------------------
+
+_SIMILARITY_STOP_WORDS = {
+    "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for", "of",
+    "with", "by", "is", "are", "was", "were", "how", "why", "what", "this",
+    "that", "it", "its", "your", "you", "from", "about",
+}
+
+
+def _keyword_set(text: str) -> set[str]:
+    words = re.findall(r"\b[a-z0-9]{3,}\b", text.lower())
+    return {w for w in words if w not in _SIMILARITY_STOP_WORDS}
+
+
+def topic_text_similarity(text_a: str, text_b: str) -> float:
+    """
+    Jaccard similarity over normalized keyword sets, scaled to 0-10 to
+    match TopicCandidate.recent_topic_similarity's existing scale.
+
+    Deliberately simple and dependency-free: no embedding model, no API
+    call, no new cost. This is a baseline, not a ceiling — swapping in an
+    embedding-based similarity later means changing the implementation of
+    this one function, not any of its callers, since the 0-10 contract
+    stays the same.
+    """
+    set_a = _keyword_set(text_a)
+    set_b = _keyword_set(text_b)
+    if not set_a and not set_b:
+        return 0.0
+    if not set_a or not set_b:
+        return 0.0
+    intersection = set_a & set_b
+    union = set_a | set_b
+    jaccard = len(intersection) / len(union)
+    return round(jaccard * 10, 2)
+
+
+def similarity_to_recent(candidate_text: str, recent_texts: list[str]) -> float:
+    """
+    Max similarity of a candidate against a list of recent topic texts —
+    what check_topic_cooldown() actually needs: 'is this too close to
+    *any* recent entry,' not an average.
+    """
+    if not recent_texts:
+        return 0.0
+    return max(topic_text_similarity(candidate_text, other) for other in recent_texts)
 
 
 # ---------------------------------------------------------------------------

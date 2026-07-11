@@ -106,6 +106,63 @@ class TestPerformanceHistory:
         assert history[0].hours_since_publish == 1.0
         assert history[1].views == 12
 
+    def test_metric_value_fields_round_trip_through_storage(self, storage):
+        """
+        Integration proof (not just a unit test) that MetricValue survives
+        the full serialize -> JSON -> deserialize -> reconstruct cycle
+        through the actual storage adapter, not just in-memory.
+        """
+        from v2.schema import MetricValue
+
+        video_id = "vid_metric_roundtrip"
+        storage.put_performance_snapshot(
+            PerformanceSnapshot(
+                video_id=video_id, hours_since_publish=24.0, source="youtube_studio_analytics_tab",
+                status=DataState.LIVE, views=50, views_state=DataState.LIVE,
+                likes=MetricValue.live(7.0),
+                comments=MetricValue.unavailable(),
+                estimated_rewatch_rate=MetricValue.estimated(0.12, confidence=0.55),
+            )
+        )
+        history = storage.get_performance_history(video_id)
+        assert len(history) == 1
+        snap = history[0]
+        assert snap.likes.value == 7.0
+        assert snap.likes.state == DataState.LIVE
+        assert snap.comments.state == DataState.UNAVAILABLE
+        assert snap.comments.value is None
+        assert snap.estimated_rewatch_rate.confidence == 0.55
+
+    def test_old_v1_snapshot_dict_deserializes_via_migration(self, storage):
+        """
+        A pre-hardening (schema_version=1) snapshot written directly to the
+        local store must still come back as a valid PerformanceSnapshot —
+        proving the migration path works through the real storage adapter,
+        not just against a hand-built dict in test_schema_hardening.py.
+        """
+        import json
+
+        video_id = "vid_legacy"
+        legacy_row = {
+            "video_id": video_id, "hours_since_publish": 6.0, "source": "legacy_source",
+            "status": "live", "views": 20, "views_state": "live",
+            "shown_in_feed": None, "shown_in_feed_state": "unavailable",
+            "viewed_vs_swiped": None, "viewed_vs_swiped_state": "unavailable",
+            "likes": 3, "comments": None, "shares": None, "subscribers_gained": None,
+            "average_view_duration": None, "average_percentage_viewed": None,
+            "completion_rate": None, "estimated_rewatch_rate": None,
+            "traffic_sources": None, "captured_at": "2026-01-01T00:00:00+00:00",
+            "schema_version": 1,
+        }
+        with storage._path("performance").open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(legacy_row) + "\n")
+
+        history = storage.get_performance_history(video_id)
+        assert len(history) == 1
+        assert history[0].likes.value == 3
+        assert history[0].likes.state == DataState.LIVE
+        assert history[0].schema_version == 2
+
 
 class TestTopicCooldown:
     def test_get_recent_topics_scopes_to_channel_and_cluster(self, storage):
