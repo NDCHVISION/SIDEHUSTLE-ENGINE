@@ -186,7 +186,20 @@ def perceptual_hash(image_path: str) -> str:
 
 
 def hamming_distance(hash_a: str, hash_b: str) -> int:
-    """Bit-difference count between two hex perceptual hashes."""
+    """
+    Bit-difference count between two hex perceptual hashes. Validates both
+    hashes are the same length before comparing — previously (see
+    docs/v2/ARCHITECTURE_REVIEW.md finding #5) two different-length hashes
+    would silently "succeed" via Python's arbitrary-precision integer XOR,
+    producing a numerically computable but semantically meaningless
+    result instead of a clear error (relevant if a second hash algorithm
+    or a corrupted stored hash is ever introduced).
+    """
+    if len(hash_a) != len(hash_b):
+        raise VisualEngineError(
+            f"hamming_distance: hash length mismatch ({len(hash_a)} vs {len(hash_b)} hex chars) "
+            f"— hashes must come from the same algorithm to be comparable."
+        )
     int_a = int(hash_a, 16)
     int_b = int(hash_b, 16)
     return bin(int_a ^ int_b).count("1")
@@ -231,7 +244,10 @@ def check_for_duplicate(
         for phash in existing.perceptual_hashes:
             try:
                 distance = hamming_distance(candidate_perceptual_hash, phash)
-            except ValueError:
+            except (ValueError, VisualEngineError):
+                # Malformed hex or a length mismatch (e.g. a stored hash from
+                # a since-changed algorithm) — skip that one comparison
+                # rather than crashing the whole duplicate check.
                 continue
             if best_distance is None or distance < best_distance:
                 best_distance = distance

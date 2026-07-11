@@ -15,6 +15,7 @@ See docs/v2/V2_SYSTEM_DESIGN.md.
 
 from __future__ import annotations
 
+import random
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -104,6 +105,19 @@ def estimate_elevenlabs_cost(char_count: int) -> float:
     return (char_count / 1000) * ELEVENLABS_COST_PER_1K_CHARS
 
 
+def backoff_delay_seconds(attempt: int, base: float = 2.0, jitter_fraction: float = 0.25) -> float:
+    """
+    Exponential backoff with full jitter. Without jitter (see
+    docs/v2/ARCHITECTURE_REVIEW.md finding #9), the 3 parallel channel jobs
+    in daily_upload.yml retrying at the exact same wall-clock offsets after
+    a shared transient provider outage would hit the provider again in
+    near-lockstep — jitter spreads those retries out.
+    """
+    exact = base ** attempt
+    jitter = exact * jitter_fraction
+    return exact + random.uniform(-jitter, jitter)
+
+
 # ---------------------------------------------------------------------------
 # OpenAI adapter — wraps the existing generate_script.py
 # ---------------------------------------------------------------------------
@@ -139,7 +153,7 @@ class OpenAIScriptProvider:
                 retry_count = attempt + 1
                 error = str(exc)
                 if attempt < self.max_retries - 1:
-                    time.sleep(2 ** attempt)
+                    time.sleep(backoff_delay_seconds(attempt))
 
         latency = time.monotonic() - start
         succeeded = result_data is not None

@@ -29,6 +29,7 @@ from .schema import (
     PerformanceSnapshot,
     SceneRecord,
     VideoRecord,
+    now_utc,
 )
 
 KEY_PREFIX = "v2"
@@ -329,9 +330,9 @@ def _parse_dt(v: Any):
 
 
 def _dict_to_video(d: dict[str, Any]) -> VideoRecord:
-    from .schema import DataState
+    from .schema import DataState, migrate_record
 
-    d = dict(d)
+    d = migrate_record("VideoRecord", dict(d))
     d["publication_time"] = _parse_dt(d.get("publication_time"))
     d["created_at"] = _parse_dt(d.get("created_at"))
     d["updated_at"] = _parse_dt(d.get("updated_at"))
@@ -340,26 +341,52 @@ def _dict_to_video(d: dict[str, Any]) -> VideoRecord:
 
 
 def _dict_to_scene(d: dict[str, Any]) -> SceneRecord:
+    from .schema import migrate_record
+
+    d = migrate_record("SceneRecord", dict(d))
     return SceneRecord(**d)
 
 
 def _dict_to_asset(d: dict[str, Any]) -> AssetRecord:
-    d = dict(d)
+    from .schema import migrate_record
+
+    d = migrate_record("AssetRecord", dict(d))
     d["first_used_at"] = _parse_dt(d.get("first_used_at"))
     d["last_used_at"] = _parse_dt(d.get("last_used_at"))
     d["cooldown_until"] = _parse_dt(d.get("cooldown_until"))
+    d["verification_timestamp"] = _parse_dt(d.get("verification_timestamp"))
     return AssetRecord(**d)
 
 
-def _dict_to_snapshot(d: dict[str, Any]) -> PerformanceSnapshot:
-    from .schema import DataState
+def _dict_to_metric_value(raw: Any):
+    """Reconstructs a MetricValue from its serialized dict form, or passes through None."""
+    from .schema import DataState, MetricValue
 
-    d = dict(d)
+    if raw is None:
+        return None
+    return MetricValue(
+        value=raw.get("value"),
+        state=DataState(raw["state"]),
+        measured_at=_parse_dt(raw.get("measured_at")) or now_utc(),
+        source=raw.get("source"),
+        confidence=raw.get("confidence"),
+    )
+
+
+def _dict_to_snapshot(d: dict[str, Any]) -> PerformanceSnapshot:
+    from .schema import DataState, migrate_record
+
+    d = migrate_record("PerformanceSnapshot", dict(d))
     d["captured_at"] = _parse_dt(d.get("captured_at"))
     d["status"] = DataState(d["status"])
     d["views_state"] = DataState(d.get("views_state", DataState.UNAVAILABLE.value))
     d["shown_in_feed_state"] = DataState(d.get("shown_in_feed_state", DataState.UNAVAILABLE.value))
     d["viewed_vs_swiped_state"] = DataState(d.get("viewed_vs_swiped_state", DataState.UNAVAILABLE.value))
+    for metric_field in (
+        "average_view_duration", "average_percentage_viewed", "completion_rate",
+        "estimated_rewatch_rate", "likes", "comments", "shares", "subscribers_gained",
+    ):
+        d[metric_field] = _dict_to_metric_value(d.get(metric_field))
     return PerformanceSnapshot(**d)
 
 
