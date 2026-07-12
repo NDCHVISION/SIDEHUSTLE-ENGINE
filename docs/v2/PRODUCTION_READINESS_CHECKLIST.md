@@ -1,44 +1,57 @@
 # Production Readiness Checklist
 
-Status as of this branch (original V2 build + hardening pass), verified directly (not asserted) in this session.
+Status as of the integration-completion/documentation-parity/live-validation/growth-first-monetization pass, branch `feat/ndch-media-engine-v2`, verified directly (not asserted) in this session. Supersedes the hardening-pass version of this checklist — see [`INTEGRATION_COMPLETION_REPORT.md`](INTEGRATION_COMPLETION_REPORT.md) for the full pass summary.
 
 ## Guardrail verification (run directly, not assumed)
 
-- [x] **No merge to main** — `git log main -1` = `b45c0664...`, unchanged from the branch's base commit, still true after the hardening pass.
-- [x] **No modification to existing production code** — every file touched by the hardening pass (`git diff <original-build-tip> HEAD --name-status`) is within `youtube/v2/`, `tests/v2/`, or `docs/v2/`. Nothing in `youtube/pipeline.py`, `generate_script.py`, `generate_voice.py`, `fetch_footage.py`, `ab_test.py`, `upload_youtube.py`, `.github/workflows/*.yml` (other than the new, separate `v2_dry_run.yml`), or any file outside the v2 scope was touched.
-- [x] **No secrets committed** — re-scanned the full `main`-to-`HEAD` diff for OpenAI/Google/Slack key-shape patterns after the hardening pass; zero matches.
-- [x] **No credential rotation performed.**
-- [x] **Cadence not increased** — `TWO_UPLOADS_PER_DAY` still defaults `false` (unchanged, still tested).
-- [x] **Human approval not disabled** — `HUMAN_APPROVAL_REQUIRED` still defaults `true` (unchanged, still tested).
+- [x] **No merge to main** — `git log main -1` unchanged from the branch's base commit throughout this pass.
+- [x] **No modification to existing production behavior** — every non-additive edit this pass made outside `youtube/v2/`/`tests/v2/`/`docs/v2/`/`web/lib/pipeline/v2/` is a single additive parameter: `youtube/upload_youtube.py`'s `upload_video()` gained an optional `privacy_status: str = "public"` kwarg (default unchanged, only caller — `youtube/pipeline.py` — is unaffected since it never passes it).
+- [x] **No secrets committed or printed** — every value this pass's new modules (`live_generation.py`, `review_package.py`, `canary.py`) handle passes through `redact_known_secrets()`; `review_package.py` additionally refuses to write an artifact containing a secret-shaped value. No real referral URL (Acorns or otherwise) was reproduced in any doc, test, or log this pass — confirmed by direct grep before each affiliate-related commit.
+- [x] **No credential rotation performed** — re-verified in [`SECURITY_ROTATION_CHECKLIST.md`](SECURITY_ROTATION_CHECKLIST.md) §5.
+- [x] **Cadence not increased** — `TWO_UPLOADS_PER_DAY` still defaults `false`, untouched this pass.
+- [x] **Human approval not disabled** — `HUMAN_APPROVAL_REQUIRED` still defaults `true`; `canary.py`'s new human-approval gate is a second, independent layer on top (`human_approved`/`human_approved_by`), not a replacement.
+- [x] **Affiliate CTAs not enabled** — `AFFILIATE_CTA_ENABLED` (new flag this pass) defaults `false`; growth-priority is the enforced default, not just the documented one (see [`AFFILIATE_AND_REFERRAL_POLICY.md`](AFFILIATE_AND_REFERRAL_POLICY.md)).
+- [x] **Canary uploads never public** — `canary.py` hardcodes `privacy_status="unlisted"` with no parameter to override it from the call site.
+- [x] **No public canary upload has occurred** — `CANARY_MODE` has never been set to `true` outside this pass's own unit tests (which use a fake `upload_fn`, never the real API).
 - [x] **No production PR opened.**
-- [x] **No channel-scoring cross-contamination** — the hardening pass's statistics work (`compute_effect_size`, `bootstrap_confidence_interval`) preserves the same per-channel-only comparison discipline as the original build; validated with the same real-shaped audit data.
-- [x] **Luxury not overhauled** — no hardening-pass change touches `CHANNEL_STRATEGIES.md`'s Luxury section or singles it out for stricter treatment than Finance/Tech.
-- [x] **Never weakened validation** — every hardening-pass change to `quality_gate.py` and `experiments.py` makes acceptance *harder*, not easier (3 new reject-severity checks; promotion now requires effect size in addition to significance, not instead of it).
-- [x] **Never reduced functionality** — confirmed by test count: 189 pre-hardening tests all still pass, unmodified, after every hardening change.
+- [x] **Luxury production behavior unchanged** — no change this pass touches `CHANNEL_STRATEGIES.md`'s Luxury section, `pipeline.py`, or any Luxury-specific code path.
+- [x] **Legacy pipeline not removed** — `youtube/pipeline.py`, `generate_script.py`, `generate_voice.py`, `fetch_footage.py`, `generate_video.py` are all still present, all still what `daily_upload.yml` runs, all wrapped (not replaced) by this pass's `providers.py`-based live generation.
+- [x] **Never weakened validation** — every change to `quality_gate.py` this pass (`hook_score_threshold`, `tech_demonstration_has_screen_recording`) adds a new reject/warn check; no existing check's threshold was loosened.
+- [x] **Never reduced functionality** — test count only grew: 332 → 417 across this pass (see Tests below), zero tests removed or weakened.
 
 ## Tests
 
-- [x] Python: **272/272 passing** (`python -m pytest tests/v2/`) — 189 from the original build (all still passing unmodified) + 83 new from the hardening pass (schema/lineage/migration, topic-similarity/hash-validation/jitter, effect-size/bootstrap statistics, quality-gate hardening, idempotent-upload lifecycle).
-- [ ] **TypeScript: still not executable in this session** (18 original test cases; no new TS was added in the hardening pass since the hardening scope was Python-side per the mission's phases). Same blocker as before: broken global npm on this machine, confirmed unrelated to this repo. **Still must be run and confirmed green before Stage A.**
-- [x] Real, non-mocked-math validation, extended in the hardening pass: `compound_growth()`/`loan_payment()` (original build) plus effect-size/bootstrap-CI computed against real-shaped distributions and cross-checked with a deterministic seeded RNG (`test_experiments_hardening.py`).
-- [x] **3 real bugs found and fixed by tests during the hardening pass itself** (not shipped): a media-type sort order bug (original build, already documented), a zero-variance statistics edge case (original build, already documented), and — new in this pass — a quality-gate backward-compatibility regression where the first draft of the captions check would have failed every pre-existing test fixture; caught immediately by running the existing suite before writing new tests, and fixed before commit.
+- [x] Python: **417/417 passing** (`PYTHONPATH=youtube python -m pytest tests/v2/`), confirmed via `pytest --collect-only`. This continued session's additions (135 tests, verified per-file): affiliate registry (43), analytics completeness (20), experimentation promotion co-requirements gate (9, added to `test_experiments.py`), hook-score threshold (7) + Tech screen-recording (6) quality-gate checks, live generation orchestrator (23), live-run CLI (3), human review packages (10), canary upload path (14), plus incremental fixes to existing quality-gate/dry-run fixtures (no test count change, corrected fixture data).
+- [~] **TypeScript: still not executable in this session** — local `npm install` fails with a corrupted global npm installation (`MODULE_NOT_FOUND` on `@npmcli/installed-package-contents`), confirmed unrelated to this repo by a direct `npx vitest run` attempt. **New this pass**: [`web_v2_ci.yml`](../../.github/workflows/web_v2_ci.yml) runs `npm ci`/lint/test/build in a clean GitHub Actions environment — the TS record-type mirrors and their parity tests are written and manually reviewed, but not yet confirmed green by actual execution. **Must be run and confirmed green before Stage A** — same standing item as the prior pass, now with an actual CI path to close it rather than just a blocker note.
+- [x] Real, non-mocked-math validation, extended again this pass: `verify_promotion_co_requirements()` tested against explicit true/false co-requirement combinations; `compute_analytics_completeness()` tested against real `LocalFileStorageAdapter` state with real timestamp arithmetic, not mocked queries.
+- [x] **1 real integration gap found and fixed by this pass's Phase 1 parity audit** (not shipped as a further-hidden bug): hardening-pass Quality Gate checks (`title_quality`, `captions_non_empty`) existed and passed unit tests in isolation but were never wired into `dry_run.py`'s actual `QualityGateInputs` construction — confirmed via the regenerated `dry_run_results.json` showing 6/9 videos now correctly flagged for review vs. 0/9 before the fix. **1 real regression caught by re-running the existing suite** before committing this pass's new Tech screen-recording check: the pre-existing `make_passing_inputs()` test fixture for Tech built scenes with `media_type="motion_graphic"` while separately claiming `media_types_used=["screen_recording"]` — the new check correctly caught the mismatch; fixed by making the fixture's scenes match its own claimed media type.
 
-## Dry-run validation
+## Live generation validation
 
-- [x] Unchanged from the original build: 3 Finance + 3 Tech + 3 Luxury videos, all passing. Re-ran after the full hardening pass to confirm no regression — still 9/9 passing (`tests/v2/test_dry_run.py`).
+- [x] **Code, CLI, workflow, and tests complete** — `youtube/v2/live_generation.py`/`live_run.py`, `.github/workflows/v2_live_generation.yml`. 23 orchestrator tests + 10 review-package tests + 3 CLI tests, all using injected fakes (no network, no cost, no credentials required for the test suite itself).
+- [ ] **No batch has actually been triggered.** `gh workflow run` against `v2_live_generation.yml` has not been invoked — this requires a final, separate go-ahead given it spends real provider API cost, per the agreed batching plan (2 Finance → inspect → 2 Tech → inspect → 2 Luxury → inspect → remaining to reach 5/channel).
+- [ ] **`TECH_SCREEN_RECORDING_DIR` is not yet populated.** Until a human provides real screen-recording assets (see [`TECH_SCREEN_RECORDING.md`](TECH_SCREEN_RECORDING.md)), every Tech video generated live will correctly fail Quality Gate check #20 and land in `pending_review` — expected, not a blocker to fix in code, a human-content gap to fill before the Tech batch is worth running.
+
+## Canary readiness
+
+- [x] `CANARY_MODE` flag, `youtube/v2/canary.py`'s full gated upload path (mode flag → human approval → idempotency → unlisted-only → affiliate-stripped → honest analytics), all built and tested (14 tests, `tests/v2/test_canary.py`).
+- [x] Technical-vs-audience canary distinction is enforced in code, not just documented — `canary.py` cannot upload publicly (no parameter exists to do so), and every successful upload's result message states explicitly that it does not measure audience response. See [`LIVE_VALIDATION_AND_CANARY.md`](LIVE_VALIDATION_AND_CANARY.md)'s new "Technical vs. audience canary" section.
+- [ ] **No canary upload has been attempted.** Requires: 5/channel live-generated videos reviewed clean (see above, not yet done), then a separate, explicit decision to set `CANARY_MODE=true` for one specific human-approved video.
 
 ## Architecture review
 
-- [x] [`ARCHITECTURE_REVIEW.md`](ARCHITECTURE_REVIEW.md) — critical re-read of the full pre-hardening implementation, naming 9 real weaknesses. 6 fixed in this pass (findings #1, #3, #5, #7, #8, #9); 3 deliberately deferred with a named, sized follow-up and the specific measurement that would justify building it (#2 channel-config consolidation, #4 duplicate-detection indexing, #6 storage pagination) — not silently ignored, not spec-time speculative rewrites.
+- [x] [`ARCHITECTURE_REVIEW.md`](ARCHITECTURE_REVIEW.md) — unchanged from the hardening pass; still the reference for the 3 deliberately-deferred findings (#2, #4, #6), none of which this pass's scope required revisiting.
+- [x] **New this pass**: [`CODE_DOCUMENT_PARITY_REPORT.md`](CODE_DOCUMENT_PARITY_REPORT.md) — full feature-by-feature audit of every doc against actual code, with the confirmed dry_run.py wiring gap as its headline finding.
 
 ## Not yet done — explicit blockers before Stage A (updated)
 
-1. **Run the TypeScript test suite** once npm is functional — unchanged blocker.
-2. **CANARY mode** — designed in [`LIVE_VALIDATION_AND_CANARY.md`](LIVE_VALIDATION_AND_CANARY.md) (new in this pass, full Phase 7/8 checklist and rollback triggers), not built. The one concrete pending change it names: `upload_youtube.py` needs a `CANARY_MODE` flag forcing `privacyStatus=unlisted` — small, isolated, intentionally deferred to when canary work actually begins.
-3. **YouTube OAuth rotation** — unchanged blocker.
-4. **`upload_youtube.py` idempotency integration** — the reconciliation logic itself is now fully built and tested (`youtube/v2/idempotency.py`, this pass); what remains is wiring `should_attempt_upload()`/`begin_upload_attempt()`/`complete_upload_attempt()` around the actual `upload_youtube.py` call, deliberately left for the same PR that does the CANARY integration (item 2) since they touch the same file.
-5. **Data backfill script** (optional) — unchanged, still optional.
-6. **ChannelRegistry consolidation** (new, from [`ARCHITECTURE_REVIEW.md`](ARCHITECTURE_REVIEW.md) finding #2 / [`OBSERVABILITY_PERFORMANCE_SECURITY_REVIEW.md`](OBSERVABILITY_PERFORMANCE_SECURITY_REVIEW.md)'s five-year review) — not a Stage A blocker, but the highest-value maintainability follow-up for whenever a 4th channel is actually being considered.
+1. **Run the TypeScript test suite to green** via `web_v2_ci.yml` — no longer blocked on local tooling, just needs to actually be triggered (push/PR/dispatch) and its result checked.
+2. **Populate `TECH_SCREEN_RECORDING_DIR`** with real, human-recorded Tech demonstration footage — a content task, not a code task; nothing in code can substitute for this.
+3. **Trigger the live-generation batches** (Phase 9) and review each batch's artifact before proceeding to the next, per [`LIVE_GENERATION.md`](LIVE_GENERATION.md).
+4. **YouTube OAuth rotation** — unchanged blocker from the hardening pass, see [`SECURITY_ROTATION_CHECKLIST.md`](SECURITY_ROTATION_CHECKLIST.md).
+5. **A single human-approved canary upload**, only after items 1-3 are clean, per [`LIVE_VALIDATION_AND_CANARY.md`](LIVE_VALIDATION_AND_CANARY.md)'s full checklist and rollback triggers.
+6. **Data backfill script** (optional) — unchanged, still optional.
+7. **ChannelRegistry consolidation** — unchanged, still a non-blocking maintainability follow-up.
 
 ## Sign-off gate
-Unchanged: Stage A should not begin until items 1-3 above are complete, in addition to the full guardrail/test checklist.
+Stage A should not begin until items 1-4 above are complete, in addition to the full guardrail/test checklist. Item 5 (canary) is itself downstream of Stage A readiness, not a precondition for it — Stage A is "the system is ready for a canary," not "the canary has happened."

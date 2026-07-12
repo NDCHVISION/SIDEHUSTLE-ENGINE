@@ -28,3 +28,14 @@ No credentials were rotated, printed, or exposed in producing this checklist. No
 - Did not print, log, or reproduce any secret value.
 - Did not run `get_refresh_token.py` or any credential-generating script.
 - Did not modify `.gitignore`, `config/secrets.example.yaml`, or any GitHub Actions secret.
+
+## 5. Phase 13 re-verification (integration/parity pass)
+
+This pass added two new GitHub Actions workflows — [`web_v2_ci.yml`](../../.github/workflows/web_v2_ci.yml) and [`v2_live_generation.yml`](../../.github/workflows/v2_live_generation.yml) — and two new modules that handle secret-adjacent data — `youtube/v2/live_generation.py` and `youtube/v2/review_package.py`. Re-checked against this checklist's own standard:
+
+- [x] **No new secrets introduced.** `v2_live_generation.yml`'s `env:` block reads only a *subset* of already-existing GitHub Secrets (`OPENAI_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID_*`, `PEXELS_API_KEY`, `PIXABAY_API_KEY`) — no new secret name was created. `TECH_SCREEN_RECORDING_DIR` is read as a GitHub Actions *variable* (`vars.`), not a secret, since a directory path is not sensitive.
+- [x] **Deliberately excludes upload/dashboard/notification secrets.** `v2_live_generation.yml` does not read `YOUTUBE_*`, `TIKTOK_*`, `INSTAGRAM_*`, `AWS_*`, `UPSTASH_*`, or `DISCORD_WEBHOOK_URL` — this workflow generates but never uploads or publishes, so it has no legitimate need for those credentials, and not requesting them is itself a hardening measure (smaller blast radius if this workflow's environment were ever compromised).
+- [x] **`ANTHROPIC_API_KEY` disposition unchanged from item 6 above** — still confirmed unused anywhere in the codebase, including everything added in this pass. The recommendation stands: either remove the unused secret or document an intended future use; this pass did neither (out of scope) but re-confirms the finding still holds.
+- [x] **Redaction is enforced, not just documented.** `youtube/v2/live_generation.py`'s `redact_known_secrets()`/`contains_secret_shaped_value()` and `youtube/v2/review_package.py`'s `build_review_package()` (which raises rather than writes a package that still contains a secret-shaped value) are real, tested code (`tests/v2/test_live_generation.py`, `tests/v2/test_review_package.py`) — not a policy statement trusting future code to remember to redact.
+- [x] **`upload_youtube.py`'s new `privacy_status` parameter does not touch credential handling** — `_get_credentials()` is unmodified; the change is additive and scoped to the upload request body only.
+- [ ] **Still not executed by this pass**: no credential was rotated, no live upload occurred, no `gh workflow run` was triggered against either new workflow. Rotation itself remains the human-executed action described in Section 2.
