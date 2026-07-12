@@ -158,6 +158,9 @@ def build_review_package(result: LiveGenerationResult, output_dir: str) -> dict[
     (package_dir / "title_and_description.txt").write_text(
         f"TITLE: {manifest['title']}\n\nWORD COUNT: {video.word_count}\n"
     )
+    (package_dir / "visual_sourcing_report.json").write_text(
+        json.dumps(manifest["visual_sourcing_report"], indent=2)
+    )
     (package_dir / "visual_sourcing_report.md").write_text(
         _build_visual_sourcing_report_markdown(manifest)
     )
