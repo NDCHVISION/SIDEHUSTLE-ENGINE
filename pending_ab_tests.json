@@ -3464,7 +3464,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-11T14:34:30.456685+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-12T18:50:43.827349+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Millionaires Avoid Flashy Cars"
   },
   {
     "video_id": "lAL--G0bPwo",
@@ -3473,7 +3477,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-07-11T14:35:44.937338+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-12T18:50:44.087104+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "What Billionaires Do on Weekends"
   },
   {
     "video_id": "q5LmqgzV8Vs",
@@ -3482,7 +3490,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-07-11T14:40:10.451268+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-12T18:50:44.443178+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Free AI Tools You're Missing Out On"
   },
   {
     "video_id": "UPXjjYV9b7c",
