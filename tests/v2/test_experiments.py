@@ -10,9 +10,11 @@ Run: python -m pytest tests/v2/test_experiments.py -v
 
 import pytest
 from v2.experiments import (
+    ExperimentDecision,
     decide_experiment_outcome,
     normalize_performance,
     two_sample_z_test,
+    verify_promotion_co_requirements,
 )
 
 # Real-shaped data from docs/audits/YOUTUBE_PERFORMANCE_AUDIT.md monthly
@@ -147,3 +149,130 @@ class TestDecideExperimentOutcome:
         )
         assert "finance" in decision.reasoning
         assert "luxury" not in decision.reasoning
+
+
+def make_promote_decision() -> ExperimentDecision:
+    return ExperimentDecision(result="promote", confidence=0.98, reasoning="test promote decision")
+
+
+def make_non_promote_decision() -> ExperimentDecision:
+    return ExperimentDecision(result="cool_down", confidence=0.0, reasoning="test cool_down decision")
+
+
+class TestVerifyPromotionCoRequirements:
+    """Phase 6 (docs/v2/ANALYTICS_AND_EXPERIMENTATION.md): promotion requires
+    more than a statistically-and-practically-significant win — retention,
+    subscriber conversion, cost, and quality-gate failure rate must not
+    regress, and during Stage A/B a human must have actually approved."""
+
+    def test_all_requirements_met_authorizes(self):
+        result = verify_promotion_co_requirements(
+            decision=make_promote_decision(),
+            retention_not_worsening=True,
+            subscriber_conversion_not_worsening=True,
+            cost_within_budget=True,
+            quality_gate_failure_rate_not_increased=True,
+            human_approval_required=True,
+            human_approved=True,
+        )
+        assert result.authorized is True
+        assert result.reasons == ["All promotion co-requirements satisfied."]
+
+    def test_non_promote_decision_never_authorized_even_if_everything_else_passes(self):
+        result = verify_promotion_co_requirements(
+            decision=make_non_promote_decision(),
+            retention_not_worsening=True,
+            subscriber_conversion_not_worsening=True,
+            cost_within_budget=True,
+            quality_gate_failure_rate_not_increased=True,
+            human_approval_required=True,
+            human_approved=True,
+        )
+        assert result.authorized is False
+
+    def test_retention_regression_blocks_promotion(self):
+        result = verify_promotion_co_requirements(
+            decision=make_promote_decision(),
+            retention_not_worsening=False,
+            subscriber_conversion_not_worsening=True,
+            cost_within_budget=True,
+            quality_gate_failure_rate_not_increased=True,
+            human_approval_required=True,
+            human_approved=True,
+        )
+        assert result.authorized is False
+        assert any("retention_not_worsening" in r for r in result.reasons)
+
+    def test_subscriber_conversion_regression_blocks_promotion(self):
+        result = verify_promotion_co_requirements(
+            decision=make_promote_decision(),
+            retention_not_worsening=True,
+            subscriber_conversion_not_worsening=False,
+            cost_within_budget=True,
+            quality_gate_failure_rate_not_increased=True,
+            human_approval_required=True,
+            human_approved=True,
+        )
+        assert result.authorized is False
+
+    def test_over_budget_blocks_promotion(self):
+        result = verify_promotion_co_requirements(
+            decision=make_promote_decision(),
+            retention_not_worsening=True,
+            subscriber_conversion_not_worsening=True,
+            cost_within_budget=False,
+            quality_gate_failure_rate_not_increased=True,
+            human_approval_required=True,
+            human_approved=True,
+        )
+        assert result.authorized is False
+
+    def test_increased_quality_gate_failure_rate_blocks_promotion(self):
+        result = verify_promotion_co_requirements(
+            decision=make_promote_decision(),
+            retention_not_worsening=True,
+            subscriber_conversion_not_worsening=True,
+            cost_within_budget=True,
+            quality_gate_failure_rate_not_increased=False,
+            human_approval_required=True,
+            human_approved=True,
+        )
+        assert result.authorized is False
+
+    def test_missing_human_approval_blocks_promotion_when_required(self):
+        result = verify_promotion_co_requirements(
+            decision=make_promote_decision(),
+            retention_not_worsening=True,
+            subscriber_conversion_not_worsening=True,
+            cost_within_budget=True,
+            quality_gate_failure_rate_not_increased=True,
+            human_approval_required=True,
+            human_approved=False,
+        )
+        assert result.authorized is False
+        assert any("human_approved" in r for r in result.reasons)
+
+    def test_human_approval_not_required_skips_that_check(self):
+        result = verify_promotion_co_requirements(
+            decision=make_promote_decision(),
+            retention_not_worsening=True,
+            subscriber_conversion_not_worsening=True,
+            cost_within_budget=True,
+            quality_gate_failure_rate_not_increased=True,
+            human_approval_required=False,
+            human_approved=False,
+        )
+        assert result.authorized is True
+
+    def test_multiple_failures_all_reported(self):
+        result = verify_promotion_co_requirements(
+            decision=make_promote_decision(),
+            retention_not_worsening=False,
+            subscriber_conversion_not_worsening=False,
+            cost_within_budget=True,
+            quality_gate_failure_rate_not_increased=True,
+            human_approval_required=True,
+            human_approved=True,
+        )
+        assert result.authorized is False
+        assert len(result.reasons) == 2

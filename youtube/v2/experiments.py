@@ -371,3 +371,96 @@ def decide_experiment_outcome(
         ),
         effect_size=effect, bootstrap=bootstrap,
     )
+
+
+# ---------------------------------------------------------------------------
+# Promotion co-requirements gate (docs/v2/ANALYTICS_AND_EXPERIMENTATION.md,
+# "Retention, subscriber conversion, and cost as promotion co-requirements").
+#
+# decide_experiment_outcome() returning result="promote" means the format
+# beat its control on this system's own statistical+effect-size test — it
+# says nothing about retention, subscriber conversion, cost, quality-gate
+# failure rate, or whether a human has actually signed off. Any caller
+# intending to apply a "promote" decision to production behavior MUST pass
+# through verify_promotion_co_requirements() first and check `.authorized`.
+# This closes a real doc/code gap found in this pass: an earlier draft of
+# ANALYTICS_AND_EXPERIMENTATION.md asserted this gate was enforced when no
+# such gate existed in code at all (decide_experiment_outcome() has no
+# caller anywhere in the codebase yet, and nothing checked
+# HUMAN_APPROVAL_REQUIRED before this function was added).
+# ---------------------------------------------------------------------------
+
+@dataclass
+class CoRequirementCheck:
+    name: str
+    passed: bool
+    detail: str
+
+
+@dataclass
+class PromotionAuthorization:
+    authorized: bool
+    reasons: list[str]
+    checks: list[CoRequirementCheck]
+
+
+def verify_promotion_co_requirements(
+    decision: ExperimentDecision,
+    retention_not_worsening: bool,
+    subscriber_conversion_not_worsening: bool,
+    cost_within_budget: bool,
+    quality_gate_failure_rate_not_increased: bool,
+    human_approval_required: bool,
+    human_approved: bool = False,
+) -> PromotionAuthorization:
+    """
+    The explicit gate a caller must pass before acting on `decision`.
+
+    This function does not itself measure retention/subscriber-conversion/
+    cost/quality-gate-failure-rate — that requires real per-metric
+    comparison logic against production data this system does not yet have
+    wired end-to-end for combined multi-metric promotion (see
+    ANALYTICS_AND_EXPERIMENTATION.md's "Current implementation status"
+    note). Each pre-computed boolean is the caller's own comparison result
+    for that one metric (e.g. "did retention on the treatment group not
+    drop vs. control's baseline"). What this function DOES enforce, as
+    real code: a "promote" decision is not, by itself, sufficient —
+    ALL of the co-requirements plus (while human_approval_required=True)
+    an actual recorded human approval must also hold.
+    """
+    checks = [
+        CoRequirementCheck(
+            "statistical_and_practical_promote",
+            decision.result == "promote",
+            f"decide_experiment_outcome() result={decision.result!r} (need 'promote')",
+        ),
+        CoRequirementCheck(
+            "retention_not_worsening", retention_not_worsening,
+            "treatment retention vs. control baseline",
+        ),
+        CoRequirementCheck(
+            "subscriber_conversion_not_worsening", subscriber_conversion_not_worsening,
+            "treatment subscriber-conversion vs. control baseline",
+        ),
+        CoRequirementCheck(
+            "cost_within_budget", cost_within_budget,
+            "per-video cost vs. docs/v2/COST_MODEL.md budget",
+        ),
+        CoRequirementCheck(
+            "quality_gate_failure_rate_not_increased", quality_gate_failure_rate_not_increased,
+            "treatment Quality Gate rejection rate vs. control baseline",
+        ),
+    ]
+    if human_approval_required:
+        checks.append(CoRequirementCheck(
+            "human_approved", human_approved,
+            "HUMAN_APPROVAL_REQUIRED=true and no recorded human approval for this promotion",
+        ))
+
+    failed = [c for c in checks if not c.passed]
+    authorized = len(failed) == 0
+    reasons = (
+        [f"{c.name}: {c.detail}" for c in failed] if failed
+        else ["All promotion co-requirements satisfied."]
+    )
+    return PromotionAuthorization(authorized=authorized, reasons=reasons, checks=checks)
