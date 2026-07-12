@@ -76,15 +76,27 @@ CHANNEL_MIN_HOOK_SCORE = {"finance": 6.0, "tech": 6.0, "luxury": 6.0}
 HOOK_SCORE_REJECT_BELOW = 3.0  # very weak hooks are rejected outright, not just reviewed
 
 # Real-render visual variance gate (docs/v2/LIVE_GENERATION.md's "Known
-# limitation, found and fixed"): calibrated against a real, confirmed-bad
-# render — the first live Finance batch's actual solid-black output
-# (captions animating over an unchanging black background) peaked at a
-# max measured scene-change score of 0.044 across its full ~43s runtime.
-# Set comfortably above that observed ceiling; real footage with scene
-# cuts (this pipeline hard-cuts between scene beats) produces much
-# higher peaks at each cut. See youtube/v2/live_generation.py's
-# measure_visual_variance().
-VISUAL_VARIANCE_REJECT_BELOW = 0.10
+# limitation, found and fixed" and its follow-up recalibration note).
+#
+# IMPORTANT, confirmed empirically — this check has WEAK discriminative
+# power once captions are involved, and is a secondary sanity floor, not
+# the primary defense against the original bug. Four real, measured data
+# points:
+#   - Pure black, zero captions/text at all:              0.000 (true floor)
+#   - Confirmed-bad first-batch render (black + captions): 0.044
+#   - Real counter graphic alone, no captions:              0.042
+#   - Real counter graphic + captions composited:           0.052
+# Captions alone contribute most of the measured signal in both the
+# confirmed-bad case and legitimate real content, because
+# generate_video.py burns caption text over the background either way —
+# a threshold cannot sit between 0.044 and 0.042/0.052 to separate
+# "black" from "real content" once captions are present. The check is
+# set low enough to only catch a render with LITERALLY zero visual
+# change (no captions either — e.g. caption generation also silently
+# failed) — scene_asset_files_valid (youtube/v2/quality_gate.py) is the
+# real, ground-truth defense against the original bug: it checks whether
+# real asset files actually exist, not pixel statistics.
+VISUAL_VARIANCE_REJECT_BELOW = 0.01
 
 
 @dataclass

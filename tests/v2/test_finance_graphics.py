@@ -148,6 +148,32 @@ class TestRenderFrameLabelFitsWithinCanvas:
             assert line_x >= 0
             assert line_x + line_w <= width
 
+    def test_value_and_label_stay_clear_of_vertical_center(self):
+        """Regression test for a real bug found by visually inspecting an
+        actual rendered frame from the first live graphics-only
+        validation run: the counter value was vertically centered, which
+        directly collided with generate_video.py's caption compositing
+        (also pos=("center", "center") for portrait format) — every
+        frame showed illegible overlapping text. The value block must
+        stay comfortably in the upper portion of the frame, leaving the
+        vertical center clear for captions generate_video.py adds later
+        (this module has no visibility into caption content/timing, so
+        the only reliable fix is staying out of the zone captions use)."""
+        width, height = 1080, 1920
+        value_font = _get_font(int(height * 0.09))
+        label_font = _get_font(int(height * 0.028))
+        frame = _render_frame(
+            "$52,093", "Balance after 20 years at $100/month, 7% annual return",
+            width, height, value_font, label_font,
+        )
+        draw = ImageDraw.Draw(frame)
+        value_bbox = draw.textbbox((0, 0), "$52,093", font=value_font)
+        value_top = int(height * 0.16)
+        value_bottom = value_top + (value_bbox[3] - value_bbox[1])
+        # Center band roughly 40%-60% of frame height is where a centered
+        # caption lands — the value block must end before it starts.
+        assert value_bottom < height * 0.40
+
 
 class TestCounterSpecForTopic:
     def test_known_finance_topic_returns_real_computed_value(self):

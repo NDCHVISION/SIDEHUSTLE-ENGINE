@@ -59,17 +59,31 @@ class TestLiveRenderVisualVarianceCheck:
         result = run_quality_gate(make_inputs(measured_visual_variance=VISUAL_VARIANCE_REJECT_BELOW + 0.05))
         assert not any(c.name == "live_render_has_real_visual_variance" for c in result.failed_checks)
 
-    def test_measured_variance_at_the_confirmed_black_video_ceiling_rejects(self):
-        """The real, measured value observed on the actual first-batch
-        black-video output (max scene-change score 0.044) must reject."""
+    def test_confirmed_bad_video_ceiling_now_correctly_passes_this_check(self):
+        """Recalibration note: the first-batch black video's measured
+        value (0.044) and legitimate real counter-graphic content
+        (0.042-0.052, measured directly against an actual rendered clip)
+        turned out to be statistically indistinguishable once captions
+        are involved — generate_video.py burns caption text over the
+        background either way, and captions dominate the measured
+        frame-to-frame signal in both cases. A threshold cannot sit
+        between those ranges without also rejecting legitimate content,
+        so VISUAL_VARIANCE_REJECT_BELOW was lowered to 0.01 — this check
+        is now a weak secondary sanity floor (catches a render with
+        LITERALLY zero visual change, captions included), not the
+        primary defense. scene_asset_files_valid (ground-truth: did real
+        asset files actually get produced) is the real fix for the
+        original bug."""
         result = run_quality_gate(make_inputs(measured_visual_variance=0.044))
-        assert result.passed is False
-        assert any(c.name == "live_render_has_real_visual_variance" for c in result.failed_checks)
+        assert not any(c.name == "live_render_has_real_visual_variance" for c in result.failed_checks)
 
-    def test_zero_variance_rejects(self):
+    def test_true_zero_variance_no_captions_no_content_still_rejects(self):
+        """A render with literally zero visual change anywhere (not even
+        captions) is still a real, catchable failure mode — e.g. caption
+        generation also silently failed."""
         result = run_quality_gate(make_inputs(measured_visual_variance=0.0))
         assert result.passed is False
-        failure = next(c for c in run_quality_gate(make_inputs(measured_visual_variance=0.0)).failed_checks if c.name == "live_render_has_real_visual_variance")
+        failure = next(c for c in result.failed_checks if c.name == "live_render_has_real_visual_variance")
         assert "static" in failure.message.lower() or "blank" in failure.message.lower()
 
     def test_exactly_at_threshold_passes(self):
@@ -81,11 +95,21 @@ class TestLiveRenderVisualVarianceCheck:
         assert any(c.name == "live_render_has_real_visual_variance" for c in result.failed_checks)
 
     def test_this_check_alone_can_fail_an_otherwise_perfect_video(self):
-        """This is the exact scenario that shipped in the first live
-        batch: every other check (scene plan, evidence, hook score,
-        title, captions) genuinely passes, and only the real-render
-        measurement catches the problem."""
-        result = run_quality_gate(make_inputs(measured_visual_variance=0.01))
+        """A render with genuinely zero visual change (well below the
+        recalibrated threshold) should be the only thing that fails when
+        every other check (scene plan, evidence, hook score, title,
+        captions) genuinely passes."""
+        result = run_quality_gate(make_inputs(measured_visual_variance=0.001))
         assert result.passed is False
         assert len(result.failed_checks) == 1
         assert result.failed_checks[0].name == "live_render_has_real_visual_variance"
+
+    def test_real_counter_graphic_measured_values_pass(self):
+        """Both directly-measured real values from this pass's actual
+        rendered counter clips must pass — confirms the recalibration
+        fixes the false-positive rejection of legitimate content."""
+        for real_measured_value in (0.0415, 0.0522):
+            result = run_quality_gate(make_inputs(measured_visual_variance=real_measured_value))
+            assert not any(c.name == "live_render_has_real_visual_variance" for c in result.failed_checks), (
+                f"real measured value {real_measured_value} was incorrectly rejected"
+            )

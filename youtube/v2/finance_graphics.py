@@ -107,6 +107,15 @@ def _render_frame(
     value_text: str, label: str, width: int, height: int,
     value_font: ImageFont.FreeTypeFont, label_font: ImageFont.FreeTypeFont,
 ) -> Image.Image:
+    # Positioned in the upper portion of the frame, deliberately — NOT
+    # vertically centered. generate_video.py (unmodified, shared
+    # production rendering) composites captions at pos=("center",
+    # "center") for portrait format; a vertically-centered counter
+    # collided directly with every caption chunk, confirmed by visually
+    # inspecting an actual rendered frame from the first real graphics-
+    # only validation run (illegible overlapping text throughout). This
+    # is the fix, entirely within this module's own control — no change
+    # to generate_video.py or its caption logic.
     img = Image.new("RGB", (width, height), (10, 12, 18))
     draw = ImageDraw.Draw(img)
 
@@ -114,7 +123,7 @@ def _render_frame(
     value_w = value_bbox[2] - value_bbox[0]
     value_h = value_bbox[3] - value_bbox[1]
     value_x = (width - value_w) // 2
-    value_y = (height // 2) - value_h
+    value_y = int(height * 0.16)
     draw.text((value_x, value_y), value_text, font=value_font, fill=(255, 255, 255))
 
     if label:
