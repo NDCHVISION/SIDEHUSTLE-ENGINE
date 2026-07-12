@@ -24,6 +24,11 @@ FLAG_NAMES = [
     "TWO_UPLOADS_PER_DAY",
     "V2_AI_FOOTAGE",  # not in the mission's original list but required by
                        # VISUAL_ENGINE_SPEC.md to keep Kling/PiAPI off by default
+    "AFFILIATE_CTA_ENABLED",  # growth-priority pass: no automatic video may carry an
+                               # affiliate CTA or referral link until this is explicitly
+                               # flipped on by a human — see docs/v2/AFFILIATE_AND_REFERRAL_POLICY.md
+    "CANARY_MODE",  # Phase 11: the only flag that lets youtube/v2/canary.py call the
+                     # real YouTube upload API. Off by default — see docs/v2/LIVE_VALIDATION_AND_CANARY.md.
 ]
 
 # Safe-by-default matrix: every pipeline-altering flag defaults to False
@@ -43,6 +48,8 @@ DEFAULTS: dict[str, bool] = {
     "HUMAN_APPROVAL_REQUIRED": True,
     "TWO_UPLOADS_PER_DAY": False,
     "V2_AI_FOOTAGE": False,
+    "AFFILIATE_CTA_ENABLED": False,
+    "CANARY_MODE": False,
 }
 
 _TRUTHY = {"1", "true", "yes", "on"}
