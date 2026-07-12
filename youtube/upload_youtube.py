@@ -50,6 +50,7 @@ def upload_video(
     description: str,
     tags: list[str],
     channel: str,
+    privacy_status: str = "public",
 ) -> str:
     """
     Upload a video to YouTube.
@@ -60,10 +61,19 @@ def upload_video(
         description: Video description with hashtags.
         tags:        List of SEO tags.
         channel:     Channel identifier: "finance", "tech", or "luxury".
+        privacy_status: "public" (default, unchanged production behavior)
+            | "unlisted" | "private". Added for youtube/v2/canary.py, which
+            always passes "unlisted" — a technical-validation upload must
+            never be publicly discoverable. Every existing caller
+            (youtube/pipeline.py) omits this argument and keeps uploading
+            public, exactly as before.
 
     Returns:
         YouTube video_id string.
     """
+    if privacy_status not in ("public", "unlisted", "private"):
+        raise ValueError(f"privacy_status must be 'public', 'unlisted', or 'private', got {privacy_status!r}")
+
     if "#Shorts" not in title and "#shorts" not in title:
         title = f"{title} #Shorts"
     title = title[:100]  # YouTube limit
@@ -79,7 +89,7 @@ def upload_video(
             "categoryId": "22",  # People & Blogs
         },
         "status": {
-            "privacyStatus": "public",
+            "privacyStatus": privacy_status,
             "madeForKids": False,
             "selfDeclaredMadeForKids": False,
         },
