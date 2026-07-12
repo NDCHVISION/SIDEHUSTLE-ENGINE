@@ -1,0 +1,100 @@
+name: V2 Live Generation (manual, batched)
+
+# Phase 9 (docs/v2/LIVE_GENERATION.md). New, separate workflow — does not
+# modify daily_upload.yml, v2_dry_run.yml, or any other existing workflow.
+# workflow_dispatch ONLY: never runs on a schedule, never fires
+# automatically from a push or PR. Generates real, fully rendered videos
+# using the same already-funded provider credentials daily_upload.yml
+# already uses (OpenAI, ElevenLabs/gTTS, Pexels/Pixabay) — this workflow
+# never sees a secret VALUE any differently than daily_upload.yml already
+# does; it is not a new credential exposure.
+#
+# NEVER uploads to YouTube. NEVER touches YOUTUBE_* upload credentials —
+# intentionally omitted from the env block below. Output (rendered videos +
+# full human review packages, see docs/v2/HUMAN_REVIEW_PACKAGE.md) is
+# uploaded as a private GitHub Actions artifact only.
+#
+# Run in the batches the mission agreed on: 2 Finance -> inspect the
+# artifact -> 2 Tech -> inspect -> 2 Luxury -> inspect -> remaining videos
+# to reach 5/channel, only if every prior batch was clean. Each batch is
+# its own manual `gh workflow run` / Actions UI dispatch with its own
+# --channel/--count inputs — this workflow does not loop through batches
+# on its own, by design, so a human decision point sits between each one.
+#
+# Stop immediately (per docs/v2/LIVE_GENERATION.md) if: a provider
+# credential fails, a title is truncated, captions are missing, a video
+# cannot render, a Tech video lacks a real screen recording (expected,
+# correct behavior per docs/v2/TECH_SCREEN_RECORDING.md — not a bug),
+# a referral link appears anywhere in the output, the Quality Gate is
+# bypassed, or an artifact contains a secret-shaped value (review_package.py
+# refuses to write a package in that case and raises instead).
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Channel to generate for'
+        required: true
+        type: choice
+        options: [finance, tech, luxury]
+      count:
+        description: 'Number of videos to generate in this batch'
+        required: false
+        default: '2'
+
+permissions:
+  contents: read
+
+env:
+  VOICE_MODE: premium
+  OPENAI_API_KEY:              ${{ secrets.OPENAI_API_KEY }}
+  ELEVENLABS_API_KEY:          ${{ secrets.ELEVENLABS_API_KEY }}
+  ELEVENLABS_VOICE_ID_FINANCE: ${{ secrets.ELEVENLABS_VOICE_ID_FINANCE }}
+  ELEVENLABS_VOICE_ID_TECH:    ${{ secrets.ELEVENLABS_VOICE_ID_TECH }}
+  ELEVENLABS_VOICE_ID_LUXURY:  ${{ secrets.ELEVENLABS_VOICE_ID_LUXURY }}
+  PEXELS_API_KEY:              ${{ secrets.PEXELS_API_KEY }}
+  PIXABAY_API_KEY:             ${{ secrets.PIXABAY_API_KEY }}
+  # Human-curated screen-recording library for Tech (docs/v2/TECH_SCREEN_RECORDING.md).
+  # If this repo variable isn't set, Tech videos in this run correctly get
+  # flagged for human review instead of falling back to stock — that is
+  # the intended, honest behavior, not a workflow bug.
+  TECH_SCREEN_RECORDING_DIR:   ${{ vars.TECH_SCREEN_RECORDING_DIR }}
+  # Intentionally NOT included: ANTHROPIC_API_KEY, PERPLEXITY_API_KEY,
+  # PIAPI_KEY, YOUTUBE_*, TIKTOK_*, INSTAGRAM_*, AWS_*, UPSTASH_*,
+  # DISCORD_WEBHOOK_URL — this workflow only needs script/voice/footage
+  # providers; it never uploads or touches the dashboard/notification path.
+
+jobs:
+  live-generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: System deps
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Python deps
+        run: pip install -r requirements.txt
+
+      - name: Run v2 test suite first (fail fast, never spend on a broken build)
+        run: python -m pytest tests/v2/ -v
+
+      - name: Live generation (real providers, no upload)
+        run: |
+          PYTHONPATH=youtube python youtube/v2/live_run.py \
+            --channel "${{ github.event.inputs.channel }}" \
+            --count "${{ github.event.inputs.count || '2' }}" \
+            --output-dir live_output
+
+      - name: Upload review packages (private artifact — rendered videos, scripts, Quality Gate results, cost)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-review-${{ github.event.inputs.channel }}-${{ github.run_id }}
+          path: live_output/
+          retention-days: 30

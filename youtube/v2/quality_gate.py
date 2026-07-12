@@ -351,6 +351,39 @@ def _check_hook_score(inputs: QualityGateInputs) -> CheckResult:
     )
 
 
+def _check_tech_demonstration_has_screen_recording(inputs: QualityGateInputs) -> CheckResult:
+    """
+    Phase 10 (docs/v2/TECH_SCREEN_RECORDING.md): a Tech video's whole claim
+    is "watch this tool actually do the thing." Stock footage of a person
+    typing, a generic UI screenshot, or an AI-generated "someone using a
+    laptop" clip proves nothing about the specific tool being covered — it
+    is not evidence, no matter how relevant the Visual Engine's semantic
+    score says it looks. n/a for non-tech channels and for tech videos not
+    making a demonstration claim — presence of `demonstration_requirements`
+    on the evidence brief is the demonstration signal (set by whatever
+    builds the brief; see dry_run.py's build_evidence_brief for the
+    stub-mode example) — EvidenceBrief has no separate `evidence_type`
+    attribute to check instead.
+    """
+    if inputs.channel != "tech" or not inputs.evidence_brief.demonstration_requirements:
+        return CheckResult(
+            "tech_demonstration_has_screen_recording", "reject", True,
+            "not a Tech demonstration video — n/a",
+        )
+    has_recording = any(s.media_type == "screen_recording" for s in inputs.scenes)
+    if has_recording:
+        return CheckResult(
+            "tech_demonstration_has_screen_recording", "reject", True,
+            "at least one scene uses a real screen recording",
+        )
+    return CheckResult(
+        "tech_demonstration_has_screen_recording", "reject", False,
+        "Tech demonstration video has no screen_recording scene — stock/generic/AI footage "
+        "cannot substitute for actually showing the tool being used; see "
+        "docs/v2/TECH_SCREEN_RECORDING.md's human-curated-fallback path.",
+    )
+
+
 ALL_CHECKS = [
     _check_topic_score,
     _check_evidence_sufficient,
@@ -371,6 +404,7 @@ ALL_CHECKS = [
     _check_title_quality,
     _check_captions_non_empty,
     _check_hook_score,
+    _check_tech_demonstration_has_screen_recording,
 ]
 
 
