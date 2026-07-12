@@ -7,8 +7,10 @@ Run: python -m pytest tests/v2/test_live_run.py -v
 """
 
 import json
+import sys
 from pathlib import Path
 
+import pytest
 import v2.live_run as live_run_module
 from v2.live_generation import CostBreakdown, LiveGenerationResult
 from v2.providers import GenerationLog
@@ -16,7 +18,7 @@ from v2.quality_gate import QualityGateResult
 from v2.schema import VideoRecord
 
 
-def make_fake_result(channel, topic_id, passed=True):
+def make_fake_result(channel, topic_id, passed=True, blocked_reason=None):
     video = VideoRecord(
         channel=channel, title=f"Title for {topic_id}", format_id="fmt_1",
         topic_id=topic_id, topic_cluster="cluster_1", question="q",
@@ -32,6 +34,7 @@ def make_fake_result(channel, topic_id, passed=True):
         video=video, scenes=[], output_path=None, cost=CostBreakdown(script_usd=0.01, voice_usd=0.0),
         render_time_seconds=1.0, quality_gate_result=gate,
         provider_logs=[GenerationLog(provider="openai", model="gpt-4o", prompt_version="v2.0", temperature=0.7, retry_count=0, latency_seconds=1.0, cost_usd=0.01, succeeded=True)],
+        blocked_reason=blocked_reason,
     )
 
 
@@ -68,3 +71,51 @@ def test_channel_summary_line_reports_cost_and_pass_count():
     assert "finance" in line
     assert "3" in line
     assert "2" in line
+
+
+class TestMainExitsNonZeroOnStopWorthyResults:
+    """The workflow that invokes this CLI must fail loudly (red X in
+    Actions) rather than silently succeed when a video in the batch needs
+    a human stop-and-inspect — a render/provider failure, or a
+    reject-severity Quality Gate failure (e.g. Tech missing a real screen
+    recording)."""
+
+    def test_exits_zero_when_all_videos_pass_cleanly(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            live_run_module, "generate_live_video",
+            lambda channel, topic, output_dir: make_fake_result(channel, topic["topic_id"], passed=True),
+        )
+        monkeypatch.setattr(sys, "argv", ["live_run.py", "--channel", "finance", "--count", "1", "--output-dir", str(tmp_path)])
+        live_run_module.main()  # should not raise/exit
+
+    def test_exits_nonzero_when_a_video_fails_quality_gate(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            live_run_module, "generate_live_video",
+            lambda channel, topic, output_dir: make_fake_result(channel, topic["topic_id"], passed=False),
+        )
+        monkeypatch.setattr(sys, "argv", ["live_run.py", "--channel", "tech", "--count", "1", "--output-dir", str(tmp_path)])
+        with pytest.raises(SystemExit) as exc_info:
+            live_run_module.main()
+        assert exc_info.value.code == 1
+
+    def test_exits_nonzero_when_render_blocked(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            live_run_module, "generate_live_video",
+            lambda channel, topic, output_dir: make_fake_result(
+                channel, topic["topic_id"], passed=True, blocked_reason="render failed: simulated",
+            ),
+        )
+        monkeypatch.setattr(sys, "argv", ["live_run.py", "--channel", "finance", "--count", "1", "--output-dir", str(tmp_path)])
+        with pytest.raises(SystemExit) as exc_info:
+            live_run_module.main()
+        assert exc_info.value.code == 1
+
+    def test_summary_json_still_written_before_exiting(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            live_run_module, "generate_live_video",
+            lambda channel, topic, output_dir: make_fake_result(channel, topic["topic_id"], passed=False),
+        )
+        monkeypatch.setattr(sys, "argv", ["live_run.py", "--channel", "finance", "--count", "1", "--output-dir", str(tmp_path)])
+        with pytest.raises(SystemExit):
+            live_run_module.main()
+        assert (tmp_path / "summary.json").is_file()

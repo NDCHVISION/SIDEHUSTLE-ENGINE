@@ -84,6 +84,20 @@ def main() -> None:
         flush=True,
     )
 
+    blocking = [s for s in summaries if s["blocked_reason"] or not s["quality_gate"]["passed"]]
+    if blocking:
+        for s in blocking:
+            reason = s["blocked_reason"] or "one or more reject-severity Quality Gate checks failed"
+            print(f"[live_run] STOP-worthy result for {s['video_id']}: {reason}", file=sys.stderr, flush=True)
+        print(
+            f"\n[live_run] {len(blocking)}/{len(summaries)} video(s) in this batch require a human "
+            "stop-and-inspect before proceeding to the next batch (render/provider failure, or a "
+            "reject-severity Quality Gate check that failed — e.g. a Tech video with no real screen "
+            "recording, see docs/v2/TECH_SCREEN_RECORDING.md). Exiting non-zero on purpose.",
+            file=sys.stderr, flush=True,
+        )
+        sys.exit(1)
+
 
 def channel_summary_line(channel: str, count: int, passed_count: int, total_cost: float) -> str:
     return f"{channel}: {count} video(s), {passed_count} passed cleanly, total cost ${total_cost:.4f}"
