@@ -6,8 +6,9 @@ Improved keyword extraction for better footage relevance.
 import os
 import re
 from collections import Counter
+from dataclasses import dataclass, field as dataclass_field
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 import requests
 
@@ -235,6 +236,173 @@ def fetch_footage(
 
     print(f"[fetch_footage] Fetched {len(paths)}/{count} clips.")
     return paths
+
+
+# ---------------------------------------------------------------------------
+# Provenance-tracking search — additive, for youtube/v2/visual_director.py's
+# Director path only. fetch_footage()/​_search_pexels()/​_search_pixabay()
+# above are completely unchanged and remain what production
+# (youtube/pipeline.py) calls. This section exists to answer questions the
+# production path never needed to: which provider actually supplied each
+# asset, what page/license applies, what query found it, and why a
+# candidate was rejected — the real data behind a visual sourcing report
+# (docs/v2/VISUAL_SOURCING_POLICY.md).
+# ---------------------------------------------------------------------------
+
+PEXELS_LICENSE = "Pexels License — free for commercial use, no attribution required (https://www.pexels.com/license/)"
+PIXABAY_LICENSE = "Pixabay Content License — free for commercial use, no attribution required (https://pixabay.com/service/license-summary/)"
+
+
+@dataclass
+class FootageCandidate:
+    provider: str          # "pexels" | "pixabay"
+    download_url: str
+    page_url: str          # public page for the asset — attribution/license reference
+    license: str
+    query: str              # the search query that surfaced this candidate
+    tags: list[str] = dataclass_field(default_factory=list)  # Pixabay only — Pexels' free API doesn't expose per-clip tags
+    selected: bool = False
+    local_path: Optional[str] = None
+    rejection_reason: Optional[str] = None
+
+
+def _search_pexels_with_metadata(keyword: str, count: int, orientation: str) -> list[FootageCandidate]:
+    api_key = os.environ.get("PEXELS_API_KEY", "").strip()
+    if not api_key:
+        return []
+    try:
+        resp = requests.get(
+            PEXELS_SEARCH_URL,
+            headers={"Authorization": api_key},
+            params={"query": keyword, "orientation": orientation, "per_page": count},
+            timeout=REQUEST_TIMEOUT,
+        )
+        resp.raise_for_status()
+        videos = resp.json().get("videos", [])
+        results = []
+        for v in videos:
+            files = sorted(
+                v.get("video_files", []),
+                key=lambda f: f.get("width", 0) * f.get("height", 0),
+                reverse=True,
+            )
+            if files:
+                results.append(FootageCandidate(
+                    provider="pexels", download_url=files[0]["link"],
+                    page_url=v.get("url", ""), license=PEXELS_LICENSE, query=keyword,
+                ))
+        return results
+    except Exception as exc:  # noqa: BLE001
+        print(f"[fetch_footage] Pexels error for '{keyword}': {exc}")
+        return []
+
+
+def _search_pixabay_with_metadata(keyword: str, count: int) -> list[FootageCandidate]:
+    api_key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not api_key:
+        return []
+    try:
+        resp = requests.get(
+            PIXABAY_SEARCH_URL,
+            params={
+                "key": api_key, "q": keyword, "video_type": "film",
+                "orientation": "vertical", "per_page": count,
+            },
+            timeout=REQUEST_TIMEOUT,
+        )
+        resp.raise_for_status()
+        hits = resp.json().get("hits", [])
+        results = []
+        for h in hits:
+            videos = h.get("videos", {})
+            url = (
+                videos.get("medium", {}).get("url")
+                or videos.get("small", {}).get("url")
+                or videos.get("large", {}).get("url")
+            )
+            if url:
+                tags = [t.strip() for t in h.get("tags", "").split(",") if t.strip()]
+                results.append(FootageCandidate(
+                    provider="pixabay", download_url=url,
+                    page_url=h.get("pageURL", ""), license=PIXABAY_LICENSE,
+                    query=keyword, tags=tags,
+                ))
+        return results
+    except Exception as exc:  # noqa: BLE001
+        print(f"[fetch_footage] Pixabay error for '{keyword}': {exc}")
+        return []
+
+
+def _candidate_is_excluded(candidate: FootageCandidate, exclusions: list[str]) -> Optional[str]:
+    """
+    Returns a rejection reason if this candidate matches an excluded term,
+    else None. Checked against the query that found it and (Pixabay only)
+    the provider's own tags — Pexels' free API gives no per-clip tag data,
+    so Pexels candidates can only be excluded by query-level filtering
+    (never issuing an excluded query in the first place), a real,
+    documented limitation rather than a false guarantee.
+    """
+    haystack = (candidate.query + " " + " ".join(candidate.tags)).lower()
+    for term in exclusions:
+        if term.lower() in haystack:
+            return f"matched excluded term {term!r}"
+    return None
+
+
+def search_footage_with_provenance(
+    keywords: list[str],
+    count: int,
+    orientation: str = "portrait",
+    topic: str = "",
+    exclusions: Optional[list[str]] = None,
+) -> list[FootageCandidate]:
+    """
+    Pexels-first, Pixabay-fallback — same provider order as fetch_footage()
+    above, unchanged. Returns EVERY candidate considered (selected and
+    rejected), each carrying real provenance (provider, page URL, license,
+    query, tags where available) and, for rejected ones, why. This is the
+    data a visual sourcing report is built from — never fabricated
+    after the fact.
+    """
+    exclusions = exclusions or []
+    search_terms: list[str] = []
+    if topic:
+        search_terms.append(topic)
+    search_terms.extend([kw for kw in keywords if kw.lower() not in topic.lower()])
+    if not search_terms:
+        search_terms = keywords or []
+
+    per_keyword = max(1, (count + len(search_terms) - 1) // len(search_terms)) if search_terms else count
+
+    all_candidates: list[FootageCandidate] = []
+    selected_count = 0
+    for kw in search_terms:
+        if selected_count >= count:
+            break
+        pexels_results = _search_pexels_with_metadata(kw, per_keyword, orientation)
+        provider_results = pexels_results if pexels_results else _search_pixabay_with_metadata(kw, per_keyword)
+
+        for candidate in provider_results:
+            reason = _candidate_is_excluded(candidate, exclusions)
+            if reason:
+                candidate.rejection_reason = reason
+                all_candidates.append(candidate)
+                continue
+            if selected_count >= count:
+                candidate.rejection_reason = "count limit reached before this candidate was needed"
+                all_candidates.append(candidate)
+                continue
+            dest = FOOTAGE_DIR / f"clip_{len(all_candidates):03d}_{candidate.provider}.mp4"
+            local_path = _download_clip(candidate.download_url, dest)
+            if local_path:
+                candidate.selected = True
+                candidate.local_path = local_path
+                selected_count += 1
+            else:
+                candidate.rejection_reason = "download failed"
+            all_candidates.append(candidate)
+
+    return all_candidates
 
 
 if __name__ == "__main__":

@@ -120,9 +120,29 @@ def build_review_package(result: LiveGenerationResult, output_dir: str) -> dict[
                 "purpose": s.purpose, "media_type": s.media_type,
                 "narration_start": s.narration_start, "narration_end": s.narration_end,
                 "search_query": s.search_query,
+                "visual_source_strategy": s.visual_source_strategy,
             }
             for s in result.scenes
         ],
+        # Visual sourcing report (docs/v2/VISUAL_SOURCING_POLICY.md): every
+        # footage candidate the Director's search actually considered —
+        # selected AND rejected — with real provenance. Never fabricated
+        # after the fact; these are the literal FootageCandidate records
+        # produced during generation. Not secret data (public stock-site
+        # URLs), so redact_known_secrets() is a no-op here but still runs
+        # via _redact_json_strings() below for defense in depth.
+        "visual_sourcing_report": {
+            "fallback_events": result.fallback_events,
+            "footage_candidates": [
+                {
+                    "provider": c.provider, "selected": c.selected,
+                    "download_url": c.download_url, "page_url": c.page_url,
+                    "license": c.license, "query": c.query, "tags": c.tags,
+                    "rejection_reason": c.rejection_reason,
+                }
+                for c in result.footage_search_report
+            ],
+        },
     }
 
     manifest = _redact_json_strings(manifest)
@@ -138,5 +158,78 @@ def build_review_package(result: LiveGenerationResult, output_dir: str) -> dict[
     (package_dir / "title_and_description.txt").write_text(
         f"TITLE: {manifest['title']}\n\nWORD COUNT: {video.word_count}\n"
     )
+    (package_dir / "visual_sourcing_report.md").write_text(
+        _build_visual_sourcing_report_markdown(manifest)
+    )
 
     return manifest
+
+
+def _build_visual_sourcing_report_markdown(manifest: dict[str, Any]) -> str:
+    """
+    Human-readable companion to the manifest's visual_sourcing_report
+    JSON (docs/v2/VISUAL_SOURCING_POLICY.md) — per-scene source strategy,
+    every footage candidate considered with real provenance (provider,
+    URL, license, query), and why each was selected or rejected. Built
+    entirely from data already captured during generation — nothing here
+    is inferred or fabricated after the fact.
+    """
+    lines = [f"# Visual Sourcing Report — {manifest['video_id']}", ""]
+
+    lines.append("## Per-scene strategy")
+    for scene in manifest["scene_plan"]:
+        strategy = scene.get("visual_source_strategy")
+        lines.append(f"### {scene['purpose']} ({scene['narration_start']}s–{scene['narration_end']}s)")
+        lines.append(f"- **Actual media type used**: `{scene['media_type']}`")
+        if strategy:
+            lines.append(f"- Primary source: `{strategy['primary_source']}`")
+            lines.append(f"- Secondary source: `{strategy['secondary_source']}`")
+            lines.append(f"- Fallback source: `{strategy['fallback_source']}`")
+            lines.append(f"- Search intent: {strategy['search_intent']}")
+            if strategy["search_queries"]:
+                lines.append(f"- Search queries: {', '.join(strategy['search_queries'])}")
+            if strategy["exclusions"]:
+                lines.append(f"- Exclusions: {', '.join(strategy['exclusions'])}")
+            if strategy["ranking_criteria"]:
+                lines.append(f"- Ranking criteria: {', '.join(strategy['ranking_criteria'])}")
+            lines.append(f"- Cache policy: {strategy['cache_policy']}")
+        else:
+            lines.append("- No Director strategy recorded for this scene (Tech screen-recording path).")
+        lines.append("")
+
+    fallback_events = manifest["visual_sourcing_report"]["fallback_events"]
+    if fallback_events:
+        lines.append("## Fallbacks used")
+        for event in fallback_events:
+            lines.append(
+                f"- **{event['purpose']}** (scene `{event['scene_id']}`): "
+                f"fell back to `{event['fallback_used']}` — {event['reason']}"
+            )
+        lines.append("")
+
+    candidates = manifest["visual_sourcing_report"]["footage_candidates"]
+    selected = [c for c in candidates if c["selected"]]
+    rejected = [c for c in candidates if not c["selected"]]
+
+    lines.append(f"## Selected assets ({len(selected)})")
+    if selected:
+        for c in selected:
+            lines.append(f"- **{c['provider']}** — query: {c['query']!r}")
+            lines.append(f"  - Page: {c['page_url']}")
+            lines.append(f"  - License: {c['license']}")
+            if c["tags"]:
+                lines.append(f"  - Tags: {', '.join(c['tags'])}")
+    else:
+        lines.append("- (none — every scene used a source other than free footage, or no candidates were selected)")
+    lines.append("")
+
+    lines.append(f"## Rejected assets ({len(rejected)})")
+    if rejected:
+        for c in rejected:
+            lines.append(f"- **{c['provider']}** — query: {c['query']!r} — **reason**: {c['rejection_reason']}")
+            lines.append(f"  - Page: {c['page_url']}")
+    else:
+        lines.append("- (none)")
+    lines.append("")
+
+    return "\n".join(lines)

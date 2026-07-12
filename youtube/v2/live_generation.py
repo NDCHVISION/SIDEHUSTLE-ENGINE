@@ -199,8 +199,22 @@ def build_live_scene_plan(
     channel: str, video_id: str, format_id: str, topic_id: str,
     screen_recording_path: Optional[str],
 ) -> list[SceneRecord]:
+    """
+    Per-scene visual source selection now goes through the Director
+    (youtube/v2/visual_director.py) — restores free-footage sourcing as a
+    controlled, ranked option alongside real motion graphics, correcting
+    an earlier over-correction that forced every scene of a Finance video
+    with a real graphic template into motion_graphics only. The Director
+    never forces every scene in a video to one source type: for
+    compound_100mo_20yr specifically, the proof beat keeps the generated
+    counter as its primary explanatory layer, while hook/explanation
+    scenes get real Pexels/Pixabay footage searched for human/temporal
+    context, with the counter graphic as an explicit (never silent)
+    fallback if footage search comes up empty.
+    """
     from v2.finance_graphics import counter_spec_for_topic
-    from v2.visual import CHANNEL_ALLOWED_MEDIA, build_scene_search_query
+    from v2.visual import build_scene_search_query
+    from v2.visual_director import direct_scene_visual_source
 
     has_real_finance_graphic = channel == "finance" and counter_spec_for_topic(topic_id) is not None
 
@@ -210,30 +224,25 @@ def build_live_scene_plan(
         action = "narration-synced reveal"
 
         if channel == "tech" and purpose == "proof" and screen_recording_path:
+            # Tech's screen-recording rule (docs/v2/TECH_SCREEN_RECORDING.md)
+            # is a separate, already-correct decision tree — untouched by
+            # the Director, which only governs the motion_graphics vs.
+            # free_footage choice.
             media_type = "screen_recording"
-        elif channel == "finance" and has_real_finance_graphic:
-            # "Finance should visually explain the math" — a real,
-            # code-generated counter showing the actual computed number,
-            # not semantically-adjacent stock footage of a calculator or
-            # a house. Applies to every scene in the video, not just the
-            # proof beat — a topic either gets its whole video from real
-            # graphics, or none of it does; never a per-scene mix that
-            # could silently reintroduce stock footage into a video meant
-            # to be graphics-only. See youtube/v2/finance_graphics.py.
-            media_type = "motion_graphic"
+            strategy_dict = None
+            query = None
         else:
-            # Prefer the channel's own priority order, but only among
-            # media types that can actually produce a real asset in live
-            # mode — never screen_recording without a real backing asset,
-            # never motion_graphic without a real template for this exact
-            # topic, never a stub-only type that would starve the renderer.
-            candidates = [
-                m for m in CHANNEL_ALLOWED_MEDIA.get(channel, [])
-                if m in LIVE_MODE_CAPABLE_MEDIA and m not in ("screen_recording", "motion_graphic")
-            ]
-            media_type = candidates[0] if candidates else "licensed_stock"
+            strategy = direct_scene_visual_source(channel, purpose, topic_id, has_real_finance_graphic)
+            media_type = "motion_graphic" if strategy.primary_source == "motion_graphics" else "licensed_stock"
+            if media_type == "licensed_stock" and not strategy.search_queries:
+                # General case (no real graphic template for this topic):
+                # preserves the pre-Director behavior of deriving a query
+                # from the scene's own subject/action, since the Director's
+                # generic branch doesn't know scene-specific text.
+                strategy.search_queries = [build_scene_search_query(channel, subject, action)]
+            strategy_dict = strategy.as_dict()
+            query = strategy.search_queries[0] if strategy.search_queries else None
 
-        query = build_scene_search_query(channel, subject, action) if media_type == "licensed_stock" else None
         scenes.append(SceneRecord(
             video_id=video_id, narration_start=start, narration_end=end, purpose=purpose,
             visual_subject=subject, visual_action=action, media_type=media_type,
@@ -241,6 +250,7 @@ def build_live_scene_plan(
             transition_reason=f"narration beat: {purpose}",
             semantic_relevance_score=relevance, novelty_score=novelty,
             source_asset_ids=[screen_recording_path] if media_type == "screen_recording" else [],
+            visual_source_strategy=strategy_dict,
         ))
     return scenes
 
@@ -313,6 +323,8 @@ class LiveGenerationResult:
     tech_screen_recording_used: Optional[str] = None
     blocked_reason: Optional[str] = None  # set when generation stopped before rendering
     voice_provenance: Optional[dict] = None  # {preferred_provider, attempted_providers, selected_provider, fallback_reason}
+    footage_search_report: list[Any] = field(default_factory=list)  # every FootageCandidate considered (selected + rejected)
+    fallback_events: list[dict] = field(default_factory=list)  # explicit, logged record of every silent-fallback-that-wasn't
 
 
 def generate_live_video(
@@ -322,6 +334,7 @@ def generate_live_video(
     script_provider: Optional[OpenAIScriptProvider] = None,
     voice_provider: Optional[ElevenLabsOrGTTSVoiceProvider] = None,
     fetch_footage_fn=None,
+    search_footage_fn=None,
     render_fn=None,
     channel_config: Optional[dict[str, Any]] = None,
 ) -> LiveGenerationResult:
@@ -341,6 +354,9 @@ def generate_live_video(
     if fetch_footage_fn is None:
         import fetch_footage as _fetch_footage_module
         fetch_footage_fn = _fetch_footage_module.fetch_footage
+    if search_footage_fn is None:
+        import fetch_footage as _fetch_footage_module
+        search_footage_fn = _fetch_footage_module.search_footage_with_provenance
     if render_fn is None:
         import generate_video as _generate_video_module
         render_fn = _generate_video_module.generate_video
@@ -386,34 +402,78 @@ def generate_live_video(
     # error), that is treated exactly like a render failure below: no
     # silent fallback to stock, the run stops and reports why.
     footage_paths: list[str] = []
+    footage_search_report: list[Any] = []  # every FootageCandidate considered, selected and rejected
+    fallback_events: list[dict[str, str]] = []  # explicit, logged record of every fallback actually used
     motion_graphic_error: Optional[str] = None
+
+    def _render_scene_graphic(scene: SceneRecord) -> tuple[Optional[str], Optional[str]]:
+        """Returns (path, error) — never raises. Real template required;
+        no synthetic/placeholder graphic is ever substituted."""
+        from v2.finance_graphics import FinanceGraphicsError, counter_spec_for_topic, render_counter_clip
+
+        spec = counter_spec_for_topic(topic["topic_id"])
+        if spec is None:
+            return None, (
+                f"scene {scene.scene_id} needs a motion graphic but "
+                f"counter_spec_for_topic({topic['topic_id']!r}) returned None — "
+                "refusing to silently fall back to stock footage."
+            )
+        graphic_path = str(Path(output_dir) / f"{video_id}_graphic_{scene.scene_id}.mp4")
+        try:
+            render_counter_clip(
+                graphic_path, end_value=spec["end_value"], start_value=spec["start_value"],
+                label=spec["label"], prefix=spec["prefix"], suffix=spec["suffix"],
+                decimals=spec["decimals"], duration=scene.narration_end - scene.narration_start,
+            )
+        except FinanceGraphicsError as exc:
+            return None, redact_known_secrets(str(exc))
+        return graphic_path, None
+
     for scene in scenes:
-        if scene.media_type == "licensed_stock" and scene.search_query:
+        strategy = scene.visual_source_strategy or {}
+
+        if scene.media_type == "licensed_stock" and strategy.get("secondary_source") == "motion_graphics":
+            # Director-driven footage-with-explicit-fallback path (Finance
+            # hook/explanation scenes for topics with a real graphic
+            # template): real Pexels-first/Pixabay-fallback search,
+            # exclusion-filtered, every candidate (selected AND rejected)
+            # recorded for the visual sourcing report. If nothing usable
+            # survives, fall back to the real counter graphic — logged
+            # explicitly in fallback_events, never silent.
+            candidates = search_footage_fn(
+                keywords=strategy.get("search_queries") or [scene.search_query or topic["text"]],
+                count=2, topic=topic["text"], exclusions=strategy.get("exclusions", []),
+            )
+            footage_search_report.extend(candidates)
+            selected_paths = [c.local_path for c in candidates if getattr(c, "selected", False) and c.local_path]
+
+            if selected_paths:
+                footage_paths.extend(selected_paths)
+                scene.source_asset_ids = list(selected_paths)
+            else:
+                graphic_path, error = _render_scene_graphic(scene)
+                if error is not None:
+                    motion_graphic_error = error
+                    break
+                fallback_events.append({
+                    "scene_id": scene.scene_id, "purpose": scene.purpose,
+                    "reason": "free-footage search returned no usable candidates (see visual sourcing report)",
+                    "fallback_used": "motion_graphics",
+                })
+                scene.media_type = "motion_graphic"
+                footage_paths.append(graphic_path)
+                scene.source_asset_ids = [graphic_path]
+
+        elif scene.media_type == "licensed_stock" and scene.search_query:
             clips = fetch_footage_fn(keywords=[scene.search_query], count=2, topic=topic["text"])
             footage_paths.extend(clips)
             scene.source_asset_ids = list(clips)
         elif scene.media_type == "screen_recording" and screen_recording_path:
             footage_paths.append(screen_recording_path)
         elif scene.media_type == "motion_graphic":
-            from v2.finance_graphics import FinanceGraphicsError, counter_spec_for_topic, render_counter_clip
-
-            spec = counter_spec_for_topic(topic["topic_id"])
-            if spec is None:
-                motion_graphic_error = (
-                    f"scene {scene.scene_id} was typed motion_graphic but "
-                    f"counter_spec_for_topic({topic['topic_id']!r}) returned None — "
-                    "refusing to silently fall back to stock footage."
-                )
-                break
-            graphic_path = str(Path(output_dir) / f"{video_id}_graphic_{scene.scene_id}.mp4")
-            try:
-                render_counter_clip(
-                    graphic_path, end_value=spec["end_value"], start_value=spec["start_value"],
-                    label=spec["label"], prefix=spec["prefix"], suffix=spec["suffix"],
-                    decimals=spec["decimals"], duration=scene.narration_end - scene.narration_start,
-                )
-            except FinanceGraphicsError as exc:
-                motion_graphic_error = redact_known_secrets(str(exc))
+            graphic_path, error = _render_scene_graphic(scene)
+            if error is not None:
+                motion_graphic_error = error
                 break
             footage_paths.append(graphic_path)
             scene.source_asset_ids = [graphic_path]
@@ -438,6 +498,8 @@ def generate_live_video(
             ),
             provider_logs=provider_logs,
             blocked_reason=f"motion graphic render failed: {motion_graphic_error}",
+            footage_search_report=footage_search_report,
+            fallback_events=fallback_events,
         )
 
     # 6. Real voice synthesis
@@ -535,4 +597,6 @@ def generate_live_video(
         tech_screen_recording_used=screen_recording_path,
         blocked_reason=None if render_succeeded else f"render failed: {render_error}",
         voice_provenance=voice_provenance,
+        footage_search_report=footage_search_report,
+        fallback_events=fallback_events,
     )
