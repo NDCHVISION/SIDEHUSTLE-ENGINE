@@ -42,7 +42,7 @@ from v2.providers import (
     ScriptResult,
     VoiceConfig,
 )
-from v2.quality_gate import CHANNEL_MIN_HOOK_SCORE, QualityGateInputs, QualityGateResult, run_quality_gate
+from v2.quality_gate import CHANNEL_MIN_HOOK_SCORE, CheckResult, QualityGateInputs, QualityGateResult, run_quality_gate
 from v2.schema import DataState, SceneRecord, VideoRecord
 from v2.topics import rank_hooks
 
@@ -211,11 +211,15 @@ def build_live_scene_plan(
 
         if channel == "tech" and purpose == "proof" and screen_recording_path:
             media_type = "screen_recording"
-        elif channel == "finance" and purpose == "proof" and has_real_finance_graphic:
+        elif channel == "finance" and has_real_finance_graphic:
             # "Finance should visually explain the math" — a real,
             # code-generated counter showing the actual computed number,
             # not semantically-adjacent stock footage of a calculator or
-            # a house. See youtube/v2/finance_graphics.py.
+            # a house. Applies to every scene in the video, not just the
+            # proof beat — a topic either gets its whole video from real
+            # graphics, or none of it does; never a per-scene mix that
+            # could silently reintroduce stock footage into a video meant
+            # to be graphics-only. See youtube/v2/finance_graphics.py.
             media_type = "motion_graphic"
         else:
             # Prefer the channel's own priority order, but only among
@@ -376,7 +380,13 @@ def generate_live_video(
 
     # 5. Footage for licensed_stock scenes (real Pexels/Pixabay downloads),
     #    real screen recordings, and real code-generated Finance graphics.
+    # A motion_graphic scene ALWAYS has a real template behind it (only
+    # ever assigned that media_type when build_live_scene_plan() already
+    # confirmed one exists) — if rendering it still fails (e.g. ffmpeg
+    # error), that is treated exactly like a render failure below: no
+    # silent fallback to stock, the run stops and reports why.
     footage_paths: list[str] = []
+    motion_graphic_error: Optional[str] = None
     for scene in scenes:
         if scene.media_type == "licensed_stock" and scene.search_query:
             clips = fetch_footage_fn(keywords=[scene.search_query], count=2, topic=topic["text"])
@@ -385,18 +395,50 @@ def generate_live_video(
         elif scene.media_type == "screen_recording" and screen_recording_path:
             footage_paths.append(screen_recording_path)
         elif scene.media_type == "motion_graphic":
-            from v2.finance_graphics import counter_spec_for_topic, render_counter_clip
+            from v2.finance_graphics import FinanceGraphicsError, counter_spec_for_topic, render_counter_clip
 
             spec = counter_spec_for_topic(topic["topic_id"])
-            if spec is not None:
-                graphic_path = str(Path(output_dir) / f"{video_id}_graphic.mp4")
+            if spec is None:
+                motion_graphic_error = (
+                    f"scene {scene.scene_id} was typed motion_graphic but "
+                    f"counter_spec_for_topic({topic['topic_id']!r}) returned None — "
+                    "refusing to silently fall back to stock footage."
+                )
+                break
+            graphic_path = str(Path(output_dir) / f"{video_id}_graphic_{scene.scene_id}.mp4")
+            try:
                 render_counter_clip(
                     graphic_path, end_value=spec["end_value"], start_value=spec["start_value"],
                     label=spec["label"], prefix=spec["prefix"], suffix=spec["suffix"],
                     decimals=spec["decimals"], duration=scene.narration_end - scene.narration_start,
                 )
-                footage_paths.append(graphic_path)
-                scene.source_asset_ids = [graphic_path]
+            except FinanceGraphicsError as exc:
+                motion_graphic_error = redact_known_secrets(str(exc))
+                break
+            footage_paths.append(graphic_path)
+            scene.source_asset_ids = [graphic_path]
+
+    if motion_graphic_error is not None:
+        # Fail the run outright — no voice synthesis, no render attempt
+        # with incomplete/wrong footage_paths, no silent fallback to
+        # stock. Still returns enough for a review package to be written
+        # (empty/failed, not absent) so the failure itself is inspectable.
+        total_time = time.monotonic() - start_time
+        video_id_holder.title = script_result.title_a[:100]
+        video_id_holder.upload_status = "pending_review"
+        return LiveGenerationResult(
+            video=video_id_holder, scenes=scenes, output_path=None,
+            cost=cost, render_time_seconds=total_time,
+            quality_gate_result=QualityGateResult(
+                video_id=video_id, passed=False, requires_human_review=True,
+                failed_checks=[CheckResult(
+                    "motion_graphic_render", "reject", False,
+                    f"Real Finance motion graphic failed to render: {motion_graphic_error}",
+                )],
+            ),
+            provider_logs=provider_logs,
+            blocked_reason=f"motion graphic render failed: {motion_graphic_error}",
+        )
 
     # 6. Real voice synthesis
     audio_output_path = str(Path(output_dir) / f"{video_id}.mp3")

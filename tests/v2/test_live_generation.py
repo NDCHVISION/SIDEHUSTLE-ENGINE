@@ -412,6 +412,91 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         assert variance is not None
         assert variance > 0.0
 
+    def test_every_scene_is_motion_graphic_zero_licensed_stock(self, tmp_path):
+        """Hard requirement for a graphics-only validation run: no scene
+        anywhere in the video may fall back to licensed_stock when the
+        topic has a real template — not just the proof beat."""
+        scenes = build_live_scene_plan(
+            "finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None,
+        )
+        assert all(s.media_type == "motion_graphic" for s in scenes)
+        assert not any(s.media_type == "licensed_stock" for s in scenes)
+
+    def test_full_pipeline_calls_fetch_footage_zero_times_for_graphics_only_topic(self, tmp_path):
+        calls = []
+
+        def tracking_fetch_footage(keywords, count=8, orientation="portrait", topic=""):
+            calls.append(keywords)
+            return ["/should/never/be/used.mp4"]
+
+        generate_live_video(
+            channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(title="A complete real Finance title"),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=tracking_fetch_footage, render_fn=make_fake_render_fn(),
+        )
+        assert calls == []
+
+    def test_all_three_scenes_get_their_own_rendered_graphic_file(self, tmp_path):
+        result = generate_live_video(
+            channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(title="A complete real Finance title"),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+        )
+        for scene in result.scenes:
+            assert scene.media_type == "motion_graphic"
+            assert len(scene.source_asset_ids) == 1
+            assert Path(scene.source_asset_ids[0]).is_file()
+
+    def test_graphic_render_failure_stops_the_run_no_silent_fallback(self, tmp_path, monkeypatch):
+        """The hard requirement: if the motion graphic cannot render, the
+        run must fail outright — never quietly substitute stock footage
+        or proceed with a broken/missing visual."""
+        import v2.finance_graphics as finance_graphics_module
+
+        def always_fails(*args, **kwargs):
+            raise finance_graphics_module.FinanceGraphicsError("simulated ffmpeg encode failure")
+
+        monkeypatch.setattr(finance_graphics_module, "render_counter_clip", always_fails)
+
+        result = generate_live_video(
+            channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(title="A complete real Finance title"),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+        )
+        assert result.output_path is None
+        assert result.blocked_reason is not None
+        assert "motion graphic" in result.blocked_reason.lower()
+        assert result.quality_gate_result.passed is False
+        assert not any(s.media_type == "licensed_stock" for s in result.scenes)
+
+    def test_graphic_render_failure_never_calls_voice_provider(self, tmp_path, monkeypatch):
+        """Fail fast before spending real voice-synthesis cost on a video
+        that's already known to be broken."""
+        import v2.finance_graphics as finance_graphics_module
+
+        def always_fails(*args, **kwargs):
+            raise finance_graphics_module.FinanceGraphicsError("simulated failure")
+
+        monkeypatch.setattr(finance_graphics_module, "render_counter_clip", always_fails)
+
+        voice_calls = []
+
+        class TrackingVoiceProvider:
+            def synthesize(self, script, config, output_path):
+                voice_calls.append(1)
+                return FakeVoiceProvider().synthesize(script, config, output_path)
+
+        generate_live_video(
+            channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(title="A complete real Finance title"),
+            voice_provider=TrackingVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+        )
+        assert voice_calls == []
+
 
 @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
 class TestMeasureVisualVarianceRealFfmpeg:
