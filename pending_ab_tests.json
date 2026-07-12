@@ -3483,5 +3483,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-11T14:40:10.451268+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "UPXjjYV9b7c",
+    "title_a": "How a $5 Coffee Costs You $50,000",
+    "title_b": "The Real Cost of Daily Coffee Habits",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-07-12T14:39:31.079035+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "7ReXDKWVEBs",
+    "title_a": "The Morning Question Every Billionaire Asks",
+    "title_b": "How a Simple Question Boosts Wealth",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-07-12T14:41:30.812520+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "uG2XFRjVkEU",
+    "title_a": "AI Tools That Make Google Obsolete",
+    "title_b": "AI Side Hustles: Why Google Is Outdated",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-12T14:42:02.391751+00:00",
+    "evaluated": false
   }
 ]
