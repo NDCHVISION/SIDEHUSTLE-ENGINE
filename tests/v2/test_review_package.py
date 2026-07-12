@@ -120,6 +120,19 @@ class TestBuildReviewPackage:
         content = (package_dir / "title_and_description.txt").read_text()
         assert "A specific test title" in content
 
+    def test_visual_sourcing_report_json_file_written_standalone(self, tmp_path):
+        """docs/v2/VISUAL_SOURCING_POLICY.md requires a standalone JSON file,
+        not just the embedded manifest['visual_sourcing_report'] key — a
+        reviewer should be able to open this file directly without parsing
+        the full manifest."""
+        result = make_result(tmp_path)
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        package_dir = tmp_path / "packages" / result.video.video_id
+        written = json.loads((package_dir / "visual_sourcing_report.json").read_text())
+        assert written == manifest["visual_sourcing_report"]
+        assert "fallback_events" in written
+        assert "footage_candidates" in written
+
     def test_manifest_includes_voice_provenance_no_silent_substitution(self, tmp_path):
         """The exact transparency the user asked for: no silent
         substitution when ElevenLabs isn't used — the manifest must say
