@@ -79,10 +79,14 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
 
       - name: Python deps
-        run: pip install -r requirements.txt
+        # requirements-dev.txt chains requirements.txt (-r requirements.txt)
+        # plus pytest/pytest-mock — needed since this step runs the test
+        # suite. daily_upload.yml's plain `requirements.txt` doesn't include
+        # pytest since it never runs tests.
+        run: pip install -r requirements-dev.txt
 
-      - name: Run v2 test suite first (fail fast, never spend on a broken build)
-        run: python -m pytest tests/v2/ -v
+      - name: Run v2 test suite first (fail fast — never spend real API cost on a broken build)
+        run: PYTHONPATH=youtube python -m pytest tests/v2/ -v
 
       - name: Live generation (real providers, no upload)
         run: |
