@@ -44,9 +44,9 @@ def make_passing_inputs(channel="finance", **overrides) -> QualityGateInputs:
         topic_score=7.5,
         evidence_brief=make_passing_brief(channel),
         scenes=[
-            make_scene(novelty=6.0, relevance=8.0, end=4.0),
-            make_scene(novelty=8.0, relevance=8.0, start=4.0, end=20.0),
-            make_scene(novelty=7.0, relevance=7.0, start=20.0, end=35.0),
+            make_scene(novelty=6.0, relevance=8.0, end=4.0, media_type="screen_recording" if channel == "tech" else "motion_graphic"),
+            make_scene(novelty=8.0, relevance=8.0, start=4.0, end=20.0, media_type="screen_recording" if channel == "tech" else "motion_graphic"),
+            make_scene(novelty=7.0, relevance=7.0, start=20.0, end=35.0, media_type="screen_recording" if channel == "tech" else "motion_graphic"),
         ],
         format_id=f"{channel}.some_format",
         media_types_used=["motion_graphic"] if channel == "finance" else (

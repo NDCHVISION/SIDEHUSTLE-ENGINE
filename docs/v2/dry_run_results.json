@@ -1,7 +1,7 @@
 [
   {
     "channel": "finance",
-    "video_id": "vid_3ab919a50ee7",
+    "video_id": "vid_8b3632955ca7",
     "title": "Most people think $100/month is too small to matter. Here's the actual number after 20 years.",
     "title_length": 93,
     "title_quality_passed": true,
@@ -36,7 +36,8 @@
       "upload_metadata_valid",
       "title_quality",
       "captions_non_empty",
-      "hook_score_threshold"
+      "hook_score_threshold",
+      "tech_demonstration_has_screen_recording"
     ],
     "quality_gate_passed": true,
     "requires_human_review": false,
@@ -49,7 +50,7 @@
   },
   {
     "channel": "finance",
-    "video_id": "vid_fa989a186cbe",
+    "video_id": "vid_2fa3466e5dbe",
     "title": "A $300,000 mortgage at 6% doesn't cost $300,000. Here's what it actually costs.",
     "title_length": 79,
     "title_quality_passed": true,
@@ -84,7 +85,8 @@
       "upload_metadata_valid",
       "title_quality",
       "captions_non_empty",
-      "hook_score_threshold"
+      "hook_score_threshold",
+      "tech_demonstration_has_screen_recording"
     ],
     "quality_gate_passed": true,
     "requires_human_review": false,
@@ -97,7 +99,7 @@
   },
   {
     "channel": "finance",
-    "video_id": "vid_cda18519e474",
+    "video_id": "vid_f72752d50bb5",
     "title": "Same $100 a month, two methods. The gap after a year is bigger than you'd think.",
     "title_length": 80,
     "title_quality_passed": true,
@@ -132,7 +134,8 @@
       "upload_metadata_valid",
       "title_quality",
       "captions_non_empty",
-      "hook_score_threshold"
+      "hook_score_threshold",
+      "tech_demonstration_has_screen_recording"
     ],
     "quality_gate_passed": true,
     "requires_human_review": false,
@@ -145,7 +148,7 @@
   },
   {
     "channel": "tech",
-    "video_id": "vid_9ff9674c0e01",
+    "video_id": "vid_2b39d26c12cc",
     "title": "I gave this tool one real PDF. Watch what it built in under a minute.",
     "title_length": 69,
     "title_quality_passed": true,
@@ -180,6 +183,7 @@
       "upload_metadata_valid",
       "title_quality",
       "captions_non_empty",
+      "tech_demonstration_has_screen_recording",
       "hook_score_threshold"
     ],
     "quality_gate_passed": true,
@@ -198,7 +202,7 @@
   },
   {
     "channel": "tech",
-    "video_id": "vid_5e444db7f331",
+    "video_id": "vid_d884e573923b",
     "title": "Sixty seconds, start to finish \u2014 here's the whole workflow.",
     "title_length": 59,
     "title_quality_passed": true,
@@ -233,6 +237,7 @@
       "upload_metadata_valid",
       "title_quality",
       "captions_non_empty",
+      "tech_demonstration_has_screen_recording",
       "hook_score_threshold"
     ],
     "quality_gate_passed": true,
@@ -251,7 +256,7 @@
   },
   {
     "channel": "tech",
-    "video_id": "vid_b7a768155e23",
+    "video_id": "vid_a76928802375",
     "title": "Same edit, two tools. One of them is free.",
     "title_length": 42,
     "title_quality_passed": true,
@@ -286,6 +291,7 @@
       "upload_metadata_valid",
       "title_quality",
       "captions_non_empty",
+      "tech_demonstration_has_screen_recording",
       "hook_score_threshold"
     ],
     "quality_gate_passed": true,
@@ -304,7 +310,7 @@
   },
   {
     "channel": "luxury",
-    "video_id": "vid_b9511acf94e5",
+    "video_id": "vid_4b18ba3ec41b",
     "title": "A $12,000 watch isn't 40x better at telling time. Here's what you're actually paying for.",
     "title_length": 89,
     "title_quality_passed": true,
@@ -339,7 +345,8 @@
       "upload_metadata_valid",
       "title_quality",
       "captions_non_empty",
-      "hook_score_threshold"
+      "hook_score_threshold",
+      "tech_demonstration_has_screen_recording"
     ],
     "quality_gate_passed": true,
     "requires_human_review": false,
@@ -352,7 +359,7 @@
   },
   {
     "channel": "luxury",
-    "video_id": "vid_04f5ab989a92",
+    "video_id": "vid_c3a67611d6d9",
     "title": "This jacket took 60 hours before anyone touched a sewing machine.",
     "title_length": 65,
     "title_quality_passed": true,
@@ -387,6 +394,7 @@
       "upload_metadata_valid",
       "title_quality",
       "captions_non_empty",
+      "tech_demonstration_has_screen_recording",
       "hook_score_threshold"
     ],
     "quality_gate_passed": true,
@@ -405,7 +413,7 @@
   },
   {
     "channel": "luxury",
-    "video_id": "vid_077484dbef4e",
+    "video_id": "vid_2b3ba1960a1c",
     "title": "The quietest car in the parking lot is often the most expensive one.",
     "title_length": 68,
     "title_quality_passed": true,
@@ -440,6 +448,7 @@
       "upload_metadata_valid",
       "title_quality",
       "captions_non_empty",
+      "tech_demonstration_has_screen_recording",
       "hook_score_threshold"
     ],
     "quality_gate_passed": true,
