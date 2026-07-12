@@ -68,8 +68,16 @@ class VoiceConfig:
 @dataclass
 class AudioResult:
     output_path: str
-    provider_used: str  # "elevenlabs" | "gtts" — records which one actually ran
+    provider_used: str  # "elevenlabs" | "gtts" — the provider that ACTUALLY produced this
+                         # output, confirmed via generate_voice.generate_voice_with_provenance(),
+                         # never inferred from config alone (a prior version of this wrapper
+                         # inferred provider_used purely from key+voice_id being present, which
+                         # was wrong whenever ElevenLabs was attempted but its API call failed —
+                         # see docs/v2/LIVE_GENERATION.md's ElevenLabs transparency fix).
     log: GenerationLog
+    preferred_provider: str = "elevenlabs"
+    attempted_providers: list[str] = field(default_factory=list)
+    fallback_reason: Optional[str] = None  # None only when provider_used == preferred_provider
 
 
 class ScriptProvider(Protocol):
@@ -192,39 +200,46 @@ class OpenAIScriptProvider:
 
 class ElevenLabsOrGTTSVoiceProvider:
     """
-    Wraps youtube/generate_voice.py's existing generate_voice() (ElevenLabs
-    primary, gTTS fallback — both already implemented and funded) with
-    provider-used tracking, since the current implementation's fallback is
-    silent (no record of which one actually ran for a given video).
+    Wraps youtube/generate_voice.py's generate_voice_with_provenance()
+    (ElevenLabs primary, gTTS fallback — both already implemented and
+    funded). provider_used reflects what genuinely happened, not what was
+    merely eligible to happen — a prior version of this wrapper inferred
+    provider_used purely from key+voice_id being present, which silently
+    misreported "elevenlabs" whenever ElevenLabs was attempted but its API
+    call actually failed (generate_voice()'s original fallback swallows
+    that exception internally). generate_voice_with_provenance() reports
+    the real outcome instead.
     """
 
     def synthesize(self, script: str, config: VoiceConfig, output_path: str) -> AudioResult:
-        import os
-
         import generate_voice as legacy  # existing, already-funded implementation
 
         start = time.monotonic()
-        has_key = bool(os.environ.get("ELEVENLABS_API_KEY", "").strip())
-        will_try_elevenlabs = has_key and bool(config.voice_id) and config.mode == "premium"
-
-        result_path = legacy.generate_voice(
+        result_path, provider_used, fallback_reason = legacy.generate_voice_with_provenance(
             script=script,
-            voice_id=config.voice_id or "" if config.mode == "premium" else "",
+            voice_id=config.voice_id or "",
             output_path=output_path,
             channel=config.channel,
+            mode=config.mode,
         )
         latency = time.monotonic() - start
 
-        # generate_voice() doesn't currently report which path it took;
-        # infer from whether ElevenLabs was even attempted. A future
-        # improvement (tracked in docs/v2/COST_MODEL.md) would have
-        # generate_voice.py return this explicitly instead of inferring it.
-        provider_used = "elevenlabs" if will_try_elevenlabs else "gtts"
         cost = estimate_elevenlabs_cost(len(script)) if provider_used == "elevenlabs" else GTTS_COST
+
+        if fallback_reason is None:
+            attempted_providers = ["elevenlabs"]
+        elif fallback_reason.startswith("elevenlabs_call_failed"):
+            attempted_providers = ["elevenlabs", "gtts"]
+        else:  # mode_not_premium, missing_api_key, missing_voice_id — elevenlabs never attempted
+            attempted_providers = ["gtts"]
 
         log = GenerationLog(
             provider=provider_used, model="eleven_turbo_v2_5" if provider_used == "elevenlabs" else "gtts",
             prompt_version="n/a", temperature=None, retry_count=0,
             latency_seconds=latency, cost_usd=cost, succeeded=True,
         )
-        return AudioResult(output_path=result_path, provider_used=provider_used, log=log)
+        return AudioResult(
+            output_path=result_path, provider_used=provider_used, log=log,
+            preferred_provider="elevenlabs", attempted_providers=attempted_providers,
+            fallback_reason=fallback_reason,
+        )

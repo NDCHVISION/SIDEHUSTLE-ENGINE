@@ -41,7 +41,7 @@ def make_fake_result(channel, topic_id, passed=True, blocked_reason=None):
 def test_run_live_for_channel_writes_review_packages(tmp_path, monkeypatch):
     calls = []
 
-    def fake_generate(channel, topic, output_dir):
+    def fake_generate(channel, topic, output_dir, channel_config=None):
         calls.append((channel, topic["topic_id"]))
         return make_fake_result(channel, topic["topic_id"])
 
@@ -60,7 +60,7 @@ def test_run_live_for_channel_writes_review_packages(tmp_path, monkeypatch):
 def test_run_live_for_channel_respects_count(tmp_path, monkeypatch):
     monkeypatch.setattr(
         live_run_module, "generate_live_video",
-        lambda channel, topic, output_dir: make_fake_result(channel, topic["topic_id"]),
+        lambda channel, topic, output_dir, channel_config=None: make_fake_result(channel, topic["topic_id"]),
     )
     summaries = live_run_module.run_live_for_channel("tech", 1, str(tmp_path))
     assert len(summaries) == 1
@@ -73,6 +73,41 @@ def test_channel_summary_line_reports_cost_and_pass_count():
     assert "2" in line
 
 
+class TestChannelConfigForVoiceId:
+    """Regression test for the confirmed root cause of the first live
+    batch's ElevenLabs skip: generate_live_video() was never passed a
+    channel_config at all, so voice_id was always None regardless of
+    whether ELEVENLABS_VOICE_ID_{CHANNEL} was actually configured."""
+
+    def test_resolves_voice_id_from_channel_specific_env_var(self, monkeypatch):
+        monkeypatch.setenv("ELEVENLABS_VOICE_ID_FINANCE", "real_finance_voice_id")
+        config = live_run_module._channel_config_for("finance")
+        assert config["voice_id"] == "real_finance_voice_id"
+
+    def test_different_channels_resolve_different_env_vars(self, monkeypatch):
+        monkeypatch.setenv("ELEVENLABS_VOICE_ID_FINANCE", "finance_voice")
+        monkeypatch.setenv("ELEVENLABS_VOICE_ID_TECH", "tech_voice")
+        assert live_run_module._channel_config_for("finance")["voice_id"] == "finance_voice"
+        assert live_run_module._channel_config_for("tech")["voice_id"] == "tech_voice"
+
+    def test_missing_env_var_resolves_to_none_not_empty_string(self, monkeypatch):
+        monkeypatch.delenv("ELEVENLABS_VOICE_ID_LUXURY", raising=False)
+        config = live_run_module._channel_config_for("luxury")
+        assert config["voice_id"] is None
+
+    def test_run_live_for_channel_passes_channel_config_through(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("ELEVENLABS_VOICE_ID_FINANCE", "real_finance_voice_id")
+        captured = {}
+
+        def fake_generate(channel, topic, output_dir, channel_config=None):
+            captured["channel_config"] = channel_config
+            return make_fake_result(channel, topic["topic_id"])
+
+        monkeypatch.setattr(live_run_module, "generate_live_video", fake_generate)
+        live_run_module.run_live_for_channel("finance", 1, str(tmp_path))
+        assert captured["channel_config"]["voice_id"] == "real_finance_voice_id"
+
+
 class TestMainExitsNonZeroOnStopWorthyResults:
     """The workflow that invokes this CLI must fail loudly (red X in
     Actions) rather than silently succeed when a video in the batch needs
@@ -83,7 +118,7 @@ class TestMainExitsNonZeroOnStopWorthyResults:
     def test_exits_zero_when_all_videos_pass_cleanly(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
             live_run_module, "generate_live_video",
-            lambda channel, topic, output_dir: make_fake_result(channel, topic["topic_id"], passed=True),
+            lambda channel, topic, output_dir, channel_config=None: make_fake_result(channel, topic["topic_id"], passed=True),
         )
         monkeypatch.setattr(sys, "argv", ["live_run.py", "--channel", "finance", "--count", "1", "--output-dir", str(tmp_path)])
         live_run_module.main()  # should not raise/exit
@@ -91,7 +126,7 @@ class TestMainExitsNonZeroOnStopWorthyResults:
     def test_exits_nonzero_when_a_video_fails_quality_gate(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
             live_run_module, "generate_live_video",
-            lambda channel, topic, output_dir: make_fake_result(channel, topic["topic_id"], passed=False),
+            lambda channel, topic, output_dir, channel_config=None: make_fake_result(channel, topic["topic_id"], passed=False),
         )
         monkeypatch.setattr(sys, "argv", ["live_run.py", "--channel", "tech", "--count", "1", "--output-dir", str(tmp_path)])
         with pytest.raises(SystemExit) as exc_info:
@@ -101,7 +136,7 @@ class TestMainExitsNonZeroOnStopWorthyResults:
     def test_exits_nonzero_when_render_blocked(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
             live_run_module, "generate_live_video",
-            lambda channel, topic, output_dir: make_fake_result(
+            lambda channel, topic, output_dir, channel_config=None: make_fake_result(
                 channel, topic["topic_id"], passed=True, blocked_reason="render failed: simulated",
             ),
         )
@@ -113,7 +148,7 @@ class TestMainExitsNonZeroOnStopWorthyResults:
     def test_summary_json_still_written_before_exiting(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
             live_run_module, "generate_live_video",
-            lambda channel, topic, output_dir: make_fake_result(channel, topic["topic_id"], passed=False),
+            lambda channel, topic, output_dir, channel_config=None: make_fake_result(channel, topic["topic_id"], passed=False),
         )
         monkeypatch.setattr(sys, "argv", ["live_run.py", "--channel", "finance", "--count", "1", "--output-dir", str(tmp_path)])
         with pytest.raises(SystemExit):

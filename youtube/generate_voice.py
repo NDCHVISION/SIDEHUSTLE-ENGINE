@@ -136,6 +136,49 @@ def generate_voice(
     return _generate_gtts(script, output_path)
 
 
+def generate_voice_with_provenance(
+    script: str,
+    voice_id: str,
+    output_path: str,
+    channel: str = "",
+    mode: str = "premium",
+) -> tuple[str, str, "str | None"]:
+    """
+    Same ElevenLabs-first, gTTS-fallback behavior as generate_voice(), but
+    returns real provenance instead of silently absorbing the decision:
+    (output_path, provider_used, fallback_reason). provider_used is only
+    ever "elevenlabs" when the ElevenLabs call actually succeeded — unlike
+    generate_voice()'s caller-side callers previously having to *infer*
+    which provider ran from input presence alone (wrong whenever
+    ElevenLabs was attempted but failed inside the call), this reports
+    what genuinely happened.
+
+    fallback_reason is one of: None (elevenlabs succeeded, no fallback),
+    "mode_not_premium" (V2 free-tier mode requested — not a failure),
+    "missing_api_key", "missing_voice_id", or
+    "elevenlabs_call_failed:<error>" (attempted, real exception).
+
+    Purely additive — generate_voice() itself is completely unchanged and
+    remains what youtube/pipeline.py (production) calls. This function
+    exists for youtube/v2/providers.py's V2 wrapper only.
+    """
+    if mode != "premium":
+        return _generate_gtts(script, output_path), "gtts", "mode_not_premium"
+
+    api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    if not api_key:
+        return _generate_gtts(script, output_path), "gtts", "missing_api_key"
+    if not voice_id:
+        return _generate_gtts(script, output_path), "gtts", "missing_voice_id"
+
+    try:
+        path = _generate_elevenlabs(script, voice_id, output_path, channel)
+        return path, "elevenlabs", None
+    except Exception as exc:  # noqa: BLE001
+        print(f"[generate_voice] ElevenLabs failed: {exc}. Falling back to gTTS…")
+        return _generate_gtts(script, output_path), "gtts", f"elevenlabs_call_failed:{exc}"
+
+
 if __name__ == "__main__":
     import sys
 

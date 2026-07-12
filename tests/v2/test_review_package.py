@@ -111,3 +111,38 @@ class TestBuildReviewPackage:
         package_dir = tmp_path / "packages" / result.video.video_id
         content = (package_dir / "title_and_description.txt").read_text()
         assert "A specific test title" in content
+
+    def test_manifest_includes_voice_provenance_no_silent_substitution(self, tmp_path):
+        """The exact transparency the user asked for: no silent
+        substitution when ElevenLabs isn't used — the manifest must say
+        what was preferred, what was actually attempted, what was
+        selected, and why they differ."""
+        result = make_result(tmp_path)
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        assert manifest["voice"]["preferred_provider"] == "elevenlabs"
+        assert manifest["voice"]["attempted_providers"] == ["gtts"]
+        assert manifest["voice"]["selected_provider"] == "gtts"
+        assert manifest["voice"]["fallback_reason"] == "missing_voice_id"
+
+    def test_voice_provenance_reflects_elevenlabs_call_failure_not_hidden(self, tmp_path):
+        from v2.providers import AudioResult, GenerationLog
+
+        class FailedElevenLabsVoiceProvider:
+            def synthesize(self, script, config, output_path):
+                Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+                Path(output_path).write_bytes(b"fake gtts bytes")
+                return AudioResult(
+                    output_path=output_path, provider_used="gtts",
+                    log=GenerationLog(provider="gtts", model="gtts", prompt_version="n/a", temperature=None, retry_count=0, latency_seconds=0.5, cost_usd=0.0, succeeded=True),
+                    preferred_provider="elevenlabs", attempted_providers=["elevenlabs", "gtts"],
+                    fallback_reason="elevenlabs_call_failed:simulated 500 error",
+                )
+
+        result = generate_live_video(
+            channel="finance", topic=FAKE_TOPIC, output_dir=str(tmp_path / "gen"),
+            script_provider=FakeScriptProvider(), voice_provider=FailedElevenLabsVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+        )
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        assert manifest["voice"]["attempted_providers"] == ["elevenlabs", "gtts"]
+        assert manifest["voice"]["fallback_reason"].startswith("elevenlabs_call_failed")

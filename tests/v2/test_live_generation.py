@@ -16,6 +16,8 @@ Run: python -m pytest tests/v2/test_live_generation.py -v
 """
 
 import os
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -27,9 +29,13 @@ from v2.live_generation import (
     contains_secret_shaped_value,
     find_tech_screen_recording,
     generate_live_video,
+    measure_visual_variance,
     redact_known_secrets,
 )
 from v2.providers import AudioResult, GenerationLog, ScriptResult
+from v2.quality_gate import VISUAL_VARIANCE_REJECT_BELOW
+
+_HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
 FAKE_TOPIC = {
     "topic_id": "test_topic_1", "cluster": "finance.test_cluster",
@@ -64,6 +70,9 @@ class FakeScriptProvider:
 
 
 class FakeVoiceProvider:
+    def __init__(self, fallback_reason="missing_voice_id"):
+        self._fallback_reason = fallback_reason
+
     def synthesize(self, script, config, output_path):
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         Path(output_path).write_bytes(b"fake mp3 bytes")
@@ -73,6 +82,8 @@ class FakeVoiceProvider:
                 provider="gtts", model="gtts", prompt_version="n/a", temperature=None,
                 retry_count=0, latency_seconds=0.5, cost_usd=0.0, succeeded=True,
             ),
+            preferred_provider="elevenlabs", attempted_providers=["gtts"],
+            fallback_reason=self._fallback_reason,
         )
 
 
@@ -347,3 +358,114 @@ class TestCostBreakdown:
     def test_total_usd_handles_none_script_cost(self):
         cost = CostBreakdown(script_usd=None, voice_usd=0.05)
         assert cost.total_usd == pytest.approx(0.05)
+
+
+@pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
+class TestFinanceGraphicWiredIntoRealPipeline:
+    """End-to-end proof that the compound_100mo_20yr topic's proof scene
+    actually renders a real counter clip through the full
+    generate_live_video() orchestration — not just that
+    finance_graphics.py works in isolation. Script/voice/render/footage
+    are still faked (no OpenAI/ElevenLabs/Pexels calls needed to prove
+    this wiring), but the motion-graphic rendering itself is 100% real."""
+
+    REAL_COMPOUND_TOPIC = {
+        "topic_id": "compound_100mo_20yr", "cluster": "finance.compound_interest",
+        "text": "what $100/month becomes after 20 years at 7%", "format_id": "finance.math_behind",
+        "hook": "Most people think $100/month is too small to matter. Here's the actual number after 20 years.",
+    }
+
+    def test_proof_scene_resolves_to_motion_graphic_for_known_topic(self, tmp_path):
+        scenes = build_live_scene_plan("finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None)
+        proof_scene = next(s for s in scenes if s.purpose == "proof")
+        assert proof_scene.media_type == "motion_graphic"
+
+    def test_unknown_finance_topic_still_falls_back_to_licensed_stock(self):
+        scenes = build_live_scene_plan("finance", "vid_1", "finance.hidden_cost", "mortgage_30yr_interest", screen_recording_path=None)
+        proof_scene = next(s for s in scenes if s.purpose == "proof")
+        assert proof_scene.media_type == "licensed_stock"
+
+    def test_full_generate_live_video_actually_renders_a_real_graphic_file(self, tmp_path):
+        result = generate_live_video(
+            channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(title="A complete real Finance title"),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+        )
+        proof_scene = next(s for s in result.scenes if s.purpose == "proof")
+        assert proof_scene.media_type == "motion_graphic"
+        assert len(proof_scene.source_asset_ids) == 1
+        graphic_path = proof_scene.source_asset_ids[0]
+        assert Path(graphic_path).is_file()
+
+    def test_rendered_graphic_is_not_static(self, tmp_path):
+        """Cross-validated with measure_visual_variance — the graphic
+        must show real motion, not repeat the black-screen failure mode."""
+        result = generate_live_video(
+            channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(title="A complete real Finance title"),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+        )
+        proof_scene = next(s for s in result.scenes if s.purpose == "proof")
+        variance = measure_visual_variance(proof_scene.source_asset_ids[0])
+        assert variance is not None
+        assert variance > 0.0
+
+
+@pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
+class TestMeasureVisualVarianceRealFfmpeg:
+    """Real integration tests against actual ffmpeg-generated clips — no
+    fakes here, since this function's entire purpose is to measure a
+    REAL rendered file. Validates the exact defect this pass fixed: a
+    solid-black clip must score near zero; a clip with real visual
+    change must score meaningfully higher."""
+
+    @staticmethod
+    def _make_clip(path: str, filter_name: str, extra_opts: str = "", duration: float = 3.0):
+        # lavfi source syntax: filtername=opt1=val1:opt2=val2 — the FIRST
+        # separator after the filter name must be "=", every subsequent
+        # one ":".
+        source = f"{filter_name}=duration={duration}:size=320x240:rate=10{extra_opts}"
+        subprocess.run(
+            ["ffmpeg", "-y", "-f", "lavfi", "-i", source, "-pix_fmt", "yuv420p", path],
+            capture_output=True, timeout=60,
+        )
+
+    def test_solid_black_clip_scores_near_zero(self, tmp_path):
+        path = str(tmp_path / "black.mp4")
+        self._make_clip(path, "color", extra_opts=":c=black")
+        variance = measure_visual_variance(path)
+        assert variance is not None
+        assert variance < 0.05  # matches the real confirmed-bad render's observed ceiling (0.044)
+
+    def test_hard_scene_cut_scores_meaningfully_higher(self, tmp_path):
+        """generate_video.py concatenates distinct scene clips
+        (concatenate_videoclips) — a real scene boundary is a hard cut,
+        not gradual motion. Two solid-color clips spliced together is a
+        faithful, minimal stand-in for that."""
+        path = str(tmp_path / "cut.mp4")
+        red = tmp_path / "red.mp4"
+        blue = tmp_path / "blue.mp4"
+        self._make_clip(str(red), "color", extra_opts=":c=red", duration=1.5)
+        self._make_clip(str(blue), "color", extra_opts=":c=blue", duration=1.5)
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(red), "-i", str(blue),
+                "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0",
+                "-pix_fmt", "yuv420p", path,
+            ],
+            capture_output=True, timeout=60,
+        )
+        variance = measure_visual_variance(path)
+        assert variance is not None
+        assert variance > VISUAL_VARIANCE_REJECT_BELOW * 2  # well clear of the reject threshold
+
+    def test_missing_file_returns_none(self):
+        assert measure_visual_variance("/nonexistent/path/video.mp4") is None
+
+    def test_returned_score_is_within_valid_range(self, tmp_path):
+        path = str(tmp_path / "black.mp4")
+        self._make_clip(path, "color", extra_opts=":c=black")
+        variance = measure_visual_variance(path)
+        assert 0.0 <= variance <= 1.0

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -28,12 +29,30 @@ from v2.live_generation import generate_live_video, redact_known_secrets
 from v2.review_package import ReviewPackageError, build_review_package
 
 
+def _channel_config_for(channel: str) -> dict:
+    """
+    Resolves the real per-channel ElevenLabs voice ID from the
+    ELEVENLABS_VOICE_ID_{CHANNEL} secret (same naming convention
+    daily_upload.yml already uses for production). This was previously
+    never wired through at all — generate_live_video() defaulted
+    channel_config to None, so voice_id was always None regardless of
+    whether the secret was actually configured, meaning ElevenLabs was
+    never even attempted. See docs/v2/LIVE_GENERATION.md's ElevenLabs
+    transparency fix.
+    """
+    return {"voice_id": os.environ.get(f"ELEVENLABS_VOICE_ID_{channel.upper()}", "").strip() or None}
+
+
 def run_live_for_channel(channel: str, count: int, output_dir: str) -> list[dict]:
     topics = STUB_TOPICS[channel][:count]
+    channel_config = _channel_config_for(channel)
     summaries = []
     for topic in topics:
         print(f"[live_run] Generating {channel}/{topic['topic_id']}...", flush=True)
-        result = generate_live_video(channel=channel, topic=topic, output_dir=str(Path(output_dir) / "raw"))
+        result = generate_live_video(
+            channel=channel, topic=topic, output_dir=str(Path(output_dir) / "raw"),
+            channel_config=channel_config,
+        )
 
         try:
             manifest = build_review_package(result, str(Path(output_dir) / "review_packages"))

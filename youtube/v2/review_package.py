@@ -77,6 +77,15 @@ def build_review_package(result: LiveGenerationResult, output_dir: str) -> dict[
         "render_time_seconds": round(result.render_time_seconds, 2),
         "blocked_reason": redact_known_secrets(result.blocked_reason) if result.blocked_reason else None,
         "tech_screen_recording_used": bool(result.tech_screen_recording_used),
+        # Real provider provenance (docs/v2/LIVE_GENERATION.md's ElevenLabs
+        # transparency fix) — no silent substitutions. selected_provider is
+        # what actually produced the audio; if it differs from
+        # preferred_provider, fallback_reason says exactly why (never just
+        # "gtts succeeded" with no explanation of what didn't happen).
+        "voice": result.voice_provenance or {
+            "preferred_provider": "elevenlabs", "attempted_providers": [],
+            "selected_provider": None, "fallback_reason": "not_recorded",
+        },
         "cost": {
             "script_usd": result.cost.script_usd,
             "voice_usd": result.cost.voice_usd,
