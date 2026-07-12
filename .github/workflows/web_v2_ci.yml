@@ -1,0 +1,64 @@
+name: Web V2 CI (TypeScript)
+
+# New, separate workflow — does not modify daily_upload.yml, v2_dry_run.yml,
+# or any other existing workflow, and does not deploy anything. Exists
+# because local `npm install`/`npm test` in this environment fails with a
+# corrupted global npm installation (confirmed: `npm error code
+# MODULE_NOT_FOUND ... @npmcli/installed-package-contents`, unrelated to
+# this repo's own package.json) — so `web/lib/pipeline/v2/schema.ts` and its
+# tests have only been reviewed manually, never actually executed, until
+# this workflow runs. See docs/v2/DATA_MODEL.md's "Verification status"
+# note and docs/v2/CODE_DOCUMENT_PARITY_REPORT.md.
+#
+# Runs npm ci / lint / test / build for web/ in a clean GitHub-hosted
+# environment, unaffected by whatever is broken locally. Triggers on
+# pushes/PRs that touch web/, plus manual dispatch.
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [feat/ndch-media-engine-v2]
+    paths:
+      - 'web/**'
+      - '.github/workflows/web_v2_ci.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web_v2_ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  web-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies (clean, matches package-lock.json exactly)
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run TypeScript test suite (vitest)
+        run: npm test
+
+      - name: Build
+        # No Upstash env vars set on purpose: web/lib/pipeline/kv.ts's
+        # getRedis() returns null immediately when UPSTASH_REDIS_REST_URL/
+        # TOKEN are unset, and every read helper short-circuits to an
+        # empty/null result in that case — build/static-generation
+        # succeeds without any credentials and without attempting a
+        # network call to a placeholder host (which could hang/timeout
+        # instead of failing fast).
+        run: npm run build
