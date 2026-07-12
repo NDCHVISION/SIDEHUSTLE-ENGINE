@@ -122,14 +122,33 @@ class TestOpenAIScriptProviderWrapper:
 
 @pytest.fixture
 def fake_generate_voice_module():
+    """
+    A faithful-enough fake of generate_voice_with_provenance()'s real
+    decision logic (mode -> key -> voice_id -> attempt), so tests exercise
+    the wrapper's handling of genuinely different outcomes rather than a
+    single hardcoded return value.
+    """
     fake = types.ModuleType("generate_voice")
 
-    def fake_synth(script, voice_id, output_path, channel=""):
+    def fake_provenance(script, voice_id, output_path, channel="", mode="premium"):
+        import os
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-        Path(output_path).write_bytes(b"fake audio bytes")
-        return output_path
+        if mode != "premium":
+            Path(output_path).write_bytes(b"fake gtts audio bytes")
+            return output_path, "gtts", "mode_not_premium"
+        if not os.environ.get("ELEVENLABS_API_KEY", "").strip():
+            Path(output_path).write_bytes(b"fake gtts audio bytes")
+            return output_path, "gtts", "missing_api_key"
+        if not voice_id:
+            Path(output_path).write_bytes(b"fake gtts audio bytes")
+            return output_path, "gtts", "missing_voice_id"
+        if voice_id == "voice_that_fails":
+            Path(output_path).write_bytes(b"fake gtts audio bytes")
+            return output_path, "gtts", "elevenlabs_call_failed:simulated 500 error"
+        Path(output_path).write_bytes(b"fake elevenlabs audio bytes")
+        return output_path, "elevenlabs", None
 
-    fake.generate_voice = fake_synth
+    fake.generate_voice_with_provenance = fake_provenance
     sys.modules["generate_voice"] = fake
     yield fake
     del sys.modules["generate_voice"]
@@ -142,6 +161,8 @@ class TestVoiceProviderWrapper:
         config = VoiceConfig(channel="finance", voice_id="voice_123", mode="premium")
         result = provider.synthesize("test script", config, str(tmp_path / "out.mp3"))
         assert result.provider_used == "elevenlabs"
+        assert result.fallback_reason is None
+        assert result.attempted_providers == ["elevenlabs"]
         assert result.log.cost_usd is not None
         assert result.log.cost_usd > 0
 
@@ -151,6 +172,31 @@ class TestVoiceProviderWrapper:
         config = VoiceConfig(channel="finance", voice_id="voice_123", mode="premium")
         result = provider.synthesize("test script", config, str(tmp_path / "out.mp3"))
         assert result.provider_used == "gtts"
+        assert result.fallback_reason == "missing_api_key"
+        assert result.attempted_providers == ["gtts"]
+        assert result.log.cost_usd == 0.0
+
+    def test_falls_back_to_gtts_when_no_voice_id(self, fake_generate_voice_module, monkeypatch, tmp_path):
+        monkeypatch.setenv("ELEVENLABS_API_KEY", "fake-key-for-test")
+        provider = ElevenLabsOrGTTSVoiceProvider()
+        config = VoiceConfig(channel="finance", voice_id=None, mode="premium")
+        result = provider.synthesize("test script", config, str(tmp_path / "out.mp3"))
+        assert result.provider_used == "gtts"
+        assert result.fallback_reason == "missing_voice_id"
+
+    def test_elevenlabs_attempted_but_failed_is_reported_not_hidden(self, fake_generate_voice_module, monkeypatch, tmp_path):
+        """The exact bug this pass fixed: previously provider_used was
+        inferred from key+voice_id being present, so an ElevenLabs call
+        that was genuinely attempted and failed would have been
+        misreported as 'elevenlabs' when gTTS actually produced the
+        audio. Must report 'gtts' with an explicit fallback_reason."""
+        monkeypatch.setenv("ELEVENLABS_API_KEY", "fake-key-for-test")
+        provider = ElevenLabsOrGTTSVoiceProvider()
+        config = VoiceConfig(channel="finance", voice_id="voice_that_fails", mode="premium")
+        result = provider.synthesize("test script", config, str(tmp_path / "out.mp3"))
+        assert result.provider_used == "gtts"
+        assert result.fallback_reason.startswith("elevenlabs_call_failed")
+        assert result.attempted_providers == ["elevenlabs", "gtts"]
         assert result.log.cost_usd == 0.0
 
     def test_free_mode_always_uses_gtts(self, fake_generate_voice_module, monkeypatch, tmp_path):
@@ -159,6 +205,8 @@ class TestVoiceProviderWrapper:
         config = VoiceConfig(channel="finance", voice_id="voice_123", mode="free")
         result = provider.synthesize("test script", config, str(tmp_path / "out.mp3"))
         assert result.provider_used == "gtts"
+        assert result.fallback_reason == "mode_not_premium"
+        assert result.attempted_providers == ["gtts"]
 
     def test_output_file_actually_created(self, fake_generate_voice_module, monkeypatch, tmp_path):
         monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
@@ -167,3 +215,10 @@ class TestVoiceProviderWrapper:
         out_path = str(tmp_path / "out.mp3")
         result = provider.synthesize("test script", config, out_path)
         assert Path(result.output_path).exists()
+
+    def test_preferred_provider_is_always_elevenlabs(self, fake_generate_voice_module, monkeypatch, tmp_path):
+        monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+        provider = ElevenLabsOrGTTSVoiceProvider()
+        config = VoiceConfig(channel="finance", voice_id="voice_123", mode="premium")
+        result = provider.synthesize("test script", config, str(tmp_path / "out.mp3"))
+        assert result.preferred_provider == "elevenlabs"

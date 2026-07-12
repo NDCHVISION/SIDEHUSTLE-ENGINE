@@ -180,25 +180,29 @@ _SCENE_BEATS = [
 
 # The only media types with an actual, working real-asset-producing
 # implementation in --live mode today: real Pexels/Pixabay downloads
-# (fetch_footage.py) and real human-provided screen recordings. Every
-# other CHANNEL_ALLOWED_MEDIA entry (motion_graphic/chart/diagram/
-# typography/screenshot/generated_still/ai_video/branded_component) is a
-# stub-mode-only concept — dry_run.py can label a scene that way because
-# it never actually renders anything, but generate_video.py has no
-# renderer for any of them. Resolving a live scene to one of those
+# (fetch_footage.py), real human-provided screen recordings, and — for
+# the specific Finance topics youtube/v2/finance_graphics.py has a real
+# template for — a genuine code-generated counter animation. Every other
+# CHANNEL_ALLOWED_MEDIA entry (chart/diagram/typography/screenshot/
+# generated_still/ai_video/branded_component, and motion_graphic for
+# topics finance_graphics.py has no template for) is still a
+# stub-mode-only concept — resolving a live scene to one of those
 # silently starves generate_video.py of real footage_paths, and it falls
 # back to a solid-black ColorClip — confirmed as the exact root cause of
 # the first live Finance batch's black-video output (no visible footage,
 # ~41kbps video bitrate — the signature of a static frame). See
 # docs/v2/LIVE_GENERATION.md's "Known limitation, fixed" note.
-LIVE_MODE_CAPABLE_MEDIA = {"licensed_stock", "screen_recording"}
+LIVE_MODE_CAPABLE_MEDIA = {"licensed_stock", "screen_recording", "motion_graphic"}
 
 
 def build_live_scene_plan(
     channel: str, video_id: str, format_id: str, topic_id: str,
     screen_recording_path: Optional[str],
 ) -> list[SceneRecord]:
+    from v2.finance_graphics import counter_spec_for_topic
     from v2.visual import CHANNEL_ALLOWED_MEDIA, build_scene_search_query
+
+    has_real_finance_graphic = channel == "finance" and counter_spec_for_topic(topic_id) is not None
 
     scenes = []
     for purpose, start, end, novelty, relevance in _SCENE_BEATS:
@@ -207,14 +211,21 @@ def build_live_scene_plan(
 
         if channel == "tech" and purpose == "proof" and screen_recording_path:
             media_type = "screen_recording"
+        elif channel == "finance" and purpose == "proof" and has_real_finance_graphic:
+            # "Finance should visually explain the math" — a real,
+            # code-generated counter showing the actual computed number,
+            # not semantically-adjacent stock footage of a calculator or
+            # a house. See youtube/v2/finance_graphics.py.
+            media_type = "motion_graphic"
         else:
             # Prefer the channel's own priority order, but only among
             # media types that can actually produce a real asset in live
             # mode — never screen_recording without a real backing asset,
-            # never a stub-only type that would starve the renderer.
+            # never motion_graphic without a real template for this exact
+            # topic, never a stub-only type that would starve the renderer.
             candidates = [
                 m for m in CHANNEL_ALLOWED_MEDIA.get(channel, [])
-                if m in LIVE_MODE_CAPABLE_MEDIA and m != "screen_recording"
+                if m in LIVE_MODE_CAPABLE_MEDIA and m not in ("screen_recording", "motion_graphic")
             ]
             media_type = candidates[0] if candidates else "licensed_stock"
 
@@ -244,6 +255,48 @@ def _probe_duration_seconds(path: str) -> Optional[float]:
         return None
 
 
+# ---------------------------------------------------------------------------
+# Real post-render visual variance measurement — the direct fix for the
+# confirmed first-live-batch defect: every visual Quality Gate check
+# (semantic relevance, novelty, static-video, blank-clips) validated
+# PLANNED scene metadata (the hardcoded _SCENE_BEATS novelty/relevance
+# tuples), never the actual rendered pixels — so a video that rendered as
+# a solid black frame with animated captions on top still reported
+# visual_semantic_relevance/visual_novelty/no_accidental_static_video as
+# passing. This measures the real output file instead.
+# ---------------------------------------------------------------------------
+
+_SCENE_SCORE_PATTERN = re.compile(r"lavfi\.scene_score=([0-9.]+)")
+
+
+def measure_visual_variance(video_path: str, timeout_seconds: int = 120) -> Optional[float]:
+    """
+    Real, post-render measurement of the RENDERED output's visual
+    motion — never a planned/stub score. Uses ffmpeg's per-frame
+    scene-change score (`lavfi.scene_score`, 0.0-1.0: how different this
+    frame is from the previous one) and returns the maximum observed
+    across the whole file. Returns None (never a fabricated 0.0 standing
+    in for "unmeasured") when the file doesn't exist or ffmpeg can't
+    process it.
+    """
+    if not Path(video_path).is_file():
+        return None
+    try:
+        proc = subprocess.run(
+            [
+                "ffmpeg", "-i", video_path,
+                "-vf", "select='gte(scene\\,0)',metadata=print",
+                "-an", "-f", "null", "-",
+            ],
+            capture_output=True, text=True, timeout=timeout_seconds,
+        )
+    except Exception:  # noqa: BLE001
+        return None
+    combined = proc.stdout + proc.stderr
+    scores = [float(m) for m in _SCENE_SCORE_PATTERN.findall(combined)]
+    return max(scores) if scores else None
+
+
 @dataclass
 class LiveGenerationResult:
     video: VideoRecord
@@ -255,6 +308,7 @@ class LiveGenerationResult:
     provider_logs: list[GenerationLog] = field(default_factory=list)
     tech_screen_recording_used: Optional[str] = None
     blocked_reason: Optional[str] = None  # set when generation stopped before rendering
+    voice_provenance: Optional[dict] = None  # {preferred_provider, attempted_providers, selected_provider, fallback_reason}
 
 
 def generate_live_video(
@@ -320,7 +374,8 @@ def generate_live_video(
     # 4. Scene plan
     scenes = build_live_scene_plan(channel, video_id, topic["format_id"], topic["topic_id"], screen_recording_path)
 
-    # 5. Footage for any licensed_stock scenes (real Pexels/Pixabay downloads)
+    # 5. Footage for licensed_stock scenes (real Pexels/Pixabay downloads),
+    #    real screen recordings, and real code-generated Finance graphics.
     footage_paths: list[str] = []
     for scene in scenes:
         if scene.media_type == "licensed_stock" and scene.search_query:
@@ -329,6 +384,19 @@ def generate_live_video(
             scene.source_asset_ids = list(clips)
         elif scene.media_type == "screen_recording" and screen_recording_path:
             footage_paths.append(screen_recording_path)
+        elif scene.media_type == "motion_graphic":
+            from v2.finance_graphics import counter_spec_for_topic, render_counter_clip
+
+            spec = counter_spec_for_topic(topic["topic_id"])
+            if spec is not None:
+                graphic_path = str(Path(output_dir) / f"{video_id}_graphic.mp4")
+                render_counter_clip(
+                    graphic_path, end_value=spec["end_value"], start_value=spec["start_value"],
+                    label=spec["label"], prefix=spec["prefix"], suffix=spec["suffix"],
+                    decimals=spec["decimals"], duration=scene.narration_end - scene.narration_start,
+                )
+                footage_paths.append(graphic_path)
+                scene.source_asset_ids = [graphic_path]
 
     # 6. Real voice synthesis
     audio_output_path = str(Path(output_dir) / f"{video_id}.mp3")
@@ -336,6 +404,12 @@ def generate_live_video(
     audio_result = voice_provider.synthesize(script_result.script, voice_config, audio_output_path)
     provider_logs.append(audio_result.log)
     cost.voice_usd = audio_result.log.cost_usd
+    voice_provenance = {
+        "preferred_provider": audio_result.preferred_provider,
+        "attempted_providers": audio_result.attempted_providers,
+        "selected_provider": audio_result.provider_used,
+        "fallback_reason": audio_result.fallback_reason,
+    }
 
     # 7. Real render
     video_output_path = str(Path(output_dir) / f"{video_id}.mp4")
@@ -356,6 +430,7 @@ def generate_live_video(
     output_file_valid = render_succeeded and Path(video_output_path).is_file()
     real_duration = _probe_duration_seconds(video_output_path) if output_file_valid else None
     audio_duration = _probe_duration_seconds(audio_result.output_path) or 0.0
+    measured_visual_variance = measure_visual_variance(video_output_path) if output_file_valid else None
 
     title_text = script_result.title_a[:100]
     hook_rank = rank_hooks([topic["hook"]])
@@ -371,6 +446,18 @@ def generate_live_video(
         upload_status="draft",
     )
 
+    # A scene whose media_type is licensed_stock/screen_recording claims a
+    # real asset backs it — if any such scene exists but footage_paths
+    # ended up empty (or the files don't exist), that's a genuine defect,
+    # not something output_file_valid alone should be allowed to paper
+    # over (the exact gap that let a footage-less black render pass
+    # no_blank_or_corrupted_clips in the first live batch).
+    scenes_needing_real_assets = [s for s in scenes if s.media_type in ("licensed_stock", "screen_recording", "motion_graphic")]
+    if scenes_needing_real_assets:
+        scene_asset_files_valid = bool(footage_paths) and all(Path(p).is_file() for p in footage_paths)
+    else:
+        scene_asset_files_valid = output_file_valid
+
     gate_inputs = QualityGateInputs(
         video_id=video.video_id, channel=channel, topic_score=8.0,  # topics already passed a >=6.0 curation bar upstream
         evidence_brief=brief, scenes=scenes, format_id=topic["format_id"],
@@ -385,10 +472,11 @@ def generate_live_video(
         title_length=len(title_text),
         description_length=len(script_result.description),
         tag_count=len(script_result.tags),
-        scene_asset_files_valid=all(Path(p).is_file() for p in footage_paths) if footage_paths else output_file_valid,
+        scene_asset_files_valid=scene_asset_files_valid,
         title=title_text,
         captions_text=script_result.script,
         hook_score=hook_rank[0].score,
+        measured_visual_variance=measured_visual_variance,
     )
     gate_result = run_quality_gate(gate_inputs)
 
@@ -404,4 +492,5 @@ def generate_live_video(
         quality_gate_result=gate_result, provider_logs=provider_logs,
         tech_screen_recording_used=screen_recording_path,
         blocked_reason=None if render_succeeded else f"render failed: {render_error}",
+        voice_provenance=voice_provenance,
     )

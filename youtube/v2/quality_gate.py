@@ -75,6 +75,17 @@ DEFAULT_TOPIC_SCORE_THRESHOLD = 6.0
 CHANNEL_MIN_HOOK_SCORE = {"finance": 6.0, "tech": 6.0, "luxury": 6.0}
 HOOK_SCORE_REJECT_BELOW = 3.0  # very weak hooks are rejected outright, not just reviewed
 
+# Real-render visual variance gate (docs/v2/LIVE_GENERATION.md's "Known
+# limitation, found and fixed"): calibrated against a real, confirmed-bad
+# render — the first live Finance batch's actual solid-black output
+# (captions animating over an unchanging black background) peaked at a
+# max measured scene-change score of 0.044 across its full ~43s runtime.
+# Set comfortably above that observed ceiling; real footage with scene
+# cuts (this pipeline hard-cuts between scene beats) produces much
+# higher peaks at each cut. See youtube/v2/live_generation.py's
+# measure_visual_variance().
+VISUAL_VARIANCE_REJECT_BELOW = 0.10
+
 
 @dataclass
 class QualityGateInputs:
@@ -108,6 +119,16 @@ class QualityGateInputs:
     opening_frame_duplicate_source: Optional[str] = None  # which recent video_id it matched, for the reasoning message
     captions_text: Optional[str] = None  # None = not supplied (n/a, matches the `title` field's pattern); "" or whitespace = supplied-but-empty (reject)
     hook_score: Optional[float] = None  # None = not supplied (n/a); see CHANNEL_MIN_HOOK_SCORE / HOOK_SCORE_REJECT_BELOW
+
+    # ── Live-generation hardening (docs/v2/LIVE_GENERATION.md's "Known
+    # limitation, found and fixed") ── None = not supplied (n/a, matches
+    # every other optional field's pattern) — dry_run.py's stub mode has
+    # no rendered file to measure. A real float means youtube/v2/
+    # live_generation.py actually measured the rendered output's visual
+    # motion (see measure_visual_variance()) rather than trusting the
+    # scene plan's own PLANNED novelty/relevance scores, which is what
+    # let a solid-black render pass every other visual check.
+    measured_visual_variance: Optional[float] = None
 
 
 def _check_topic_score(inputs: QualityGateInputs) -> CheckResult:
@@ -351,6 +372,35 @@ def _check_hook_score(inputs: QualityGateInputs) -> CheckResult:
     )
 
 
+def _check_live_render_has_real_visual_variance(inputs: QualityGateInputs) -> CheckResult:
+    """
+    Direct fix for a confirmed defect: the first live Finance batch's
+    Quality Gate reported visual_semantic_relevance/visual_novelty/
+    no_accidental_static_video/no_blank_or_corrupted_clips as all passing
+    for a video that actually rendered as a solid black frame — because
+    every one of those checks validates the scene PLAN's hardcoded
+    novelty/relevance scores, never the rendered output itself. This
+    check is the one that actually looks at the real file, via
+    youtube/v2/live_generation.py's measure_visual_variance(). n/a
+    (passes) when no measurement was supplied — dry_run.py's stub mode
+    has no rendered file to measure at all.
+    """
+    if inputs.measured_visual_variance is None:
+        return CheckResult(
+            "live_render_has_real_visual_variance", "reject", True,
+            "no rendered-frame measurement supplied — n/a (stub/dry-run mode)",
+        )
+    passed = inputs.measured_visual_variance >= VISUAL_VARIANCE_REJECT_BELOW
+    return CheckResult(
+        "live_render_has_real_visual_variance", "reject", passed,
+        f"measured max scene-change score={inputs.measured_visual_variance:.4f} "
+        f"(reject threshold {VISUAL_VARIANCE_REJECT_BELOW}) — "
+        + ("real visual motion detected in the rendered output" if passed
+           else "rendered output appears static/near-blank (e.g. a black-frame fallback) "
+                "despite passing every other visual check"),
+    )
+
+
 def _check_tech_demonstration_has_screen_recording(inputs: QualityGateInputs) -> CheckResult:
     """
     Phase 10 (docs/v2/TECH_SCREEN_RECORDING.md): a Tech video's whole claim
@@ -405,6 +455,7 @@ ALL_CHECKS = [
     _check_captions_non_empty,
     _check_hook_score,
     _check_tech_demonstration_has_screen_recording,
+    _check_live_render_has_real_visual_variance,
 ]
 
 
