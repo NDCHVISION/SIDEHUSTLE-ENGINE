@@ -178,6 +178,22 @@ _SCENE_BEATS = [
 ]
 
 
+# The only media types with an actual, working real-asset-producing
+# implementation in --live mode today: real Pexels/Pixabay downloads
+# (fetch_footage.py) and real human-provided screen recordings. Every
+# other CHANNEL_ALLOWED_MEDIA entry (motion_graphic/chart/diagram/
+# typography/screenshot/generated_still/ai_video/branded_component) is a
+# stub-mode-only concept — dry_run.py can label a scene that way because
+# it never actually renders anything, but generate_video.py has no
+# renderer for any of them. Resolving a live scene to one of those
+# silently starves generate_video.py of real footage_paths, and it falls
+# back to a solid-black ColorClip — confirmed as the exact root cause of
+# the first live Finance batch's black-video output (no visible footage,
+# ~41kbps video bitrate — the signature of a static frame). See
+# docs/v2/LIVE_GENERATION.md's "Known limitation, fixed" note.
+LIVE_MODE_CAPABLE_MEDIA = {"licensed_stock", "screen_recording"}
+
+
 def build_live_scene_plan(
     channel: str, video_id: str, format_id: str, topic_id: str,
     screen_recording_path: Optional[str],
@@ -192,9 +208,15 @@ def build_live_scene_plan(
         if channel == "tech" and purpose == "proof" and screen_recording_path:
             media_type = "screen_recording"
         else:
-            # Never resolve to screen_recording without a real backing asset.
-            allowed = [m for m in CHANNEL_ALLOWED_MEDIA.get(channel, []) if m != "screen_recording"]
-            media_type = allowed[0] if allowed else "licensed_stock"
+            # Prefer the channel's own priority order, but only among
+            # media types that can actually produce a real asset in live
+            # mode — never screen_recording without a real backing asset,
+            # never a stub-only type that would starve the renderer.
+            candidates = [
+                m for m in CHANNEL_ALLOWED_MEDIA.get(channel, [])
+                if m in LIVE_MODE_CAPABLE_MEDIA and m != "screen_recording"
+            ]
+            media_type = candidates[0] if candidates else "licensed_stock"
 
         query = build_scene_search_query(channel, subject, action) if media_type == "licensed_stock" else None
         scenes.append(SceneRecord(
