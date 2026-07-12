@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 from v2.live_generation import (
     SECRET_ENV_VAR_NAMES,
+    _SCENE_BEATS,
     CostBreakdown,
     build_live_scene_plan,
     contains_secret_shaped_value,
@@ -157,6 +158,47 @@ class TestBuildLiveScenePlan:
         scenes = build_live_scene_plan("finance", "vid_1", "finance.fmt", "topic_1", screen_recording_path="/fake/path.mp4")
         assert all(s.media_type != "screen_recording" for s in scenes)
 
+    def test_finance_scenes_resolve_to_licensed_stock_not_a_stub_only_type(self):
+        """Regression test for the confirmed first-live-batch bug: Finance
+        scenes were resolving to 'motion_graphic' (CHANNEL_ALLOWED_MEDIA's
+        first entry), which has no real asset-producing implementation in
+        --live mode, so no search_query was ever built, fetch_footage()
+        was never called, and generate_video.py fell back to a solid
+        black frame (confirmed via ffprobe: ~41kbps video bitrate on the
+        actual rendered output). licensed_stock is the only media type
+        with a real live-mode asset source for Finance."""
+        scenes = build_live_scene_plan("finance", "vid_1", "finance.fmt", "topic_1", screen_recording_path=None)
+        assert all(s.media_type == "licensed_stock" for s in scenes)
+        assert all(s.search_query is not None for s in scenes)
+
+    def test_luxury_scenes_resolve_to_licensed_stock(self):
+        scenes = build_live_scene_plan("luxury", "vid_1", "luxury.fmt", "topic_1", screen_recording_path=None)
+        assert all(s.media_type == "licensed_stock" for s in scenes)
+        assert all(s.search_query is not None for s in scenes)
+
+    def test_tech_non_proof_scenes_resolve_to_licensed_stock_when_no_recording(self):
+        scenes = build_live_scene_plan("tech", "vid_1", "tech.fmt", "topic_1", screen_recording_path=None)
+        non_proof = [s for s in scenes if s.purpose != "proof"]
+        assert all(s.media_type == "licensed_stock" for s in non_proof)
+
+    def test_tech_hook_and_explanation_scenes_still_licensed_stock_even_with_recording(self, tmp_path):
+        """Only the proof scene should use the screen recording — the
+        hook/explanation beats still need real footage of their own."""
+        recording = str(tmp_path / "topic_1.mp4")
+        scenes = build_live_scene_plan("tech", "vid_1", "tech.fmt", "topic_1", screen_recording_path=recording)
+        non_proof = [s for s in scenes if s.purpose != "proof"]
+        assert all(s.media_type == "licensed_stock" for s in non_proof)
+
+    def test_no_scene_ever_resolves_to_a_stub_only_media_type(self):
+        """No CHANNEL_ALLOWED_MEDIA entry outside LIVE_MODE_CAPABLE_MEDIA
+        should ever appear on a live-generated scene, for any channel —
+        those types have no real renderer and would silently starve
+        generate_video.py of footage."""
+        from v2.live_generation import LIVE_MODE_CAPABLE_MEDIA
+        for channel, fmt in [("finance", "finance.fmt"), ("tech", "tech.fmt"), ("luxury", "luxury.fmt")]:
+            scenes = build_live_scene_plan(channel, "vid_1", fmt, "topic_1", screen_recording_path=None)
+            assert all(s.media_type in LIVE_MODE_CAPABLE_MEDIA for s in scenes)
+
 
 class TestGenerateLiveVideoFullFlow:
     def test_finance_video_generates_successfully(self, tmp_path):
@@ -169,6 +211,26 @@ class TestGenerateLiveVideoFullFlow:
         assert Path(result.output_path).is_file()
         assert result.blocked_reason is None
         assert result.video.channel == "finance"
+
+    def test_finance_video_actually_calls_fetch_footage(self, tmp_path):
+        """Regression test for the confirmed bug: fetch_footage_fn was
+        never invoked at all for Finance/Luxury because scenes never
+        resolved to media_type='licensed_stock'. Real footage must
+        actually be requested, not silently skipped."""
+        calls = []
+
+        def tracking_fetch_footage(keywords, count=8, orientation="portrait", topic=""):
+            calls.append((tuple(keywords), count, topic))
+            return ["/fake/footage_1.mp4"]
+
+        result = generate_live_video(
+            channel="finance", topic=FAKE_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(), voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=tracking_fetch_footage, render_fn=make_fake_render_fn(),
+        )
+        assert len(calls) == len(_SCENE_BEATS)  # one fetch per scene, all licensed_stock
+        assert result.video.channel == "finance"
+        assert all(s.media_type == "licensed_stock" for s in result.scenes)
         assert result.video.monetization_mode == "growth_priority"
 
     def test_cost_breakdown_includes_script_and_voice(self, tmp_path):
