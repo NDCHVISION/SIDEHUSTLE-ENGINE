@@ -204,6 +204,15 @@ class SceneRecord:
     negative_prompt: Optional[str] = None
     semantic_relevance_score: Optional[float] = None
     novelty_score: Optional[float] = None
+    # Director output (docs/v2/VISUAL_SOURCING_POLICY.md) — the full
+    # VisualSourceStrategy for this scene (primary/secondary/fallback
+    # source, search_intent, search_queries, exclusions, ranking_criteria,
+    # cache_policy), stored as a plain dict for the same reason
+    # AssetRecord.provider_metadata is a dict: additive, no new nested
+    # dataclass to keep in sync with (de)serialization. None for any
+    # scene the Director hasn't been run for (dry_run.py stub mode, or
+    # code predating this field).
+    visual_source_strategy: Optional[dict[str, Any]] = None
     schema_version: int = SCENE_RECORD_SCHEMA_VERSION
 
     def to_dict(self) -> dict[str, Any]:

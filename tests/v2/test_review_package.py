@@ -18,8 +18,16 @@ from test_live_generation import (
     FakeScriptProvider,
     FakeVoiceProvider,
     fake_fetch_footage,
+    fake_search_footage_empty,
+    fake_search_footage_selected,
     make_fake_render_fn,
 )
+
+REAL_COMPOUND_TOPIC = {
+    "topic_id": "compound_100mo_20yr", "cluster": "finance.compound_interest",
+    "text": "what $100/month becomes after 20 years at 7%", "format_id": "finance.math_behind",
+    "hook": "Most people think $100/month is too small to matter. Here's the actual number after 20 years.",
+}
 
 
 def make_result(tmp_path, channel="finance", topic=None, title="A complete real title", render_ok=True):
@@ -146,3 +154,96 @@ class TestBuildReviewPackage:
         manifest = build_review_package(result, str(tmp_path / "packages"))
         assert manifest["voice"]["attempted_providers"] == ["elevenlabs", "gtts"]
         assert manifest["voice"]["fallback_reason"].startswith("elevenlabs_call_failed")
+
+
+class TestVisualSourcingReportInManifest:
+    """docs/v2/VISUAL_SOURCING_POLICY.md: the manifest must carry a real
+    visual sourcing report — every footage candidate considered (selected
+    and rejected), with real provenance, plus per-scene Director strategy
+    and any fallback events. Built from generate_live_video()'s actual
+    footage_search_report/fallback_events, never fabricated."""
+
+    def _make_hybrid_result(self, tmp_path, search_fn):
+        return generate_live_video(
+            channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path / "gen"),
+            script_provider=FakeScriptProvider(title="A complete real Finance title"),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=search_fn,
+            render_fn=make_fake_render_fn(),
+        )
+
+    def test_scene_plan_includes_visual_source_strategy(self, tmp_path):
+        result = self._make_hybrid_result(tmp_path, fake_search_footage_selected())
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        hook_scene = next(s for s in manifest["scene_plan"] if s["purpose"] == "hook")
+        assert hook_scene["visual_source_strategy"]["primary_source"] == "free_footage"
+        assert hook_scene["visual_source_strategy"]["secondary_source"] == "motion_graphics"
+        proof_scene = next(s for s in manifest["scene_plan"] if s["purpose"] == "proof")
+        assert proof_scene["visual_source_strategy"]["primary_source"] == "motion_graphics"
+
+    def test_selected_footage_candidates_appear_with_real_provenance(self, tmp_path):
+        result = self._make_hybrid_result(tmp_path, fake_search_footage_selected())
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        candidates = manifest["visual_sourcing_report"]["footage_candidates"]
+        selected = [c for c in candidates if c["selected"]]
+        assert len(selected) == 2  # hook + explanation
+        for c in selected:
+            assert c["provider"] == "pexels"
+            assert c["download_url"]
+            assert c["page_url"]
+            assert c["license"]
+            assert c["query"]
+
+    def test_fallback_events_appear_in_manifest_when_footage_search_empty(self, tmp_path):
+        result = self._make_hybrid_result(tmp_path, fake_search_footage_empty)
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        events = manifest["visual_sourcing_report"]["fallback_events"]
+        assert len(events) == 2
+        for event in events:
+            assert event["fallback_used"] == "motion_graphics"
+
+    def test_rejected_candidates_have_a_reason(self, tmp_path):
+        def search_with_rejection(keywords, count, topic="", orientation="portrait", exclusions=None):
+            import fetch_footage as _ff
+            return [_ff.FootageCandidate(
+                provider="pixabay", download_url="https://example.com/rejected.mp4",
+                page_url="https://example.com/rejected", license="Test License",
+                query=keywords[0] if keywords else "", selected=False,
+                rejection_reason="matched excluded term 'crypto'",
+            )]
+
+        result = self._make_hybrid_result(tmp_path, search_with_rejection)
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        candidates = manifest["visual_sourcing_report"]["footage_candidates"]
+        rejected = [c for c in candidates if not c["selected"]]
+        assert len(rejected) == 2
+        for c in rejected:
+            assert c["rejection_reason"]
+
+    def test_visual_sourcing_report_markdown_file_written(self, tmp_path):
+        result = self._make_hybrid_result(tmp_path, fake_search_footage_selected())
+        build_review_package(result, str(tmp_path / "packages"))
+        package_dir = tmp_path / "packages" / result.video.video_id
+        report_path = package_dir / "visual_sourcing_report.md"
+        assert report_path.is_file()
+        content = report_path.read_text()
+        assert "Selected assets" in content
+        assert "Rejected assets" in content
+        assert "pexels" in content.lower()
+
+    def test_markdown_report_lists_fallback_events_when_present(self, tmp_path):
+        result = self._make_hybrid_result(tmp_path, fake_search_footage_empty)
+        build_review_package(result, str(tmp_path / "packages"))
+        package_dir = tmp_path / "packages" / result.video.video_id
+        content = (package_dir / "visual_sourcing_report.md").read_text()
+        assert "Fallbacks used" in content
+        assert "motion_graphics" in content
+
+    def test_no_stock_footage_topic_has_empty_sourcing_report(self, tmp_path):
+        """A topic with no real graphic template never touches the
+        Director's footage-with-fallback path, so its sourcing report is
+        legitimately empty — not an error."""
+        result = make_result(tmp_path)  # FAKE_TOPIC has no real graphic template
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        assert manifest["visual_sourcing_report"]["footage_candidates"] == []
+        assert manifest["visual_sourcing_report"]["fallback_events"] == []

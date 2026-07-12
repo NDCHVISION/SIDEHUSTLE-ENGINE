@@ -361,13 +361,36 @@ class TestCostBreakdown:
 
 
 @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
+def fake_search_footage_selected(provider="pexels"):
+    """A fake search_footage_fn that returns exactly one real, selected
+    candidate per call — for tests proving the hybrid (footage + graphic)
+    path works when footage search succeeds."""
+    import fetch_footage as _ff
+
+    def _search(keywords, count, topic="", orientation="portrait", exclusions=None):
+        return [_ff.FootageCandidate(
+            provider=provider, download_url="https://example.com/clip.mp4",
+            page_url="https://example.com/page", license="Test License",
+            query=keywords[0] if keywords else "", selected=True,
+            local_path="/fake/footage_selected.mp4",
+        )]
+    return _search
+
+
+def fake_search_footage_empty(keywords, count, topic="", orientation="portrait", exclusions=None):
+    """A fake search_footage_fn that finds nothing usable — for tests
+    proving the explicit, logged fallback to the real counter graphic."""
+    return []
+
+
 class TestFinanceGraphicWiredIntoRealPipeline:
-    """End-to-end proof that the compound_100mo_20yr topic's proof scene
-    actually renders a real counter clip through the full
-    generate_live_video() orchestration — not just that
-    finance_graphics.py works in isolation. Script/voice/render/footage
-    are still faked (no OpenAI/ElevenLabs/Pexels calls needed to prove
-    this wiring), but the motion-graphic rendering itself is 100% real."""
+    """End-to-end proof of the Director's hybrid sourcing for the
+    compound-growth reel: the proof scene keeps the real generated
+    counter as its primary explanatory layer, while hook/explanation get
+    real free footage (with the counter graphic as an explicit, logged
+    fallback if footage search finds nothing usable). Script/voice/render
+    are faked (no OpenAI/ElevenLabs/render-encoder calls needed to prove
+    this wiring), but motion-graphic rendering is 100% real."""
 
     REAL_COMPOUND_TOPIC = {
         "topic_id": "compound_100mo_20yr", "cluster": "finance.compound_interest",
@@ -380,17 +403,37 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         proof_scene = next(s for s in scenes if s.purpose == "proof")
         assert proof_scene.media_type == "motion_graphic"
 
+    def test_hook_and_explanation_scenes_plan_licensed_stock_not_forced_to_graphics(self, tmp_path):
+        """The over-correction this pass fixes: hook/explanation must be
+        planned as free-footage-eligible (licensed_stock), not silently
+        forced to motion_graphic just because the topic has a template."""
+        scenes = build_live_scene_plan("finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None)
+        for purpose in ("hook", "explanation"):
+            scene = next(s for s in scenes if s.purpose == purpose)
+            assert scene.media_type == "licensed_stock"
+
+    def test_hook_and_explanation_scenes_carry_a_visual_source_strategy_with_fallback(self, tmp_path):
+        scenes = build_live_scene_plan("finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None)
+        for purpose in ("hook", "explanation"):
+            scene = next(s for s in scenes if s.purpose == purpose)
+            assert scene.visual_source_strategy is not None
+            assert scene.visual_source_strategy["primary_source"] == "free_footage"
+            assert scene.visual_source_strategy["secondary_source"] == "motion_graphics"
+            assert len(scene.visual_source_strategy["search_queries"]) > 0
+            assert len(scene.visual_source_strategy["exclusions"]) > 0
+
     def test_unknown_finance_topic_still_falls_back_to_licensed_stock(self):
         scenes = build_live_scene_plan("finance", "vid_1", "finance.hidden_cost", "mortgage_30yr_interest", screen_recording_path=None)
         proof_scene = next(s for s in scenes if s.purpose == "proof")
         assert proof_scene.media_type == "licensed_stock"
 
-    def test_full_generate_live_video_actually_renders_a_real_graphic_file(self, tmp_path):
+    def test_full_generate_live_video_actually_renders_a_real_graphic_file_for_proof(self, tmp_path):
         result = generate_live_video(
             channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(title="A complete real Finance title"),
             voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
         )
         proof_scene = next(s for s in result.scenes if s.purpose == "proof")
         assert proof_scene.media_type == "motion_graphic"
@@ -405,24 +448,55 @@ class TestFinanceGraphicWiredIntoRealPipeline:
             channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(title="A complete real Finance title"),
             voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
         )
         proof_scene = next(s for s in result.scenes if s.purpose == "proof")
         variance = measure_visual_variance(proof_scene.source_asset_ids[0])
         assert variance is not None
         assert variance > 0.0
 
-    def test_every_scene_is_motion_graphic_zero_licensed_stock(self, tmp_path):
-        """Hard requirement for a graphics-only validation run: no scene
-        anywhere in the video may fall back to licensed_stock when the
-        topic has a real template — not just the proof beat."""
-        scenes = build_live_scene_plan(
-            "finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None,
+    def test_hook_and_explanation_use_real_footage_when_search_succeeds(self, tmp_path):
+        """The core restoration this pass makes: when free footage is
+        genuinely available, hook/explanation actually use it — the video
+        is a real hybrid, not graphics-only."""
+        result = generate_live_video(
+            channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(title="A complete real Finance title"),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
         )
-        assert all(s.media_type == "motion_graphic" for s in scenes)
-        assert not any(s.media_type == "licensed_stock" for s in scenes)
+        for purpose in ("hook", "explanation"):
+            scene = next(s for s in result.scenes if s.purpose == purpose)
+            assert scene.media_type == "licensed_stock"
+            assert scene.source_asset_ids == ["/fake/footage_selected.mp4"]
 
-    def test_full_pipeline_calls_fetch_footage_zero_times_for_graphics_only_topic(self, tmp_path):
+    def test_search_footage_called_with_scene_search_queries_and_exclusions(self, tmp_path):
+        captured_calls = []
+
+        def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None):
+            captured_calls.append({"keywords": keywords, "exclusions": exclusions})
+            return fake_search_footage_selected()(keywords, count, topic, orientation, exclusions)
+
+        generate_live_video(
+            channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(title="A complete real Finance title"),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=tracking_search,
+            render_fn=make_fake_render_fn(),
+        )
+        assert len(captured_calls) == 2  # hook + explanation
+        for call in captured_calls:
+            assert len(call["keywords"]) > 0
+            assert len(call["exclusions"]) > 0
+            for banned in ("trader", "crypto", "luxury car"):
+                assert not any(banned in kw.lower() for kw in call["keywords"])
+
+    def test_fetch_footage_never_called_for_finance_graphics_topic(self, tmp_path):
+        """The old, plain fetch_footage_fn path is only for scenes with
+        no Director-driven fallback strategy — a compound_100mo_20yr
+        video should route entirely through search_footage_fn instead."""
         calls = []
 
         def tracking_fetch_footage(keywords, count=8, orientation="portrait", topic=""):
@@ -433,21 +507,41 @@ class TestFinanceGraphicWiredIntoRealPipeline:
             channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(title="A complete real Finance title"),
             voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=tracking_fetch_footage, render_fn=make_fake_render_fn(),
+            fetch_footage_fn=tracking_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
         )
         assert calls == []
 
-    def test_all_three_scenes_get_their_own_rendered_graphic_file(self, tmp_path):
+    def test_footage_search_report_is_populated(self, tmp_path):
         result = generate_live_video(
             channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(title="A complete real Finance title"),
             voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
         )
-        for scene in result.scenes:
+        assert len(result.footage_search_report) == 2  # one candidate per footage-eligible scene
+        assert all(c.selected for c in result.footage_search_report)
+
+    def test_fallback_to_graphic_when_footage_search_finds_nothing(self, tmp_path):
+        """The explicit, logged fallback: when footage search genuinely
+        comes up empty, hook/explanation fall back to the real counter
+        graphic — never to generic/unrelated stock, and never silently."""
+        result = generate_live_video(
+            channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(title="A complete real Finance title"),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            render_fn=make_fake_render_fn(),
+        )
+        for purpose in ("hook", "explanation"):
+            scene = next(s for s in result.scenes if s.purpose == purpose)
             assert scene.media_type == "motion_graphic"
-            assert len(scene.source_asset_ids) == 1
             assert Path(scene.source_asset_ids[0]).is_file()
+        assert len(result.fallback_events) == 2
+        for event in result.fallback_events:
+            assert event["fallback_used"] == "motion_graphics"
+            assert event["reason"]
 
     def test_graphic_render_failure_stops_the_run_no_silent_fallback(self, tmp_path, monkeypatch):
         """The hard requirement: if the motion graphic cannot render, the
@@ -464,13 +558,13 @@ class TestFinanceGraphicWiredIntoRealPipeline:
             channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(title="A complete real Finance title"),
             voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
         )
         assert result.output_path is None
         assert result.blocked_reason is not None
         assert "motion graphic" in result.blocked_reason.lower()
         assert result.quality_gate_result.passed is False
-        assert not any(s.media_type == "licensed_stock" for s in result.scenes)
 
     def test_graphic_render_failure_never_calls_voice_provider(self, tmp_path, monkeypatch):
         """Fail fast before spending real voice-synthesis cost on a video
@@ -493,7 +587,8 @@ class TestFinanceGraphicWiredIntoRealPipeline:
             channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(title="A complete real Finance title"),
             voice_provider=TrackingVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            render_fn=make_fake_render_fn(),
         )
         assert voice_calls == []
 
