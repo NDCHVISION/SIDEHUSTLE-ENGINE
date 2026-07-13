@@ -206,15 +206,29 @@ def _render_caption_frame(text: str, font: ImageFont.FreeTypeFont, max_width: in
     return np.array(img), lines, overflowed
 
 
+_DEFAULT_FONT_SIZE_HEIGHT_FRACTION = 0.029  # matches finance_graphics.py's label-font ratio
+
+
 def render_caption_clips(
-    chunks: list[CaptionChunk], width: int = 1080, height: int = 1920, font_size: int = 56,
+    chunks: list[CaptionChunk], width: int = 1080, height: int = 1920, font_size: Optional[int] = None,
 ) -> tuple[list[ImageClip], dict[str, Any]]:
     """
     Returns (clips, caption_layout_report). The report records, per chunk,
     the safe zone used, wrapped line count, and whether it overflowed the
     mobile-safe width — a real, inspectable artifact rather than a claim
     with nothing behind it.
+
+    font_size defaults to a fraction of `height` (not a fixed pixel
+    value) — a real bug found via an actual GH Actions run: a fixed
+    default sized for 1080x1920 output, tested against a much smaller
+    synthetic frame, produced a wrapped block genuinely taller than the
+    whole test frame on the CI runner's font (whose metrics differ from
+    the dev machine's) — no vertical clamp can fit content that is
+    simply larger than the canvas. Scaling with height keeps the
+    font/frame proportion (and therefore wrap behavior) consistent
+    regardless of what size is requested.
     """
+    font_size = font_size or max(12, int(height * _DEFAULT_FONT_SIZE_HEIGHT_FRACTION))
     font = _get_font(font_size)
     max_width = int(width * CAPTION_MAX_WIDTH_FRACTION)
 
