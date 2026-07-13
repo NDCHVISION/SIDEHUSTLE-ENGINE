@@ -248,8 +248,18 @@ def render_caption_clips(
         # Hard clamp — never let the block cross either margin regardless
         # of which edge it was anchored by, so a caption can't be pushed
         # off-screen at either extreme.
+        unclamped_y = y
         y = max(height * _TOP_MARGIN_FRACTION, min(y, height * _BOTTOM_MARGIN_FRACTION - block_h))
-        vertically_clamped = y != (anchor_y if edge == "top" else anchor_y - block_h if edge == "bottom" else anchor_y - block_h / 2)
+        # Second, absolute clamp: a block taller than the configured safe
+        # margins (confirmed on a real CI run — a different platform's
+        # font metrics wrapped one more line than expected, and the
+        # margin-based clamp above only bounds the TOP position, so it
+        # can't by itself stop a too-tall block's BOTTOM edge from running
+        # past the frame) must still never cross the actual frame
+        # boundary. Prioritizes staying on-screen over strictly respecting
+        # the margin fractions when the two constraints conflict.
+        y = max(0.0, min(y, height - block_h))
+        vertically_clamped = y != unclamped_y
 
         clip = (
             ImageClip(frame, ismask=False)
