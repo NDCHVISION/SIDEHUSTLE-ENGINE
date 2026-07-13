@@ -3522,5 +3522,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-12T14:42:02.391751+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "EdBSoXbm1-8",
+    "title_a": "How the Wealthy Think About Money Differently",
+    "title_b": "Secrets to Earning Money in Your Sleep",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-13T15:09:48.162361+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "dPkur2_sSZE",
+    "title_a": "What Rich People Truly Value Beyond the Glam",
+    "title_b": "Inside Rich People's Secret Spending Habits",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-13T15:10:54.923382+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "xy7GGZA55bg",
+    "title_a": "Two AI Tools to Boost Your Income This Week",
+    "title_b": "Transform Your Income with These AI Tools",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-13T15:13:13.898877+00:00",
+    "evaluated": false
   }
 ]
