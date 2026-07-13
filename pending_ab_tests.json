@@ -3503,7 +3503,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-07-12T14:39:31.079035+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-13T19:01:03.553070+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "How a $5 Coffee Costs You $50,000"
   },
   {
     "video_id": "7ReXDKWVEBs",
@@ -3512,7 +3516,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-07-12T14:41:30.812520+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-13T19:01:04.132005+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Morning Question Every Billionaire Asks"
   },
   {
     "video_id": "uG2XFRjVkEU",
@@ -3521,7 +3529,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-07-12T14:42:02.391751+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-13T19:01:04.516079+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Tools That Make Google Obsolete"
   },
   {
     "video_id": "EdBSoXbm1-8",
