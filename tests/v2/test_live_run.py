@@ -41,7 +41,7 @@ def make_fake_result(channel, topic_id, passed=True, blocked_reason=None):
 def test_run_live_for_channel_writes_review_packages(tmp_path, monkeypatch):
     calls = []
 
-    def fake_generate(channel, topic, output_dir, channel_config=None):
+    def fake_generate(channel, topic, output_dir, channel_config=None, **kwargs):
         calls.append((channel, topic["topic_id"]))
         return make_fake_result(channel, topic["topic_id"])
 
@@ -60,7 +60,7 @@ def test_run_live_for_channel_writes_review_packages(tmp_path, monkeypatch):
 def test_run_live_for_channel_respects_count(tmp_path, monkeypatch):
     monkeypatch.setattr(
         live_run_module, "generate_live_video",
-        lambda channel, topic, output_dir, channel_config=None: make_fake_result(channel, topic["topic_id"]),
+        lambda channel, topic, output_dir, channel_config=None, **kwargs: make_fake_result(channel, topic["topic_id"]),
     )
     summaries = live_run_module.run_live_for_channel("tech", 1, str(tmp_path))
     assert len(summaries) == 1
@@ -99,7 +99,7 @@ class TestChannelConfigForVoiceId:
         monkeypatch.setenv("ELEVENLABS_VOICE_ID_FINANCE", "real_finance_voice_id")
         captured = {}
 
-        def fake_generate(channel, topic, output_dir, channel_config=None):
+        def fake_generate(channel, topic, output_dir, channel_config=None, **kwargs):
             captured["channel_config"] = channel_config
             return make_fake_result(channel, topic["topic_id"])
 
@@ -118,7 +118,7 @@ class TestMainExitsNonZeroOnStopWorthyResults:
     def test_exits_zero_when_all_videos_pass_cleanly(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
             live_run_module, "generate_live_video",
-            lambda channel, topic, output_dir, channel_config=None: make_fake_result(channel, topic["topic_id"], passed=True),
+            lambda channel, topic, output_dir, channel_config=None, **kwargs: make_fake_result(channel, topic["topic_id"], passed=True),
         )
         monkeypatch.setattr(sys, "argv", ["live_run.py", "--channel", "finance", "--count", "1", "--output-dir", str(tmp_path)])
         live_run_module.main()  # should not raise/exit
@@ -126,7 +126,7 @@ class TestMainExitsNonZeroOnStopWorthyResults:
     def test_exits_nonzero_when_a_video_fails_quality_gate(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
             live_run_module, "generate_live_video",
-            lambda channel, topic, output_dir, channel_config=None: make_fake_result(channel, topic["topic_id"], passed=False),
+            lambda channel, topic, output_dir, channel_config=None, **kwargs: make_fake_result(channel, topic["topic_id"], passed=False),
         )
         monkeypatch.setattr(sys, "argv", ["live_run.py", "--channel", "tech", "--count", "1", "--output-dir", str(tmp_path)])
         with pytest.raises(SystemExit) as exc_info:
@@ -136,7 +136,7 @@ class TestMainExitsNonZeroOnStopWorthyResults:
     def test_exits_nonzero_when_render_blocked(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
             live_run_module, "generate_live_video",
-            lambda channel, topic, output_dir, channel_config=None: make_fake_result(
+            lambda channel, topic, output_dir, channel_config=None, **kwargs: make_fake_result(
                 channel, topic["topic_id"], passed=True, blocked_reason="render failed: simulated",
             ),
         )
@@ -148,7 +148,7 @@ class TestMainExitsNonZeroOnStopWorthyResults:
     def test_summary_json_still_written_before_exiting(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
             live_run_module, "generate_live_video",
-            lambda channel, topic, output_dir, channel_config=None: make_fake_result(channel, topic["topic_id"], passed=False),
+            lambda channel, topic, output_dir, channel_config=None, **kwargs: make_fake_result(channel, topic["topic_id"], passed=False),
         )
         monkeypatch.setattr(sys, "argv", ["live_run.py", "--channel", "finance", "--count", "1", "--output-dir", str(tmp_path)])
         with pytest.raises(SystemExit):

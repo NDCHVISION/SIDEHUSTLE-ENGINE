@@ -367,7 +367,7 @@ def fake_search_footage_selected(provider="pexels"):
     path works when footage search succeeds."""
     import fetch_footage as _ff
 
-    def _search(keywords, count, topic="", orientation="portrait", exclusions=None):
+    def _search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
         return [_ff.FootageCandidate(
             provider=provider, download_url="https://example.com/clip.mp4",
             page_url="https://example.com/page", license="Test License",
@@ -377,7 +377,7 @@ def fake_search_footage_selected(provider="pexels"):
     return _search
 
 
-def fake_search_footage_empty(keywords, count, topic="", orientation="portrait", exclusions=None):
+def fake_search_footage_empty(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
     """A fake search_footage_fn that finds nothing usable — for tests
     proving the explicit, logged fallback to the real counter graphic."""
     return []
@@ -475,7 +475,7 @@ class TestFinanceGraphicWiredIntoRealPipeline:
     def test_search_footage_called_with_scene_search_queries_and_exclusions(self, tmp_path):
         captured_calls = []
 
-        def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None):
+        def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
             captured_calls.append({"keywords": keywords, "exclusions": exclusions})
             return fake_search_footage_selected()(keywords, count, topic, orientation, exclusions)
 

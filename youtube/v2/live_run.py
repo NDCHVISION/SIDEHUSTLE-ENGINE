@@ -52,6 +52,15 @@ def run_live_for_channel(channel: str, count: int, output_dir: str) -> list[dict
         result = generate_live_video(
             channel=channel, topic=topic, output_dir=str(Path(output_dir) / "raw"),
             channel_config=channel_config,
+            # Scene-aware compositor (youtube/v2/compositor.py) — the real
+            # fix for the confirmed defect where a required scene's asset
+            # (validated case: the Finance counter graphic) could be
+            # silently trimmed out of the final video by the legacy
+            # renderer's flat-list concatenation. This is the actual
+            # --live CLI path; render_fn's legacy behavior stays available
+            # (and is what every existing test still exercises) but is no
+            # longer what real live-generation runs use.
+            use_scene_aware_compositor=True,
         )
 
         try:

@@ -216,7 +216,7 @@ class TestVisualSourcingReportInManifest:
             assert event["fallback_used"] == "motion_graphics"
 
     def test_rejected_candidates_have_a_reason(self, tmp_path):
-        def search_with_rejection(keywords, count, topic="", orientation="portrait", exclusions=None):
+        def search_with_rejection(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
             import fetch_footage as _ff
             return [_ff.FootageCandidate(
                 provider="pixabay", download_url="https://example.com/rejected.mp4",
@@ -260,3 +260,81 @@ class TestVisualSourcingReportInManifest:
         manifest = build_review_package(result, str(tmp_path / "packages"))
         assert manifest["visual_sourcing_report"]["footage_candidates"] == []
         assert manifest["visual_sourcing_report"]["fallback_events"] == []
+
+
+class TestSceneFulfillmentReportGenerated:
+    """youtube/v2/compositor.py's analyze_scene_fulfillment() output —
+    only populated for the use_scene_aware_compositor=True path, mirroring
+    visual_sourcing_report's "empty, not an error" pattern for the legacy
+    render_fn path."""
+
+    def _make_compositor_result(self, tmp_path, all_pass=True):
+        from v2.compositor import CompositorResult, SceneFulfillmentResult
+
+        def compositor_fn(scenes, voice_path, script_text, output_path, **kwargs):
+            Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+            Path(output_path).write_bytes(b"fake mp4 bytes")
+            return CompositorResult(
+                output_path=output_path, total_duration=32.0, scenes=scenes,
+                duration_adjustments=[{"scene_id": "s1", "purpose": "hook", "adjustment": "looped_to_fill_scene_duration"}],
+                caption_layout_report={"total_chunks": 3, "rendered_chunks": 3, "chunks": []},
+            )
+
+        def fulfillment_fn(video_path, scenes):
+            return [
+                SceneFulfillmentResult(
+                    scene_id=s.scene_id, purpose=s.purpose, expected_asset=s.asset_path,
+                    expected_start=s.start_time, expected_end=s.end_time,
+                    detected=all_pass, similarity_score=0.9, variance_score=0.05,
+                    fallback_used=False, passed=all_pass,
+                    failure_reason=None if all_pass else "simulated failure",
+                )
+                for s in scenes
+            ]
+
+        return generate_live_video(
+            channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path / "gen"),
+            script_provider=FakeScriptProvider(title="A complete real Finance title"),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            compositor_fn=compositor_fn, scene_fulfillment_fn=fulfillment_fn,
+            use_scene_aware_compositor=True,
+        )
+
+    def test_manifest_includes_scene_fulfillment_report(self, tmp_path):
+        result = self._make_compositor_result(tmp_path)
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        assert manifest["scene_fulfillment_report"]["all_required_scenes_passed"] is True
+        assert len(manifest["scene_fulfillment_report"]["results"]) == 3
+
+    def test_failed_scene_reflected_in_all_required_scenes_passed(self, tmp_path):
+        result = self._make_compositor_result(tmp_path, all_pass=False)
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        assert manifest["scene_fulfillment_report"]["all_required_scenes_passed"] is False
+
+    def test_scene_fulfillment_report_json_file_written(self, tmp_path):
+        result = self._make_compositor_result(tmp_path)
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        package_dir = tmp_path / "packages" / result.video.video_id
+        written = json.loads((package_dir / "scene_fulfillment_report.json").read_text())
+        assert written == manifest["scene_fulfillment_report"]
+        assert "results" in written
+
+    def test_caption_layout_report_json_file_written_when_present(self, tmp_path):
+        result = self._make_compositor_result(tmp_path)
+        build_review_package(result, str(tmp_path / "packages"))
+        package_dir = tmp_path / "packages" / result.video.video_id
+        written = json.loads((package_dir / "caption_layout_report.json").read_text())
+        assert written["total_chunks"] == 3
+
+    def test_legacy_render_fn_path_has_no_caption_layout_report_file(self, tmp_path):
+        result = make_result(tmp_path)  # legacy render_fn path, no compositor
+        build_review_package(result, str(tmp_path / "packages"))
+        package_dir = tmp_path / "packages" / result.video.video_id
+        assert not (package_dir / "caption_layout_report.json").exists()
+
+    def test_legacy_render_fn_path_still_writes_empty_scene_fulfillment_report(self, tmp_path):
+        result = make_result(tmp_path)
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        assert manifest["scene_fulfillment_report"]["results"] == []
+        assert manifest["scene_fulfillment_report"]["all_required_scenes_passed"] is None

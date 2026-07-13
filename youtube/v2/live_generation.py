@@ -325,6 +325,38 @@ class LiveGenerationResult:
     voice_provenance: Optional[dict] = None  # {preferred_provider, attempted_providers, selected_provider, fallback_reason}
     footage_search_report: list[Any] = field(default_factory=list)  # every FootageCandidate considered (selected + rejected)
     fallback_events: list[dict] = field(default_factory=list)  # explicit, logged record of every silent-fallback-that-wasn't
+    scene_fulfillment_results: list[Any] = field(default_factory=list)  # v2.compositor.SceneFulfillmentResult per scene — only when use_scene_aware_compositor=True
+    compositor_report: Optional[dict[str, Any]] = None  # duration_adjustments + caption_layout_report — only when use_scene_aware_compositor=True
+
+
+def _build_render_scenes(scenes: list[SceneRecord]) -> list[Any]:
+    """
+    Maps the existing SceneRecord scene plan onto youtube/v2/compositor.py's
+    RenderScene contract — absolute start_time/end_time instead of a flat
+    list, which is the whole fix for the confirmed defect (a later scene's
+    asset silently trimmed out because an earlier scene's footage consumed
+    the render budget first). Uses each scene's FIRST selected asset
+    (source_asset_ids[0]) — for scenes with two candidates selected
+    (hook/explanation's count=2 search), the second is still recorded in
+    the visual sourcing report but only the top-ranked one is placed in
+    the timeline; one scene is one shot.
+    """
+    from v2.compositor import RenderScene
+
+    render_scenes = []
+    for s in scenes:
+        asset_path = s.source_asset_ids[0] if s.source_asset_ids else ""
+        fit_mode = "contain" if s.media_type == "motion_graphic" else "cover"
+        safe_zone = "lower" if s.purpose == "proof" else "center"
+        render_scenes.append(RenderScene(
+            scene_id=s.scene_id, purpose=s.purpose,
+            start_time=s.narration_start, end_time=s.narration_end,
+            asset_path=asset_path, media_type=s.media_type,
+            fit_mode=fit_mode, transition_in="crossfade", transition_out="crossfade",
+            caption_safe_zone=safe_zone, required=True,
+            expected_visual_subject=s.visual_subject,
+        ))
+    return render_scenes
 
 
 def generate_live_video(
@@ -337,6 +369,9 @@ def generate_live_video(
     search_footage_fn=None,
     render_fn=None,
     channel_config: Optional[dict[str, Any]] = None,
+    use_scene_aware_compositor: bool = False,
+    compositor_fn=None,
+    scene_fulfillment_fn=None,
 ) -> LiveGenerationResult:
     """
     Full real pipeline for one video: script -> evidence -> scenes ->
@@ -347,6 +382,15 @@ def generate_live_video(
     gets called in what order, how cost/duration are computed, how the
     Tech screen-recording rule is enforced) is what's under test, not
     whether OpenAI/ElevenLabs/Pexels are reachable.
+
+    use_scene_aware_compositor=True (youtube/v2/live_run.py's real --live
+    CLI path) renders via youtube/v2/compositor.py instead of render_fn's
+    flat footage_paths concatenation — the direct fix for the confirmed
+    defect where a later scene's asset (in the validated case, the real
+    Finance counter graphic) could be silently trimmed out of the final
+    video. Defaults to False so every existing render_fn-based test keeps
+    exercising exactly the behavior it always has; render_fn stays fully
+    supported and unchanged for that path.
     """
     start_time = time.monotonic()
     script_provider = script_provider or OpenAIScriptProvider()
@@ -360,6 +404,12 @@ def generate_live_video(
     if render_fn is None:
         import generate_video as _generate_video_module
         render_fn = _generate_video_module.generate_video
+    if compositor_fn is None:
+        import v2.compositor as _compositor_module
+        compositor_fn = _compositor_module.render_scene_aware_video
+    if scene_fulfillment_fn is None:
+        import v2.compositor as _compositor_module
+        scene_fulfillment_fn = _compositor_module.analyze_scene_fulfillment
 
     video_id_holder = VideoRecord(
         channel=channel, title="pending", format_id=topic["format_id"],
@@ -424,6 +474,7 @@ def generate_live_video(
                 graphic_path, end_value=spec["end_value"], start_value=spec["start_value"],
                 label=spec["label"], prefix=spec["prefix"], suffix=spec["suffix"],
                 decimals=spec["decimals"], duration=scene.narration_end - scene.narration_start,
+                contributions_end_value=spec.get("contributions_end_value"),
             )
         except FinanceGraphicsError as exc:
             return None, redact_known_secrets(str(exc))
@@ -443,6 +494,11 @@ def generate_live_video(
             candidates = search_footage_fn(
                 keywords=strategy.get("search_queries") or [scene.search_query or topic["text"]],
                 count=2, topic=topic["text"], exclusions=strategy.get("exclusions", []),
+                # V2 live-mode stock quality control (confirmed "DEBTOR"
+                # meme-clip finding): only the Director's curated queries,
+                # never the raw topic string — legacy fetch_footage()'s own
+                # topic-prepending stays completely unchanged.
+                include_topic_as_query=False,
             )
             footage_search_report.extend(candidates)
             selected_paths = [c.local_path for c in candidates if getattr(c, "selected", False) and c.local_path]
@@ -515,20 +571,51 @@ def generate_live_video(
         "fallback_reason": audio_result.fallback_reason,
     }
 
-    # 7. Real render
+    # 7. Real render — scene-aware compositor (youtube/v2/compositor.py,
+    # opt-in via use_scene_aware_compositor) or the legacy flat-list
+    # render_fn, unchanged, per caller's choice.
     video_output_path = str(Path(output_dir) / f"{video_id}.mp4")
     render_start = time.monotonic()
-    try:
-        render_fn(
-            footage_paths=footage_paths, voice_path=audio_result.output_path,
-            script=script_result.script, channel_config=channel_config or {"niche": channel},
-            output_path=video_output_path, video_format="short",
-        )
-        render_succeeded = True
-        render_error = None
-    except Exception as exc:  # noqa: BLE001
-        render_succeeded = False
-        render_error = redact_known_secrets(str(exc))
+    compositor_report: Optional[dict[str, Any]] = None
+    scene_fulfillment_results: Optional[list[Any]] = None
+    render_scenes_used: Optional[list[Any]] = None
+
+    if use_scene_aware_compositor:
+        from v2.compositor import CompositorError
+
+        render_scenes_used = _build_render_scenes(scenes)
+        try:
+            compositor_result = compositor_fn(
+                scenes=render_scenes_used, voice_path=audio_result.output_path,
+                script_text=script_result.script, output_path=video_output_path,
+            )
+            render_succeeded = True
+            render_error = None
+            compositor_report = {
+                "duration_adjustments": compositor_result.duration_adjustments,
+                "caption_layout_report": compositor_result.caption_layout_report,
+            }
+        except CompositorError as exc:
+            render_succeeded = False
+            render_error = redact_known_secrets(str(exc))
+        except Exception as exc:  # noqa: BLE001
+            render_succeeded = False
+            render_error = redact_known_secrets(str(exc))
+
+        if render_succeeded and Path(video_output_path).is_file():
+            scene_fulfillment_results = scene_fulfillment_fn(video_output_path, render_scenes_used)
+    else:
+        try:
+            render_fn(
+                footage_paths=footage_paths, voice_path=audio_result.output_path,
+                script=script_result.script, channel_config=channel_config or {"niche": channel},
+                output_path=video_output_path, video_format="short",
+            )
+            render_succeeded = True
+            render_error = None
+        except Exception as exc:  # noqa: BLE001
+            render_succeeded = False
+            render_error = redact_known_secrets(str(exc))
     render_time = time.monotonic() - render_start
 
     output_file_valid = render_succeeded and Path(video_output_path).is_file()
@@ -581,6 +668,7 @@ def generate_live_video(
         captions_text=script_result.script,
         hook_score=hook_rank[0].score,
         measured_visual_variance=measured_visual_variance,
+        scene_fulfillment_results=scene_fulfillment_results,
     )
     gate_result = run_quality_gate(gate_inputs)
 
@@ -599,4 +687,6 @@ def generate_live_video(
         voice_provenance=voice_provenance,
         footage_search_report=footage_search_report,
         fallback_events=fallback_events,
+        scene_fulfillment_results=scene_fulfillment_results or [],
+        compositor_report=compositor_report,
     )

@@ -106,6 +106,7 @@ def _wrap_text_to_width(
 def _render_frame(
     value_text: str, label: str, width: int, height: int,
     value_font: ImageFont.FreeTypeFont, label_font: ImageFont.FreeTypeFont,
+    contributions_text: Optional[str] = None, contributions_font: Optional[ImageFont.FreeTypeFont] = None,
 ) -> Image.Image:
     # Positioned in the upper portion of the frame, deliberately — NOT
     # vertically centered. generate_video.py (unmodified, shared
@@ -126,6 +127,7 @@ def _render_frame(
     value_y = int(height * 0.16)
     draw.text((value_x, value_y), value_text, font=value_font, fill=(255, 255, 255))
 
+    label_bottom_y = value_y + value_h
     if label:
         max_label_width = int(width * 0.85)
         line_height = label_font.size + 12
@@ -136,6 +138,20 @@ def _render_frame(
             line_w = line_bbox[2] - line_bbox[0]
             line_x = (width - line_w) // 2
             draw.text((line_x, label_y + i * line_height), line, font=label_font, fill=(160, 170, 190))
+        label_bottom_y = label_y + len(lines) * line_height
+
+    if contributions_text and contributions_font:
+        # Second, distinctly-colored line: contributions grow LINEARLY
+        # (steady $100/month) while the value above grows on the eased
+        # compounding curve — the widening gap between the two numbers is
+        # what visually demonstrates "growth increasing" beyond just
+        # "contributions increasing" (Finance rendering rules: both must
+        # be visible, not just the final total).
+        contrib_bbox = draw.textbbox((0, 0), contributions_text, font=contributions_font)
+        contrib_w = contrib_bbox[2] - contrib_bbox[0]
+        contrib_x = (width - contrib_w) // 2
+        contrib_y = label_bottom_y + 28
+        draw.text((contrib_x, contrib_y), contributions_text, font=contributions_font, fill=(120, 200, 170))
 
     return img
 
@@ -152,6 +168,8 @@ def render_counter_clip(
     width: int = 1080,
     height: int = 1920,
     decimals: int = 0,
+    contributions_end_value: Optional[float] = None,
+    contributions_label: str = "Your contributions",
 ) -> str:
     """
     Renders a real MP4: `label` stays fixed, the number counts from
@@ -161,12 +179,22 @@ def render_counter_clip(
     Raises FinanceGraphicsError if ffmpeg fails — never silently produces
     a black/empty clip, matching this pass's "no silent substitution"
     principle.
+
+    contributions_end_value (optional): when supplied, renders a second,
+    distinctly-colored line beneath the label counting LINEARLY from 0 to
+    this value over the same duration — while the main value above counts
+    on the eased compounding curve. The widening gap between the two
+    numbers is real, computed evidence that growth (not just steady
+    contribution) is happening, satisfying the Finance rendering rule that
+    the proof scene must visibly show both contributions AND growth
+    increasing, not just a single final total.
     """
     if duration <= 0:
         raise FinanceGraphicsError(f"duration must be positive, got {duration!r}")
 
     value_font = _get_font(int(height * 0.09))
     label_font = _get_font(int(height * 0.028))
+    contributions_font = _get_font(int(height * 0.032)) if contributions_end_value is not None else None
 
     n_frames = max(2, int(duration * fps))
     hold_frames = max(1, int(n_frames * 0.15))
@@ -178,12 +206,23 @@ def render_counter_clip(
     with tempfile.TemporaryDirectory(prefix="finance_graphics_") as tmp:
         for i in range(n_frames):
             if i < count_frames and count_frames > 1:
-                t = _smoothstep(i / (count_frames - 1))
+                linear_t = i / (count_frames - 1)
+                t = _smoothstep(linear_t)
             else:
+                linear_t = 1.0
                 t = 1.0
             value = start_value + (end_value - start_value) * t
             text = _format_value(value, prefix, suffix, decimals)
-            frame = _render_frame(text, label, width, height, value_font, label_font)
+
+            contributions_text = None
+            if contributions_end_value is not None:
+                contrib_value = contributions_end_value * linear_t
+                contributions_text = f"{contributions_label}: {_format_value(contrib_value, prefix, suffix, decimals)}"
+
+            frame = _render_frame(
+                text, label, width, height, value_font, label_font,
+                contributions_text=contributions_text, contributions_font=contributions_font,
+            )
             frame.save(str(Path(tmp) / f"frame_{i:05d}.png"))
 
         proc = subprocess.run(
@@ -224,5 +263,9 @@ def counter_spec_for_topic(topic_id: str) -> Optional[dict]:
             "end_value": end_value, "start_value": 0.0,
             "label": "Balance after 20 years at $100/month, 7% annual return",
             "prefix": "$", "suffix": "", "decimals": 0,
+            # Real principal-only figure (100 * 12 * 20) — the linear
+            # "contributions" counter in render_counter_clip's optional
+            # second line. Not an estimate: it's what was literally put in.
+            "contributions_end_value": 100 * 12 * 20,
         }
     return None

@@ -207,3 +207,67 @@ class TestAggregateBehavior:
         result = run_quality_gate(make_passing_inputs(near_duplicate_count=10))
         assert result.passed is True
         assert result.requires_human_review is True
+
+
+class TestSceneFulfillment:
+    """youtube/v2/compositor.py's analyze_scene_fulfillment() results
+    plugged into the gate — direct fix for the confirmed defect where a
+    video whose required proof scene was silently dropped still passed
+    _check_live_render_has_real_visual_variance (aggregate, whole-video
+    variance can't see a single missing scene)."""
+
+    def _fulfillment(self, passed=True, scene_id="scn_1", purpose="proof", reason=None):
+        from v2.compositor import SceneFulfillmentResult
+        return SceneFulfillmentResult(
+            scene_id=scene_id, purpose=purpose, expected_asset="/fake/asset.mp4",
+            expected_start=4.0, expected_end=20.0, detected=passed,
+            similarity_score=0.9 if passed else 0.2, variance_score=0.05,
+            fallback_used=False, passed=passed, failure_reason=reason,
+        )
+
+    def test_not_supplied_is_na_and_passes(self):
+        result = run_quality_gate(make_passing_inputs())
+        assert any(c.name == "scene_fulfillment" and c.passed for c in result.passed_checks)
+
+    def test_all_scenes_passing_fulfillment_passes(self):
+        result = run_quality_gate(make_passing_inputs(
+            scene_fulfillment_results=[self._fulfillment(passed=True)],
+        ))
+        assert result.passed is True
+        assert any(c.name == "scene_fulfillment" for c in result.passed_checks)
+
+    def test_required_proof_scene_not_detected_rejects_the_whole_video(self):
+        """The exact confirmed scenario: proof scene's real asset never
+        appeared in its window — this must reject, not just warn, even if
+        every other check (including aggregate visual variance) passes."""
+        result = run_quality_gate(make_passing_inputs(
+            scene_fulfillment_results=[
+                self._fulfillment(passed=False, purpose="proof", reason="rendered window is black/near-flat — asset did not appear"),
+            ],
+        ))
+        assert result.passed is False
+        assert result.requires_human_review is True
+        failed = next(c for c in result.failed_checks if c.name == "scene_fulfillment")
+        assert "proof" in failed.message
+
+    def test_generic_variance_elsewhere_cannot_mask_a_failed_required_scene(self):
+        """Even with measured_visual_variance high (aggregate motion
+        present somewhere in the video), a failed per-scene fulfillment
+        result must still reject — this is the whole point of the check."""
+        result = run_quality_gate(make_passing_inputs(
+            measured_visual_variance=0.9,  # plenty of aggregate motion
+            scene_fulfillment_results=[self._fulfillment(passed=False)],
+        ))
+        assert result.passed is False
+
+    def test_one_failed_scene_among_several_passing_still_rejects(self):
+        result = run_quality_gate(make_passing_inputs(
+            scene_fulfillment_results=[
+                self._fulfillment(passed=True, scene_id="scn_hook", purpose="hook"),
+                self._fulfillment(passed=False, scene_id="scn_proof", purpose="proof"),
+                self._fulfillment(passed=True, scene_id="scn_explanation", purpose="explanation"),
+            ],
+        ))
+        assert result.passed is False
+        failed = next(c for c in result.failed_checks if c.name == "scene_fulfillment")
+        assert "scn_proof" in failed.message

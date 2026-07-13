@@ -252,6 +252,28 @@ def fetch_footage(
 PEXELS_LICENSE = "Pexels License — free for commercial use, no attribution required (https://www.pexels.com/license/)"
 PIXABAY_LICENSE = "Pixabay Content License — free for commercial use, no attribution required (https://pixabay.com/service/license-summary/)"
 
+# Stock quality control (youtube/v2/compositor.py mission — the confirmed
+# "DEBTOR" meme-clip finding from the compound_100mo_20yr validation
+# render): a minimum acceptable resolution floor, below which a clip is
+# hard-rejected rather than silently accepted at low quality.
+MIN_ACCEPTABLE_HEIGHT = 1080
+
+# Lightweight heuristic only — per the mission's own instruction not to
+# attempt a perfect computer-vision moderation system in this pass. Pexels'
+# free API exposes no per-clip tags or caption text, but its page_url slug
+# IS real, provider-supplied descriptive text (e.g. ".../vertical-cutout-
+# video-of-a-dollar-bill-5849606/" — the exact confirmed case). Checked
+# against both providers' query/tags/page_url for words strongly
+# correlated with baked-in-text banners, meme-compilation edits, or
+# generic financial-cliché close-ups — never a hard rejection (we can't be
+# certain without actually viewing the frame), always a soft flag routed
+# to human review.
+GENERIC_CONTENT_REVIEW_TERMS: list[str] = [
+    "debtor", "debt-", "-debt", "meme", "quote-card", "infographic",
+    "dollar-bill", "banknote-closeup", "cash-closeup", "money-closeup",
+    "banner", "tug-of-war",
+]
+
 
 @dataclass
 class FootageCandidate:
@@ -261,9 +283,13 @@ class FootageCandidate:
     license: str
     query: str              # the search query that surfaced this candidate
     tags: list[str] = dataclass_field(default_factory=list)  # Pixabay only — Pexels' free API doesn't expose per-clip tags
+    width: Optional[int] = None
+    height: Optional[int] = None
     selected: bool = False
     local_path: Optional[str] = None
     rejection_reason: Optional[str] = None
+    needs_human_review: bool = False
+    review_reason: Optional[str] = None
 
 
 def _search_pexels_with_metadata(keyword: str, count: int, orientation: str) -> list[FootageCandidate]:
@@ -290,6 +316,7 @@ def _search_pexels_with_metadata(keyword: str, count: int, orientation: str) -> 
                 results.append(FootageCandidate(
                     provider="pexels", download_url=files[0]["link"],
                     page_url=v.get("url", ""), license=PEXELS_LICENSE, query=keyword,
+                    width=files[0].get("width"), height=files[0].get("height"),
                 ))
         return results
     except Exception as exc:  # noqa: BLE001
@@ -315,17 +342,15 @@ def _search_pixabay_with_metadata(keyword: str, count: int) -> list[FootageCandi
         results = []
         for h in hits:
             videos = h.get("videos", {})
-            url = (
-                videos.get("medium", {}).get("url")
-                or videos.get("small", {}).get("url")
-                or videos.get("large", {}).get("url")
-            )
+            chosen = videos.get("medium") or videos.get("small") or videos.get("large") or {}
+            url = chosen.get("url")
             if url:
                 tags = [t.strip() for t in h.get("tags", "").split(",") if t.strip()]
                 results.append(FootageCandidate(
                     provider="pixabay", download_url=url,
                     page_url=h.get("pageURL", ""), license=PIXABAY_LICENSE,
                     query=keyword, tags=tags,
+                    width=chosen.get("width"), height=chosen.get("height"),
                 ))
         return results
     except Exception as exc:  # noqa: BLE001
@@ -349,12 +374,43 @@ def _candidate_is_excluded(candidate: FootageCandidate, exclusions: list[str]) -
     return None
 
 
+def _candidate_is_low_resolution(candidate: FootageCandidate) -> Optional[str]:
+    """Hard rejection — a clip below MIN_ACCEPTABLE_HEIGHT is a real,
+    measurable quality floor, not a heuristic guess. None (not rejected)
+    when the provider didn't report a height at all, since that's a
+    missing-data case, not a confirmed low-resolution one."""
+    if candidate.height is not None and candidate.height < MIN_ACCEPTABLE_HEIGHT:
+        return f"resolution {candidate.width}x{candidate.height} is below the {MIN_ACCEPTABLE_HEIGHT}p floor"
+    return None
+
+
+def _candidate_needs_review(candidate: FootageCandidate) -> Optional[str]:
+    """
+    Soft flag, never a rejection — real content moderation would require
+    actually decoding and inspecting the frame, which this pass explicitly
+    does not attempt. Checked against the query, tags, and (uniquely
+    useful for Pexels, which exposes no tags) the page_url's own slug text
+    — real provider-supplied words, not fabricated. A match here means
+    "route to human review," matching this candidate against
+    GENERIC_CONTENT_REVIEW_TERMS (baked-in-text banners, meme-compilation
+    edits, generic financial-cliché close-ups — the confirmed "DEBTOR"
+    tug-of-war clip from the compound_100mo_20yr validation render is
+    exactly this pattern).
+    """
+    haystack = (candidate.query + " " + " ".join(candidate.tags) + " " + candidate.page_url).lower()
+    for term in GENERIC_CONTENT_REVIEW_TERMS:
+        if term in haystack:
+            return f"matched generic-content review term {term!r}"
+    return None
+
+
 def search_footage_with_provenance(
     keywords: list[str],
     count: int,
     orientation: str = "portrait",
     topic: str = "",
     exclusions: Optional[list[str]] = None,
+    include_topic_as_query: bool = True,
 ) -> list[FootageCandidate]:
     """
     Pexels-first, Pixabay-fallback — same provider order as fetch_footage()
@@ -363,10 +419,20 @@ def search_footage_with_provenance(
     query, tags where available) and, for rejected ones, why. This is the
     data a visual sourcing report is built from — never fabricated
     after the fact.
+
+    include_topic_as_query=False (V2 Director-driven calls only —
+    youtube/v2/live_generation.py) skips prepending the raw topic text as
+    a search term, using ONLY the Director-curated `keywords` list. This
+    is the direct fix for the confirmed defect: the raw topic string
+    "what $100/month becomes after 20 years at 7%" returned a generic,
+    low-quality "dollar bill" clip (containing a baked-in "DEBTOR" meme
+    graphic) that the Director's curated growth-context queries would
+    never have searched for. Defaults to True — legacy callers and
+    existing tests of this function are unaffected.
     """
     exclusions = exclusions or []
     search_terms: list[str] = []
-    if topic:
+    if topic and include_topic_as_query:
         search_terms.append(topic)
     search_terms.extend([kw for kw in keywords if kw.lower() not in topic.lower()])
     if not search_terms:
@@ -375,6 +441,7 @@ def search_footage_with_provenance(
     per_keyword = max(1, (count + len(search_terms) - 1) // len(search_terms)) if search_terms else count
 
     all_candidates: list[FootageCandidate] = []
+    seen_download_urls: set[str] = set()
     selected_count = 0
     for kw in search_terms:
         if selected_count >= count:
@@ -383,15 +450,34 @@ def search_footage_with_provenance(
         provider_results = pexels_results if pexels_results else _search_pixabay_with_metadata(kw, per_keyword)
 
         for candidate in provider_results:
+            if candidate.download_url in seen_download_urls:
+                candidate.rejection_reason = "duplicate asset — already considered for this video"
+                all_candidates.append(candidate)
+                continue
+            seen_download_urls.add(candidate.download_url)
+
             reason = _candidate_is_excluded(candidate, exclusions)
             if reason:
                 candidate.rejection_reason = reason
                 all_candidates.append(candidate)
                 continue
+
+            low_res_reason = _candidate_is_low_resolution(candidate)
+            if low_res_reason:
+                candidate.rejection_reason = low_res_reason
+                all_candidates.append(candidate)
+                continue
+
             if selected_count >= count:
                 candidate.rejection_reason = "count limit reached before this candidate was needed"
                 all_candidates.append(candidate)
                 continue
+
+            review_reason = _candidate_needs_review(candidate)
+            if review_reason:
+                candidate.needs_human_review = True
+                candidate.review_reason = review_reason
+
             dest = FOOTAGE_DIR / f"clip_{len(all_candidates):03d}_{candidate.provider}.mp4"
             local_path = _download_clip(candidate.download_url, dest)
             if local_path:
