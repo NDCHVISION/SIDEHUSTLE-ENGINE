@@ -90,6 +90,26 @@ class TestCaptionSafeZonePlacement:
         assert entry["block_top_px"] >= 0
         assert entry["block_bottom_px"] <= 568
 
+    def test_block_taller_than_available_safe_margin_still_fits_within_frame(self):
+        """Direct regression test for a real CI failure: on a different
+        platform, font metrics wrapped one more line than on the dev
+        machine, and the resulting block was taller than the configured
+        top/bottom margins allow — the margin-based clamp alone bounded
+        only the block's TOP position, not its bottom edge, so the block
+        still ran off the frame. At real production dimensions (this
+        module's actual target: 1080x1920) with a long, many-line
+        caption, the block must still fit fully on screen regardless of
+        exactly how many lines a given platform's font wraps it into."""
+        from v2.captions import CaptionChunk
+        chunk = CaptionChunk(
+            text="This caption text is long enough that it will wrap into quite a few separate lines no matter which specific font ends up rendering it on this particular platform",
+            start=0.0, end=3.0, safe_zone="lower",
+        )
+        clips, report = render_caption_clips([chunk], width=1080, height=1920)
+        entry = report["chunks"][0]
+        assert entry["block_top_px"] >= 0
+        assert entry["block_bottom_px"] <= 1920
+
     def test_upper_zone_block_never_crosses_top_edge(self):
         from v2.captions import CaptionChunk
         chunk = CaptionChunk(text="Top caption text that wraps a fair bit across lines", start=0.0, end=2.0, safe_zone="upper")
