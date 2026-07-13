@@ -139,10 +139,26 @@ def build_review_package(result: LiveGenerationResult, output_dir: str) -> dict[
                     "download_url": c.download_url, "page_url": c.page_url,
                     "license": c.license, "query": c.query, "tags": c.tags,
                     "rejection_reason": c.rejection_reason,
+                    "needs_human_review": c.needs_human_review, "review_reason": c.review_reason,
                 }
                 for c in result.footage_search_report
             ],
         },
+        # Scene-fulfillment report (youtube/v2/compositor.py's
+        # analyze_scene_fulfillment) — only populated when
+        # use_scene_aware_compositor=True was used for this generation.
+        # Empty list (not an error) for the legacy render_fn path, which
+        # has no per-scene analysis to report.
+        "scene_fulfillment_report": {
+            "results": [r.as_dict() for r in result.scene_fulfillment_results],
+            "all_required_scenes_passed": (
+                all(r.passed for r in result.scene_fulfillment_results)
+                if result.scene_fulfillment_results else None
+            ),
+        },
+        "caption_layout_report": (
+            (result.compositor_report or {}).get("caption_layout_report")
+        ),
     }
 
     manifest = _redact_json_strings(manifest)
@@ -164,6 +180,13 @@ def build_review_package(result: LiveGenerationResult, output_dir: str) -> dict[
     (package_dir / "visual_sourcing_report.md").write_text(
         _build_visual_sourcing_report_markdown(manifest)
     )
+    (package_dir / "scene_fulfillment_report.json").write_text(
+        json.dumps(manifest["scene_fulfillment_report"], indent=2)
+    )
+    if manifest["caption_layout_report"] is not None:
+        (package_dir / "caption_layout_report.json").write_text(
+            json.dumps(manifest["caption_layout_report"], indent=2)
+        )
 
     return manifest
 

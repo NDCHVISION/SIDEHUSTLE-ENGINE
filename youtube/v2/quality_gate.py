@@ -17,11 +17,20 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Literal, Optional
+from typing import TYPE_CHECKING, Literal, Optional
 
 from v2.evidence import EvidenceBrief, OverclaimFlag
 from v2.schema import SceneRecord
 from v2.visual import CHANNEL_ALLOWED_MEDIA
+
+if TYPE_CHECKING:
+    # Type-only — youtube/v2/compositor.py pulls in moviepy/numpy, and
+    # quality_gate.py must stay importable anywhere it always has been
+    # (dry_run.py, tests that never touch the compositor) without forcing
+    # that dependency on every caller. Safe because `from __future__ import
+    # annotations` above already makes every annotation in this file a
+    # deferred string — this import only runs for static type checkers.
+    from v2.compositor import SceneFulfillmentResult
 
 Severity = Literal["reject", "warn"]
 
@@ -141,6 +150,17 @@ class QualityGateInputs:
     # scene plan's own PLANNED novelty/relevance scores, which is what
     # let a solid-black render pass every other visual check.
     measured_visual_variance: Optional[float] = None
+
+    # ── Scene-aware compositor hardening (youtube/v2/compositor.py) ──
+    # Direct answer to the confirmed defect: every visual check above
+    # validates either the scene PLAN or an aggregate whole-video variance
+    # score, neither of which can tell whether a SPECIFIC required scene's
+    # asset actually appears in the SPECIFIC window it was assigned. None
+    # (not supplied) is n/a, matching every other optional field's pattern
+    # — callers that don't run the compositor's fulfillment analysis (e.g.
+    # dry_run.py, or live_generation.py's legacy render_fn path) are
+    # unaffected.
+    scene_fulfillment_results: Optional[list[SceneFulfillmentResult]] = None
 
 
 def _check_topic_score(inputs: QualityGateInputs) -> CheckResult:
@@ -446,6 +466,38 @@ def _check_tech_demonstration_has_screen_recording(inputs: QualityGateInputs) ->
     )
 
 
+def _check_scene_fulfillment(inputs: QualityGateInputs) -> CheckResult:
+    """
+    Direct fix for the confirmed defect: a video whose required proof
+    scene was silently trimmed out of the final render still passed
+    _check_live_render_has_real_visual_variance, because that check only
+    measures aggregate frame-to-frame change across the WHOLE video — an
+    unrelated stock clip playing somewhere else supplies plenty of
+    variance. This check looks at each individual scene's own fulfillment
+    result (youtube/v2/compositor.py's analyze_scene_fulfillment(), which
+    samples the actual rendered output inside that scene's own window and
+    compares it against the asset assigned to it) and rejects if any
+    REQUIRED scene did not pass — generic variance from a different scene
+    cannot satisfy this.
+    """
+    if inputs.scene_fulfillment_results is None:
+        return CheckResult(
+            "scene_fulfillment", "reject", True,
+            "no scene-fulfillment analysis supplied — n/a (legacy render path or stub/dry-run mode)",
+        )
+    failures = [r for r in inputs.scene_fulfillment_results if not r.passed]
+    if not failures:
+        return CheckResult(
+            "scene_fulfillment", "reject", True,
+            f"all {len(inputs.scene_fulfillment_results)} scene(s) confirmed present in the rendered output",
+        )
+    details = "; ".join(f"{r.scene_id} ({r.purpose}): {r.failure_reason}" for r in failures)
+    return CheckResult(
+        "scene_fulfillment", "reject", False,
+        f"{len(failures)} required scene(s) not confirmed in the rendered output: {details}",
+    )
+
+
 ALL_CHECKS = [
     _check_topic_score,
     _check_evidence_sufficient,
@@ -468,6 +520,7 @@ ALL_CHECKS = [
     _check_hook_score,
     _check_tech_demonstration_has_screen_recording,
     _check_live_render_has_real_visual_variance,
+    _check_scene_fulfillment,
 ]
 
 

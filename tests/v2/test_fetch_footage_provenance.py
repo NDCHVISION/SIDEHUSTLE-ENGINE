@@ -182,6 +182,142 @@ class TestRejectedCandidatesAreReportedNotDiscarded:
         assert candidates[0].rejection_reason is not None
 
 
+class TestRawTopicSearchDisabledInV2:
+    """Direct fix for the confirmed defect: the raw topic string "what
+    $100/month becomes after 20 years at 7%" returned a generic, low-
+    quality "dollar bill" clip containing a baked-in "DEBTOR" meme graphic
+    — a clip the Director's own curated queries would never have searched
+    for. include_topic_as_query=False is the V2 live-mode opt-out;
+    legacy/default behavior (True) is unchanged."""
+
+    def test_topic_text_is_not_searched_when_include_topic_as_query_is_false(self, monkeypatch):
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response()
+        mock_resp.raise_for_status = lambda: None
+
+        queried_terms = []
+
+        def fake_get(url, params=None, **kwargs):
+            queried_terms.append(params.get("query"))
+            return mock_resp
+
+        with patch("fetch_footage.requests.get", side_effect=fake_get), \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"):
+            fetch_footage.search_footage_with_provenance(
+                ["time lapse growth"], count=1,
+                topic="what $100/month becomes after 20 years at 7%",
+                include_topic_as_query=False,
+            )
+
+        assert "what $100/month becomes after 20 years at 7%" not in queried_terms
+        assert "time lapse growth" in queried_terms
+
+    def test_topic_text_is_still_searched_by_default_legacy_behavior_unchanged(self, monkeypatch):
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response()
+        mock_resp.raise_for_status = lambda: None
+
+        queried_terms = []
+
+        def fake_get(url, params=None, **kwargs):
+            queried_terms.append(params.get("query"))
+            return mock_resp
+
+        with patch("fetch_footage.requests.get", side_effect=fake_get), \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"):
+            fetch_footage.search_footage_with_provenance(
+                ["time lapse growth"], count=5, topic="the raw topic phrase",
+            )
+
+        assert "the raw topic phrase" in queried_terms
+
+
+class TestLowResolutionRejection:
+    def test_candidate_below_resolution_floor_is_rejected(self, monkeypatch):
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        low_res_resp = MagicMock()
+        low_res_resp.json.return_value = {
+            "videos": [{"id": 1, "url": "https://pexels.com/video/1",
+                        "video_files": [{"link": "https://videos.pexels.com/clip.mp4", "width": 480, "height": 640}]}]
+        }
+        low_res_resp.raise_for_status = lambda: None
+
+        with patch("fetch_footage.requests.get", return_value=low_res_resp), \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"):
+            candidates = fetch_footage.search_footage_with_provenance(["growth"], count=1, topic="growth")
+
+        assert all(not c.selected for c in candidates)
+        assert "resolution" in candidates[0].rejection_reason
+
+    def test_candidate_at_or_above_resolution_floor_is_not_rejected_for_resolution(self, monkeypatch):
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response()  # 1080x1920 in fixture
+        mock_resp.raise_for_status = lambda: None
+
+        with patch("fetch_footage.requests.get", return_value=mock_resp), \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"):
+            candidates = fetch_footage.search_footage_with_provenance(["growth"], count=1, topic="growth")
+
+        assert candidates[0].selected is True
+
+
+class TestGenericContentReviewHeuristic:
+    """Soft flag only, never a rejection — the confirmed 'DEBTOR' clip's
+    Pexels page_url slug ('.../vertical-cutout-video-of-a-dollar-bill-
+    5849606/') is exactly the kind of real, provider-supplied text this
+    heuristic checks."""
+
+    def test_page_url_slug_matching_a_review_term_is_flagged_not_rejected(self, monkeypatch):
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response(
+            page_url="https://www.pexels.com/video/vertical-cutout-video-of-a-dollar-bill-5849606/"
+        )
+        mock_resp.raise_for_status = lambda: None
+
+        with patch("fetch_footage.requests.get", return_value=mock_resp), \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"):
+            candidates = fetch_footage.search_footage_with_provenance(["dollar"], count=1, topic="dollar")
+
+        assert candidates[0].selected is True  # soft flag, not a rejection
+        assert candidates[0].needs_human_review is True
+        assert candidates[0].review_reason is not None
+
+    def test_clean_candidate_is_not_flagged_for_review(self, monkeypatch):
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response(page_url="https://www.pexels.com/video/clouds-time-lapse-11106485/")
+        mock_resp.raise_for_status = lambda: None
+
+        with patch("fetch_footage.requests.get", return_value=mock_resp), \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"):
+            candidates = fetch_footage.search_footage_with_provenance(["clouds"], count=1, topic="clouds")
+
+        assert candidates[0].needs_human_review is False
+
+
+class TestDuplicateAssetRejection:
+    def test_same_download_url_returned_twice_is_deduped(self, monkeypatch):
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response(url="https://videos.pexels.com/same-clip.mp4")
+        mock_resp.raise_for_status = lambda: None
+
+        with patch("fetch_footage.requests.get", return_value=mock_resp), \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"):
+            candidates = fetch_footage.search_footage_with_provenance(
+                ["query one", "query two"], count=5, topic="",
+            )
+
+        selected = [c for c in candidates if c.selected]
+        assert len(selected) == 1
+        rejected_as_dup = [c for c in candidates if c.rejection_reason == "duplicate asset — already considered for this video"]
+        assert len(rejected_as_dup) == 1
+
+
 class TestDoesNotTouchProductionFetchFootage:
     def test_fetch_footage_function_unchanged(self, monkeypatch):
         """fetch_footage() itself (what youtube/pipeline.py calls in
