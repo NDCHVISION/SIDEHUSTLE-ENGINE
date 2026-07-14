@@ -16,8 +16,10 @@ Run: python -m pytest tests/v2/test_visual_director.py -v
 
 from v2.visual_director import (
     FINANCE_GROWTH_EXCLUDED_TERMS,
+    TEMPLATE_FAMILIES,
     VisualSourceStrategy,
     direct_scene_visual_source,
+    family_for_topic,
 )
 
 
@@ -27,9 +29,15 @@ class TestDirectorDoesNotForceEverySceneToOneSource:
         assert strategy.primary_source == "motion_graphics"
         assert strategy.secondary_source is None
 
-    def test_finance_hook_scene_with_template_uses_free_footage_primary(self):
+    def test_finance_hook_scene_with_template_uses_motion_graphics_primary(self):
+        """Editorial direction (creative-refinement pass): generic cloud
+        footage does not create curiosity in the first second — the hook
+        beat now gets the stacking numeric reveal
+        (finance_graphics.render_hook_reveal_clip), matching proof's
+        unconditional-graphic, no-footage-fallback pattern."""
         strategy = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
-        assert strategy.primary_source == "free_footage"
+        assert strategy.primary_source == "motion_graphics"
+        assert strategy.secondary_source is None
 
     def test_finance_explanation_scene_with_template_uses_free_footage_primary(self):
         strategy = direct_scene_visual_source("finance", "explanation", "compound_100mo_20yr", has_real_graphic_template=True)
@@ -37,19 +45,36 @@ class TestDirectorDoesNotForceEverySceneToOneSource:
 
     def test_within_one_video_different_scenes_get_different_sources(self):
         """The core fix: a single video (compound_100mo_20yr) must not be
-        forced entirely into one source type — proof stays generated,
-        hook/explanation get real footage."""
+        forced entirely into one source type — proof and hook are both
+        code-generated graphics, but explanation still gets real footage,
+        so the video isn't one uniform source type end to end."""
         proof = direct_scene_visual_source("finance", "proof", "compound_100mo_20yr", has_real_graphic_template=True)
+        explanation = direct_scene_visual_source("finance", "explanation", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert proof.primary_source != explanation.primary_source
+
+    def test_hook_and_proof_are_both_motion_graphics_but_never_disagree_with_footage_scene(self):
         hook = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
-        assert proof.primary_source != hook.primary_source
+        proof = direct_scene_visual_source("finance", "proof", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert hook.primary_source == proof.primary_source == "motion_graphics"
 
 
 class TestFallbackNeverSilent:
+    def test_hook_has_no_fallback_needed(self):
+        """Matches proof's pattern: a hook this specific (the topic's own
+        real numbers) has no generic-footage substitute worth falling
+        back to — refusing to render is more honest than a silent
+        substitute."""
+        strategy = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert strategy.secondary_source is None
+        assert strategy.fallback_source is None
+
     def test_footage_scenes_have_motion_graphics_as_explicit_secondary(self):
         """If footage search yields nothing usable, the fallback is the
         real counter graphic (never a generic/unrelated substitute, never
-        an unlogged silent fallback) — the strategy names this explicitly."""
-        strategy = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
+        an unlogged silent fallback) — the strategy names this explicitly.
+        Explanation is now the only footage-primary Finance scene with a
+        real graphic template (hook moved to motion_graphics-only)."""
+        strategy = direct_scene_visual_source("finance", "explanation", "compound_100mo_20yr", has_real_graphic_template=True)
         assert strategy.secondary_source == "motion_graphics"
 
     def test_proof_scene_has_no_fallback_needed(self):
@@ -75,30 +100,55 @@ class TestNoTemplateFallsBackToExistingBehavior:
 
 class TestSearchQueriesAndExclusions:
     def test_footage_scene_has_real_search_queries(self):
-        strategy = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
+        strategy = direct_scene_visual_source("finance", "explanation", "compound_100mo_20yr", has_real_graphic_template=True)
         assert len(strategy.search_queries) > 0
+
+    def test_hook_scene_has_no_search_queries_for_its_own_primary_content(self):
+        """The hook beat's PRIMARY content (primary_source/secondary_source/
+        fallback_source) never searches — unchanged. search_queries/
+        exclusions ARE now populated, but describe the hybrid BACKGROUND
+        layer's search only (see TestHybridAttentionArchitectureFields),
+        same quality bar as any other free-footage scene — never empty,
+        never missing exclusion coverage."""
+        strategy = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert strategy.secondary_source is None
+        assert strategy.fallback_source is None
+        assert len(strategy.search_queries) > 0
+        assert len(strategy.exclusions) > 0
+        for query in strategy.search_queries:
+            for banned in FINANCE_GROWTH_EXCLUDED_TERMS:
+                assert banned.lower() not in query.lower(), f"query {query!r} contains banned term {banned!r}"
 
     def test_no_search_query_contains_a_banned_finance_term(self):
         """Positive-intent queries must never themselves be built from
         excluded concepts — this is the proactive half of exclusion
         enforcement (the reactive half is per-candidate filtering, tested
         in test_fetch_footage_provenance.py)."""
-        strategy = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
+        strategy = direct_scene_visual_source("finance", "explanation", "compound_100mo_20yr", has_real_graphic_template=True)
         for query in strategy.search_queries:
             for banned in FINANCE_GROWTH_EXCLUDED_TERMS:
                 assert banned.lower() not in query.lower(), f"query {query!r} contains banned term {banned!r}"
 
     def test_exclusions_cover_the_explicitly_named_banned_categories(self):
         combined = " ".join(FINANCE_GROWTH_EXCLUDED_TERMS).lower()
-        for must_have in ["trader", "crypto", "cash rain", "luxury car", "candlestick", "motivational"]:
+        for must_have in ["trader", "crypto", "cash rain", "luxury car", "candlestick", "motivational", "meme", "debtor", "money stack"]:
             assert must_have in combined
 
-    def test_proof_scene_has_no_exclusions_since_it_never_searches(self):
+    def test_proof_scene_has_exclusions_for_its_hybrid_background_search(self):
+        """Proof's PRIMARY content (the counter) never searches — its
+        secondary_source/fallback_source stay None, unchanged. exclusions
+        now cover the hybrid BACKGROUND layer's search, same as hook's
+        (see TestHybridAttentionArchitectureFields) — the gap this test
+        used to assert (no exclusions at all) would have meant the
+        atmospheric background footage had zero protection against
+        finance-cliché imagery."""
         strategy = direct_scene_visual_source("finance", "proof", "compound_100mo_20yr", has_real_graphic_template=True)
-        assert strategy.exclusions == []
+        assert strategy.secondary_source is None
+        assert strategy.fallback_source is None
+        assert len(strategy.exclusions) > 0
 
     def test_footage_scene_carries_ranking_criteria(self):
-        strategy = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
+        strategy = direct_scene_visual_source("finance", "explanation", "compound_100mo_20yr", has_real_graphic_template=True)
         assert len(strategy.ranking_criteria) > 0
 
 
@@ -131,3 +181,109 @@ class TestVisualSourceStrategySerialization:
             strategy = direct_scene_visual_source(channel, purpose, topic, has_template)
             for source in (strategy.primary_source, strategy.secondary_source, strategy.fallback_source):
                 assert source in (None, "motion_graphics", "free_footage", "hybrid")
+
+
+class TestTemplateFamilies:
+    """TEMPLATE_FAMILIES/family_for_topic() — structure-only families that
+    refuse to render for any topic not explicitly listed in
+    topics_implemented, matching finance_graphics.py's counter_spec_for_topic
+    'return None, never fabricate' contract."""
+
+    def test_compound_100mo_20yr_belongs_to_time_and_compounding(self):
+        assert family_for_topic("compound_100mo_20yr") == "TIME_AND_COMPOUNDING"
+
+    def test_unknown_topic_returns_none(self):
+        assert family_for_topic("some_topic_with_no_real_evidence") is None
+
+    def test_only_time_and_compounding_has_any_implemented_topics(self):
+        implemented = {name: fam["topics_implemented"] for name, fam in TEMPLATE_FAMILIES.items()}
+        assert implemented["TIME_AND_COMPOUNDING"] == ["compound_100mo_20yr"]
+        for name, topics in implemented.items():
+            if name != "TIME_AND_COMPOUNDING":
+                assert topics == [], f"{name} should have no implemented topics yet"
+
+    def test_every_family_has_five_beats_and_matching_default_modes(self):
+        for name, fam in TEMPLATE_FAMILIES.items():
+            assert fam["beat_sequence"] == ["hook", "proof", "reset", "explanation", "payoff"], name
+            assert set(fam["default_modes"]) == set(fam["beat_sequence"]), name
+
+
+class TestHybridAttentionArchitectureFields:
+    """Additive VisualSourceStrategy fields (hybrid_enabled,
+    secondary_visual_mode, conceptual_justification, etc.) — orthogonal to
+    primary_source/secondary_source, which keep their original meaning
+    (unchanged, still asserted by TestDirectorDoesNotForceEverySceneToOneSource
+    and TestFallbackNeverSilent above)."""
+
+    def test_proof_scene_is_hybrid_with_atmospheric_background(self):
+        strategy = direct_scene_visual_source("finance", "proof", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert strategy.hybrid_enabled is True
+        assert strategy.secondary_visual_mode == "ATMOSPHERIC_FOOTAGE"
+        assert strategy.conceptual_justification
+        assert strategy.maximum_duration_seconds == 13.0
+
+    def test_hook_scene_is_hybrid_with_atmospheric_background(self):
+        strategy = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert strategy.hybrid_enabled is True
+        assert strategy.secondary_visual_mode == "ATMOSPHERIC_FOOTAGE"
+        assert strategy.maximum_duration_seconds == 4.0
+
+    def test_hook_and_proof_share_the_same_conceptual_justification_text(self):
+        """Both hybrid scenes reuse the same atmospheric archetype
+        (enforced distinct at the asset-resolution layer in
+        live_generation.py, not here) — the Director's justification text
+        for why cloud motion is appropriate is identical for both."""
+        hook = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
+        proof = direct_scene_visual_source("finance", "proof", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert hook.conceptual_justification == proof.conceptual_justification
+
+    def test_reset_scene_is_pure_footage_not_hybrid(self):
+        strategy = direct_scene_visual_source("finance", "reset", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert strategy.primary_source == "free_footage"
+        assert strategy.hybrid_enabled is False
+        assert strategy.search_queries
+
+    def test_reset_scene_uses_secondary_source_not_fallback_source_for_graphic_fallback(self):
+        """live_generation.py's main loop routes on
+        strategy.get('secondary_source') == 'motion_graphics' to reach the
+        footage-search-with-graphic-fallback path — fallback_source is
+        reporting-only. A regression here would silently misroute reset
+        scenes to the older, non-provenance-tracked fetch path."""
+        strategy = direct_scene_visual_source("finance", "reset", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert strategy.secondary_source == "motion_graphics"
+        assert strategy.fallback_source is None
+
+    def test_payoff_scene_is_motion_graphics_not_hybrid(self):
+        strategy = direct_scene_visual_source("finance", "payoff", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert strategy.primary_source == "motion_graphics"
+        assert strategy.hybrid_enabled is False
+
+    def test_explanation_scene_has_no_hybrid_fields_set(self):
+        """Explanation keeps its original free-footage-with-graphic-
+        fallback behavior — no background-layering hybrid fields."""
+        strategy = direct_scene_visual_source("finance", "explanation", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert strategy.hybrid_enabled is False
+        assert strategy.secondary_visual_mode is None
+
+    def test_non_finance_or_no_template_scenes_have_every_new_field_at_its_inert_default(self):
+        for channel, purpose, topic, has_template in [
+            ("finance", "proof", "mortgage_30yr_interest", False),
+            ("tech", "hook", "pdf_to_course_v2", False),
+            ("luxury", "proof", "watch_price_breakdown_v1", False),
+        ]:
+            strategy = direct_scene_visual_source(channel, purpose, topic, has_template)
+            assert strategy.hybrid_enabled is False
+            assert strategy.secondary_visual_mode is None
+            assert strategy.conceptual_justification is None
+            assert strategy.maximum_duration_seconds is None
+
+    def test_as_dict_includes_every_hybrid_field(self):
+        strategy = direct_scene_visual_source("finance", "proof", "compound_100mo_20yr", has_real_graphic_template=True)
+        d = strategy.as_dict()
+        for key in (
+            "hybrid_enabled", "secondary_visual_mode", "conceptual_justification",
+            "background_motion_requirement", "protected_text_region", "caption_density",
+            "maximum_duration_seconds", "transition_in", "transition_out",
+        ):
+            assert key in d
+        assert d["hybrid_enabled"] is True

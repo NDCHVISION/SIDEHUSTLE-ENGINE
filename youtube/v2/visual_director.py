@@ -49,9 +49,11 @@ FINANCE_GROWTH_EXCLUDED_TERMS: list[str] = [
     "trader", "traders", "trading floor", "stock exchange",
     "crypto", "cryptocurrency", "bitcoin",
     "cash rain", "money rain", "throwing cash", "money falling",
+    "stack of cash", "stacks of cash", "money stack", "pile of money", "wad of cash",
     "luxury car", "sports car", "supercar",
     "candlestick chart", "stock chart", "stock ticker",
     "motivational", "hustle", "grind", "success mindset",
+    "meme", "debtor", "loan shark",
 ]
 
 
@@ -66,6 +68,24 @@ class VisualSourceStrategy:
     exclusions: list[str] = field(default_factory=list)
     ranking_criteria: list[str] = field(default_factory=list)
     cache_policy: str = "not cached — fetched fresh per generation; no cross-video reuse tracking implemented yet"
+    # ── Attention-architecture fields (additive) — describe whether this
+    # scene layers a background under primary_source's content, and the
+    # editorial reasoning/constraints for that layering. All optional and
+    # inert by default: existing callers/tests that never set these are
+    # completely unaffected. primary_source/secondary_source/fallback_source
+    # keep their original meaning (what supplies the scene's main content,
+    # and what to fall back to if a search comes up empty) — these new
+    # fields are an orthogonal axis: whether a SECOND, background layer
+    # should be composited underneath that content.
+    hybrid_enabled: bool = False
+    secondary_visual_mode: Optional[str] = None  # e.g. "ATMOSPHERIC_FOOTAGE"
+    conceptual_justification: Optional[str] = None
+    background_motion_requirement: Optional[str] = None  # e.g. "SUBTLE_CONTINUOUS"
+    protected_text_region: Optional[str] = None  # e.g. "CENTER"
+    caption_density: Optional[str] = None  # "LOW" | "MEDIUM" | "HIGH"
+    maximum_duration_seconds: Optional[float] = None
+    transition_in: Optional[str] = None
+    transition_out: Optional[str] = None
 
     def as_dict(self) -> dict:
         return {
@@ -78,22 +98,101 @@ class VisualSourceStrategy:
             "exclusions": list(self.exclusions),
             "ranking_criteria": list(self.ranking_criteria),
             "cache_policy": self.cache_policy,
+            "hybrid_enabled": self.hybrid_enabled,
+            "secondary_visual_mode": self.secondary_visual_mode,
+            "conceptual_justification": self.conceptual_justification,
+            "background_motion_requirement": self.background_motion_requirement,
+            "protected_text_region": self.protected_text_region,
+            "caption_density": self.caption_density,
+            "maximum_duration_seconds": self.maximum_duration_seconds,
+            "transition_in": self.transition_in,
+            "transition_out": self.transition_out,
         }
 
 
+# ---------------------------------------------------------------------------
+# Template families — named structure (beat sequence + default visual
+# modes) for a repeatable Finance content system. Only families with real
+# evidence/graphic implementations get real topics in topics_implemented;
+# every other family is defined structurally but refuses to render (see
+# family_for_topic()) rather than fabricate content for a topic that
+# doesn't actually have a computed evidence brief behind it — same
+# "return None, never fabricate" contract counter_spec_for_topic() uses.
+# ---------------------------------------------------------------------------
+
+TEMPLATE_FAMILIES: dict[str, dict] = {
+    "TIME_AND_COMPOUNDING": {
+        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff"],
+        "default_modes": {
+            "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
+            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC",
+        },
+        "topics_implemented": ["compound_100mo_20yr"],
+    },
+    "COST_AND_TRADEOFF": {
+        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff"],
+        "default_modes": {
+            "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
+            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC",
+        },
+        "topics_implemented": [],
+    },
+    "DEBT_AND_INTEREST": {
+        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff"],
+        "default_modes": {
+            "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
+            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC",
+        },
+        "topics_implemented": [],
+    },
+    "HABIT_AND_AUTOMATION": {
+        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff"],
+        "default_modes": {
+            "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
+            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC",
+        },
+        "topics_implemented": [],
+    },
+    "RISK_AND_PROTECTION": {
+        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff"],
+        "default_modes": {
+            "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
+            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC",
+        },
+        "topics_implemented": [],
+    },
+}
+
+
+def family_for_topic(topic_id: str) -> Optional[str]:
+    """Returns the template family a topic belongs to, or None if no
+    family has this topic implemented yet — never guesses/defaults a
+    topic into a family it has no real content for."""
+    for family_name, family in TEMPLATE_FAMILIES.items():
+        if topic_id in family["topics_implemented"]:
+            return family_name
+    return None
+
+
 # Search queries expressing the wanted concepts for the compound-growth
-# reel's footage-eligible scenes — time, repetition, patience, gradual
-# accumulation, long-term construction. Never a finance/market term; the
-# generated counter already carries all financial content.
+# reel's footage-eligible scene (now explanation only — the hook beat
+# moved to a code-generated numeric reveal, see the "hook" branch below).
+# Editorial direction: "visual reasoning, not motivational content" — time
+# passing, planning, and long-term construction, never scenic/inspirational
+# filler (the previous "sunrise time lapse slow" / "patient waiting quiet
+# moment" entries read as generic mood footage, not reasoning about time
+# and money, and are dropped in favor of more literal time/planning
+# imagery). Never a finance/market term; the generated counter already
+# carries all financial content.
 _GROWTH_CONTEXT_QUERIES = [
-    "time lapse seasons changing",
-    "plant growing time lapse",
-    "coins filling jar over time",
+    "calendar pages turning time lapse",
+    "time lapse city skyline day to night",
     "construction building progress time lapse",
-    "patient waiting quiet moment",
-    "sunrise time lapse slow",
     "tree growing time lapse",
     "hourglass sand falling",
+    "clock close up ticking",
+    "person planning finances at desk",
+    "organized desk workspace overhead",
 ]
 
 _RANKING_CRITERIA_FREE_FOOTAGE = [
@@ -121,23 +220,125 @@ def direct_scene_visual_source(
     into a VisualSourceStrategy for consistent reporting rather than left
     as an implicit default.
     """
+    _ATMOSPHERIC_JUSTIFICATION = (
+        "cloud motion conveys passage of time/gradual accumulation underneath the "
+        "compounding numbers — never itself the evidence, the counter is"
+    )
+
     if channel == "finance" and has_real_graphic_template and purpose == "proof":
-        # The generated counter IS the explanatory content for this beat —
-        # preserved as the primary layer, never replaced by footage.
+        # Attention-architecture pass: the counter remains the explanatory
+        # content (primary_source unchanged), but now layers over subtle
+        # atmospheric footage rather than a flat background — "graphics
+        # teach, footage sustains visual life," per the editorial
+        # direction. hybrid_enabled describes this SECOND, background
+        # layer; it is orthogonal to primary_source, which still names
+        # what supplies the actual taught content.
         return VisualSourceStrategy(
             scene_purpose=purpose,
             primary_source="motion_graphics",
             secondary_source=None,
             fallback_source=None,
-            search_intent="n/a — this beat's content is the generated calculation itself",
+            search_intent=(
+                "primary content is the generated calculation itself (n/a to search); "
+                "search_queries/exclusions below describe the atmospheric BACKGROUND "
+                "layer search only, same quality bar as any other free-footage scene"
+            ),
+            search_queries=list(_GROWTH_CONTEXT_QUERIES),
+            exclusions=list(FINANCE_GROWTH_EXCLUDED_TERMS),
             ranking_criteria=["mathematical correctness", "text-safe layout (caption-zone clearance)"],
+            cache_policy="atmospheric background cached by visual_archetype, capped at 2 reuses / 30 days — see live_generation.py",
+            hybrid_enabled=True,
+            secondary_visual_mode="ATMOSPHERIC_FOOTAGE",
+            conceptual_justification=_ATMOSPHERIC_JUSTIFICATION,
+            background_motion_requirement="SUBTLE_CONTINUOUS",
+            protected_text_region="CENTER",
+            caption_density="LOW",
+            maximum_duration_seconds=13.0,
+            transition_in="HARD_CUT",
+            transition_out="VISUAL_RESET",
+        )
+
+    if channel == "finance" and has_real_graphic_template and purpose == "hook":
+        # Editorial direction: generic cloud/time-lapse footage alone does
+        # not create curiosity, but a graphic alone is visually dull — the
+        # stacking numeric reveal (finance_graphics.py's
+        # render_hook_reveal_clip) now layers over the SAME kind of
+        # atmospheric footage as proof (distinct file/crop enforced at
+        # asset-resolution time in live_generation.py, not here), giving
+        # both cognitive tension (the numbers) and visual motion (the
+        # footage) from the first frame.
+        return VisualSourceStrategy(
+            scene_purpose=purpose,
+            primary_source="motion_graphics",
+            secondary_source=None,
+            fallback_source=None,
+            search_intent=(
+                "primary content is the topic's own headline numbers (n/a to search); "
+                "search_queries/exclusions below describe the atmospheric BACKGROUND "
+                "layer search only, same quality bar as any other free-footage scene"
+            ),
+            search_queries=list(_GROWTH_CONTEXT_QUERIES),
+            exclusions=list(FINANCE_GROWTH_EXCLUDED_TERMS),
+            ranking_criteria=["states the premise's real numbers", "no fabricated/rounded values"],
+            cache_policy="atmospheric background cached by visual_archetype, capped at 2 reuses / 30 days — see live_generation.py",
+            hybrid_enabled=True,
+            secondary_visual_mode="ATMOSPHERIC_FOOTAGE",
+            conceptual_justification=_ATMOSPHERIC_JUSTIFICATION,
+            background_motion_requirement="SUBTLE_CONTINUOUS",
+            protected_text_region="CENTER",
+            caption_density="LOW",
+            maximum_duration_seconds=4.0,
+            transition_in="HARD_CUT",
+            transition_out="HARD_CUT",
+        )
+
+    if channel == "finance" and has_real_graphic_template and purpose == "reset":
+        # Attention reset after the dense proof scene: pure footage, no
+        # text at all — the perceptual breath the attention-rhythm rules
+        # call for. Reuses the same query family as explanation (both are
+        # "atmospheric time/planning" content), never itself hybrid.
+        # secondary_source="motion_graphics" (not fallback_source) is
+        # deliberate — it's what live_generation.py's main loop actually
+        # checks to route through the footage-search-with-graphic-fallback
+        # path (search_footage_with_provenance + explicit logged fallback),
+        # not the older plain fetch_footage_fn path.
+        return VisualSourceStrategy(
+            scene_purpose=purpose,
+            primary_source="free_footage",
+            secondary_source="motion_graphics",
+            fallback_source=None,
+            search_intent="a brief, text-free visual breath after a dense teaching scene — motion continuity, not new information",
+            search_queries=list(_GROWTH_CONTEXT_QUERIES),
+            exclusions=list(FINANCE_GROWTH_EXCLUDED_TERMS),
+            ranking_criteria=list(_RANKING_CRITERIA_FREE_FOOTAGE),
+            cache_policy="not cached — fetched fresh per generation; no cross-video reuse tracking implemented yet",
+            caption_density="LOW",
+            maximum_duration_seconds=3.0,
+            transition_in="HARD_CUT",
+            transition_out="HARD_CUT",
+        )
+
+    if channel == "finance" and has_real_graphic_template and purpose == "payoff":
+        # The final number, maximum hierarchy, no background layer —
+        # restrained is the point here, not more visual activity.
+        return VisualSourceStrategy(
+            scene_purpose=purpose,
+            primary_source="motion_graphics",
+            secondary_source=None,
+            fallback_source=None,
+            search_intent="n/a — the final computed value, presented with maximum hierarchy",
+            ranking_criteria=["largest/highest-contrast presentation of the final value", "no competing visual elements"],
             cache_policy="not applicable — rendered fresh from evidence.py's computed value each time",
+            caption_density="LOW",
+            maximum_duration_seconds=3.0,
+            transition_in="HARD_CUT",
+            transition_out=None,
         )
 
     if channel == "finance" and has_real_graphic_template:
-        # hook / explanation beats: real free footage for human/temporal
-        # context, falling back to reusing the real counter graphic (never
-        # a generic/unrelated substitute) if footage search comes up empty
+        # explanation beat: real free footage for human/temporal context,
+        # falling back to reusing the real counter graphic (never a
+        # generic/unrelated substitute) if footage search comes up empty
         # or every candidate gets excluded.
         return VisualSourceStrategy(
             scene_purpose=purpose,
@@ -153,6 +354,7 @@ def direct_scene_visual_source(
             exclusions=list(FINANCE_GROWTH_EXCLUDED_TERMS),
             ranking_criteria=list(_RANKING_CRITERIA_FREE_FOOTAGE),
             cache_policy="not cached — fetched fresh per generation; no cross-video reuse tracking implemented yet",
+            caption_density="MEDIUM",
         )
 
     # Every other case: unchanged default (matches this pipeline's existing

@@ -58,7 +58,7 @@ def fake_generate_script_module():
     """
     fake = types.ModuleType("generate_script")
 
-    def fake_generate(cfg, hook, topic, affiliates, research_brief=""):
+    def fake_generate(cfg, hook, topic, affiliates, research_brief="", style_guidance=""):
         return {
             "title_a": "Test Title A",
             "title_b": "Test Title B",
@@ -118,6 +118,43 @@ class TestOpenAIScriptProviderWrapper:
         result = provider.generate_script(prompt)
         assert result.log.cost_usd is not None
         assert result.log.cost_usd >= 0
+
+    def test_style_guidance_is_passed_through_to_the_underlying_call(self, monkeypatch):
+        """Editorial creative-direction pass: ScriptPrompt.style_guidance
+        must actually reach generate_script.py's user prompt, not just
+        exist on the dataclass unused."""
+        captured = {}
+
+        fake = types.ModuleType("generate_script")
+
+        def fake_generate(cfg, hook, topic, affiliates, research_brief="", style_guidance=""):
+            captured["style_guidance"] = style_guidance
+            return {
+                "title_a": "T", "title_b": "T2", "description": "d", "script": "s",
+                "tags": [], "word_count": 2,
+            }
+
+        fake.generate_script = fake_generate
+        monkeypatch.setitem(sys.modules, "generate_script", fake)
+
+        provider = OpenAIScriptProvider()
+        prompt = ScriptPrompt(
+            channel="finance", topic="x", hook="x", evidence_summary="x", target_duration_seconds=30,
+            style_guidance="Avoid motivational language; end with a specific comparison.",
+        )
+        provider.generate_script(prompt)
+        assert captured["style_guidance"] == "Avoid motivational language; end with a specific comparison."
+
+    def test_style_guidance_defaults_to_empty_string_unaffecting_existing_callers(self, fake_generate_script_module):
+        """Every existing caller that never sets style_guidance (Tech,
+        Luxury, legacy daily_upload.yml) must be completely unaffected."""
+        provider = OpenAIScriptProvider()
+        prompt = ScriptPrompt(
+            channel="tech", topic="x", hook="x", evidence_summary="x", target_duration_seconds=30,
+        )
+        assert prompt.style_guidance == ""
+        result = provider.generate_script(prompt)
+        assert result.log.succeeded is True
 
 
 @pytest.fixture

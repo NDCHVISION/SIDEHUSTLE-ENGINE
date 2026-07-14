@@ -116,6 +116,7 @@ def _build_user_prompt(
     affiliate: dict[str, Any] | None,
     research_brief: str = "",
     video_format: str = "short",
+    style_guidance: str = "",
 ) -> str:
     niche = channel_config.get("niche", "general")
     seo_tags = channel_config.get("seo_tags", [])
@@ -128,6 +129,8 @@ def _build_user_prompt(
     format_note = ""
     if video_format == "long":
         format_note = "\n\nThis is a LONG-FORM video (4 minutes / 580–650 words). Be detailed and educational.\n"
+
+    style_section = f"\n\nADDITIONAL STYLE GUIDANCE FOR THIS VIDEO:\n{style_guidance}\n" if style_guidance else ""
 
     if affiliate:
         affiliate_note = (
@@ -153,6 +156,7 @@ def _build_user_prompt(
         f"{affiliate_note}"
         f"{research_section}"
         f"{format_note}"
+        f"{style_section}"
         "\nWrite the script now. Remember: teach first, sell last."
     )
 
@@ -168,6 +172,7 @@ def generate_script(
     affiliates: list[dict[str, Any]],
     research_brief: str = "",
     video_format: str = "short",
+    style_guidance: str = "",
 ) -> dict[str, Any]:
     """
     Generate a YouTube script using Claude.
@@ -179,6 +184,11 @@ def generate_script(
         affiliates:      List of affiliate dicts.
         research_brief:  Optional Perplexity research brief to ground the script in facts.
         video_format:    "short" (45s) or "long" (4min).
+        style_guidance:  Optional additional style direction appended to the
+                         user prompt (e.g. tone/ending/CTA guidance for a
+                         specific channel's editorial pass). Empty by
+                         default — every existing caller (daily_upload.yml
+                         production, Tech, Luxury) is completely unaffected.
 
     Returns:
         dict with keys: title_a, title_b, description, script, tags, affiliate, word_count
@@ -206,7 +216,7 @@ def generate_script(
     max_tokens   = 2000 if video_format == "long" else 900
 
     user_prompt = _build_user_prompt(
-        channel_config, hook, topic, affiliate, research_brief, video_format
+        channel_config, hook, topic, affiliate, research_brief, video_format, style_guidance
     )
 
     last_error: Exception | None = None

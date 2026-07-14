@@ -27,7 +27,6 @@ from test_live_generation import (
     FakeScriptProvider,
     FakeVoiceProvider,
     fake_fetch_footage,
-    fake_search_footage_empty,
     fake_search_footage_selected,
 )
 
@@ -87,7 +86,7 @@ class TestCompositorPathIsOptIn:
         generate_live_video(
             channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(), voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             render_fn=tracking_render_fn, compositor_fn=tracking_compositor_fn,
         )
         assert called["render_fn"] is True
@@ -111,7 +110,7 @@ class TestCompositorPathWiring:
         result = generate_live_video(
             channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(), voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             render_fn=tracking_render_fn, compositor_fn=tracking_compositor_fn,
             scene_fulfillment_fn=make_fake_fulfillment_fn(),
             use_scene_aware_compositor=True,
@@ -124,18 +123,18 @@ class TestCompositorPathWiring:
         result = generate_live_video(
             channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(), voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             compositor_fn=make_fake_compositor_fn(), scene_fulfillment_fn=make_fake_fulfillment_fn(),
             use_scene_aware_compositor=True,
         )
-        assert len(result.scene_fulfillment_results) == 3
+        assert len(result.scene_fulfillment_results) == 5
         assert all(r.passed for r in result.scene_fulfillment_results)
 
     def test_compositor_report_flows_into_the_result(self, tmp_path):
         result = generate_live_video(
             channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(), voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             compositor_fn=make_fake_compositor_fn(), scene_fulfillment_fn=make_fake_fulfillment_fn(),
             use_scene_aware_compositor=True,
         )
@@ -154,7 +153,7 @@ class TestMotionGraphicToStockSubstitutionRequiresReview:
         result = generate_live_video(
             channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(), voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             compositor_fn=make_fake_compositor_fn(), scene_fulfillment_fn=make_fake_fulfillment_fn(all_pass=False),
             use_scene_aware_compositor=True,
         )
@@ -169,7 +168,7 @@ class TestCompositorRenderFailureHandledLikeAnyRenderFailure:
         result = generate_live_video(
             channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(), voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             compositor_fn=make_fake_compositor_fn(should_succeed=False),
             use_scene_aware_compositor=True,
         )
@@ -183,7 +182,7 @@ class TestElevenLabsProvenanceRemainsCorrectWithCompositor:
         result = generate_live_video(
             channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(), voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             compositor_fn=make_fake_compositor_fn(), scene_fulfillment_fn=make_fake_fulfillment_fn(),
             use_scene_aware_compositor=True,
         )
@@ -198,7 +197,7 @@ class TestReferralAndAffiliateStatusAbsentWithCompositor:
         result = generate_live_video(
             channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(), voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             compositor_fn=make_fake_compositor_fn(), scene_fulfillment_fn=make_fake_fulfillment_fn(),
             use_scene_aware_compositor=True,
         )
@@ -228,9 +227,36 @@ class TestSearchFootageCalledWithoutRawTopicInCompositorPath:
 @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
 class TestRealEndToEndCompositorPipeline:
     """The one real, non-mocked confirmation: script -> voice -> Director
-    search (empty, forcing the graphic fallback) -> real compositor render
-    -> real scene-fulfillment analysis -> Quality Gate, using actual
-    ffmpeg/moviepy the whole way through."""
+    search (real candidates returned, including the hybrid hook/proof
+    background layers, which fail the whole run outright if unmet) ->
+    real compositor render -> real scene-fulfillment analysis -> Quality
+    Gate, using actual ffmpeg/moviepy the whole way through."""
+
+    def _make_real_background_search_fn(self, tmp_path):
+        """Unlike fake_search_footage_selected() (which writes plain
+        placeholder bytes with an .mp4 extension — fine for tests that
+        never actually decode the file), this REAL end-to-end test routes
+        hook/proof's hybrid background straight through the real
+        compositor's moviepy VideoFileClip loader, which needs an
+        actually-decodable clip. Writes a real, tiny ffmpeg-generated
+        solid-color clip per call."""
+        call_count = {"n": 0}
+
+        def _search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+            call_count["n"] += 1
+            path = tmp_path / f"real_bg_{call_count['n']}.mp4"
+            subprocess.run(
+                ["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=0x224466:s=320x568:d=2",
+                 "-pix_fmt", "yuv420p", str(path)],
+                capture_output=True, check=True,
+            )
+            import fetch_footage as _ff
+            return [_ff.FootageCandidate(
+                provider="pexels", download_url="https://example.com/clip.mp4",
+                page_url="https://example.com/page", license="Test License",
+                query=keywords[0] if keywords else "", selected=True, local_path=str(path),
+            )]
+        return _search
 
     def test_full_real_pipeline_produces_a_video_with_all_scenes_confirmed(self, tmp_path):
         class RealAudioVoiceProvider:
@@ -251,14 +277,14 @@ class TestRealEndToEndCompositorPipeline:
             channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(title="A complete real Finance title"),
             voice_provider=RealAudioVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=self._make_real_background_search_fn(tmp_path),
             use_scene_aware_compositor=True,
         )
 
         assert result.output_path is not None
         assert Path(result.output_path).is_file()
         assert result.quality_gate_result.passed is True
-        assert len(result.scene_fulfillment_results) == 3
+        assert len(result.scene_fulfillment_results) == 5
         assert all(r.passed for r in result.scene_fulfillment_results)
-        proof = next(r for r in result.scene_fulfillment_results if r.purpose == "proof")
+        proof = next(r for r in result.scene_fulfillment_results if "PROOF" in r.purpose.upper())
         assert proof.detected is True

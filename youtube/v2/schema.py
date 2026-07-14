@@ -213,6 +213,16 @@ class SceneRecord:
     # scene the Director hasn't been run for (dry_run.py stub mode, or
     # code predating this field).
     visual_source_strategy: Optional[dict[str, Any]] = None
+    # Coarse category ("hook"/"proof"/"explanation"/"reset"/"payoff"/
+    # "brand_close") for scenes whose `purpose` carries a finer editorial
+    # label (e.g. "HOOK_HYBRID", "PROOF_GRAPHIC") — additive, attention-
+    # architecture pass. None for every existing/legacy scene, whose
+    # `purpose` IS already the coarse value load-bearing code branches on.
+    purpose_family: Optional[str] = None
+    # Local path to the resolved BACKGROUND layer's asset, for hybrid
+    # scenes only (source_asset_ids holds the foreground/graphic layer in
+    # that case). None for every non-hybrid scene.
+    background_asset_id: Optional[str] = None
     schema_version: int = SCENE_RECORD_SCHEMA_VERSION
 
     def to_dict(self) -> dict[str, Any]:

@@ -18,7 +18,6 @@ from test_live_generation import (
     FakeScriptProvider,
     FakeVoiceProvider,
     fake_fetch_footage,
-    fake_search_footage_empty,
     fake_search_footage_selected,
     make_fake_render_fn,
 )
@@ -185,21 +184,44 @@ class TestVisualSourcingReportInManifest:
             render_fn=make_fake_render_fn(),
         )
 
+    @staticmethod
+    def _mixed_search(primary_content_result_fn):
+        """count==1 calls are hook/proof's own hybrid BACKGROUND search
+        (always satisfied with a real selected candidate, since a hybrid
+        scene's background-resolution failure fails the whole run outright
+        — a different failure mode covered elsewhere, not what these
+        fallback/rejection-focused tests are about); count==2 calls are
+        reset/explanation's PRIMARY content search, driven by
+        primary_content_result_fn so each test controls that behavior."""
+        def _search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+            if count == 1:
+                return fake_search_footage_selected()(keywords, count, topic, orientation, exclusions)
+            return primary_content_result_fn(keywords, count, topic, orientation, exclusions, include_topic_as_query)
+        return _search
+
     def test_scene_plan_includes_visual_source_strategy(self, tmp_path):
         result = self._make_hybrid_result(tmp_path, fake_search_footage_selected())
         manifest = build_review_package(result, str(tmp_path / "packages"))
-        hook_scene = next(s for s in manifest["scene_plan"] if s["purpose"] == "hook")
-        assert hook_scene["visual_source_strategy"]["primary_source"] == "free_footage"
-        assert hook_scene["visual_source_strategy"]["secondary_source"] == "motion_graphics"
-        proof_scene = next(s for s in manifest["scene_plan"] if s["purpose"] == "proof")
+        # Editorial direction (creative-refinement pass): the hook beat is
+        # now the code-generated numeric reveal, not free footage — see
+        # visual_director.py's dedicated hook branch. Pilot scenes carry a
+        # fine editorial `purpose` label ("HOOK_HYBRID" etc.) plus the
+        # coarse `purpose_family` load-bearing code branches on.
+        hook_scene = next(s for s in manifest["scene_plan"] if s["purpose_family"] == "hook")
+        assert hook_scene["visual_source_strategy"]["primary_source"] == "motion_graphics"
+        assert hook_scene["visual_source_strategy"]["secondary_source"] is None
+        proof_scene = next(s for s in manifest["scene_plan"] if s["purpose_family"] == "proof")
         assert proof_scene["visual_source_strategy"]["primary_source"] == "motion_graphics"
+        explanation_scene = next(s for s in manifest["scene_plan"] if s["purpose_family"] == "explanation")
+        assert explanation_scene["visual_source_strategy"]["primary_source"] == "free_footage"
+        assert explanation_scene["visual_source_strategy"]["secondary_source"] == "motion_graphics"
 
     def test_selected_footage_candidates_appear_with_real_provenance(self, tmp_path):
         result = self._make_hybrid_result(tmp_path, fake_search_footage_selected())
         manifest = build_review_package(result, str(tmp_path / "packages"))
         candidates = manifest["visual_sourcing_report"]["footage_candidates"]
         selected = [c for c in candidates if c["selected"]]
-        assert len(selected) == 2  # hook + explanation
+        assert len(selected) == 4  # hook bg + proof bg + reset + explanation
         for c in selected:
             assert c["provider"] == "pexels"
             assert c["download_url"]
@@ -208,10 +230,12 @@ class TestVisualSourcingReportInManifest:
             assert c["query"]
 
     def test_fallback_events_appear_in_manifest_when_footage_search_empty(self, tmp_path):
-        result = self._make_hybrid_result(tmp_path, fake_search_footage_empty)
+        result = self._make_hybrid_result(tmp_path, self._mixed_search(lambda *a: []))
         manifest = build_review_package(result, str(tmp_path / "packages"))
         events = manifest["visual_sourcing_report"]["fallback_events"]
-        assert len(events) == 2
+        assert len(events) == 2  # reset + explanation — the two primary-content footage scenes
+        purposes = {event["purpose"] for event in events}
+        assert purposes == {"ATTENTION_RESET", "EXPLANATION_FOOTAGE"}
         for event in events:
             assert event["fallback_used"] == "motion_graphics"
 
@@ -225,11 +249,11 @@ class TestVisualSourcingReportInManifest:
                 rejection_reason="matched excluded term 'crypto'",
             )]
 
-        result = self._make_hybrid_result(tmp_path, search_with_rejection)
+        result = self._make_hybrid_result(tmp_path, self._mixed_search(search_with_rejection))
         manifest = build_review_package(result, str(tmp_path / "packages"))
         candidates = manifest["visual_sourcing_report"]["footage_candidates"]
         rejected = [c for c in candidates if not c["selected"]]
-        assert len(rejected) == 2
+        assert len(rejected) == 2  # reset + explanation
         for c in rejected:
             assert c["rejection_reason"]
 
@@ -245,12 +269,32 @@ class TestVisualSourcingReportInManifest:
         assert "pexels" in content.lower()
 
     def test_markdown_report_lists_fallback_events_when_present(self, tmp_path):
-        result = self._make_hybrid_result(tmp_path, fake_search_footage_empty)
+        result = self._make_hybrid_result(tmp_path, self._mixed_search(lambda *a: []))
         build_review_package(result, str(tmp_path / "packages"))
         package_dir = tmp_path / "packages" / result.video.video_id
         content = (package_dir / "visual_sourcing_report.md").read_text()
         assert "Fallbacks used" in content
         assert "motion_graphics" in content
+
+    def test_background_asset_provenance_appears_in_manifest_for_hybrid_scenes(self, tmp_path):
+        """User-mandated constraint C: reuse count and last-used date for
+        each hybrid scene's background asset, real values pulled from the
+        actual AssetRecord used during generation."""
+        result = self._make_hybrid_result(tmp_path, fake_search_footage_selected())
+        manifest = build_review_package(result, str(tmp_path / "packages"))
+        provenance = manifest["visual_sourcing_report"]["background_asset_provenance"]
+        hook_scene = next(s for s in manifest["scene_plan"] if s["purpose_family"] == "hook")
+        proof_scene = next(s for s in manifest["scene_plan"] if s["purpose_family"] == "proof")
+        assert hook_scene["scene_id"] in provenance
+        assert proof_scene["scene_id"] in provenance
+        for entry in provenance.values():
+            assert entry["reused"] is False  # first time this archetype is ever seen in this fresh tmp_path cache
+            assert entry["use_count"] == 1
+            assert entry["last_used_at"]
+        # Constraint A: hook and proof never resolve to the identical
+        # background file (distinct footage here, since fake_search_footage_
+        # selected() writes distinct bytes per call).
+        assert hook_scene["background_asset_id"] != proof_scene["background_asset_id"]
 
     def test_no_stock_footage_topic_has_empty_sourcing_report(self, tmp_path):
         """A topic with no real graphic template never touches the
@@ -296,7 +340,7 @@ class TestSceneFulfillmentReportGenerated:
             channel="finance", topic=REAL_COMPOUND_TOPIC, output_dir=str(tmp_path / "gen"),
             script_provider=FakeScriptProvider(title="A complete real Finance title"),
             voice_provider=FakeVoiceProvider(),
-            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_empty,
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             compositor_fn=compositor_fn, scene_fulfillment_fn=fulfillment_fn,
             use_scene_aware_compositor=True,
         )
@@ -305,7 +349,7 @@ class TestSceneFulfillmentReportGenerated:
         result = self._make_compositor_result(tmp_path)
         manifest = build_review_package(result, str(tmp_path / "packages"))
         assert manifest["scene_fulfillment_report"]["all_required_scenes_passed"] is True
-        assert len(manifest["scene_fulfillment_report"]["results"]) == 3
+        assert len(manifest["scene_fulfillment_report"]["results"]) == 5
 
     def test_failed_scene_reflected_in_all_required_scenes_passed(self, tmp_path):
         result = self._make_compositor_result(tmp_path, all_pass=False)

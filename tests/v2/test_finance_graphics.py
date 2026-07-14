@@ -28,7 +28,9 @@ from v2.finance_graphics import (
     _smoothstep,
     _wrap_text_to_width,
     counter_spec_for_topic,
+    hook_reveal_spec_for_topic,
     render_counter_clip,
+    render_hook_reveal_clip,
 )
 
 _HAS_FFMPEG = shutil.which("ffmpeg") is not None
@@ -189,6 +191,40 @@ class TestCounterSpecForTopic:
     def test_unknown_topic_returns_none_never_a_fabricated_number(self):
         assert counter_spec_for_topic("some_topic_this_module_has_no_template_for") is None
 
+    def test_contributions_end_value_is_real_principal_not_an_estimate(self):
+        """Editorial direction (Priority 3): the proof scene must teach
+        the relationship Balance = Contributions + Growth — this is the
+        real, literal principal ($100 * 12 months * 20 years), not a
+        rounded or estimated figure."""
+        spec = counter_spec_for_topic("compound_100mo_20yr")
+        assert spec["contributions_end_value"] == 100 * 12 * 20
+        assert spec["contributions_end_value"] < spec["end_value"]  # growth exists
+
+
+class TestHookRevealSpecForTopic:
+    def test_known_topic_returns_three_stages(self):
+        stages = hook_reveal_spec_for_topic("compound_100mo_20yr")
+        assert stages is not None
+        assert len(stages) == 3
+
+    def test_stages_state_the_real_numbers_not_placeholders(self):
+        stages = hook_reveal_spec_for_topic("compound_100mo_20yr")
+        assert "$100/MONTH" in stages[0]["text"]
+        assert "20 YEARS" in stages[1]["text"]
+        spec = counter_spec_for_topic("compound_100mo_20yr")
+        assert f"{spec['end_value']:,.0f}" in stages[2]["text"]
+
+    def test_unknown_topic_returns_none_never_a_fabricated_reveal(self):
+        assert hook_reveal_spec_for_topic("some_topic_this_module_has_no_template_for") is None
+
+    def test_final_stage_matches_counter_spec_end_value_exactly(self):
+        """Hook and proof must never disagree about the final number —
+        both derive from the same counter_spec_for_topic() call."""
+        stages = hook_reveal_spec_for_topic("compound_100mo_20yr")
+        spec = counter_spec_for_topic("compound_100mo_20yr")
+        expected = _format_value(spec["end_value"], spec["prefix"], spec["suffix"], spec["decimals"])
+        assert stages[-1]["text"] == expected
+
 
 @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
 class TestRenderCounterClipRealFfmpeg:
@@ -228,4 +264,185 @@ class TestRenderCounterClipRealFfmpeg:
             label=spec["label"], prefix=spec["prefix"], suffix=spec["suffix"],
             decimals=spec["decimals"], duration=2.0, fps=12, width=320, height=568,
         )
+        assert Path(path).is_file()
+
+    def test_contributions_end_value_renders_a_third_growth_line(self, tmp_path):
+        """Editorial direction (Priority 3): Balance = Contributions +
+        Growth must all be visible, not just implied — confirmed by
+        rendering an actual frame and checking its pixel content changed
+        (a real third text block was drawn, not silently skipped)."""
+        path_without = str(tmp_path / "no_breakdown.mp4")
+        render_counter_clip(path_without, end_value=52093, label="Balance", duration=1.0, fps=6, width=320, height=568)
+
+        path_with = str(tmp_path / "with_breakdown.mp4")
+        render_counter_clip(
+            path_with, end_value=52093, label="Balance", duration=1.0, fps=6, width=320, height=568,
+            contributions_end_value=24000,
+        )
+        assert Path(path_without).stat().st_size > 0
+        assert Path(path_with).stat().st_size > 0
+        # The breakdown clip has meaningfully more drawn content (two
+        # extra text lines) — a real, checkable difference, not asserted
+        # by trusting the function ran without an exception.
+        assert Path(path_with).stat().st_size != Path(path_without).stat().st_size
+
+    def test_phase_boundaries_without_contributions_end_value_raises(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError, match="phase_boundaries"):
+            render_counter_clip(
+                str(tmp_path / "bad.mp4"), end_value=52093, label="Balance", duration=2.0,
+                phase_boundaries=(0.35, 0.75),
+            )
+
+
+def _extract_frame_rgb(video_path: str, t: float, tmp_path: Path) -> "object":
+    from PIL import Image
+    import subprocess as _subprocess
+    frame_path = tmp_path / f"frame_{t}.png"
+    _subprocess.run(
+        ["ffmpeg", "-y", "-ss", str(t), "-i", video_path, "-frames:v", "1", str(frame_path)],
+        capture_output=True, check=True,
+    )
+    return Image.open(frame_path).convert("RGB")
+
+
+def _count_pixels_near(img, target: tuple, tol: int = 12, step: int = 2) -> int:
+    px = img.load()
+    w, h = img.size
+    count = 0
+    for y in range(0, h, step):
+        for x in range(0, w, step):
+            r, g, b = px[x, y]
+            if abs(r - target[0]) <= tol and abs(g - target[1]) <= tol and abs(b - target[2]) <= tol:
+                count += 1
+    return count
+
+
+@pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
+class TestRenderCounterClipThreePhasesRealFfmpeg:
+    """User-mandated constraint B: the proof scene must show at least
+    three visually distinguishable internal phases (contributions alone ->
+    growth separating with emphasis -> final breakdown locked in), not a
+    single continuously incrementing counter. Verified against real
+    extracted frames, using the exact fill colors finance_graphics.py's
+    _render_frame draws: growth normal (230, 190, 110), growth emphasized
+    (255, 225, 140) — used ONLY in phase 2 — and the phase-3 locked border,
+    drawn in the normal gold color, which phase 1 has neither of."""
+
+    _NORMAL_GOLD = (230, 190, 110)
+    _EMPHASIZED_GOLD = (255, 225, 140)
+    # yuv420p chroma subsampling / anti-aliased text edges can land a
+    # stray sampled pixel or two within tolerance of an unrelated color by
+    # sheer coincidence — real drawn text/border content shows up as
+    # hundreds of matching pixels, so a single-digit count is compression
+    # noise, not evidence the color is actually present.
+    _NOISE_THRESHOLD = 5
+
+    def _render_phased(self, tmp_path, duration=6.0, fps=6):
+        path = str(tmp_path / "phased.mp4")
+        render_counter_clip(
+            path, end_value=52093, start_value=0, label="Balance after 20 years",
+            duration=duration, fps=fps, width=320, height=568,
+            contributions_end_value=24000, phase_boundaries=(0.35, 0.75),
+        )
+        return path
+
+    def test_phase1_frame_has_no_growth_line_at_all(self, tmp_path):
+        """Phase 1 (contributions accumulating): only the contributions
+        figure is drawn — the growth line doesn't exist yet in either
+        color, real evidence phase 1 isn't just an early frame of the old
+        single continuous counter."""
+        path = self._render_phased(tmp_path)
+        frame = _extract_frame_rgb(path, 0.8, tmp_path)  # fraction ~0.13, well inside phase 1 (< 0.35)
+        assert _count_pixels_near(frame, self._NORMAL_GOLD) < self._NOISE_THRESHOLD
+        assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) < self._NOISE_THRESHOLD
+
+    def test_phase2_frame_shows_emphasized_growth_separating(self, tmp_path):
+        """Phase 2 (growth separating from contributions): the growth
+        line appears for the first time, in its brighter/larger emphasized
+        color — distinct from both phase 1 (absent) and phase 3 (settled,
+        normal color)."""
+        path = self._render_phased(tmp_path)
+        frame = _extract_frame_rgb(path, 3.0, tmp_path)  # fraction 0.5, inside phase 2 (0.35-0.75)
+        assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) > 0
+        assert _count_pixels_near(frame, self._NORMAL_GOLD) < self._NOISE_THRESHOLD
+
+    def test_phase3_frame_locks_in_with_normal_color_border(self, tmp_path):
+        """Phase 3 (final balance breakdown locking into place): growth
+        reverts to its normal (non-emphasized) color and a border is drawn
+        around the whole number block — real, additional drawn content
+        versus phase 2's mid-animation appearance of the same numbers."""
+        path = self._render_phased(tmp_path)
+        frame = _extract_frame_rgb(path, 5.5, tmp_path)  # fraction ~0.92, inside phase 3 (>= 0.75)
+        assert _count_pixels_near(frame, self._NORMAL_GOLD) > 0
+        assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) < self._NOISE_THRESHOLD
+
+    def test_three_phases_are_visually_distinguishable_not_a_flat_continuous_counter(self, tmp_path):
+        """Direct regression test for the editorial requirement's exact
+        wording: 'a single continuously incrementing counter is not
+        sufficient.' A flat continuous counter would never show the
+        emphasized-then-normal gold transition below — three genuinely
+        different rendered states, not one smoothly interpolated value."""
+        path = self._render_phased(tmp_path)
+        phase1 = _extract_frame_rgb(path, 0.8, tmp_path)
+        phase2 = _extract_frame_rgb(path, 3.0, tmp_path)
+        phase3 = _extract_frame_rgb(path, 5.5, tmp_path)
+
+        phase1_gold = _count_pixels_near(phase1, self._NORMAL_GOLD) + _count_pixels_near(phase1, self._EMPHASIZED_GOLD)
+        phase2_emphasized = _count_pixels_near(phase2, self._EMPHASIZED_GOLD)
+        phase3_normal = _count_pixels_near(phase3, self._NORMAL_GOLD)
+
+        assert phase1_gold < self._NOISE_THRESHOLD
+        assert phase2_emphasized > 0
+        assert phase3_normal > 0
+
+    def test_without_phase_boundaries_growth_line_uses_normal_color_throughout(self, tmp_path):
+        """Legacy (non-phased) behavior is unaffected: with no
+        phase_boundaries, every frame that has a growth line at all uses
+        the plain normal color — emphasis is a phase-2-only concept that
+        doesn't leak into the original single continuous animation."""
+        path = str(tmp_path / "unphased.mp4")
+        render_counter_clip(
+            path, end_value=52093, start_value=0, label="Balance after 20 years",
+            duration=3.0, fps=6, width=320, height=568,
+            contributions_end_value=24000,
+        )
+        frame = _extract_frame_rgb(path, 1.5, tmp_path)
+        assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) < self._NOISE_THRESHOLD
+
+
+@pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
+class TestRenderHookRevealClipRealFfmpeg:
+    def test_produces_a_real_video_file(self, tmp_path):
+        path = str(tmp_path / "hook.mp4")
+        stages = [{"text": "$100/MONTH"}, {"text": "20 YEARS"}, {"text": "$52,093"}]
+        result = render_hook_reveal_clip(path, stages=stages, duration=2.0, fps=12, width=320, height=568)
+        assert result == path
+        assert Path(path).is_file()
+        assert Path(path).stat().st_size > 0
+
+    def test_output_is_not_static(self, tmp_path):
+        """Same real-motion requirement as the counter — the stack builds
+        up over time, it isn't a single unmoving frame held for the whole
+        clip."""
+        from v2.live_generation import measure_visual_variance
+
+        path = str(tmp_path / "hook.mp4")
+        stages = [{"text": "$100/MONTH"}, {"text": "20 YEARS"}, {"text": "$52,093"}]
+        render_hook_reveal_clip(path, stages=stages, duration=3.0, fps=12, width=320, height=568)
+        variance = measure_visual_variance(path)
+        assert variance is not None
+        assert variance > 0.0
+
+    def test_empty_stages_raises_rather_than_producing_a_blank_clip(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_hook_reveal_clip(str(tmp_path / "bad.mp4"), stages=[], duration=2.0)
+
+    def test_invalid_duration_raises(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_hook_reveal_clip(str(tmp_path / "bad.mp4"), stages=[{"text": "x"}], duration=0)
+
+    def test_real_finance_topic_end_to_end(self, tmp_path):
+        stages = hook_reveal_spec_for_topic("compound_100mo_20yr")
+        path = str(tmp_path / "hook_real.mp4")
+        render_hook_reveal_clip(path, stages=stages, duration=2.0, fps=12, width=320, height=568)
         assert Path(path).is_file()

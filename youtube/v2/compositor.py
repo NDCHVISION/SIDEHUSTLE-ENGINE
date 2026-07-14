@@ -59,6 +59,16 @@ class CompositorError(Exception):
     pass
 
 
+_KNOWN_BACKGROUND_TREATMENT_KEYS = {"dark_overlay_opacity"}
+# finance_graphics.py's render_counter_clip/render_hook_reveal_clip both
+# paint onto this exact fixed solid color — the known, deliberate value
+# _load_scene_clip's hybrid path keys transparent via mask_color. Not
+# configurable; if finance_graphics.py's background color ever changes,
+# this must change with it (there is no way to introspect it from the
+# rendered MP4 itself).
+_GRAPHIC_BACKGROUND_COLOR = (10, 12, 18)
+
+
 @dataclass
 class RenderScene:
     scene_id: str
@@ -73,6 +83,20 @@ class RenderScene:
     caption_safe_zone: str = "lower"  # "upper" | "lower" | "center" — see captions.py
     required: bool = True
     expected_visual_subject: str = ""
+    # ── Hybrid compositing (attention-architecture pass) — additive, all
+    # inert by default so every existing single-layer scene is unaffected.
+    # When hybrid_enabled, asset_path/media_type describe the FOREGROUND
+    # (graphic) layer as before; background_asset_path/background_media_type
+    # describe a second layer placed BENEATH it, e.g. atmospheric footage
+    # under a numeric graphic. See _load_scene_clip.
+    hybrid_enabled: bool = False
+    background_asset_path: Optional[str] = None
+    background_media_type: Optional[str] = None
+    # Only "dark_overlay_opacity" (float, 0-1) is implemented this pass —
+    # deliberately narrow rather than silently ignoring keys this module
+    # doesn't actually support yet (blur_radius_px, saturation, ...).
+    background_treatment: dict = field(default_factory=dict)
+    purpose_family: Optional[str] = None  # coarse category for load-bearing branches; see visual_director.py
 
     @property
     def duration(self) -> float:
@@ -131,6 +155,31 @@ def _validate_scenes(scenes: list[RenderScene]) -> None:
             raise CompositorError(
                 f"scene {scene.scene_id}: end_time ({scene.end_time}) must be after start_time ({scene.start_time})"
             )
+        if scene.hybrid_enabled:
+            unknown_keys = set(scene.background_treatment) - _KNOWN_BACKGROUND_TREATMENT_KEYS
+            if unknown_keys:
+                raise CompositorError(
+                    f"scene {scene.scene_id}: background_treatment has unsupported key(s) "
+                    f"{sorted(unknown_keys)} — only {sorted(_KNOWN_BACKGROUND_TREATMENT_KEYS)} "
+                    "are implemented; refusing to silently ignore an unimplemented treatment"
+                )
+            opacity = scene.background_treatment.get("dark_overlay_opacity")
+            if opacity is not None and not (0.0 <= opacity <= 1.0):
+                raise CompositorError(
+                    f"scene {scene.scene_id}: dark_overlay_opacity must be in [0.0, 1.0], got {opacity!r}"
+                )
+            if scene.required:
+                if not scene.background_asset_path:
+                    raise CompositorError(
+                        f"required hybrid scene {scene.scene_id} ({scene.purpose}) has no "
+                        "background_asset_path — refusing to render a hybrid scene missing its background layer"
+                    )
+                if not Path(scene.background_asset_path).is_file():
+                    raise CompositorError(
+                        f"required hybrid scene {scene.scene_id} ({scene.purpose}) background_asset_path "
+                        f"does not exist: {scene.background_asset_path!r} — refusing to silently drop it"
+                    )
+
         if scene.required:
             if not scene.asset_path:
                 raise CompositorError(
@@ -199,6 +248,9 @@ def _trim_or_loop(clip: VideoFileClip, duration: float) -> tuple[VideoFileClip, 
 
 
 def _load_scene_clip(scene: RenderScene, width: int, height: int) -> tuple[VideoFileClip, bool]:
+    if scene.hybrid_enabled:
+        return _load_hybrid_scene_clip(scene, width, height)
+
     raw = VideoFileClip(scene.asset_path, audio=False)
     fitted = _fit_to_frame(raw, width, height, scene.fit_mode)
     trimmed, looped = _trim_or_loop(fitted, scene.duration)
@@ -211,6 +263,66 @@ def _load_scene_clip(scene: RenderScene, width: int, height: int) -> tuple[Video
         trimmed = trimmed.crossfadeout(fade)
 
     return trimmed.set_start(scene.start_time).set_duration(scene.duration), looped
+
+
+def _load_hybrid_scene_clip(scene: RenderScene, width: int, height: int) -> tuple[VideoFileClip, bool]:
+    """
+    Two layers, bottom to top: background_asset_path (footage, graded with
+    a dark overlay for text safety), then asset_path (a finance_graphics.py
+    graphic, keyed transparent over its own known solid background color
+    via mask_color — see _GRAPHIC_BACKGROUND_COLOR). Never modifies
+    finance_graphics.py itself: both render functions already paint onto a
+    fixed, known color, so masking it out at composite time needs no
+    change to how those clips are produced.
+
+    Known trade-off (documented, not hidden): mask_color is a threshold
+    keying operation, not true per-pixel alpha — anti-aliased glyph edges
+    can show a faint dark fringe over bright/high-contrast backgrounds.
+    Acceptable for dark atmospheric footage with a moderate overlay; a
+    true-alpha PNG-sequence pipeline is deferred future work if fringing
+    becomes visible against brighter backgrounds later.
+    """
+    from moviepy.video.fx.mask_color import mask_color
+
+    looped_any = False
+
+    bg_raw = VideoFileClip(scene.background_asset_path, audio=False)
+    bg_fitted = _fit_to_frame(bg_raw, width, height, scene.fit_mode)
+    bg_trimmed, bg_looped = _trim_or_loop(bg_fitted, scene.duration)
+    looped_any = looped_any or bg_looped
+
+    opacity = scene.background_treatment.get("dark_overlay_opacity", 0.5)
+    overlay = (
+        ColorClip(size=(width, height), color=(0, 0, 0))
+        .set_opacity(opacity)
+        .set_duration(scene.duration)
+    )
+
+    # Direct resize, not _fit_to_frame's "contain" mode — finance_graphics.py
+    # always renders at exactly (width, height) already (both render
+    # functions take width/height params the compositor controls), so
+    # there is no aspect mismatch to letterbox. Critically, _fit_to_frame's
+    # "contain" path wraps the clip in its own CompositeVideoClip over a
+    # plain black (0,0,0) background, which would sit BEHIND the graphic's
+    # real (10,12,18) background rather than matching it — mask_color below
+    # must key against the graphic's actual painted color, not a
+    # reconstructed black backdrop.
+    fg_raw = VideoFileClip(scene.asset_path, audio=False)
+    fg_fitted = fg_raw if (fg_raw.w, fg_raw.h) == (width, height) else fg_raw.resize((width, height))
+    fg_trimmed, fg_looped = _trim_or_loop(fg_fitted, scene.duration)
+    looped_any = looped_any or fg_looped
+    fg_masked = fg_trimmed.fx(mask_color, color=_GRAPHIC_BACKGROUND_COLOR, thr=30, s=6)
+
+    layered = CompositeVideoClip([bg_trimmed, overlay, fg_masked], size=(width, height)).set_duration(scene.duration)
+
+    if scene.transition_in == "crossfade":
+        fade = min(MAX_TRANSITION_SECONDS, scene.duration / 4)
+        layered = layered.crossfadein(fade)
+    if scene.transition_out == "crossfade":
+        fade = min(MAX_TRANSITION_SECONDS, scene.duration / 4)
+        layered = layered.crossfadeout(fade)
+
+    return layered.set_start(scene.start_time).set_duration(scene.duration), looped_any
 
 
 # ---------------------------------------------------------------------------
@@ -298,8 +410,14 @@ def render_scene_aware_video(
     background = ColorClip(size=(width, height), color=(10, 12, 18)).set_duration(total_duration)
     visual_timeline = CompositeVideoClip([background, *positioned_clips], size=(width, height)).set_duration(total_duration)
 
-    proof_windows = [(s.start_time, s.end_time) for s in ordered_scenes if s.purpose == "proof"]
-    caption_chunks = build_v2_captions(script_text, total_duration, proof_windows)
+    # Every code-generated-graphic scene (not just "proof") gets the
+    # smaller lower-zone caption treatment — editorial direction: numbers
+    # should dominate, captions support. The hook's stacking numeric
+    # reveal (finance_graphics.py's render_hook_reveal_clip) is just as
+    # much "on-screen numbers a caption shouldn't compete with" as the
+    # proof counter is.
+    graphic_windows = [(s.start_time, s.end_time) for s in ordered_scenes if s.media_type == "motion_graphic"]
+    caption_chunks = build_v2_captions(script_text, total_duration, graphic_windows)
     caption_clips, caption_report = render_caption_clips(caption_chunks, width, height)
 
     voice_audio, voice_duration = _prepare_voice_audio(voice_path)
