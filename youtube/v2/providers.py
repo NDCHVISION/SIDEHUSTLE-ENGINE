@@ -45,6 +45,10 @@ class ScriptPrompt:
     target_duration_seconds: float
     prompt_version: str = "v2.0"
     temperature: float = 0.7
+    # Optional additional editorial direction (tone, ending, CTA style)
+    # appended to the underlying generate_script.py user prompt — additive,
+    # empty by default, so every caller that doesn't set it is unaffected.
+    style_guidance: str = ""
 
 
 @dataclass
@@ -154,6 +158,7 @@ class OpenAIScriptProvider:
             try:
                 result_data = legacy.generate_script(
                     cfg, prompt.hook, prompt.topic, affiliates=[], research_brief=prompt.evidence_summary,
+                    style_guidance=prompt.style_guidance,
                 )
                 error = None
                 break

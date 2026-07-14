@@ -117,10 +117,12 @@ def build_review_package(result: LiveGenerationResult, output_dir: str) -> dict[
         },
         "scene_plan": [
             {
-                "purpose": s.purpose, "media_type": s.media_type,
+                "scene_id": s.scene_id, "purpose": s.purpose, "purpose_family": s.purpose_family,
+                "media_type": s.media_type,
                 "narration_start": s.narration_start, "narration_end": s.narration_end,
                 "search_query": s.search_query,
                 "visual_source_strategy": s.visual_source_strategy,
+                "background_asset_id": s.background_asset_id,
             }
             for s in result.scenes
         ],
@@ -143,6 +145,13 @@ def build_review_package(result: LiveGenerationResult, output_dir: str) -> dict[
                 }
                 for c in result.footage_search_report
             ],
+            # Hybrid-scene background asset-cache provenance (user-mandated
+            # constraint C, docs/v2/LIVE_GENERATION.md hybrid-attention-
+            # architecture pilot) — keyed by scene_id, real values pulled
+            # from the actual AssetRecord reused/created during generation
+            # (schema.py's AssetRecord + storage.py's LocalFileStorageAdapter),
+            # never fabricated. Empty for every non-hybrid scene/run.
+            "background_asset_provenance": result.background_asset_provenance,
         },
         # Scene-fulfillment report (youtube/v2/compositor.py's
         # analyze_scene_fulfillment) — only populated when
@@ -230,6 +239,20 @@ def _build_visual_sourcing_report_markdown(manifest: dict[str, Any]) -> str:
             lines.append(
                 f"- **{event['purpose']}** (scene `{event['scene_id']}`): "
                 f"fell back to `{event['fallback_used']}` — {event['reason']}"
+            )
+        lines.append("")
+
+    background_provenance = manifest["visual_sourcing_report"]["background_asset_provenance"]
+    if background_provenance:
+        lines.append("## Hybrid background assets")
+        scenes_by_id = {s["scene_id"]: s for s in manifest["scene_plan"]}
+        for scene_id, entry in background_provenance.items():
+            scene = scenes_by_id.get(scene_id, {})
+            lines.append(
+                f"- **{scene.get('purpose', scene_id)}** (scene `{scene_id}`): "
+                f"{'reused' if entry['reused'] else 'freshly sourced'} — "
+                f"use_count={entry['use_count']}, last_used_at={entry['last_used_at']}, "
+                f"asset=`{scene.get('background_asset_id')}`"
             )
         lines.append("")
 

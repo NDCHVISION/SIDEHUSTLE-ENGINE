@@ -103,11 +103,48 @@ def _wrap_text_to_width(
     return lines
 
 
+def _draw_centered_wrapped(
+    draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, width: int, y: int,
+    max_width_fraction: float = 0.85, fill: tuple = (255, 255, 255), line_gap: int = 12,
+) -> int:
+    """Draws `text` centered, word-wrapped to max_width_fraction*width,
+    starting at `y`. Returns the y-coordinate just past the last line."""
+    max_width = int(width * max_width_fraction)
+    line_height = font.size + line_gap
+    lines = _wrap_text_to_width(draw, text, font, max_width)
+    for i, line in enumerate(lines):
+        bbox = draw.textbbox((0, 0), line, font=font)
+        line_w = bbox[2] - bbox[0]
+        draw.text(((width - line_w) // 2, y + i * line_height), line, font=font, fill=fill)
+    return y + len(lines) * line_height
+
+
 def _render_frame(
     value_text: str, label: str, width: int, height: int,
     value_font: ImageFont.FreeTypeFont, label_font: ImageFont.FreeTypeFont,
     contributions_text: Optional[str] = None, contributions_font: Optional[ImageFont.FreeTypeFont] = None,
+    growth_text: Optional[str] = None, growth_font: Optional[ImageFont.FreeTypeFont] = None,
+    value_fill: tuple = (255, 255, 255), emphasize_growth: bool = False, locked: bool = False,
 ) -> Image.Image:
+    """
+    Draws value_text (headline number) + label, then optionally
+    contributions_text and growth_text beneath it — the same single
+    layout used throughout, reused for the three-phase proof animation
+    (render_counter_clip's phase_boundaries) rather than inventing a
+    second layout:
+      phase 1 calls this with value_text/label SET TO the contributions
+        figure and its caption (value_fill overridden to the
+        contributions accent color), and contributions_text/growth_text
+        omitted — "this is what you put in," alone.
+      phase 2 calls this normally (value_text=balance, label=topic
+        label) with contributions_text/growth_text supplied and
+        emphasize_growth=True — growth appears larger/brighter for the
+        moment it first shows up.
+      phase 3 is identical to phase 2's settled state plus locked=True,
+        drawing a border around the whole number block.
+    Legacy (non-phased) callers pass none of the phase-specific kwargs
+    and get exactly the original single-continuous-animation frame.
+    """
     # Positioned in the upper portion of the frame, deliberately — NOT
     # vertically centered. generate_video.py (unmodified, shared
     # production rendering) composites captions at pos=("center",
@@ -119,39 +156,56 @@ def _render_frame(
     # to generate_video.py or its caption logic.
     img = Image.new("RGB", (width, height), (10, 12, 18))
     draw = ImageDraw.Draw(img)
+    block_top = int(height * 0.16)
 
     value_bbox = draw.textbbox((0, 0), value_text, font=value_font)
     value_w = value_bbox[2] - value_bbox[0]
     value_h = value_bbox[3] - value_bbox[1]
-    value_x = (width - value_w) // 2
-    value_y = int(height * 0.16)
-    draw.text((value_x, value_y), value_text, font=value_font, fill=(255, 255, 255))
+    draw.text(((width - value_w) // 2, block_top), value_text, font=value_font, fill=value_fill)
 
-    label_bottom_y = value_y + value_h
+    label_bottom_y = block_top + value_h
     if label:
-        max_label_width = int(width * 0.85)
-        line_height = label_font.size + 12
-        lines = _wrap_text_to_width(draw, label, label_font, max_label_width)
-        label_y = value_y + value_h + 40
-        for i, line in enumerate(lines):
-            line_bbox = draw.textbbox((0, 0), line, font=label_font)
-            line_w = line_bbox[2] - line_bbox[0]
-            line_x = (width - line_w) // 2
-            draw.text((line_x, label_y + i * line_height), line, font=label_font, fill=(160, 170, 190))
-        label_bottom_y = label_y + len(lines) * line_height
+        label_bottom_y = _draw_centered_wrapped(
+            draw, label, label_font, width, block_top + value_h + 40, fill=(160, 170, 190),
+        )
 
+    next_y = label_bottom_y + 28
+    block_bottom = next_y
     if contributions_text and contributions_font:
         # Second, distinctly-colored line: contributions grow LINEARLY
         # (steady $100/month) while the value above grows on the eased
-        # compounding curve — the widening gap between the two numbers is
-        # what visually demonstrates "growth increasing" beyond just
-        # "contributions increasing" (Finance rendering rules: both must
-        # be visible, not just the final total).
+        # compounding curve — the widening gap between the two numbers
+        # is what visually demonstrates "growth increasing" beyond just
+        # "contributions increasing."
         contrib_bbox = draw.textbbox((0, 0), contributions_text, font=contributions_font)
-        contrib_w = contrib_bbox[2] - contrib_bbox[0]
-        contrib_x = (width - contrib_w) // 2
-        contrib_y = label_bottom_y + 28
-        draw.text((contrib_x, contrib_y), contributions_text, font=contributions_font, fill=(120, 200, 170))
+        contrib_h = contrib_bbox[3] - contrib_bbox[1]
+        _draw_centered_wrapped(draw, contributions_text, contributions_font, width, next_y, fill=(120, 200, 170))
+        next_y += contrib_h + 20
+        block_bottom = next_y
+
+    if growth_text and growth_font:
+        # Third line, explicitly naming the relationship the editorial
+        # direction asks for: Balance = Contributions + Growth. Shown as
+        # its own labeled number so the video teaches WHY the ending
+        # balance exists, not just what it is. emphasize_growth (phase 2
+        # only) draws it larger/brighter for the moment it first appears,
+        # distinguishing "growth separating from contributions" from the
+        # settled phase-3 hold.
+        growth_fill = (255, 225, 140) if emphasize_growth else (230, 190, 110)
+        growth_font_use = growth_font
+        if emphasize_growth and hasattr(growth_font, "path"):
+            growth_font_use = ImageFont.truetype(growth_font.path, int(growth_font.size * 1.25))
+        block_bottom = _draw_centered_wrapped(draw, growth_text, growth_font_use, width, next_y, fill=growth_fill)
+
+    if locked:
+        # A visible "locked in" signal — a border framing the whole
+        # number block — for the held final phase, distinguishing it from
+        # phase 2's mid-animation appearance of the same three numbers.
+        pad = 24
+        draw.rectangle(
+            [pad, block_top - pad, width - pad, block_bottom + pad // 2],
+            outline=(230, 190, 110), width=3,
+        )
 
     return img
 
@@ -170,6 +224,7 @@ def render_counter_clip(
     decimals: int = 0,
     contributions_end_value: Optional[float] = None,
     contributions_label: str = "Your contributions",
+    phase_boundaries: Optional[tuple[float, float]] = None,
 ) -> str:
     """
     Renders a real MP4: `label` stays fixed, the number counts from
@@ -185,16 +240,39 @@ def render_counter_clip(
     this value over the same duration — while the main value above counts
     on the eased compounding curve. The widening gap between the two
     numbers is real, computed evidence that growth (not just steady
-    contribution) is happening, satisfying the Finance rendering rule that
-    the proof scene must visibly show both contributions AND growth
-    increasing, not just a single final total.
+    contribution) is happening.
+
+    When contributions_end_value is supplied, a THIRD line is also
+    rendered — "Growth: $X", computed as end_value - contributions_end_value
+    at each frame's own t (never a separately-animated, potentially
+    inconsistent number) — making the relationship explicit: Balance =
+    Contributions + Growth, all three numbers visible at once.
+
+    phase_boundaries (optional, requires contributions_end_value): a
+    (phase1_end_fraction, phase2_end_fraction) pair splitting the clip into
+    three visually distinguishable phases — editorial requirement that "a
+    single continuously incrementing counter is not sufficient":
+      1 (0 -> phase1_end_fraction)   — ONLY contributions shown, counting
+                                        up to its full final value alone.
+      2 (phase1_end_fraction ->
+         phase2_end_fraction)         — balance appears with its label,
+                                        contributions holds at its final
+                                        value, growth appears for the
+                                        first time with emphasis.
+      3 (phase2_end_fraction -> end)  — all three numbers hold, with a
+                                        drawn "locked in" border.
+    When omitted (default), renders the original single continuous
+    animation — every existing caller is unaffected.
     """
     if duration <= 0:
         raise FinanceGraphicsError(f"duration must be positive, got {duration!r}")
+    if phase_boundaries is not None and contributions_end_value is None:
+        raise FinanceGraphicsError("phase_boundaries requires contributions_end_value to be set")
 
     value_font = _get_font(int(height * 0.09))
     label_font = _get_font(int(height * 0.028))
     contributions_font = _get_font(int(height * 0.032)) if contributions_end_value is not None else None
+    growth_font = _get_font(int(height * 0.032)) if contributions_end_value is not None else None
 
     n_frames = max(2, int(duration * fps))
     hold_frames = max(1, int(n_frames * 0.15))
@@ -205,6 +283,7 @@ def render_counter_clip(
 
     with tempfile.TemporaryDirectory(prefix="finance_graphics_") as tmp:
         for i in range(n_frames):
+            frame_fraction = i / (n_frames - 1) if n_frames > 1 else 1.0
             if i < count_frames and count_frames > 1:
                 linear_t = i / (count_frames - 1)
                 t = _smoothstep(linear_t)
@@ -215,14 +294,54 @@ def render_counter_clip(
             text = _format_value(value, prefix, suffix, decimals)
 
             contributions_text = None
+            growth_text = None
+            phase = None
+            emphasize_growth = False
+            locked = False
             if contributions_end_value is not None:
-                contrib_value = contributions_end_value * linear_t
-                contributions_text = f"{contributions_label}: {_format_value(contrib_value, prefix, suffix, decimals)}"
+                if phase_boundaries is not None:
+                    phase1_end, phase2_end = phase_boundaries
+                    # Contributions completes its own count-up entirely
+                    # within phase 1 (not linear across the whole clip) —
+                    # this is what makes "contributions accumulating" a
+                    # real, finishable phase rather than an indistinct
+                    # background trickle.
+                    contrib_linear_t = min(1.0, frame_fraction / phase1_end) if phase1_end > 0 else 1.0
+                    if frame_fraction < phase1_end:
+                        phase = 1
+                    elif frame_fraction < phase2_end:
+                        phase = 2
+                        emphasize_growth = True
+                    else:
+                        phase = 3
+                        locked = True
+                else:
+                    contrib_linear_t = linear_t
 
-            frame = _render_frame(
-                text, label, width, height, value_font, label_font,
-                contributions_text=contributions_text, contributions_font=contributions_font,
-            )
+                contrib_value = contributions_end_value * contrib_linear_t
+                contrib_value_text = _format_value(contrib_value, prefix, suffix, decimals)
+                contributions_text = f"{contributions_label}: {contrib_value_text}"
+                growth_value = value - contrib_value
+                growth_text = f"Growth: {_format_value(growth_value, prefix, suffix, decimals)}"
+
+            if phase == 1:
+                # Repurpose the normal headline+label slot to show
+                # contributions alone — reuses the exact same, already-
+                # correct layout/wrapping the balance normally uses,
+                # rather than a separate layout that (confirmed by
+                # rendering an actual frame during this feature's own
+                # development) overflowed the frame at full headline size.
+                frame = _render_frame(
+                    contrib_value_text, contributions_label, width, height, value_font, label_font,
+                    value_fill=(120, 200, 170),
+                )
+            else:
+                frame = _render_frame(
+                    text, label, width, height, value_font, label_font,
+                    contributions_text=contributions_text, contributions_font=contributions_font,
+                    growth_text=growth_text, growth_font=growth_font,
+                    emphasize_growth=emphasize_growth, locked=locked,
+                )
             frame.save(str(Path(tmp) / f"frame_{i:05d}.png"))
 
         proc = subprocess.run(
@@ -236,6 +355,142 @@ def render_counter_clip(
         if proc.returncode != 0 or not out.is_file():
             raise FinanceGraphicsError(
                 f"ffmpeg failed to encode counter clip (exit {proc.returncode}): {proc.stderr[-500:]}"
+            )
+
+    return str(out)
+
+
+# ---------------------------------------------------------------------------
+# Hook reveal — editorial direction (creative-direction pass, not a new
+# subsystem): "the first second should immediately communicate the
+# tension" via a stacking numeric reveal ($100/MONTH -> 20 YEARS ->
+# $52,093), replacing generic cloud footage for the hook beat. Reuses this
+# module's existing PIL-frames-then-ffmpeg technique — no new rendering
+# approach, just a second real template alongside render_counter_clip.
+# ---------------------------------------------------------------------------
+
+def _render_hook_reveal_frame(
+    stages: list[dict], revealed_count: int, fade_t: float, width: int, height: int,
+    stage_font: ImageFont.FreeTypeFont, final_font: ImageFont.FreeTypeFont,
+) -> Image.Image:
+    img = Image.new("RGB", (width, height), (10, 12, 18))
+    draw = ImageDraw.Draw(img)
+
+    visible = stages[:revealed_count]
+    if not visible:
+        return img
+
+    # "Final" (gold, larger — the payoff) is the true LAST stage of the
+    # whole sequence, never just whichever stage happens to be newest in
+    # this particular frame — a real bug caught by rendering an actual
+    # frame: with only stage 1 visible, idx==len(visible)-1 was trivially
+    # true for it too, so "$100/MONTH" rendered oversized and gold on its
+    # own reveal instead of staying plain until the true payoff arrives.
+    final_stage_index = len(stages) - 1
+    newest_index = len(visible) - 1  # the stage revealed most recently in THIS frame — gets the fade-in
+
+    # Measure each visible stage's block height first so the whole stack
+    # can be vertically centered as a group, not pinned to a fixed offset
+    # that would drift as fewer/more stages are revealed.
+    connector = "↓"  # a single down-arrow between stacked stages
+    line_gap = int(height * 0.02)
+    block_heights = []
+    for idx, stage in enumerate(visible):
+        font = final_font if idx == final_stage_index else stage_font
+        bbox = draw.textbbox((0, 0), stage["text"], font=font)
+        block_heights.append(bbox[3] - bbox[1])
+
+    connector_bbox = draw.textbbox((0, 0), connector, font=stage_font)
+    connector_h = connector_bbox[3] - connector_bbox[1]
+    total_h = sum(block_heights) + line_gap * 2 * max(0, len(visible) - 1) + connector_h * max(0, len(visible) - 1)
+    y = (height - total_h) // 2
+
+    for idx, stage in enumerate(visible):
+        is_final = idx == final_stage_index
+        is_newest = idx == newest_index
+        font = final_font if is_final else stage_font
+        # The most-recently-revealed stage fades in; earlier (already
+        # accumulated) stages stay fully opaque so the stack reads as
+        # accumulating evidence, not a distracting simultaneous flicker.
+        alpha = int(255 * fade_t) if is_newest else 255
+        color = (255, 214, 120) if is_final else (255, 255, 255)
+        fill = tuple(int(c * (alpha / 255)) for c in color)
+
+        bbox = draw.textbbox((0, 0), stage["text"], font=font)
+        text_w = bbox[2] - bbox[0]
+        x = (width - text_w) // 2
+        draw.text((x, y), stage["text"], font=font, fill=fill)
+        y += block_heights[idx] + line_gap
+
+        if idx < len(visible) - 1:
+            conn_bbox = draw.textbbox((0, 0), connector, font=stage_font)
+            conn_w = conn_bbox[2] - conn_bbox[0]
+            conn_x = (width - conn_w) // 2
+            draw.text((conn_x, y), connector, font=stage_font, fill=(140, 150, 170))
+            y += connector_h + line_gap
+
+    return img
+
+
+def render_hook_reveal_clip(
+    output_path: str,
+    stages: list[dict],
+    duration: float = 4.0,
+    fps: int = 24,
+    width: int = 1080,
+    height: int = 1920,
+) -> str:
+    """
+    Renders a real MP4: each stage in `stages` (a list of {"text": str}
+    dicts, in reveal order) appears in sequence and stacks with the ones
+    before it, connected by a down-arrow, so by the end of the clip the
+    full premise is visible at once — "$100/MONTH ↓ 20 YEARS ↓ $52,093" —
+    before the narration finishes its first sentence. The final stage is
+    rendered larger and in an accent color as the payoff. Raises
+    FinanceGraphicsError if ffmpeg fails, matching render_counter_clip's
+    no-silent-failure contract.
+    """
+    if duration <= 0:
+        raise FinanceGraphicsError(f"duration must be positive, got {duration!r}")
+    if not stages:
+        raise FinanceGraphicsError("stages must be a non-empty list")
+
+    stage_font = _get_font(int(height * 0.05))
+    final_font = _get_font(int(height * 0.075))
+
+    n_frames = max(2, int(duration * fps))
+    n_stages = len(stages)
+    # Each stage claims an equal slice of the timeline; a short fade
+    # window (first ~25% of its own slice) at reveal, then holds.
+    frames_per_stage = max(1, n_frames // n_stages)
+    fade_frames = max(1, int(frames_per_stage * 0.25))
+
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix="finance_graphics_hook_") as tmp:
+        for i in range(n_frames):
+            stage_index = min(n_stages - 1, i // frames_per_stage)
+            revealed_count = stage_index + 1
+            frame_within_stage = i - stage_index * frames_per_stage
+            fade_t = min(1.0, frame_within_stage / fade_frames) if fade_frames > 0 else 1.0
+
+            frame = _render_hook_reveal_frame(
+                stages, revealed_count, fade_t, width, height, stage_font, final_font,
+            )
+            frame.save(str(Path(tmp) / f"frame_{i:05d}.png"))
+
+        proc = subprocess.run(
+            [
+                "ffmpeg", "-y", "-framerate", str(fps),
+                "-i", str(Path(tmp) / "frame_%05d.png"),
+                "-pix_fmt", "yuv420p", str(out),
+            ],
+            capture_output=True, text=True, timeout=120,
+        )
+        if proc.returncode != 0 or not out.is_file():
+            raise FinanceGraphicsError(
+                f"ffmpeg failed to encode hook reveal clip (exit {proc.returncode}): {proc.stderr[-500:]}"
             )
 
     return str(out)
@@ -268,4 +523,26 @@ def counter_spec_for_topic(topic_id: str) -> Optional[dict]:
             # second line. Not an estimate: it's what was literally put in.
             "contributions_end_value": 100 * 12 * 20,
         }
+    return None
+
+
+def hook_reveal_spec_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """
+    Returns the ordered reveal stages for render_hook_reveal_clip(), or
+    None for topics without a real spec — same "never fabricate" contract
+    as counter_spec_for_topic(). Reuses counter_spec_for_topic()'s own
+    numbers rather than recomputing them, so the hook and proof scenes can
+    never disagree about the final value.
+    """
+    spec = counter_spec_for_topic(topic_id)
+    if spec is None:
+        return None
+
+    if topic_id == "compound_100mo_20yr":
+        monthly = spec["contributions_end_value"] / (20 * 12)
+        return [
+            {"text": f"${monthly:,.0f}/MONTH"},
+            {"text": "20 YEARS"},
+            {"text": _format_value(spec["end_value"], spec["prefix"], spec["suffix"], spec["decimals"])},
+        ]
     return None

@@ -272,3 +272,125 @@ class TestFitModes:
                                fit_mode="stretch-and-explode", required=True)]
         with pytest.raises(CompositorError, match="fit_mode"):
             render_scene_aware_video(scenes, fixtures["voice"], "text", str(fixtures["tmp_path"] / "x.mp4"), width=320, height=568, fps=10)
+
+
+def _make_graphic_clip(path: Path, duration: float, size: str = "320x568") -> str:
+    """Simulates a finance_graphics.py-style clip: full frame painted the
+    module's known fixed background color (10, 12, 18), with a bright
+    centered box standing in for rendered text/numbers — exactly the shape
+    _load_hybrid_scene_clip's mask_color call is built to key transparent
+    (background) while leaving the box (foreground content) opaque."""
+    subprocess.run(
+        ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=0x0A0C12:s={size}:d={duration}",
+         "-vf", "drawbox=x=(iw-120)/2:y=(ih-80)/2:w=120:h=80:color=0xFFFF00:t=fill",
+         "-pix_fmt", "yuv420p", str(path)],
+        capture_output=True, check=True,
+    )
+    return str(path)
+
+
+def _extract_pixel(video_path: str, t: float, xy: tuple, tmp_path: Path) -> tuple:
+    from PIL import Image
+    frame_path = tmp_path / f"frame_{t}_{xy[0]}_{xy[1]}.png"
+    subprocess.run(
+        ["ffmpeg", "-y", "-ss", str(t), "-i", video_path, "-frames:v", "1", str(frame_path)],
+        capture_output=True, check=True,
+    )
+    img = Image.open(frame_path).convert("RGB")
+    return img.getpixel(xy)
+
+
+class TestHybridSceneValidation:
+    """_validate_scenes' hybrid-specific checks (compositor.py) — refuse to
+    render rather than silently ignore an unimplemented treatment key, an
+    out-of-range opacity, or a missing background layer on a required
+    hybrid scene."""
+
+    def test_unknown_background_treatment_key_is_rejected(self, fixtures):
+        graphic = _make_graphic_clip(fixtures["tmp_path"] / "graphic.mp4", 3.0)
+        scenes = [RenderScene(
+            scene_id="s1", purpose="hook", start_time=0.0, end_time=3.0,
+            asset_path=graphic, media_type="motion_graphic", required=True,
+            hybrid_enabled=True, background_asset_path=fixtures["blue"],
+            background_media_type="licensed_stock",
+            background_treatment={"blur_radius_px": 4},
+        )]
+        with pytest.raises(CompositorError, match="background_treatment"):
+            render_scene_aware_video(scenes, fixtures["voice"], "text", str(fixtures["tmp_path"] / "x.mp4"), width=320, height=568, fps=10)
+
+    def test_out_of_range_opacity_is_rejected(self, fixtures):
+        graphic = _make_graphic_clip(fixtures["tmp_path"] / "graphic.mp4", 3.0)
+        scenes = [RenderScene(
+            scene_id="s1", purpose="hook", start_time=0.0, end_time=3.0,
+            asset_path=graphic, media_type="motion_graphic", required=True,
+            hybrid_enabled=True, background_asset_path=fixtures["blue"],
+            background_media_type="licensed_stock",
+            background_treatment={"dark_overlay_opacity": 1.5},
+        )]
+        with pytest.raises(CompositorError, match="dark_overlay_opacity"):
+            render_scene_aware_video(scenes, fixtures["voice"], "text", str(fixtures["tmp_path"] / "x.mp4"), width=320, height=568, fps=10)
+
+    def test_required_hybrid_scene_missing_background_asset_path_is_rejected(self, fixtures):
+        graphic = _make_graphic_clip(fixtures["tmp_path"] / "graphic.mp4", 3.0)
+        scenes = [RenderScene(
+            scene_id="s1", purpose="hook", start_time=0.0, end_time=3.0,
+            asset_path=graphic, media_type="motion_graphic", required=True,
+            hybrid_enabled=True, background_asset_path=None,
+        )]
+        with pytest.raises(CompositorError, match="background_asset_path"):
+            render_scene_aware_video(scenes, fixtures["voice"], "text", str(fixtures["tmp_path"] / "x.mp4"), width=320, height=568, fps=10)
+
+    def test_required_hybrid_scene_nonexistent_background_asset_path_is_rejected(self, fixtures):
+        graphic = _make_graphic_clip(fixtures["tmp_path"] / "graphic.mp4", 3.0)
+        scenes = [RenderScene(
+            scene_id="s1", purpose="hook", start_time=0.0, end_time=3.0,
+            asset_path=graphic, media_type="motion_graphic", required=True,
+            hybrid_enabled=True, background_asset_path=str(fixtures["tmp_path"] / "does_not_exist.mp4"),
+        )]
+        with pytest.raises(CompositorError, match="does not exist"):
+            render_scene_aware_video(scenes, fixtures["voice"], "text", str(fixtures["tmp_path"] / "x.mp4"), width=320, height=568, fps=10)
+
+
+class TestHybridSceneCompositing:
+    """Real two-layer render: atmospheric background footage beneath a
+    finance_graphics.py-style graphic, masked transparent over its own
+    known fixed background color. Confirms both layers actually survive
+    into the final encoded file — not just that render_scene_aware_video
+    returns without error."""
+
+    def test_background_shows_through_where_graphic_is_masked_and_foreground_content_stays_opaque(self, fixtures, tmp_path):
+        graphic = _make_graphic_clip(tmp_path / "graphic.mp4", 3.0)
+        voice = _make_silent_audio(tmp_path / "voice.mp3", 3.0)
+        scenes = [RenderScene(
+            scene_id="s1", purpose="hook", start_time=0.0, end_time=3.0,
+            asset_path=graphic, media_type="motion_graphic", required=True,
+            hybrid_enabled=True, background_asset_path=fixtures["blue"],
+            background_media_type="licensed_stock",
+            background_treatment={"dark_overlay_opacity": 0.3},
+        )]
+        output = str(tmp_path / "hybrid.mp4")
+        render_scene_aware_video(scenes, voice, "hook text", output, width=320, height=568, fps=10)
+
+        # Corner: outside the graphic's yellow box, so mask_color should
+        # have keyed the graphic's own dark background transparent there,
+        # letting the blue background (dimmed by the 0.3 dark overlay)
+        # show through instead of the graphic's raw (10, 12, 18).
+        r, g, b = _extract_pixel(output, 1.5, (10, 10), tmp_path)
+        assert b > r and b > g, f"expected blue background to dominate the masked area, got {(r, g, b)}"
+        assert (r, g, b) != (10, 12, 18)
+
+        # Center: inside the drawn yellow box — real foreground content,
+        # far from the mask color, must stay opaque and visible.
+        r2, g2, b2 = _extract_pixel(output, 1.5, (160, 284), tmp_path)
+        assert r2 > 150 and g2 > 150, f"expected the foreground box to stay visible (yellow-ish), got {(r2, g2, b2)}"
+        assert b2 < r2 and b2 < g2
+
+    def test_non_hybrid_scene_still_uses_single_layer_path_unaffected(self, fixtures, tmp_path):
+        """hybrid_enabled defaults to False — every pre-existing single-
+        layer scene renders through the exact same path as before this
+        feature existed."""
+        scenes = _three_scenes(fixtures)
+        assert all(not s.hybrid_enabled for s in scenes)
+        output = str(fixtures["tmp_path"] / "non_hybrid.mp4")
+        result = render_scene_aware_video(scenes, fixtures["voice"], "hook. proof. explanation.", output, width=320, height=568, fps=10)
+        assert Path(result.output_path).is_file()

@@ -63,8 +63,18 @@ SAFE_ZONE_ANCHOR = {
 _TOP_MARGIN_FRACTION = 0.03
 _BOTTOM_MARGIN_FRACTION = 0.97
 CAPTION_MAX_WIDTH_FRACTION = 0.86  # leaves an even margin on both mobile-safe edges
-MAX_WORDS_PER_CHUNK = 10
+# Editorial direction: shorter phrases read at a cleaner rhythm than long
+# clauses that only break because they hit a word-count ceiling. Lowered
+# from 10 — a real, visible difference: "Most people think $100/month is
+# too small to matter." (9 words, one caption) now splits into two
+# beats instead of wrapping to three lines in one block.
+MAX_WORDS_PER_CHUNK = 6
 MIN_WORDS_PER_CHUNK = 2  # a trailing 1-word fragment gets merged into the previous chunk
+
+# Editorial direction: captions should support the on-screen numbers, never
+# compete with them. Chunks whose window overlaps a code-generated-graphic
+# scene render smaller so the graphic's own text stays the visual focus.
+_SAFE_ZONE_FONT_SCALE = {"upper": 1.0, "center": 1.0, "lower": 0.8}
 
 
 @dataclass
@@ -228,9 +238,14 @@ def render_caption_clips(
     font/frame proportion (and therefore wrap behavior) consistent
     regardless of what size is requested.
     """
-    font_size = font_size or max(12, int(height * _DEFAULT_FONT_SIZE_HEIGHT_FRACTION))
-    font = _get_font(font_size)
+    base_font_size = font_size or max(12, int(height * _DEFAULT_FONT_SIZE_HEIGHT_FRACTION))
     max_width = int(width * CAPTION_MAX_WIDTH_FRACTION)
+    # One font per safe zone (not per chunk) — same handful of sizes reused
+    # across the whole video rather than re-loading a font file per chunk.
+    fonts_by_zone = {
+        zone: _get_font(max(10, int(base_font_size * scale)))
+        for zone, scale in _SAFE_ZONE_FONT_SCALE.items()
+    }
 
     clips: list[ImageClip] = []
     report_entries: list[dict[str, Any]] = []
@@ -240,6 +255,7 @@ def render_caption_clips(
         duration = chunk.end - chunk.start
         if duration <= 0:
             continue
+        font = fonts_by_zone.get(chunk.safe_zone, fonts_by_zone["center"])
         try:
             frame, lines, overflowed = _render_caption_frame(chunk.text, font, max_width)
         except Exception as exc:  # noqa: BLE001
