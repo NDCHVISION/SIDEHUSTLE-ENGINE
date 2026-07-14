@@ -3561,5 +3561,32 @@
     "title_used": "a",
     "uploaded_at": "2026-07-13T15:13:13.898877+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "jqiul1VWcYM",
+    "title_a": "Three-Second Rule for Passive Income",
+    "title_b": "Make Money While You Sleep? Try This!",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-14T14:43:53.368889+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Prx2tRCFRdo",
+    "title_a": "Rich People's Time Secrets",
+    "title_b": "How Wealthy Folks Value Time Differently",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-07-14T14:45:22.617067+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "EVz0p8p3XAs",
+    "title_a": "AI Prompt Formula Saves You $1000 in Minutes",
+    "title_b": "Generate $1k Content Fast with AI Prompts",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-14T14:46:25.356583+00:00",
+    "evaluated": false
   }
 ]
