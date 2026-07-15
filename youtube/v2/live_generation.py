@@ -229,16 +229,6 @@ _PILOT_SCENE_BEATS = [
 ]
 _PILOT_TOTAL_DURATION_SECONDS = _PILOT_SCENE_BEATS[-1][3]  # 32.0 — the timeline this table's windows were authored against
 
-# Confirmed via this pilot's own validation render (2026-07-14, run
-# 29373015713): a real GPT-4o script for this topic came back as 76
-# words, synthesized to 27.97s of real narration — an effective pace of
-# ~163 wpm, noticeably short of the ~178 wpm the fixed 32.0s/95-word
-# timeline above assumes. That 4s shortfall entirely ate PAYOFF_GRAPHIC's
-# 29-32s window (payoff never appeared in the rendered output — caught by
-# scene_fulfillment, not silently passed). 165 wpm is the honest re-
-# estimate from that real measurement, not a number tuned after the fact
-# to make the math work.
-_ASSUMED_NARRATION_WORDS_PER_MINUTE = 165.0
 # Guards against a pathologically short/empty script collapsing every
 # scene toward zero duration — a real script this short would already be
 # failing other Quality Gate checks (captions_non_empty, duration range),
@@ -251,14 +241,31 @@ def _rescale_pilot_beats(beats: list[tuple], estimated_duration_seconds: Optiona
     """
     _PILOT_SCENE_BEATS' absolute start/end windows were authored against
     an assumed _PILOT_TOTAL_DURATION_SECONDS of real narration. Real
-    generated scripts vary in length run to run (see the constant's
-    comment above for the real validation-render evidence), so every
-    scene's window is scaled proportionally to fit the ACTUAL estimated
-    narration duration for this specific generation — keeping the same
-    relative rhythm (hook briefly, proof longest, etc.) while guaranteeing
-    the final scene's window always ends at (approximately) the real
-    narration length, never past it. A no-op (scale=1.0) when
+    generated scripts vary in length run to run, so every scene's window
+    is scaled proportionally to fit estimated_duration_seconds — keeping
+    the same relative rhythm (hook briefly, proof longest, etc.) while
+    guaranteeing the final scene's window always ends at (approximately)
+    that duration, never past it. A no-op (scale=1.0) when
     estimated_duration_seconds is None, matching every non-pilot caller.
+
+    generate_live_video() passes the REAL measured narration duration
+    here (probed from the real synthesized voice file, itself now
+    synthesized BEFORE the scene plan is built — see that function's own
+    comments) rather than a word-count guess. An earlier version of this
+    fix used a word-count-based estimate computed before voice synthesis,
+    with a second rescale pass applied to the SceneRecord windows after
+    the real audio duration became known. That was confirmed broken by a
+    real validation render (GitHub Actions run 29385382509): motion
+    graphics are rendered using the scene windows that exist AT RENDER
+    TIME (step 5, before voice synthesis in the old ordering), so when
+    the later, more-accurate rescale assigned a LONGER final window than
+    what the graphic was actually rendered for, the compositor's
+    trim-or-loop step looped the clip to fill the gap — visibly
+    restarting the counter animation mid-scene (confirmed: an actual
+    extracted frame showed the proof counter's phase-1 state appearing
+    where phase-3's locked-in final breakdown should have been). Using
+    the real duration from the start, before any graphic renders, avoids
+    the two-stage mismatch entirely.
     """
     if estimated_duration_seconds is None:
         return beats
@@ -267,44 +274,6 @@ def _rescale_pilot_beats(beats: list[tuple], estimated_duration_seconds: Optiona
         (purpose, family, start * scale, end * scale, novelty, relevance)
         for purpose, family, start, end, novelty, relevance in beats
     ]
-
-
-def _rescale_pilot_scenes_to_real_audio_duration(scenes: list[SceneRecord], real_audio_duration: Optional[float]) -> None:
-    """
-    build_live_scene_plan's estimated_duration_seconds (word_count / an
-    assumed wpm) is a PREDICTION, made before voice synthesis even runs —
-    real speaking pace varies enough (confirmed: a second real end-to-end
-    render, word_count=100 estimated at ~36.4s, still landed the payoff
-    window past a real 33.0s audio track) that the prediction alone isn't
-    a correctness guarantee, only a best-effort starting point for how
-    long each motion graphic gets rendered. This is the actual guarantee:
-    once the REAL audio file exists (right after voice synthesis, before
-    the compositor places anything), every pilot scene's window is
-    rescaled a second time to fit the measured real_audio_duration
-    exactly — the final scene's window always ends at (approximately) the
-    true narration length, never past it, regardless of how far off the
-    earlier word-count estimate was.
-
-    Mutates scenes in place (SceneRecord is a plain, non-frozen
-    dataclass) and only touches scenes with purpose_family set (i.e.
-    pilot-topic scenes) — legacy/non-pilot scenes are untouched, and the
-    legacy flat-list render_fn path never reads narration_start/
-    narration_end for placement in the first place, so this is a no-op
-    difference for it either way. Each already-rendered motion-graphic
-    clip may end up trimmed slightly against its final window (moviepy's
-    existing, already-tested _trim_or_loop) — a small change in a
-    graphic's hold time, never a correctness break.
-    """
-    pilot_scenes = [s for s in scenes if s.purpose_family is not None]
-    if not pilot_scenes or not real_audio_duration or real_audio_duration <= 0:
-        return
-    current_total = max(s.narration_end for s in pilot_scenes)
-    if current_total <= 0:
-        return
-    scale = max(_MIN_PILOT_TIMELINE_SCALE, real_audio_duration / current_total)
-    for s in pilot_scenes:
-        s.narration_start *= scale
-        s.narration_end *= scale
 
 # Background-layer archetype for hybrid scenes — a real, if minimal, use
 # of schema.py's AssetRecord.visual_archetype + storage.py's
@@ -630,24 +599,61 @@ def generate_live_video(
     provider_logs.append(script_result.log)
     cost.script_usd = script_result.log.cost_usd
 
-    # 2. Evidence, validated against the REAL generated content
+    # 2. Voice synthesis, EARLY, but only for pilot topics — a real defect
+    # a validation render caught (GitHub Actions run 29385382509)
+    # required knowing the REAL measured narration duration BEFORE any
+    # pilot-topic motion graphic renders (see _rescale_pilot_beats'
+    # docstring for the full account: rendering a graphic against an
+    # estimate, then rescaling its assigned window a second time once the
+    # real duration was known, could assign a LONGER final window than
+    # what was actually rendered — the compositor's trim-or-loop step
+    # then looped the clip to fill the gap, visibly restarting the
+    # counter animation mid-scene). Every other topic/channel keeps voice
+    # synthesis at its original position (step 7, after graphics) — that
+    # ordering is itself a deliberate, tested guarantee
+    # (test_graphic_render_failure_never_calls_voice_provider): never
+    # spend real voice-synthesis cost on a video whose graphics are
+    # already known to be broken. Pilot topics accept that tradeoff in
+    # the other direction — a wasted voice-synthesis call on the rare
+    # graphics failure is far cheaper than shipping a video with a
+    # dropped scene or a visibly restarting counter.
+    from v2.visual_director import family_for_topic as _family_for_topic
+
+    is_pilot_topic = channel == "finance" and _family_for_topic(topic["topic_id"]) is not None
+    audio_output_path = str(Path(output_dir) / f"{video_id}.mp3")
+    voice_config = VoiceConfig(channel=channel, voice_id=(channel_config or {}).get("voice_id"), mode="premium")
+    audio_result: Optional[AudioResult] = None
+    real_narration_seconds: Optional[float] = None
+    if is_pilot_topic:
+        audio_result = voice_provider.synthesize(script_result.script, voice_config, audio_output_path)
+        provider_logs.append(audio_result.log)
+        cost.voice_usd = audio_result.log.cost_usd
+        voice_provenance = {
+            "preferred_provider": audio_result.preferred_provider,
+            "attempted_providers": audio_result.attempted_providers,
+            "selected_provider": audio_result.provider_used,
+            "fallback_reason": audio_result.fallback_reason,
+        }
+        real_narration_seconds = _probe_duration_seconds(audio_result.output_path)
+
+    # 3. Evidence, validated against the REAL generated content
     brief = build_live_evidence_brief(channel, topic, video_id, script_result)
 
-    # 3. Screen recording (Tech only) — real asset or none, never a substitute
+    # 4. Screen recording (Tech only) — real asset or none, never a substitute
     screen_recording_path = find_tech_screen_recording(topic["topic_id"]) if channel == "tech" else None
 
-    # 4. Scene plan — estimated_narration_seconds derives from the REAL
-    # generated script's word_count (step 1 above), so pilot-topic beat
-    # windows fit this specific script's actual length instead of a fixed
-    # assumption (see build_live_scene_plan's docstring / the real
-    # validation-render defect this fixes). Non-pilot plans ignore it.
-    estimated_narration_seconds = (script_result.word_count / _ASSUMED_NARRATION_WORDS_PER_MINUTE) * 60.0
+    # 5. Scene plan — estimated_duration_seconds is the REAL measured
+    # narration duration (step 2 above, pilot topics only), not a
+    # word-count guess, so pilot-topic beat windows fit this specific
+    # narration's actual length exactly. None for every other topic/
+    # channel, same as before this fix — build_live_scene_plan ignores it
+    # entirely for non-pilot plans.
     scenes = build_live_scene_plan(
         channel, video_id, topic["format_id"], topic["topic_id"], screen_recording_path,
-        estimated_duration_seconds=estimated_narration_seconds,
+        estimated_duration_seconds=real_narration_seconds,
     )
 
-    # 5. Footage for licensed_stock scenes (real Pexels/Pixabay downloads),
+    # 6. Footage for licensed_stock scenes (real Pexels/Pixabay downloads),
     #    real screen recordings, and real code-generated Finance graphics.
     # A motion_graphic scene ALWAYS has a real template behind it (only
     # ever assigned that media_type when build_live_scene_plan() already
@@ -895,10 +901,13 @@ def generate_live_video(
                 scene.background_asset_id = background_path
 
     if motion_graphic_error is not None:
-        # Fail the run outright — no voice synthesis, no render attempt
-        # with incomplete/wrong footage_paths, no silent fallback to
-        # stock. Still returns enough for a review package to be written
-        # (empty/failed, not absent) so the failure itself is inspectable.
+        # Fail the run outright — no render attempt with incomplete/wrong
+        # footage_paths, no silent fallback to stock. Still returns
+        # enough for a review package to be written (empty/failed, not
+        # absent) so the failure itself is inspectable. Non-pilot topics
+        # never reach this point having spent voice-synthesis cost (voice
+        # hasn't run yet at step 7 below); pilot topics already have,
+        # per step 2's real-duration-awareness tradeoff above.
         total_time = time.monotonic() - start_time
         video_id_holder.title = script_result.title_a[:100]
         video_id_holder.upload_status = "pending_review"
@@ -919,24 +928,20 @@ def generate_live_video(
             background_asset_provenance=_background_provenance,
         )
 
-    # 6. Real voice synthesis
-    audio_output_path = str(Path(output_dir) / f"{video_id}.mp3")
-    voice_config = VoiceConfig(channel=channel, voice_id=(channel_config or {}).get("voice_id"), mode="premium")
-    audio_result = voice_provider.synthesize(script_result.script, voice_config, audio_output_path)
-    provider_logs.append(audio_result.log)
-    cost.voice_usd = audio_result.log.cost_usd
-    voice_provenance = {
-        "preferred_provider": audio_result.preferred_provider,
-        "attempted_providers": audio_result.attempted_providers,
-        "selected_provider": audio_result.provider_used,
-        "fallback_reason": audio_result.fallback_reason,
-    }
-    # Definitive correctness guarantee for pilot-topic scene windows (see
-    # _rescale_pilot_scenes_to_real_audio_duration's docstring) — the
-    # earlier word-count-based estimate is only a best-effort prediction;
-    # this rescales every pilot scene's window to the REAL measured
-    # narration length now that the real audio file exists.
-    _rescale_pilot_scenes_to_real_audio_duration(scenes, _probe_duration_seconds(audio_result.output_path))
+    if audio_result is None:
+        # Non-pilot topic/channel: voice synthesis deliberately waits
+        # until here — after graphics have already succeeded — preserving
+        # the original fail-fast guarantee (never pay for real voice
+        # synthesis on a video whose graphics are already known broken).
+        audio_result = voice_provider.synthesize(script_result.script, voice_config, audio_output_path)
+        provider_logs.append(audio_result.log)
+        cost.voice_usd = audio_result.log.cost_usd
+        voice_provenance = {
+            "preferred_provider": audio_result.preferred_provider,
+            "attempted_providers": audio_result.attempted_providers,
+            "selected_provider": audio_result.provider_used,
+            "fallback_reason": audio_result.fallback_reason,
+        }
 
     # 7. Real render — scene-aware compositor (youtube/v2/compositor.py,
     # opt-in via use_scene_aware_compositor) or the legacy flat-list

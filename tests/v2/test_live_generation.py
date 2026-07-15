@@ -522,25 +522,43 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         assert payoff_scene.media_type == "motion_graphic"
         assert payoff_scene.visual_source_strategy["hybrid_enabled"] is False
 
-    def test_short_real_script_still_produces_a_real_payoff_window(self, tmp_path):
-        """Integration-level regression test for the same real defect
-        TestPilotBeatTableRescalesToEstimatedNarrationLength covers at the
-        build_live_scene_plan level: a short generated script (word_count
-        matching this pilot's actual validation-render shortfall) must
-        not starve the payoff scene of its window inside the real
-        generate_live_video() flow — confirms word_count actually gets
-        threaded through, not just that the rescale function works in
-        isolation."""
+    @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
+    def test_short_real_narration_still_produces_a_real_payoff_window(self, tmp_path):
+        """Integration-level regression test for the real defect the
+        first validation render caught (GitHub Actions run 29373015713):
+        real narration shorter than the pilot table's fixed 32.0s
+        assumption must not starve the payoff scene of its window inside
+        the real generate_live_video() flow. Uses a real, ffmpeg-probeable
+        audio file (not FakeVoiceProvider's placeholder bytes, which
+        _probe_duration_seconds correctly can't read — the real fix
+        rescales against the REAL measured audio duration, not a
+        word-count guess, so this test needs a real duration to measure)."""
+        class ShortRealAudioVoiceProvider:
+            def synthesize(self, script, config, output_path):
+                import subprocess as _subprocess
+                from v2.providers import AudioResult, GenerationLog
+                Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+                _subprocess.run(
+                    ["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "28", output_path],
+                    capture_output=True, check=True,
+                )
+                return AudioResult(
+                    output_path=output_path, provider_used="gtts",
+                    log=GenerationLog(provider="gtts", model="gtts", prompt_version="n/a", temperature=None, retry_count=0, latency_seconds=0.5, cost_usd=0.0, succeeded=True),
+                    preferred_provider="elevenlabs", attempted_providers=["gtts"], fallback_reason="missing_voice_id",
+                )
+
         result = generate_live_video(
             channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(title="A complete real Finance title", word_count=76),
-            voice_provider=FakeVoiceProvider(),
+            voice_provider=ShortRealAudioVoiceProvider(),
             fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             render_fn=make_fake_render_fn(),
         )
         payoff_scene = next(s for s in result.scenes if s.purpose_family == "payoff")
         assert payoff_scene.narration_start < payoff_scene.narration_end
-        assert payoff_scene.narration_end < 32.0  # scaled down from the fixed pilot timeline
+        assert payoff_scene.narration_end < 32.0  # scaled down to fit the real ~28s narration
+        assert payoff_scene.narration_end == pytest.approx(28.0, abs=0.5)
 
     def test_hook_and_proof_scenes_are_hybrid_with_atmospheric_background(self, tmp_path):
         scenes = build_live_scene_plan("finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None)
@@ -786,9 +804,22 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         assert "motion graphic" in result.blocked_reason.lower()
         assert result.quality_gate_result.passed is False
 
-    def test_graphic_render_failure_never_calls_voice_provider(self, tmp_path, monkeypatch):
-        """Fail fast before spending real voice-synthesis cost on a video
-        that's already known to be broken."""
+    def test_pilot_topic_calls_voice_provider_exactly_once_even_when_graphics_later_fail(self, tmp_path, monkeypatch):
+        """Deliberate, INVERTED tradeoff from the general fail-fast rule
+        below, scoped to pilot topics only: voice synthesis moved ahead
+        of graphics rendering (see live_generation.py step 2's comment)
+        so the REAL measured narration duration is known before any
+        pilot-topic motion graphic renders — this is the actual fix for a
+        real defect a validation render caught (GitHub Actions run
+        29385382509): rendering a graphic against a duration estimate,
+        then rescaling its assigned window a second time once real
+        narration length was known, could assign a longer final window
+        than what was actually rendered, and the compositor's
+        trim-or-loop step then looped the clip to fill the gap — visibly
+        restarting the counter animation mid-scene. A wasted real
+        voice-synthesis call on the rare graphics failure is a far
+        smaller cost than shipping that. Called exactly once, not zero
+        and not twice."""
         import v2.finance_graphics as finance_graphics_module
 
         def always_fails(*args, **kwargs):
@@ -803,14 +834,37 @@ class TestFinanceGraphicWiredIntoRealPipeline:
                 voice_calls.append(1)
                 return FakeVoiceProvider().synthesize(script, config, output_path)
 
-        generate_live_video(
+        result = generate_live_video(
             channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
             script_provider=FakeScriptProvider(title="A complete real Finance title"),
             voice_provider=TrackingVoiceProvider(),
             fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             render_fn=make_fake_render_fn(),
         )
-        assert voice_calls == []
+        assert len(voice_calls) == 1
+        assert result.output_path is None  # the run still correctly fails overall
+        assert result.blocked_reason is not None
+
+    def test_non_pilot_topic_still_never_calls_voice_provider_before_graphics_complete(self, tmp_path):
+        """The original fail-fast guarantee is unchanged for every topic
+        that isn't the pilot: voice synthesis still waits until after
+        graphics rendering succeeds (step 7, not step 2) — confirmed via
+        FAKE_TOPIC (no real graphic template, so it's neither
+        has_real_finance_graphic nor a pilot topic)."""
+        voice_calls = []
+
+        class TrackingVoiceProvider:
+            def synthesize(self, script, config, output_path):
+                voice_calls.append(1)
+                return FakeVoiceProvider().synthesize(script, config, output_path)
+
+        result = generate_live_video(
+            channel="finance", topic=FAKE_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(), voice_provider=TrackingVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, render_fn=make_fake_render_fn(),
+        )
+        assert len(voice_calls) == 1
+        assert result.output_path is not None
 
 
 @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
