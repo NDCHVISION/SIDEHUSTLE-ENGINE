@@ -3600,5 +3600,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-14T14:46:25.356583+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "7MKKOF-7qWU",
+    "title_a": "Rich People\u2019s Secret to Wealth",
+    "title_b": "The Real Way Rich People Get Wealthy",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-15T14:44:29.037952+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "1HROoqbcOZo",
+    "title_a": "Inside a $50K Hotel Room Experience",
+    "title_b": "Billionaire Sunday Mornings Revealed",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-07-15T14:45:34.671951+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "1g6GYcFjQsU",
+    "title_a": "Turn PDFs into Online Courses Fast",
+    "title_b": "Create Courses from PDFs in Minutes",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-15T14:44:46.902803+00:00",
+    "evaluated": false
   }
 ]
