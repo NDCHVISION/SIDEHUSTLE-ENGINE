@@ -3581,7 +3581,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-14T14:43:53.368889+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-15T18:51:16.619354+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Three-Second Rule for Passive Income"
   },
   {
     "video_id": "Prx2tRCFRdo",
@@ -3590,7 +3594,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-07-14T14:45:22.617067+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-15T18:51:17.003702+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Rich People's Time Secrets"
   },
   {
     "video_id": "EVz0p8p3XAs",
@@ -3599,7 +3607,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-07-14T14:46:25.356583+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-15T18:51:17.405336+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Prompt Formula Saves You $1000 in Minutes"
   },
   {
     "video_id": "7MKKOF-7qWU",
