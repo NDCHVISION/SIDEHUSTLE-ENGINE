@@ -221,7 +221,7 @@ class TestVisualSourcingReportInManifest:
         manifest = build_review_package(result, str(tmp_path / "packages"))
         candidates = manifest["visual_sourcing_report"]["footage_candidates"]
         selected = [c for c in candidates if c["selected"]]
-        assert len(selected) == 4  # hook bg + proof bg + reset + explanation
+        assert len(selected) == 5  # hook bg + proof bg + payoff bg + reset + explanation
         for c in selected:
             assert c["provider"] == "pexels"
             assert c["download_url"]
@@ -349,7 +349,7 @@ class TestSceneFulfillmentReportGenerated:
         result = self._make_compositor_result(tmp_path)
         manifest = build_review_package(result, str(tmp_path / "packages"))
         assert manifest["scene_fulfillment_report"]["all_required_scenes_passed"] is True
-        assert len(manifest["scene_fulfillment_report"]["results"]) == 5
+        assert len(manifest["scene_fulfillment_report"]["results"]) == 6
 
     def test_failed_scene_reflected_in_all_required_scenes_passed(self, tmp_path):
         result = self._make_compositor_result(tmp_path, all_pass=False)

@@ -498,6 +498,73 @@ def _check_scene_fulfillment(inputs: QualityGateInputs) -> CheckResult:
     )
 
 
+def _check_background_asset_repetition(inputs: QualityGateInputs) -> CheckResult:
+    """
+    Editorial direction (item 10, review of the 2026-07-14 validation
+    render): warn when a single visual asset dominates the reel — the
+    same file used as the background (or primary asset) for more scenes
+    than the asset-cache's own documented same-file fallback tolerates
+    (constraint A: hook/proof/payoff may share one file, with a visibly
+    different overlay treatment, only when no distinct candidate exists).
+    Three or more scenes resolving to the literal same file is a real
+    signal an "attention reset" never actually reset anything — it's
+    structural, read straight from the scene plan's own recorded asset
+    paths, not a substitute for actually watching the render.
+    """
+    asset_uses: dict[str, list[str]] = {}
+    for scene in inputs.scenes:
+        if scene.background_asset_id:
+            asset_uses.setdefault(scene.background_asset_id, []).append(scene.purpose)
+        if scene.source_asset_ids:
+            asset_uses.setdefault(scene.source_asset_ids[0], []).append(scene.purpose)
+
+    dominant = {asset: purposes for asset, purposes in asset_uses.items() if len(purposes) > 2}
+    if not dominant:
+        return CheckResult(
+            "background_asset_repetition", "warn", True,
+            "no single visual asset appears in more than 2 scenes",
+        )
+    details = "; ".join(f"{purposes} share one asset" for purposes in dominant.values())
+    return CheckResult(
+        "background_asset_repetition", "warn", False,
+        f"one or more assets dominate the reel: {details}",
+    )
+
+
+def _check_proof_scene_shows_relationship(inputs: QualityGateInputs) -> CheckResult:
+    """
+    Editorial direction (item 10): warn if a scene tagged 'proof' (the
+    beat responsible for teaching the calculation) isn't actually backed
+    by a real generated graphic — a proof scene that silently fell back
+    to plain footage would show no computed numbers at all, failing the
+    one job this beat exists to do.
+
+    Scoped strictly to purpose_family == "proof" (not the bare `purpose`
+    string) — purpose_family is only ever set for pilot-topic scenes
+    (visual_director.family_for_topic() gating already guarantees a real
+    graphic template exists there), so this never fires for Tech/Luxury/
+    non-pilot Finance topics, where a "proof" scene legitimately IS plain
+    footage by design and always has been — that's not a regression to
+    flag, and treating it as one would make this check noise, not signal.
+    n/a (passes) for topics/channels with no pilot proof beat at all.
+    """
+    proof_scenes = [s for s in inputs.scenes if s.purpose_family == "proof"]
+    if not proof_scenes:
+        return CheckResult("proof_scene_shows_relationship", "warn", True, "no proof-purpose scene in this plan — n/a")
+    non_graphic = [s for s in proof_scenes if s.media_type != "motion_graphic"]
+    if not non_graphic:
+        return CheckResult(
+            "proof_scene_shows_relationship", "warn", True,
+            f"all {len(proof_scenes)} proof scene(s) are real generated graphics",
+        )
+    media_types = [s.media_type for s in non_graphic]
+    return CheckResult(
+        "proof_scene_shows_relationship", "warn", False,
+        f"{len(non_graphic)} proof scene(s) are not a generated graphic (media_type={media_types}) "
+        "— the calculation may not actually be taught on screen",
+    )
+
+
 ALL_CHECKS = [
     _check_topic_score,
     _check_evidence_sufficient,
@@ -521,6 +588,8 @@ ALL_CHECKS = [
     _check_tech_demonstration_has_screen_recording,
     _check_live_render_has_real_visual_variance,
     _check_scene_fulfillment,
+    _check_background_asset_repetition,
+    _check_proof_scene_shows_relationship,
 ]
 
 

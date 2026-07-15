@@ -227,8 +227,11 @@ class TestPilotBeatTableRescalesToEstimatedNarrationLength:
         unaffected."""
         scenes = build_live_scene_plan("finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None)
         payoff = next(s for s in scenes if s.purpose_family == "payoff")
-        assert payoff.narration_start == 29.0
-        assert payoff.narration_end == 32.0
+        assert payoff.narration_start == 27.0
+        assert payoff.narration_end == 31.0
+        brand_close = next(s for s in scenes if s.purpose_family == "brand_close")
+        assert brand_close.narration_start == 31.0
+        assert brand_close.narration_end == 33.0
 
     def test_shorter_estimate_shrinks_every_scene_proportionally_and_payoff_still_has_a_window(self):
         scenes = build_live_scene_plan(
@@ -237,7 +240,8 @@ class TestPilotBeatTableRescalesToEstimatedNarrationLength:
         )
         payoff = next(s for s in scenes if s.purpose_family == "payoff")
         hook = next(s for s in scenes if s.purpose_family == "hook")
-        assert payoff.narration_end == pytest.approx(28.0)
+        brand_close = next(s for s in scenes if s.purpose_family == "brand_close")
+        assert brand_close.narration_end == pytest.approx(28.0)  # brand_close is the final beat now
         assert payoff.narration_start < payoff.narration_end  # a real, non-empty window
         assert hook.narration_end < 4.0  # scaled down along with everything else
 
@@ -246,8 +250,8 @@ class TestPilotBeatTableRescalesToEstimatedNarrationLength:
             "finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None,
             estimated_duration_seconds=40.0,
         )
-        payoff = next(s for s in scenes if s.purpose_family == "payoff")
-        assert payoff.narration_end == pytest.approx(40.0)
+        brand_close = next(s for s in scenes if s.purpose_family == "brand_close")
+        assert brand_close.narration_end == pytest.approx(40.0)
 
     def test_scenes_stay_contiguous_and_non_overlapping_after_rescale(self):
         scenes = build_live_scene_plan(
@@ -516,11 +520,22 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         assert reset_scene.media_type == "licensed_stock"
         assert reset_scene.visual_source_strategy["hybrid_enabled"] is False
 
-    def test_payoff_scene_plans_motion_graphic_not_hybrid(self, tmp_path):
+    def test_payoff_scene_plans_motion_graphic_and_now_hybrid(self, tmp_path):
+        """Editorial direction (review of the 2026-07-14 validation
+        render, item 8): payoff is no longer a bare number on a vacant
+        black frame — it's hybrid, a darkened continuation of proof's
+        atmospheric footage, while the number itself stays the dominant
+        element via the darkest overlay of any hybrid scene."""
         scenes = build_live_scene_plan("finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None)
         payoff_scene = next(s for s in scenes if s.purpose_family == "payoff")
         assert payoff_scene.media_type == "motion_graphic"
-        assert payoff_scene.visual_source_strategy["hybrid_enabled"] is False
+        assert payoff_scene.visual_source_strategy["hybrid_enabled"] is True
+
+    def test_brand_close_scene_plans_motion_graphic_not_hybrid(self, tmp_path):
+        scenes = build_live_scene_plan("finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None)
+        brand_close_scene = next(s for s in scenes if s.purpose_family == "brand_close")
+        assert brand_close_scene.media_type == "motion_graphic"
+        assert brand_close_scene.visual_source_strategy["hybrid_enabled"] is False
 
     @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
     def test_short_real_narration_still_produces_a_real_payoff_window(self, tmp_path):
@@ -557,8 +572,10 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         )
         payoff_scene = next(s for s in result.scenes if s.purpose_family == "payoff")
         assert payoff_scene.narration_start < payoff_scene.narration_end
-        assert payoff_scene.narration_end < 32.0  # scaled down to fit the real ~28s narration
-        assert payoff_scene.narration_end == pytest.approx(28.0, abs=0.5)
+        assert payoff_scene.narration_end < 33.0  # scaled down to fit the real ~28s narration
+        brand_close_scene = next(s for s in result.scenes if s.purpose_family == "brand_close")
+        assert brand_close_scene.narration_start < brand_close_scene.narration_end
+        assert brand_close_scene.narration_end == pytest.approx(28.0, abs=0.5)
 
     def test_hook_and_proof_scenes_are_hybrid_with_atmospheric_background(self, tmp_path):
         scenes = build_live_scene_plan("finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None)
@@ -638,10 +655,11 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         assert variance > 0.0
 
     def test_search_footage_fn_called_for_hybrid_backgrounds_and_footage_eligible_scenes(self, tmp_path):
-        """Hook and proof each need exactly ONE search call for their own
-        hybrid BACKGROUND footage (never for their actual taught content —
-        that's the code-generated graphic); reset and explanation each
-        need one footage-primary search; payoff never searches at all."""
+        """Hook, proof, and payoff each need exactly ONE search call for
+        their own hybrid BACKGROUND footage (never for their actual
+        taught content — that's the code-generated graphic); reset and
+        explanation each need one footage-primary search; brand_close
+        never searches at all (text-only, no background)."""
         captured_calls = []
 
         def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
@@ -655,7 +673,7 @@ class TestFinanceGraphicWiredIntoRealPipeline:
             fetch_footage_fn=fake_fetch_footage, search_footage_fn=tracking_search,
             render_fn=make_fake_render_fn(),
         )
-        assert len(captured_calls) == 4  # hook bg + proof bg + reset + explanation
+        assert len(captured_calls) == 5  # hook bg + proof bg + payoff bg + reset + explanation
         hook_scene = next(s for s in result.scenes if s.purpose_family == "hook")
         assert hook_scene.media_type == "motion_graphic"
         assert hook_scene.background_asset_id is not None
@@ -689,7 +707,7 @@ class TestFinanceGraphicWiredIntoRealPipeline:
             fetch_footage_fn=fake_fetch_footage, search_footage_fn=tracking_search,
             render_fn=make_fake_render_fn(),
         )
-        assert len(captured_calls) == 4  # hook bg + proof bg + reset + explanation
+        assert len(captured_calls) == 5  # hook bg + proof bg + payoff bg + reset + explanation
         for call in captured_calls:
             assert len(call["keywords"]) > 0
             assert len(call["exclusions"]) > 0
@@ -723,19 +741,19 @@ class TestFinanceGraphicWiredIntoRealPipeline:
             fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
             render_fn=make_fake_render_fn(),
         )
-        assert len(result.footage_search_report) == 4  # hook bg + proof bg + reset + explanation
+        assert len(result.footage_search_report) == 5  # hook bg + proof bg + payoff bg + reset + explanation
         assert all(c.selected for c in result.footage_search_report)
 
     def test_fallback_to_graphic_when_footage_search_finds_nothing(self, tmp_path):
         """The explicit, logged fallback: when the PRIMARY-content footage
         search (reset, explanation — count=2 calls) genuinely comes up
         empty, those scenes fall back to the real counter graphic — never
-        to generic/unrelated stock, and never silently. Hook/proof's own
-        hybrid BACKGROUND search (a separate, smaller count=1 call) still
-        succeeds here — a hybrid scene's background-resolution failure
-        fails the whole run outright instead (a different, harder failure
-        mode, covered separately below), which is not what this test is
-        about."""
+        to generic/unrelated stock, and never silently. Hook/proof/
+        payoff's own hybrid BACKGROUND search (a separate, smaller
+        count=1 call) still succeeds here — a hybrid scene's background-
+        resolution failure fails the whole run outright instead (a
+        different, harder failure mode, covered separately below), which
+        is not what this test is about."""
         def mixed_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
             if count == 1:
                 return fake_search_footage_selected()(keywords, count, topic, orientation, exclusions)
@@ -759,6 +777,9 @@ class TestFinanceGraphicWiredIntoRealPipeline:
 
         reset_scene = next(s for s in result.scenes if s.purpose_family == "reset")
         assert reset_scene.media_type == "motion_graphic"
+
+        payoff_scene = next(s for s in result.scenes if s.purpose_family == "payoff")
+        assert payoff_scene.background_asset_id is not None  # hybrid background search (count=1) succeeded
 
         fallback_purposes = {e["purpose"] for e in result.fallback_events}
         assert "EXPLANATION_FOOTAGE" in fallback_purposes

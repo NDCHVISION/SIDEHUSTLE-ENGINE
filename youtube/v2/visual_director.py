@@ -47,13 +47,21 @@ VisualSource = str  # "motion_graphics" | "free_footage" | "hybrid" — no other
 # footage exists only for human/temporal context around it.
 FINANCE_GROWTH_EXCLUDED_TERMS: list[str] = [
     "trader", "traders", "trading floor", "stock exchange",
-    "crypto", "cryptocurrency", "bitcoin",
+    "crypto", "cryptocurrency", "bitcoin", "crypto trading",
     "cash rain", "money rain", "throwing cash", "money falling",
     "stack of cash", "stacks of cash", "money stack", "pile of money", "wad of cash",
-    "luxury car", "sports car", "supercar",
+    "luxury car", "sports car", "supercar", "luxury lifestyle", "private jet", "mansion",
     "candlestick chart", "stock chart", "stock ticker",
     "motivational", "hustle", "grind", "success mindset",
     "meme", "debtor", "loan shark",
+    # Editorial direction (review of the 2026-07-14 validation render,
+    # item 4's avoid list): "distressed-debtor acting" and "generic
+    # people staring at laptops" read as stock-footage cliché, not
+    # genuine temporal/human context.
+    "crying", "stressed person", "person staring at laptop", "typing on laptop screen",
+    # "prominent logos or branded interfaces" — a real app/brand UI on
+    # screen implies an endorsement this pipeline never actually made.
+    "logo close up", "app interface screen", "branded screen",
 ]
 
 
@@ -122,42 +130,42 @@ class VisualSourceStrategy:
 
 TEMPLATE_FAMILIES: dict[str, dict] = {
     "TIME_AND_COMPOUNDING": {
-        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff"],
+        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff", "brand_close"],
         "default_modes": {
             "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
-            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC",
+            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC", "brand_close": "MOTION_GRAPHIC",
         },
         "topics_implemented": ["compound_100mo_20yr"],
     },
     "COST_AND_TRADEOFF": {
-        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff"],
+        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff", "brand_close"],
         "default_modes": {
             "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
-            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC",
+            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC", "brand_close": "MOTION_GRAPHIC",
         },
         "topics_implemented": [],
     },
     "DEBT_AND_INTEREST": {
-        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff"],
+        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff", "brand_close"],
         "default_modes": {
             "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
-            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC",
+            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC", "brand_close": "MOTION_GRAPHIC",
         },
         "topics_implemented": [],
     },
     "HABIT_AND_AUTOMATION": {
-        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff"],
+        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff", "brand_close"],
         "default_modes": {
             "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
-            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC",
+            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC", "brand_close": "MOTION_GRAPHIC",
         },
         "topics_implemented": [],
     },
     "RISK_AND_PROTECTION": {
-        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff"],
+        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff", "brand_close"],
         "default_modes": {
             "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
-            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC",
+            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC", "brand_close": "MOTION_GRAPHIC",
         },
         "topics_implemented": [],
     },
@@ -175,23 +183,59 @@ def family_for_topic(topic_id: str) -> Optional[str]:
 
 
 # Search queries expressing the wanted concepts for the compound-growth
-# reel's footage-eligible scene (now explanation only — the hook beat
-# moved to a code-generated numeric reveal, see the "hook" branch below).
-# Editorial direction: "visual reasoning, not motivational content" — time
-# passing, planning, and long-term construction, never scenic/inspirational
-# filler (the previous "sunrise time lapse slow" / "patient waiting quiet
-# moment" entries read as generic mood footage, not reasoning about time
-# and money, and are dropped in favor of more literal time/planning
-# imagery). Never a finance/market term; the generated counter already
-# carries all financial content.
-_GROWTH_CONTEXT_QUERIES = [
-    "calendar pages turning time lapse",
+# reel's footage-eligible scenes. Editorial direction: "visual reasoning,
+# not motivational content" — time passing, planning, and long-term
+# construction, never scenic/inspirational filler. Never a finance/market
+# term; the generated counter already carries all financial content.
+#
+# Split into THREE distinct pools (review of the 2026-07-14 validation
+# render, GitHub Actions run 29385382509): the pilot's original single
+# shared pool let a real footage search return the IDENTICAL top result
+# for hook and proof (both hybrid, both searching the same query list in
+# the same order) — a real, confirmed same-file collision, not just a
+# theoretical risk. It also meant "attention reset" often landed back in
+# the same calendar/atmospheric visual environment proof just used,
+# which isn't a genuine reset. Hook and proof each get their own
+# literal-time-passage subject so a real search is far more likely to
+# diverge even before the distinct dark_overlay_opacity treatment
+# fallback (live_generation.py) ever has to do the work; reset/
+# explanation get an entirely different visual category.
+
+# HOOK_HYBRID's atmospheric background — literal calendar time-passage
+# imagery, kept beneath the opening $100/MONTH -> 20 YEARS -> $52,093
+# stack per editorial direction (preserve it — it communicates recurring
+# action, monthly repetition, passage of time, long-term accumulation).
+_HOOK_ATMOSPHERIC_QUERIES = [
+    "calendar pages turning close up",
+    "flipping desk calendar time lapse",
+    "hourglass sand falling close up",
+]
+
+# PROOF_GRAPHIC's atmospheric background — same conceptual archetype
+# (time passage) as hook's, deliberately different literal subjects so
+# the two hybrid scenes are visually distinct at the FILE level, not
+# only via a differing overlay treatment.
+_PROOF_ATMOSPHERIC_QUERIES = [
+    "clock hands moving time lapse",
+    "sunlight moving across room time lapse",
+    "shadow moving across desk time lapse",
+]
+
+# ATTENTION_RESET / EXPLANATION_FOOTAGE's pool — a genuinely different
+# visual environment from hook/proof's calendar/clock motifs (editorial
+# direction: an "attention reset" that returns to the same visual
+# environment proof just used isn't a real reset). Preferred categories
+# per editorial direction: automatic bank transfer, recurring monthly
+# contribution, hand setting a savings/investment instruction, changing
+# seasons, city time-lapse, calendar reminder or scheduled payment,
+# restrained desk-planning footage.
+_RESET_EXPLANATION_QUERIES = [
+    "hand setting phone banking transfer",
+    "automatic recurring payment phone notification",
+    "changing seasons time lapse landscape",
     "time lapse city skyline day to night",
-    "construction building progress time lapse",
-    "tree growing time lapse",
-    "hourglass sand falling",
-    "clock close up ticking",
-    "person planning finances at desk",
+    "calendar reminder notification phone",
+    "person planning finances at desk calm",
     "organized desk workspace overhead",
 ]
 
@@ -243,7 +287,7 @@ def direct_scene_visual_source(
                 "search_queries/exclusions below describe the atmospheric BACKGROUND "
                 "layer search only, same quality bar as any other free-footage scene"
             ),
-            search_queries=list(_GROWTH_CONTEXT_QUERIES),
+            search_queries=list(_PROOF_ATMOSPHERIC_QUERIES),
             exclusions=list(FINANCE_GROWTH_EXCLUDED_TERMS),
             ranking_criteria=["mathematical correctness", "text-safe layout (caption-zone clearance)"],
             cache_policy="atmospheric background cached by visual_archetype, capped at 2 reuses / 30 days — see live_generation.py",
@@ -277,7 +321,7 @@ def direct_scene_visual_source(
                 "search_queries/exclusions below describe the atmospheric BACKGROUND "
                 "layer search only, same quality bar as any other free-footage scene"
             ),
-            search_queries=list(_GROWTH_CONTEXT_QUERIES),
+            search_queries=list(_HOOK_ATMOSPHERIC_QUERIES),
             exclusions=list(FINANCE_GROWTH_EXCLUDED_TERMS),
             ranking_criteria=["states the premise's real numbers", "no fabricated/rounded values"],
             cache_policy="atmospheric background cached by visual_archetype, capped at 2 reuses / 30 days — see live_generation.py",
@@ -295,12 +339,15 @@ def direct_scene_visual_source(
     if channel == "finance" and has_real_graphic_template and purpose == "reset":
         # Attention reset after the dense proof scene: pure footage, no
         # text at all — the perceptual breath the attention-rhythm rules
-        # call for. Reuses the same query family as explanation (both are
-        # "atmospheric time/planning" content), never itself hybrid.
-        # secondary_source="motion_graphics" (not fallback_source) is
-        # deliberate — it's what live_generation.py's main loop actually
-        # checks to route through the footage-search-with-graphic-fallback
-        # path (search_footage_with_provenance + explicit logged fallback),
+        # call for. Shares _RESET_EXPLANATION_QUERIES with explanation (a
+        # genuinely different visual category from hook/proof's calendar/
+        # clock motifs — editorial direction: an "attention reset" that
+        # returns to the same visual environment proof just used isn't a
+        # real reset), never itself hybrid. secondary_source=
+        # "motion_graphics" (not fallback_source) is deliberate — it's
+        # what live_generation.py's main loop actually checks to route
+        # through the footage-search-with-graphic-fallback path
+        # (search_footage_with_provenance + explicit logged fallback),
         # not the older plain fetch_footage_fn path.
         return VisualSourceStrategy(
             scene_purpose=purpose,
@@ -308,7 +355,7 @@ def direct_scene_visual_source(
             secondary_source="motion_graphics",
             fallback_source=None,
             search_intent="a brief, text-free visual breath after a dense teaching scene — motion continuity, not new information",
-            search_queries=list(_GROWTH_CONTEXT_QUERIES),
+            search_queries=list(_RESET_EXPLANATION_QUERIES),
             exclusions=list(FINANCE_GROWTH_EXCLUDED_TERMS),
             ranking_criteria=list(_RANKING_CRITERIA_FREE_FOOTAGE),
             cache_policy="not cached — fetched fresh per generation; no cross-video reuse tracking implemented yet",
@@ -319,18 +366,59 @@ def direct_scene_visual_source(
         )
 
     if channel == "finance" and has_real_graphic_template and purpose == "payoff":
-        # The final number, maximum hierarchy, no background layer —
-        # restrained is the point here, not more visual activity.
+        # Editorial direction (review of the 2026-07-14 validation
+        # render, item 8): a bare number on a vacant black frame reads as
+        # visually dead at the reel's culmination. Now hybrid — a
+        # darkened continuation of the proof scene's atmospheric footage
+        # (same query pool; live_generation.py's distinctness enforcement
+        # naturally resolves a different file if proof's is already used
+        # elsewhere in this video) under the darkest overlay of any
+        # hybrid scene, so the balance stays the single dominant element
+        # while the frame is no longer flat/empty.
         return VisualSourceStrategy(
             scene_purpose=purpose,
             primary_source="motion_graphics",
             secondary_source=None,
             fallback_source=None,
-            search_intent="n/a — the final computed value, presented with maximum hierarchy",
+            search_intent=(
+                "primary content is the final computed value, presented with maximum "
+                "hierarchy (n/a to search); search_queries/exclusions below describe "
+                "the atmospheric BACKGROUND layer search only"
+            ),
+            search_queries=list(_PROOF_ATMOSPHERIC_QUERIES),
+            exclusions=list(FINANCE_GROWTH_EXCLUDED_TERMS),
             ranking_criteria=["largest/highest-contrast presentation of the final value", "no competing visual elements"],
-            cache_policy="not applicable — rendered fresh from evidence.py's computed value each time",
+            cache_policy="atmospheric background cached by visual_archetype, capped at 2 reuses / 30 days — see live_generation.py",
+            hybrid_enabled=True,
+            secondary_visual_mode="ATMOSPHERIC_FOOTAGE",
+            conceptual_justification=(
+                "a darkened continuation of the same time-passage footage proof used — "
+                "the payoff is the culmination of the same idea, not a new visual, so the "
+                "frame is never visually vacant even though the number stays dominant"
+            ),
+            background_motion_requirement="SUBTLE_CONTINUOUS",
+            protected_text_region="CENTER",
             caption_density="LOW",
-            maximum_duration_seconds=3.0,
+            maximum_duration_seconds=4.0,
+            transition_in="HARD_CUT",
+            transition_out=None,
+        )
+
+    if channel == "finance" and has_real_graphic_template and purpose == "brand_close":
+        # Restrained branded close — item 9's CTA beat. Deliberately not
+        # hybrid: a text-only end card, no new footage search, no
+        # competing visual right after payoff's culmination — "no
+        # overselling, natural continuation of the reel."
+        return VisualSourceStrategy(
+            scene_purpose=purpose,
+            primary_source="motion_graphics",
+            secondary_source=None,
+            fallback_source=None,
+            search_intent="n/a — a restrained, text-only branded close card, no footage search",
+            ranking_criteria=["restrained, no overselling", "natural continuation of the reel"],
+            cache_policy="not applicable — rendered fresh each time, no real data to cache",
+            caption_density="LOW",
+            maximum_duration_seconds=2.5,
             transition_in="HARD_CUT",
             transition_out=None,
         )
@@ -350,7 +438,7 @@ def direct_scene_visual_source(
                 "long-term construction — human/temporal context around the "
                 "generated calculation, never a substitute for it"
             ),
-            search_queries=list(_GROWTH_CONTEXT_QUERIES),
+            search_queries=list(_RESET_EXPLANATION_QUERIES),
             exclusions=list(FINANCE_GROWTH_EXCLUDED_TERMS),
             ranking_criteria=list(_RANKING_CRITERIA_FREE_FOOTAGE),
             cache_policy="not cached — fetched fresh per generation; no cross-video reuse tracking implemented yet",

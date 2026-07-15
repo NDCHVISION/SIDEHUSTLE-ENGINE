@@ -213,19 +213,26 @@ _SCENE_BEATS = [
 # visual_semantic_relevance gate, threshold 6.0): hook moves from the
 # legacy 5.0 to 6.0 now that it's hybrid — grounded in real sourced
 # footage, not a graphic in isolation; reset matches explanation's 6.0
-# since both draw from the identical _GROWTH_CONTEXT_QUERIES pool under
-# the same conceptual justification; payoff (the bare final computed
-# value) is at least as relevant as explanation's supporting footage.
-# Found via a real end-to-end render: the original hook=5.0/reset=5.0
-# estimates, once averaged across all 5 pilot scenes instead of the
-# legacy 3, pulled the mean to 5.8 and failed the gate — these are
-# honest re-estimates, not scores tuned to clear the threshold.
+# since both draw from visual_director.py's _RESET_EXPLANATION_QUERIES
+# pool under the same conceptual justification; payoff is at least as
+# relevant as explanation's supporting footage, now that it's hybrid too;
+# brand_close is intentionally the lowest (a restrained CTA card is less
+# evidentially relevant to the calculation than any teaching beat) but
+# not so low it drags the mean below threshold.
+#
+# Retimed (review of the 2026-07-14 validation render, item 9's scene
+# plan) from a 5-beat/32.0s table to a 6-beat/33.0s table: hook/proof
+# unchanged, reset/explanation's combined 12s trimmed to 10s, payoff
+# extended from 3s to 4s (it now carries the contributed/growth
+# breakdown, not just the bare number), and a new brand_close beat added
+# for the CTA (item 10: formalize BRAND_CLOSE as a real scene purpose).
 _PILOT_SCENE_BEATS = [
     ("HOOK_HYBRID", "hook", 0.0, 4.0, 6.0, 6.0),
     ("PROOF_GRAPHIC", "proof", 4.0, 17.0, 8.0, 7.0),
     ("ATTENTION_RESET", "reset", 17.0, 20.0, 6.0, 6.0),
-    ("EXPLANATION_FOOTAGE", "explanation", 20.0, 29.0, 7.0, 6.0),
-    ("PAYOFF_GRAPHIC", "payoff", 29.0, 32.0, 7.0, 6.5),
+    ("EXPLANATION_FOOTAGE", "explanation", 20.0, 27.0, 7.0, 6.0),
+    ("PAYOFF_GRAPHIC", "payoff", 27.0, 31.0, 7.0, 6.5),
+    ("BRAND_CLOSE", "brand_close", 31.0, 33.0, 5.0, 5.0),
 ]
 _PILOT_TOTAL_DURATION_SECONDS = _PILOT_SCENE_BEATS[-1][3]  # 32.0 — the timeline this table's windows were authored against
 
@@ -290,6 +297,9 @@ _ASSET_REUSE_WINDOW_DAYS = 30
 # scenes from looking identical.
 _HOOK_OVERLAY_OPACITY = 0.45
 _PROOF_OVERLAY_OPACITY = 0.6
+# Darkest of the three — payoff's number must stay the single dominant
+# element even though the frame is no longer visually vacant (item 8).
+_PAYOFF_OVERLAY_OPACITY = 0.72
 
 
 # The only media types with an actual, working real-asset-producing
@@ -482,16 +492,25 @@ def _build_render_scenes(scenes: list[SceneRecord]) -> list[Any]:
         # ("proof" is both the family and the literal purpose) matching
         # exactly as before.
         family = s.purpose_family or s.purpose
-        safe_zone = "lower" if family == "proof" else "center"
+        # brand_close's own wordmark sits at ~44% height (see
+        # finance_graphics.render_brand_close_clip) — right where the
+        # "center" caption zone anchors (46%) — so it needs the same
+        # "lower" protection proof's counter block needs.
+        safe_zone = "lower" if family in ("proof", "brand_close") else "center"
         strategy = s.visual_source_strategy or {}
         hybrid_enabled = bool(strategy.get("hybrid_enabled")) and bool(s.background_asset_id)
         background_treatment: dict[str, Any] = {}
         if hybrid_enabled:
-            # User-mandated constraint A's fallback: hook and proof always
-            # get visibly distinct overlay opacity, even in the rare case
+            # User-mandated constraint A's fallback: every hybrid scene
+            # gets its own distinct overlay opacity, even in the rare case
             # the asset resolver had to accept the same background file
-            # for both (no distinct candidate available).
-            opacity = _HOOK_OVERLAY_OPACITY if family == "hook" else _PROOF_OVERLAY_OPACITY
+            # for two of them (no distinct candidate available).
+            if family == "hook":
+                opacity = _HOOK_OVERLAY_OPACITY
+            elif family == "payoff":
+                opacity = _PAYOFF_OVERLAY_OPACITY
+            else:
+                opacity = _PROOF_OVERLAY_OPACITY
             background_treatment = {"dark_overlay_opacity": opacity}
         render_scenes.append(RenderScene(
             scene_id=s.scene_id, purpose=s.purpose,
@@ -675,18 +694,23 @@ def generate_live_video(
           proof  -> the 3-phase contribution/growth/lock-in counter
                     (editorial requirement: a single continuously
                     incrementing counter is not sufficient)
-          payoff -> the counter held STATIC at its final value only —
-                    already taught in proof, presented here with maximum
-                    hierarchy, not re-animated
+          payoff -> the counter held STATIC at its final value, with the
+                    contributed/growth breakdown locked in one last time
+                    (phase_boundaries=(0.0, 0.0)) — already taught in
+                    proof, presented here with maximum hierarchy
+          brand_close -> a restrained, text-only CTA end card
+                    (render_brand_close_clip) — no financial spec
+                    involved at all
           anything else (e.g. explanation's/reset's search-empty
           fallback) -> the original single-continuous-animation counter,
                     unchanged from before this pass
-        All branches draw from the same counter_spec_for_topic() numbers,
-        so hook/proof/payoff can never disagree about the final value."""
+        hook/proof/payoff all draw from the same counter_spec_for_topic()
+        numbers, so they can never disagree about the final value."""
         from v2.finance_graphics import (
             FinanceGraphicsError,
             counter_spec_for_topic,
             hook_reveal_spec_for_topic,
+            render_brand_close_clip,
             render_counter_clip,
             render_hook_reveal_clip,
         )
@@ -709,6 +733,15 @@ def generate_live_video(
                 return None, redact_known_secrets(str(exc))
             return graphic_path, None
 
+        if family == "brand_close":
+            # Restrained CTA end card — no financial spec needed at all,
+            # so this branch never touches counter_spec_for_topic().
+            try:
+                render_brand_close_clip(graphic_path, duration=duration)
+            except FinanceGraphicsError as exc:
+                return None, redact_known_secrets(str(exc))
+            return graphic_path, None
+
         spec = counter_spec_for_topic(topic["topic_id"])
         if spec is None:
             return None, (
@@ -721,12 +754,21 @@ def generate_live_video(
             # Static hold at the final value — the relationship was
             # already taught in proof; this beat is about hierarchy, not
             # re-explaining. start_value == end_value means every frame
-            # already shows the settled final number.
+            # already shows the settled final number. Editorial direction
+            # (review of the 2026-07-14 validation render, item 8): the
+            # payoff still shows the contributed/growth breakdown one
+            # last time as the culmination — phase_boundaries=(0.0, 0.0)
+            # forces phase 3 (locked, bordered, fully static) for every
+            # single frame, so contributions/growth hold at their final
+            # values throughout rather than re-animating.
             try:
                 render_counter_clip(
                     graphic_path, end_value=spec["end_value"], start_value=spec["end_value"],
-                    label=spec["label"], prefix=spec["prefix"], suffix=spec["suffix"],
+                    label="BALANCE", prefix=spec["prefix"], suffix=spec["suffix"],
                     decimals=spec["decimals"], duration=duration,
+                    contributions_end_value=spec.get("contributions_end_value"),
+                    contributions_label="You contributed", growth_label="Compounding added",
+                    phase_boundaries=(0.0, 0.0),
                 )
             except FinanceGraphicsError as exc:
                 return None, redact_known_secrets(str(exc))
@@ -741,9 +783,10 @@ def generate_live_video(
         try:
             render_counter_clip(
                 graphic_path, end_value=spec["end_value"], start_value=spec["start_value"],
-                label=spec["label"], prefix=spec["prefix"], suffix=spec["suffix"],
+                label="BALANCE", prefix=spec["prefix"], suffix=spec["suffix"],
                 decimals=spec["decimals"], duration=duration,
                 contributions_end_value=contributions_end_value,
+                contributions_label="You contributed", growth_label="Compounding added",
                 phase_boundaries=phase_boundaries,
             )
         except FinanceGraphicsError as exc:

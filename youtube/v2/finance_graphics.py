@@ -169,7 +169,11 @@ def _render_frame(
             draw, label, label_font, width, block_top + value_h + 40, fill=(160, 170, 190),
         )
 
-    next_y = label_bottom_y + 28
+    # Editorial direction (review of the 2026-07-14 validation render):
+    # generous, deliberate gaps between the balance/contributed/growth
+    # tiers so each reads as its own dedicated row rather than three
+    # numbers competing in one crowded zone.
+    next_y = label_bottom_y + 36
     block_bottom = next_y
     if contributions_text and contributions_font:
         # Second, distinctly-colored line: contributions grow LINEARLY
@@ -188,7 +192,7 @@ def _render_frame(
         # misalignment — confirmed by extracting and viewing the actual
         # frame).
         next_y = _draw_centered_wrapped(draw, contributions_text, contributions_font, width, next_y, fill=(120, 200, 170))
-        next_y += 20
+        next_y += 30
         block_bottom = next_y
 
     if growth_text and growth_font:
@@ -231,7 +235,8 @@ def render_counter_clip(
     height: int = 1920,
     decimals: int = 0,
     contributions_end_value: Optional[float] = None,
-    contributions_label: str = "Your contributions",
+    contributions_label: str = "You contributed",
+    growth_label: str = "Growth",
     phase_boundaries: Optional[tuple[float, float]] = None,
 ) -> str:
     """
@@ -243,6 +248,15 @@ def render_counter_clip(
     a black/empty clip, matching this pass's "no silent substitution"
     principle.
 
+    Editorial terminology (review of the 2026-07-14 validation render —
+    the animated total must never be ambiguously labeled): the headline
+    `value_text`/`label` pair is BALANCE (total account value at that
+    moment); `contributions_label` (default "You contributed") is the
+    amount actually deposited — never confused with the balance;
+    `growth_label` (default "Growth") is balance minus contributed
+    principal, computed fresh each frame, never a separately-tracked
+    number that could drift out of sync.
+
     contributions_end_value (optional): when supplied, renders a second,
     distinctly-colored line beneath the label counting LINEARLY from 0 to
     this value over the same duration — while the main value above counts
@@ -251,9 +265,10 @@ def render_counter_clip(
     contribution) is happening.
 
     When contributions_end_value is supplied, a THIRD line is also
-    rendered — "Growth: $X", computed as end_value - contributions_end_value
-    at each frame's own t (never a separately-animated, potentially
-    inconsistent number) — making the relationship explicit: Balance =
+    rendered — "{growth_label}: $X", computed as end_value -
+    contributions_end_value at each frame's own t (never a separately-
+    animated, potentially inconsistent number) — making the relationship
+    explicit: Balance =
     Contributions + Growth, all three numbers visible at once.
 
     phase_boundaries (optional, requires contributions_end_value): a
@@ -330,7 +345,7 @@ def render_counter_clip(
                 contrib_value_text = _format_value(contrib_value, prefix, suffix, decimals)
                 contributions_text = f"{contributions_label}: {contrib_value_text}"
                 growth_value = value - contrib_value
-                growth_text = f"Growth: {_format_value(growth_value, prefix, suffix, decimals)}"
+                growth_text = f"{growth_label}: {_format_value(growth_value, prefix, suffix, decimals)}"
 
             if phase == 1:
                 # Repurpose the normal headline+label slot to show
@@ -499,6 +514,73 @@ def render_hook_reveal_clip(
         if proc.returncode != 0 or not out.is_file():
             raise FinanceGraphicsError(
                 f"ffmpeg failed to encode hook reveal clip (exit {proc.returncode}): {proc.stderr[-500:]}"
+            )
+
+    return str(out)
+
+
+_BRAND_CLOSE_BACKGROUND = (10, 12, 18)
+_BRAND_CLOSE_ACCENT = (230, 190, 110)
+
+
+def render_brand_close_clip(
+    output_path: str,
+    text: str = "NDCH Finance",
+    subtext: str = "the math behind everyday money",
+    duration: float = 2.0,
+    fps: int = 24,
+    width: int = 1080,
+    height: int = 1920,
+) -> str:
+    """
+    Renders a real, restrained branded close card — editorial direction
+    (item 9's CTA beat): "restrained branded close, no overselling,
+    natural continuation of the reel," not a new visual event competing
+    with the payoff that precedes it. Deliberately minimal: a centered
+    wordmark and a short subtext, on the same fixed dark background every
+    other finance_graphics.py clip uses, with a brief fade-in (not a
+    fully static single frame — real, if subtle, motion) then a hold.
+    """
+    if duration <= 0:
+        raise FinanceGraphicsError(f"duration must be positive, got {duration!r}")
+
+    text_font = _get_font(int(height * 0.045))
+    subtext_font = _get_font(int(height * 0.026))
+
+    n_frames = max(2, int(duration * fps))
+    fade_frames = max(1, int(n_frames * 0.35))
+
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix="finance_graphics_brand_") as tmp:
+        for i in range(n_frames):
+            fade_t = _smoothstep(min(1.0, i / fade_frames)) if fade_frames > 0 else 1.0
+            text_fill = tuple(
+                int(bg + (fg - bg) * fade_t) for bg, fg in zip(_BRAND_CLOSE_BACKGROUND, _BRAND_CLOSE_ACCENT)
+            )
+            subtext_fill = tuple(
+                int(bg + (fg - bg) * fade_t) for bg, fg in zip(_BRAND_CLOSE_BACKGROUND, (160, 170, 190))
+            )
+
+            img = Image.new("RGB", (width, height), _BRAND_CLOSE_BACKGROUND)
+            draw = ImageDraw.Draw(img)
+            y = int(height * 0.44)
+            y = _draw_centered_wrapped(draw, text, text_font, width, y, fill=text_fill)
+            _draw_centered_wrapped(draw, subtext, subtext_font, width, y + 16, fill=subtext_fill)
+            img.save(str(Path(tmp) / f"frame_{i:05d}.png"))
+
+        proc = subprocess.run(
+            [
+                "ffmpeg", "-y", "-framerate", str(fps),
+                "-i", str(Path(tmp) / "frame_%05d.png"),
+                "-pix_fmt", "yuv420p", str(out),
+            ],
+            capture_output=True, text=True, timeout=120,
+        )
+        if proc.returncode != 0 or not out.is_file():
+            raise FinanceGraphicsError(
+                f"ffmpeg failed to encode brand close clip (exit {proc.returncode}): {proc.stderr[-500:]}"
             )
 
     return str(out)

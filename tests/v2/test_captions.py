@@ -11,6 +11,7 @@ Run: python -m pytest tests/v2/test_captions.py -v
 import pytest
 from v2.captions import (
     CAPTION_MAX_WIDTH_FRACTION,
+    LOWER_ZONE_MAX_WORDS_PER_CHUNK,
     SAFE_ZONE_ANCHOR,
     _get_font,
     _wrap_caption_text,
@@ -116,6 +117,59 @@ class TestCaptionSafeZonePlacement:
         clips, report = render_caption_clips([chunk], width=320, height=568)
         entry = report["chunks"][0]
         assert entry["block_top_px"] >= 0
+
+
+class TestLowerZoneCaptionsAreShorter:
+    """Editorial direction (item 6, review of the 2026-07-14 validation
+    render): captions sharing the frame with a numeric graphic (proof/
+    hook/payoff — anything in a proof_windows entry) get an even tighter
+    word cap than the global default, so the caption never competes for
+    reading attention with the on-screen numbers it sits below."""
+
+    def test_lower_zone_chunk_never_exceeds_the_tighter_word_cap(self):
+        chunks = build_v2_captions(
+            "The balance climbs steadily over each passing year of saving.",
+            10.0, proof_windows=[(0.0, 10.0)],
+        )
+        assert all(c.safe_zone == "lower" for c in chunks)
+        assert all(len(c.text.split()) <= LOWER_ZONE_MAX_WORDS_PER_CHUNK for c in chunks)
+
+    def test_center_zone_chunk_keeps_the_normal_wider_cap(self):
+        """Only lower-zone (graphic-overlapping) chunks get the tighter
+        cap — a scene with no graphic in the frame is unaffected."""
+        chunks = build_v2_captions(
+            "The balance climbs steadily over each passing year of saving.",
+            10.0, proof_windows=[],
+        )
+        assert all(c.safe_zone == "center" for c in chunks)
+        assert any(len(c.text.split()) > LOWER_ZONE_MAX_WORDS_PER_CHUNK for c in chunks)
+
+    def test_lower_zone_resplit_chunks_still_sum_to_the_original_window(self):
+        chunks = build_v2_captions(
+            "Hook text. The balance climbs steadily over each passing year of saving here. Outro text.",
+            12.0, proof_windows=[(2.0, 9.0)],
+        )
+        lower_chunks = [c for c in chunks if c.safe_zone == "lower"]
+        assert len(lower_chunks) > 1  # the long middle phrase really did get re-split
+        assert lower_chunks[0].start == pytest.approx(min(c.start for c in lower_chunks))
+        assert lower_chunks[-1].end == pytest.approx(max(c.end for c in lower_chunks))
+        # Contiguous — no gap or overlap introduced by the re-split.
+        for prev, nxt in zip(lower_chunks, lower_chunks[1:]):
+            assert prev.end == pytest.approx(nxt.start)
+
+    def test_short_lower_zone_chunk_is_a_no_op(self):
+        """A lower-zone chunk already at or under the cap passes through
+        unchanged — this is the common case for most narration."""
+        chunks = build_v2_captions("Short phrase here.", 3.0, proof_windows=[(0.0, 3.0)])
+        assert len(chunks) == 1
+        assert chunks[0].text == "Short phrase here."
+
+    def test_lower_zone_resplit_never_leaves_a_lone_word_fragment(self):
+        chunks = build_v2_captions(
+            "The balance climbs steadily over each passing year of saving.",
+            10.0, proof_windows=[(0.0, 10.0)],
+        )
+        assert all(len(c.text.split()) >= 2 for c in chunks)
 
 
 class TestCaptionLineWrapping:

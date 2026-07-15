@@ -138,6 +138,46 @@ def _safe_zone_for_window(start: float, end: float, proof_windows: list[tuple[fl
     return "center"
 
 
+# Editorial direction (item 6, review of the 2026-07-14 validation
+# render): captions overlapping a numeric graphic scene get an even
+# tighter word cap than the global default — during proof/hook/payoff,
+# the on-screen numbers are the primary teaching layer; captions are
+# secondary and should never need more than a few words to keep pace.
+LOWER_ZONE_MAX_WORDS_PER_CHUNK = 4
+
+
+def _resplit_for_lower_zone(chunk: "CaptionChunk") -> list["CaptionChunk"]:
+    """A lower-zone chunk longer than LOWER_ZONE_MAX_WORDS_PER_CHUNK gets
+    re-split into shorter pieces, its original (start, end) window
+    redistributed proportionally by word count — same technique
+    build_v2_captions itself uses for the top-level phrase split. Chunks
+    already at or under the cap pass through unchanged (a no-op for the
+    common case)."""
+    words = chunk.text.split()
+    if len(words) <= LOWER_ZONE_MAX_WORDS_PER_CHUNK:
+        return [chunk]
+
+    pieces = [" ".join(words[i:i + LOWER_ZONE_MAX_WORDS_PER_CHUNK]) for i in range(0, len(words), LOWER_ZONE_MAX_WORDS_PER_CHUNK)]
+    merged: list[str] = []
+    for piece in pieces:
+        if merged and len(piece.split()) < MIN_WORDS_PER_CHUNK:
+            merged[-1] = f"{merged[-1]} {piece}"
+        else:
+            merged.append(piece)
+
+    total_duration = chunk.end - chunk.start
+    word_counts = [len(p.split()) for p in merged]
+    total_words = sum(word_counts)
+    sub_chunks: list[CaptionChunk] = []
+    cursor = chunk.start
+    for piece, words_in_piece in zip(merged, word_counts):
+        duration = total_duration * (words_in_piece / total_words)
+        start, end = cursor, min(chunk.end, cursor + duration)
+        sub_chunks.append(CaptionChunk(text=piece, start=start, end=end, safe_zone=chunk.safe_zone))
+        cursor = end
+    return sub_chunks
+
+
 def build_v2_captions(
     script: str, total_duration: float, proof_windows: Optional[list[tuple[float, float]]] = None,
 ) -> list[CaptionChunk]:
@@ -147,7 +187,10 @@ def build_v2_captions(
     screen time of a 6-word one, rather than every chunk getting an equal
     fixed duration regardless of length). Any chunk whose window overlaps a
     proof_windows entry gets caption_safe_zone="lower" so it never covers
-    finance_graphics.py's counter; everything else gets "center".
+    finance_graphics.py's counter; everything else gets "center". Lower-zone
+    chunks longer than LOWER_ZONE_MAX_WORDS_PER_CHUNK are further re-split
+    (_resplit_for_lower_zone) — shorter phrases specifically where the
+    caption shares the frame with a numeric graphic.
     """
     proof_windows = proof_windows or []
     phrases = _split_into_phrases(script)
@@ -167,7 +210,14 @@ def build_v2_captions(
             safe_zone=_safe_zone_for_window(start, end, proof_windows),
         ))
         cursor = end
-    return chunks
+
+    final_chunks: list[CaptionChunk] = []
+    for chunk in chunks:
+        if chunk.safe_zone == "lower":
+            final_chunks.extend(_resplit_for_lower_zone(chunk))
+        else:
+            final_chunks.append(chunk)
+    return final_chunks
 
 
 # ---------------------------------------------------------------------------
