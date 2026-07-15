@@ -177,10 +177,18 @@ def _render_frame(
         # compounding curve — the widening gap between the two numbers
         # is what visually demonstrates "growth increasing" beyond just
         # "contributions increasing."
-        contrib_bbox = draw.textbbox((0, 0), contributions_text, font=contributions_font)
-        contrib_h = contrib_bbox[3] - contrib_bbox[1]
-        _draw_centered_wrapped(draw, contributions_text, contributions_font, width, next_y, fill=(120, 200, 170))
-        next_y += contrib_h + 20
+        #
+        # next_y MUST come from _draw_centered_wrapped's own return value,
+        # not a single-line draw.textbbox estimate — confirmed via a real
+        # validation render (2026-07-14) that "Your contributions: $X"
+        # wraps to two lines at real frame widths/font sizes, and a
+        # single-line height estimate under-advances next_y by a full
+        # line, drawing the growth line almost directly on top of
+        # contributions' second line (illegible overlap, not a subtle
+        # misalignment — confirmed by extracting and viewing the actual
+        # frame).
+        next_y = _draw_centered_wrapped(draw, contributions_text, contributions_font, width, next_y, fill=(120, 200, 170))
+        next_y += 20
         block_bottom = next_y
 
     if growth_text and growth_font:

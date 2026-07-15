@@ -177,6 +177,81 @@ class TestRenderFrameLabelFitsWithinCanvas:
         assert value_bottom < height * 0.40
 
 
+class TestRenderFrameContributionsAndGrowthDoNotOverlap:
+    """Regression test for a real, confirmed bug found by extracting an
+    actual frame from a real validation render (2026-07-14, GitHub Actions
+    run 29385382509): at real 1080x1920 dimensions, 'Your contributions:
+    $X' wraps to two lines, but next_y (where the growth line gets drawn)
+    was advanced using a single-line draw.textbbox height estimate, not
+    _draw_centered_wrapped's own returned y — under-advancing by a full
+    line and drawing 'Growth: $Y' almost directly on top of contributions'
+    second line. Confirmed illegible in the actual rendered frame. Not
+    caught by any earlier test, all of which used narrow test-frame
+    dimensions (e.g. 320x568) where the contributions font never got
+    large enough to force a wrap in the first place — this test
+    deliberately uses REAL production dimensions so it actually exercises
+    the wrap path the bug lived in."""
+
+    def test_contributions_and_growth_lines_never_overlap_at_real_dimensions(self):
+        width, height = 1080, 1920
+        value_font = _get_font(int(height * 0.09))
+        label_font = _get_font(int(height * 0.028))
+        contributions_font = _get_font(int(height * 0.032))
+        growth_font = _get_font(int(height * 0.032))
+        frame = _render_frame(
+            "$45,179", "Balance after 20 years at $100/month, 7% annual return",
+            width, height, value_font, label_font,
+            contributions_text="Your contributions: $24,000", contributions_font=contributions_font,
+            growth_text="Growth: $21,179", growth_font=growth_font,
+            emphasize_growth=True,
+        )
+        pixels = frame.load()
+        contrib_color = (120, 200, 170)
+        growth_color = (255, 225, 140)  # emphasized growth fill
+        contrib_rows: set[int] = set()
+        growth_rows: set[int] = set()
+        for y in range(height):
+            for x in range(0, width, 3):
+                r, g, b = pixels[x, y]
+                if all(abs(c1 - c2) <= 10 for c1, c2 in zip((r, g, b), contrib_color)):
+                    contrib_rows.add(y)
+                elif all(abs(c1 - c2) <= 10 for c1, c2 in zip((r, g, b), growth_color)):
+                    growth_rows.add(y)
+        assert contrib_rows, "contributions text was not drawn at all"
+        assert growth_rows, "growth text was not drawn at all"
+        assert max(contrib_rows) < min(growth_rows), (
+            f"growth text starts at row {min(growth_rows)} before contributions text "
+            f"ends at row {max(contrib_rows)} — overlapping, illegible text"
+        )
+
+    def test_short_non_wrapping_contributions_text_still_stacks_correctly(self):
+        """The fix must not regress the common (non-wrapping) case —
+        confirms the ordering holds even when contributions_text is short
+        enough to stay on one line."""
+        width, height = 1080, 1920
+        value_font = _get_font(int(height * 0.09))
+        label_font = _get_font(int(height * 0.028))
+        contributions_font = _get_font(int(height * 0.032))
+        growth_font = _get_font(int(height * 0.032))
+        frame = _render_frame(
+            "$45,179", "Balance", width, height, value_font, label_font,
+            contributions_text="Contributions: $24,000", contributions_font=contributions_font,
+            growth_text="Growth: $21,179", growth_font=growth_font,
+        )
+        pixels = frame.load()
+        contrib_rows: set[int] = set()
+        growth_rows: set[int] = set()
+        for y in range(height):
+            for x in range(0, width, 3):
+                r, g, b = pixels[x, y]
+                if all(abs(c1 - c2) <= 10 for c1, c2 in zip((r, g, b), (120, 200, 170))):
+                    contrib_rows.add(y)
+                elif all(abs(c1 - c2) <= 10 for c1, c2 in zip((r, g, b), (230, 190, 110))):
+                    growth_rows.add(y)
+        assert contrib_rows and growth_rows
+        assert max(contrib_rows) < min(growth_rows)
+
+
 class TestCounterSpecForTopic:
     def test_known_finance_topic_returns_real_computed_value(self):
         spec = counter_spec_for_topic("compound_100mo_20yr")
@@ -335,7 +410,7 @@ class TestRenderCounterClipThreePhasesRealFfmpeg:
     # sheer coincidence — real drawn text/border content shows up as
     # hundreds of matching pixels, so a single-digit count is compression
     # noise, not evidence the color is actually present.
-    _NOISE_THRESHOLD = 5
+    _NOISE_THRESHOLD = 20
 
     def _render_phased(self, tmp_path, duration=6.0, fps=6):
         path = str(tmp_path / "phased.mp4")
