@@ -271,3 +271,110 @@ class TestSceneFulfillment:
         assert result.passed is False
         failed = next(c for c in result.failed_checks if c.name == "scene_fulfillment")
         assert "scn_proof" in failed.message
+
+
+class TestBackgroundAssetRepetitionWarning:
+    """Editorial direction (item 10, review of the 2026-07-14 validation
+    render): a single visual asset dominating the reel (or an "attention
+    reset" that never actually resets the visual environment) is a real
+    signal worth flagging, structural from the scene plan's own recorded
+    asset paths."""
+
+    def _scene(self, scene_id, purpose, source_asset_ids=None, background_asset_id=None, start=0.0, end=4.0, novelty=7.0):
+        return SceneRecord(
+            scene_id=scene_id, video_id="vid_1", narration_start=start, narration_end=end, purpose=purpose,
+            visual_subject="x", visual_action="y", media_type="motion_graphic",
+            expected_duration=end - start, transition_reason="beat change",
+            semantic_relevance_score=7.0, novelty_score=novelty,
+            source_asset_ids=source_asset_ids or [], background_asset_id=background_asset_id,
+        )
+
+    def test_no_repeated_asset_passes_cleanly(self):
+        scenes = [
+            self._scene("s1", "hook", background_asset_id="/fake/bg_a.mp4", novelty=5.0),
+            self._scene("s2", "proof", background_asset_id="/fake/bg_b.mp4", start=4.0, end=17.0, novelty=8.0),
+            self._scene("s3", "reset", source_asset_ids=["/fake/footage_c.mp4"], start=17.0, end=20.0, novelty=6.0),
+        ]
+        result = run_quality_gate(make_passing_inputs(scenes=scenes))
+        check = next(c for c in result.passed_checks if c.name == "background_asset_repetition")
+        assert check.passed is True
+
+    def test_two_scenes_sharing_one_asset_is_the_tolerated_fallback_still_passes(self):
+        """Constraint A's own documented fallback: hook and proof MAY
+        share one background file (with a distinct overlay treatment)
+        when no distinct candidate exists — two scenes sharing an asset
+        is not itself a red flag. A third, unrelated scene is included
+        only to satisfy the unrelated minimum-scene-count check."""
+        scenes = [
+            self._scene("s1", "hook", background_asset_id="/fake/bg_shared.mp4", novelty=5.0),
+            self._scene("s2", "proof", background_asset_id="/fake/bg_shared.mp4", start=4.0, end=17.0, novelty=8.0),
+            self._scene("s3", "reset", source_asset_ids=["/fake/footage_c.mp4"], start=17.0, end=20.0, novelty=6.0),
+        ]
+        result = run_quality_gate(make_passing_inputs(scenes=scenes))
+        check = next(c for c in result.passed_checks if c.name == "background_asset_repetition")
+        assert check.passed is True
+
+    def test_three_or_more_scenes_sharing_one_asset_warns(self):
+        scenes = [
+            self._scene("s1", "hook", background_asset_id="/fake/bg_shared.mp4", novelty=5.0),
+            self._scene("s2", "proof", background_asset_id="/fake/bg_shared.mp4", start=4.0, end=17.0, novelty=8.0),
+            self._scene("s3", "payoff", background_asset_id="/fake/bg_shared.mp4", start=27.0, end=31.0, novelty=6.0),
+        ]
+        result = run_quality_gate(make_passing_inputs(scenes=scenes))
+        assert result.passed is True  # warn-severity, never rejects
+        assert result.requires_human_review is True
+        warned = next(c for c in result.warned_checks if c.name == "background_asset_repetition")
+        assert not warned.passed
+
+    def test_a_reset_scene_landing_on_proofs_own_background_counts_toward_the_same_signal(self):
+        """A 'false attention reset' — reset's own plain footage search
+        happening to resolve to the identical file proof's background
+        already used — is the same underlying signal as asset dominance,
+        detected via the same check rather than a second, separate one."""
+        scenes = [
+            self._scene("s1", "hook", background_asset_id="/fake/bg_a.mp4", novelty=5.0),
+            self._scene("s2", "proof", background_asset_id="/fake/bg_shared.mp4", start=4.0, end=17.0, novelty=8.0),
+            self._scene("s3", "reset", source_asset_ids=["/fake/bg_shared.mp4"], start=17.0, end=20.0, novelty=6.0),
+            self._scene("s4", "payoff", background_asset_id="/fake/bg_shared.mp4", start=27.0, end=31.0, novelty=6.5),
+        ]
+        result = run_quality_gate(make_passing_inputs(scenes=scenes))
+        warned = next(c for c in result.warned_checks if c.name == "background_asset_repetition")
+        assert not warned.passed
+
+
+class TestProofSceneShowsRelationshipWarning:
+    """Editorial direction (item 10): a pilot-topic proof scene not
+    backed by a real generated graphic would show no computed numbers at
+    all. Strictly scoped to purpose_family == "proof" — see the check's
+    own docstring for why the bare `purpose` string isn't used."""
+
+    def _scene(self, purpose_family, media_type, purpose="PROOF_GRAPHIC"):
+        return SceneRecord(
+            video_id="vid_1", narration_start=4.0, narration_end=17.0, purpose=purpose,
+            purpose_family=purpose_family, visual_subject="x", visual_action="y", media_type=media_type,
+            expected_duration=13.0, transition_reason="beat change",
+            semantic_relevance_score=7.0, novelty_score=7.0,
+        )
+
+    def test_pilot_proof_scene_as_real_graphic_passes(self):
+        scenes = [self._scene("proof", "motion_graphic")]
+        result = run_quality_gate(make_passing_inputs(scenes=scenes))
+        check = next(c for c in result.passed_checks if c.name == "proof_scene_shows_relationship")
+        assert check.passed is True
+
+    def test_pilot_proof_scene_not_a_graphic_warns(self):
+        scenes = [self._scene("proof", "licensed_stock")]
+        result = run_quality_gate(make_passing_inputs(scenes=scenes))
+        warned = next(c for c in result.warned_checks if c.name == "proof_scene_shows_relationship")
+        assert not warned.passed
+        assert "licensed_stock" in warned.message
+
+    def test_non_pilot_proof_scene_as_footage_is_not_flagged(self):
+        """purpose_family is None for every non-pilot topic — a plain
+        footage proof scene there is normal, existing, unchanged
+        behavior, not a defect to warn about."""
+        scenes = [self._scene(None, "licensed_stock", purpose="proof")]
+        result = run_quality_gate(make_passing_inputs(scenes=scenes))
+        check = next(c for c in result.passed_checks if c.name == "proof_scene_shows_relationship")
+        assert check.passed is True
+        assert "n/a" in check.message

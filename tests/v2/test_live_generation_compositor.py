@@ -127,7 +127,7 @@ class TestCompositorPathWiring:
             compositor_fn=make_fake_compositor_fn(), scene_fulfillment_fn=make_fake_fulfillment_fn(),
             use_scene_aware_compositor=True,
         )
-        assert len(result.scene_fulfillment_results) == 5
+        assert len(result.scene_fulfillment_results) == 6
         assert all(r.passed for r in result.scene_fulfillment_results)
 
     def test_compositor_report_flows_into_the_result(self, tmp_path):
@@ -284,7 +284,7 @@ class TestRealEndToEndCompositorPipeline:
         assert result.output_path is not None
         assert Path(result.output_path).is_file()
         assert result.quality_gate_result.passed is True
-        assert len(result.scene_fulfillment_results) == 5
+        assert len(result.scene_fulfillment_results) == 6
         assert all(r.passed for r in result.scene_fulfillment_results)
         proof = next(r for r in result.scene_fulfillment_results if "PROOF" in r.purpose.upper())
         assert proof.detected is True

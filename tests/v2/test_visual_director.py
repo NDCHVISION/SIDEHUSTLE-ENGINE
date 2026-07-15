@@ -202,9 +202,9 @@ class TestTemplateFamilies:
             if name != "TIME_AND_COMPOUNDING":
                 assert topics == [], f"{name} should have no implemented topics yet"
 
-    def test_every_family_has_five_beats_and_matching_default_modes(self):
+    def test_every_family_has_six_beats_and_matching_default_modes(self):
         for name, fam in TEMPLATE_FAMILIES.items():
-            assert fam["beat_sequence"] == ["hook", "proof", "reset", "explanation", "payoff"], name
+            assert fam["beat_sequence"] == ["hook", "proof", "reset", "explanation", "payoff", "brand_close"], name
             assert set(fam["default_modes"]) == set(fam["beat_sequence"]), name
 
 
@@ -253,8 +253,21 @@ class TestHybridAttentionArchitectureFields:
         assert strategy.secondary_source == "motion_graphics"
         assert strategy.fallback_source is None
 
-    def test_payoff_scene_is_motion_graphics_not_hybrid(self):
+    def test_payoff_scene_is_motion_graphics_and_now_hybrid(self):
+        """Editorial direction (review of the 2026-07-14 validation
+        render, item 8): a bare number on a vacant black frame reads as
+        visually dead at the reel's culmination — payoff is now hybrid, a
+        darkened continuation of proof's atmospheric footage, while the
+        primary TAUGHT content stays the generated graphic (unchanged)."""
         strategy = direct_scene_visual_source("finance", "payoff", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert strategy.primary_source == "motion_graphics"
+        assert strategy.hybrid_enabled is True
+        assert strategy.secondary_visual_mode == "ATMOSPHERIC_FOOTAGE"
+
+    def test_brand_close_scene_is_motion_graphics_not_hybrid(self):
+        """The restrained CTA end card is deliberately text-only — no
+        footage search, no competing visual right after payoff."""
+        strategy = direct_scene_visual_source("finance", "brand_close", "compound_100mo_20yr", has_real_graphic_template=True)
         assert strategy.primary_source == "motion_graphics"
         assert strategy.hybrid_enabled is False
 
