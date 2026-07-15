@@ -211,6 +211,74 @@ class TestBuildLiveScenePlan:
             assert all(s.media_type in LIVE_MODE_CAPABLE_MEDIA for s in scenes)
 
 
+class TestPilotBeatTableRescalesToEstimatedNarrationLength:
+    """Direct regression test for a real defect the validation render
+    caught (2026-07-14, GitHub Actions run 29373015713): the real script
+    came back shorter (76 words / 27.97s of real narration) than
+    _PILOT_SCENE_BEATS' fixed 32.0s assumption, so PAYOFF_GRAPHIC's
+    29-32s window fell entirely past the end of the actual rendered
+    video and scene_fulfillment correctly reported it missing. Every
+    pilot scene's window must now scale with the real script's estimated
+    length instead of a hardcoded absolute timeline."""
+
+    def test_no_estimate_leaves_pilot_windows_unchanged(self):
+        """Default (no estimated_duration_seconds passed) — every
+        existing direct caller of build_live_scene_plan is completely
+        unaffected."""
+        scenes = build_live_scene_plan("finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None)
+        payoff = next(s for s in scenes if s.purpose_family == "payoff")
+        assert payoff.narration_start == 29.0
+        assert payoff.narration_end == 32.0
+
+    def test_shorter_estimate_shrinks_every_scene_proportionally_and_payoff_still_has_a_window(self):
+        scenes = build_live_scene_plan(
+            "finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None,
+            estimated_duration_seconds=28.0,  # matches the real validation render's ~27.97s
+        )
+        payoff = next(s for s in scenes if s.purpose_family == "payoff")
+        hook = next(s for s in scenes if s.purpose_family == "hook")
+        assert payoff.narration_end == pytest.approx(28.0)
+        assert payoff.narration_start < payoff.narration_end  # a real, non-empty window
+        assert hook.narration_end < 4.0  # scaled down along with everything else
+
+    def test_longer_estimate_stretches_every_scene_proportionally(self):
+        scenes = build_live_scene_plan(
+            "finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None,
+            estimated_duration_seconds=40.0,
+        )
+        payoff = next(s for s in scenes if s.purpose_family == "payoff")
+        assert payoff.narration_end == pytest.approx(40.0)
+
+    def test_scenes_stay_contiguous_and_non_overlapping_after_rescale(self):
+        scenes = build_live_scene_plan(
+            "finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None,
+            estimated_duration_seconds=25.0,
+        )
+        ordered = sorted(scenes, key=lambda s: s.narration_start)
+        for prev, nxt in zip(ordered, ordered[1:]):
+            assert prev.narration_end == pytest.approx(nxt.narration_start)
+
+    def test_extremely_short_estimate_is_floored_not_collapsed_to_zero(self):
+        scenes = build_live_scene_plan(
+            "finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None,
+            estimated_duration_seconds=0.5,
+        )
+        payoff = next(s for s in scenes if s.purpose_family == "payoff")
+        assert payoff.narration_end > 10.0  # floored at _MIN_PILOT_TIMELINE_SCALE, not driven to ~0
+
+    def test_non_pilot_topic_ignores_the_estimate_entirely(self):
+        """Only compound_100mo_20yr (the one topic family_for_topic()
+        recognizes) rescales — every other Finance topic keeps its
+        original fixed _SCENE_BEATS windows regardless of what estimate
+        is passed."""
+        scenes = build_live_scene_plan(
+            "finance", "vid_1", "finance.hidden_cost", "mortgage_30yr_interest", screen_recording_path=None,
+            estimated_duration_seconds=10.0,
+        )
+        explanation = next(s for s in scenes if s.purpose == "explanation")
+        assert explanation.narration_end == 32.0
+
+
 class TestGenerateLiveVideoFullFlow:
     def test_finance_video_generates_successfully(self, tmp_path):
         result = generate_live_video(
@@ -453,6 +521,26 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         payoff_scene = next(s for s in scenes if s.purpose_family == "payoff")
         assert payoff_scene.media_type == "motion_graphic"
         assert payoff_scene.visual_source_strategy["hybrid_enabled"] is False
+
+    def test_short_real_script_still_produces_a_real_payoff_window(self, tmp_path):
+        """Integration-level regression test for the same real defect
+        TestPilotBeatTableRescalesToEstimatedNarrationLength covers at the
+        build_live_scene_plan level: a short generated script (word_count
+        matching this pilot's actual validation-render shortfall) must
+        not starve the payoff scene of its window inside the real
+        generate_live_video() flow — confirms word_count actually gets
+        threaded through, not just that the rescale function works in
+        isolation."""
+        result = generate_live_video(
+            channel="finance", topic=self.REAL_COMPOUND_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(title="A complete real Finance title", word_count=76),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        payoff_scene = next(s for s in result.scenes if s.purpose_family == "payoff")
+        assert payoff_scene.narration_start < payoff_scene.narration_end
+        assert payoff_scene.narration_end < 32.0  # scaled down from the fixed pilot timeline
 
     def test_hook_and_proof_scenes_are_hybrid_with_atmospheric_background(self, tmp_path):
         scenes = build_live_scene_plan("finance", "vid_1", "finance.math_behind", "compound_100mo_20yr", screen_recording_path=None)

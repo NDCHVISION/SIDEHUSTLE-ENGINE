@@ -227,6 +227,84 @@ _PILOT_SCENE_BEATS = [
     ("EXPLANATION_FOOTAGE", "explanation", 20.0, 29.0, 7.0, 6.0),
     ("PAYOFF_GRAPHIC", "payoff", 29.0, 32.0, 7.0, 6.5),
 ]
+_PILOT_TOTAL_DURATION_SECONDS = _PILOT_SCENE_BEATS[-1][3]  # 32.0 — the timeline this table's windows were authored against
+
+# Confirmed via this pilot's own validation render (2026-07-14, run
+# 29373015713): a real GPT-4o script for this topic came back as 76
+# words, synthesized to 27.97s of real narration — an effective pace of
+# ~163 wpm, noticeably short of the ~178 wpm the fixed 32.0s/95-word
+# timeline above assumes. That 4s shortfall entirely ate PAYOFF_GRAPHIC's
+# 29-32s window (payoff never appeared in the rendered output — caught by
+# scene_fulfillment, not silently passed). 165 wpm is the honest re-
+# estimate from that real measurement, not a number tuned after the fact
+# to make the math work.
+_ASSUMED_NARRATION_WORDS_PER_MINUTE = 165.0
+# Guards against a pathologically short/empty script collapsing every
+# scene toward zero duration — a real script this short would already be
+# failing other Quality Gate checks (captions_non_empty, duration range),
+# so this floor only prevents the timeline math itself from going
+# degenerate, it doesn't paper over that deeper failure.
+_MIN_PILOT_TIMELINE_SCALE = 0.5
+
+
+def _rescale_pilot_beats(beats: list[tuple], estimated_duration_seconds: Optional[float]) -> list[tuple]:
+    """
+    _PILOT_SCENE_BEATS' absolute start/end windows were authored against
+    an assumed _PILOT_TOTAL_DURATION_SECONDS of real narration. Real
+    generated scripts vary in length run to run (see the constant's
+    comment above for the real validation-render evidence), so every
+    scene's window is scaled proportionally to fit the ACTUAL estimated
+    narration duration for this specific generation — keeping the same
+    relative rhythm (hook briefly, proof longest, etc.) while guaranteeing
+    the final scene's window always ends at (approximately) the real
+    narration length, never past it. A no-op (scale=1.0) when
+    estimated_duration_seconds is None, matching every non-pilot caller.
+    """
+    if estimated_duration_seconds is None:
+        return beats
+    scale = max(_MIN_PILOT_TIMELINE_SCALE, estimated_duration_seconds / _PILOT_TOTAL_DURATION_SECONDS)
+    return [
+        (purpose, family, start * scale, end * scale, novelty, relevance)
+        for purpose, family, start, end, novelty, relevance in beats
+    ]
+
+
+def _rescale_pilot_scenes_to_real_audio_duration(scenes: list[SceneRecord], real_audio_duration: Optional[float]) -> None:
+    """
+    build_live_scene_plan's estimated_duration_seconds (word_count / an
+    assumed wpm) is a PREDICTION, made before voice synthesis even runs —
+    real speaking pace varies enough (confirmed: a second real end-to-end
+    render, word_count=100 estimated at ~36.4s, still landed the payoff
+    window past a real 33.0s audio track) that the prediction alone isn't
+    a correctness guarantee, only a best-effort starting point for how
+    long each motion graphic gets rendered. This is the actual guarantee:
+    once the REAL audio file exists (right after voice synthesis, before
+    the compositor places anything), every pilot scene's window is
+    rescaled a second time to fit the measured real_audio_duration
+    exactly — the final scene's window always ends at (approximately) the
+    true narration length, never past it, regardless of how far off the
+    earlier word-count estimate was.
+
+    Mutates scenes in place (SceneRecord is a plain, non-frozen
+    dataclass) and only touches scenes with purpose_family set (i.e.
+    pilot-topic scenes) — legacy/non-pilot scenes are untouched, and the
+    legacy flat-list render_fn path never reads narration_start/
+    narration_end for placement in the first place, so this is a no-op
+    difference for it either way. Each already-rendered motion-graphic
+    clip may end up trimmed slightly against its final window (moviepy's
+    existing, already-tested _trim_or_loop) — a small change in a
+    graphic's hold time, never a correctness break.
+    """
+    pilot_scenes = [s for s in scenes if s.purpose_family is not None]
+    if not pilot_scenes or not real_audio_duration or real_audio_duration <= 0:
+        return
+    current_total = max(s.narration_end for s in pilot_scenes)
+    if current_total <= 0:
+        return
+    scale = max(_MIN_PILOT_TIMELINE_SCALE, real_audio_duration / current_total)
+    for s in pilot_scenes:
+        s.narration_start *= scale
+        s.narration_end *= scale
 
 # Background-layer archetype for hybrid scenes — a real, if minimal, use
 # of schema.py's AssetRecord.visual_archetype + storage.py's
@@ -265,6 +343,7 @@ LIVE_MODE_CAPABLE_MEDIA = {"licensed_stock", "screen_recording", "motion_graphic
 def build_live_scene_plan(
     channel: str, video_id: str, format_id: str, topic_id: str,
     screen_recording_path: Optional[str],
+    estimated_duration_seconds: Optional[float] = None,
 ) -> list[SceneRecord]:
     """
     Per-scene visual source selection goes through the Director
@@ -277,6 +356,14 @@ def build_live_scene_plan(
     explicit fallback, and payoff presents the final value alone. Every
     other topic/channel uses the original 3-beat table (_SCENE_BEATS)
     completely unchanged.
+
+    estimated_duration_seconds (pilot topics only, optional): rescales
+    _PILOT_SCENE_BEATS' fixed windows to fit the real script's estimated
+    narration length (see _rescale_pilot_beats) — without this, a script
+    shorter than the table's assumed 32.0s can push the final scene's
+    window entirely past the real rendered video, which is exactly the
+    defect a real validation render caught (payoff scene never appeared).
+    Ignored for non-pilot topics/channels.
     """
     from v2.finance_graphics import counter_spec_for_topic
     from v2.visual import build_scene_search_query
@@ -284,7 +371,10 @@ def build_live_scene_plan(
 
     has_real_finance_graphic = channel == "finance" and counter_spec_for_topic(topic_id) is not None
     is_pilot_topic = channel == "finance" and family_for_topic(topic_id) is not None
-    beats = _PILOT_SCENE_BEATS if is_pilot_topic else [(p, p, s, e, n, r) for p, s, e, n, r in _SCENE_BEATS]
+    if is_pilot_topic:
+        beats = _rescale_pilot_beats(_PILOT_SCENE_BEATS, estimated_duration_seconds)
+    else:
+        beats = [(p, p, s, e, n, r) for p, s, e, n, r in _SCENE_BEATS]
 
     scenes = []
     for purpose, purpose_family, start, end, novelty, relevance in beats:
@@ -546,8 +636,16 @@ def generate_live_video(
     # 3. Screen recording (Tech only) — real asset or none, never a substitute
     screen_recording_path = find_tech_screen_recording(topic["topic_id"]) if channel == "tech" else None
 
-    # 4. Scene plan
-    scenes = build_live_scene_plan(channel, video_id, topic["format_id"], topic["topic_id"], screen_recording_path)
+    # 4. Scene plan — estimated_narration_seconds derives from the REAL
+    # generated script's word_count (step 1 above), so pilot-topic beat
+    # windows fit this specific script's actual length instead of a fixed
+    # assumption (see build_live_scene_plan's docstring / the real
+    # validation-render defect this fixes). Non-pilot plans ignore it.
+    estimated_narration_seconds = (script_result.word_count / _ASSUMED_NARRATION_WORDS_PER_MINUTE) * 60.0
+    scenes = build_live_scene_plan(
+        channel, video_id, topic["format_id"], topic["topic_id"], screen_recording_path,
+        estimated_duration_seconds=estimated_narration_seconds,
+    )
 
     # 5. Footage for licensed_stock scenes (real Pexels/Pixabay downloads),
     #    real screen recordings, and real code-generated Finance graphics.
@@ -833,6 +931,12 @@ def generate_live_video(
         "selected_provider": audio_result.provider_used,
         "fallback_reason": audio_result.fallback_reason,
     }
+    # Definitive correctness guarantee for pilot-topic scene windows (see
+    # _rescale_pilot_scenes_to_real_audio_duration's docstring) — the
+    # earlier word-count-based estimate is only a best-effort prediction;
+    # this rescales every pilot scene's window to the REAL measured
+    # narration length now that the real audio file exists.
+    _rescale_pilot_scenes_to_real_audio_duration(scenes, _probe_duration_seconds(audio_result.output_path))
 
     # 7. Real render — scene-aware compositor (youtube/v2/compositor.py,
     # opt-in via use_scene_aware_compositor) or the legacy flat-list
