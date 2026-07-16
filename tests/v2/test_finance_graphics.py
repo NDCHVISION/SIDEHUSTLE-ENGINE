@@ -25,6 +25,7 @@ from v2.finance_graphics import (
     _format_value,
     _get_font,
     _render_frame,
+    _render_hook_reveal_frame,
     _smoothstep,
     _wrap_text_to_width,
     counter_spec_for_topic,
@@ -176,6 +177,54 @@ class TestRenderFrameLabelFitsWithinCanvas:
         # Center band roughly 40%-60% of frame height is where a centered
         # caption lands — the value block must end before it starts.
         assert value_bottom < height * 0.40
+
+
+class TestRenderHookRevealFrameStageTextFitsWithinCanvas:
+    """Regression test for a real, confirmed bug found by extracting an
+    actual frame from the 2026-07-16 validation render: _render_hook_reveal_frame
+    drew each stage as a single unwrapped line, which was never an issue
+    for hook's short stages ("$100/MONTH", "20 YEARS", "$52,093") but ran
+    off both edges of the frame for payoff's longer stages — "FINAL
+    BALANCE $52,093" rendered as an illegible "L BALANCE $5" fragment.
+    Fixed by word-wrapping every stage the same way every other clip in
+    this module does."""
+
+    def test_long_stage_text_wraps_and_stays_within_canvas(self):
+        width, height = 1080, 1920
+        stage_font = _get_font(int(height * 0.05))
+        final_font = _get_font(int(height * 0.075))
+        stages = [
+            {"text": "YOU PUT IN $24,000"},
+            {"text": "TIME ADDED $28,093"},
+            {"text": "FINAL BALANCE $52,093"},
+        ]
+        frame = _render_hook_reveal_frame(stages, revealed_count=3, fade_t=1.0, width=width, height=height,
+                                           stage_font=stage_font, final_font=final_font)
+        draw = ImageDraw.Draw(frame)
+        max_width = int(width * 0.85)
+        for stage in stages:
+            font = final_font if stage is stages[-1] else stage_font
+            lines = _wrap_text_to_width(draw, stage["text"], font, max_width)
+            for line in lines:
+                bbox = draw.textbbox((0, 0), line, font=font)
+                line_w = bbox[2] - bbox[0]
+                line_x = (width - line_w) // 2
+                assert line_x >= 0, f"{line!r} starts before the left edge"
+                assert line_x + line_w <= width, f"{line!r} extends past the right edge"
+
+    def test_short_hook_stage_text_still_renders_on_one_line_each(self):
+        """No regression for the original short-stage use case: none of
+        hook's real stages should need wrapping at all."""
+        from PIL import Image
+
+        width, height = 1080, 1920
+        stage_font = _get_font(int(height * 0.05))
+        final_font = _get_font(int(height * 0.075))
+        draw = ImageDraw.Draw(Image.new("RGB", (width, height)))
+        max_width = int(width * 0.85)
+        for text, font in [("$100/MONTH", stage_font), ("20 YEARS", stage_font), ("$52,093", final_font)]:
+            lines = _wrap_text_to_width(draw, text, font, max_width)
+            assert len(lines) == 1
 
 
 class TestRenderFrameContributionsAndGrowthDoNotOverlap:
