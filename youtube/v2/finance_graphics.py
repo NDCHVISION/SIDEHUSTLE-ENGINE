@@ -427,16 +427,31 @@ def _render_hook_reveal_frame(
     final_stage_index = len(stages) - 1
     newest_index = len(visible) - 1  # the stage revealed most recently in THIS frame — gets the fade-in
 
-    # Measure each visible stage's block height first so the whole stack
-    # can be vertically centered as a group, not pinned to a fixed offset
-    # that would drift as fewer/more stages are revealed.
+    # Word-wrap every stage's text to the frame width, the same way every
+    # other clip in this module does (_wrap_text_to_width) — a real defect
+    # confirmed by an actual rendered frame (2026-07-16 validation render):
+    # this function used to draw each stage as one unwrapped line, which
+    # was never an issue for hook's short stages ("$100/MONTH", "20
+    # YEARS") but ran off both edges of the frame, illegibly, once this
+    # same mechanism was reused for payoff's longer stages ("FINAL BALANCE
+    # $52,093" rendered as just "L BALANCE $5", cut off on both sides).
+    max_width = int(width * 0.85)
+
+    def _line_gap_for(font: ImageFont.FreeTypeFont) -> int:
+        return int(font.size * 0.15)
+
+    # Measure each visible stage's wrapped line count first so the whole
+    # stack can be vertically centered as a group, not pinned to a fixed
+    # offset that would drift as fewer/more stages are revealed.
     connector = "↓"  # a single down-arrow between stacked stages
     line_gap = int(height * 0.02)
+    stage_lines: list[list[str]] = []
     block_heights = []
     for idx, stage in enumerate(visible):
         font = final_font if idx == final_stage_index else stage_font
-        bbox = draw.textbbox((0, 0), stage["text"], font=font)
-        block_heights.append(bbox[3] - bbox[1])
+        lines = _wrap_text_to_width(draw, stage["text"], font, max_width)
+        stage_lines.append(lines)
+        block_heights.append(len(lines) * (font.size + _line_gap_for(font)))
 
     connector_bbox = draw.textbbox((0, 0), connector, font=stage_font)
     connector_h = connector_bbox[3] - connector_bbox[1]
@@ -454,11 +469,14 @@ def _render_hook_reveal_frame(
         color = (255, 214, 120) if is_final else (255, 255, 255)
         fill = tuple(int(c * (alpha / 255)) for c in color)
 
-        bbox = draw.textbbox((0, 0), stage["text"], font=font)
-        text_w = bbox[2] - bbox[0]
-        x = (width - text_w) // 2
-        draw.text((x, y), stage["text"], font=font, fill=fill)
-        y += block_heights[idx] + line_gap
+        line_height = font.size + _line_gap_for(font)
+        for line in stage_lines[idx]:
+            bbox = draw.textbbox((0, 0), line, font=font)
+            text_w = bbox[2] - bbox[0]
+            x = (width - text_w) // 2
+            draw.text((x, y), line, font=font, fill=fill)
+            y += line_height
+        y += line_gap
 
         if idx < len(visible) - 1:
             conn_bbox = draw.textbbox((0, 0), connector, font=stage_font)
