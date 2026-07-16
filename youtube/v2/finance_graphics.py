@@ -127,23 +127,20 @@ def _render_frame(
     value_fill: tuple = (255, 255, 255), emphasize_growth: bool = False, locked: bool = False,
 ) -> Image.Image:
     """
-    Draws value_text (headline number) + label, then optionally
-    contributions_text and growth_text beneath it — the same single
-    layout used throughout, reused for the three-phase proof animation
-    (render_counter_clip's phase_boundaries) rather than inventing a
-    second layout:
-      phase 1 calls this with value_text/label SET TO the contributions
-        figure and its caption (value_fill overridden to the
-        contributions accent color), and contributions_text/growth_text
-        omitted — "this is what you put in," alone.
-      phase 2 calls this normally (value_text=balance, label=topic
-        label) with contributions_text/growth_text supplied and
-        emphasize_growth=True — growth appears larger/brighter for the
-        moment it first shows up.
-      phase 3 is identical to phase 2's settled state plus locked=True,
-        drawing a border around the whole number block.
-    Legacy (non-phased) callers pass none of the phase-specific kwargs
-    and get exactly the original single-continuous-animation frame.
+    Draws value_text (headline number, always the balance) + label, then
+    optionally contributions_text and growth_text beneath it — the same
+    single layout reused for every phase of render_counter_clip's
+    sequential proof animation rather than inventing a second layout:
+      phases 1-2 (balance counting, then pausing) pass neither
+        contributions_text nor growth_text — balance is the only thing
+        on screen.
+      phase 3 (contributed reveals) supplies contributions_text alone.
+      phase 4 (growth reveals) supplies both, with emphasize_growth=True
+        while animating and locked=True once settled — drawing a border
+        around the whole number block for the final hold.
+    Legacy (non-phased) callers pass both contributions_text/growth_text
+    together (never one without the other) and neither emphasize_growth
+    nor locked, getting the original single-continuous-animation frame.
     """
     # Positioned in the upper portion of the frame, deliberately — NOT
     # vertically centered. generate_video.py (unmodified, shared
@@ -237,7 +234,7 @@ def render_counter_clip(
     contributions_end_value: Optional[float] = None,
     contributions_label: str = "You contributed",
     growth_label: str = "Growth",
-    phase_boundaries: Optional[tuple[float, float]] = None,
+    phase_boundaries: Optional[tuple[float, float, float]] = None,
 ) -> str:
     """
     Renders a real MP4: `label` stays fixed, the number counts from
@@ -272,18 +269,33 @@ def render_counter_clip(
     Contributions + Growth, all three numbers visible at once.
 
     phase_boundaries (optional, requires contributions_end_value): a
-    (phase1_end_fraction, phase2_end_fraction) pair splitting the clip into
-    three visually distinguishable phases — editorial requirement that "a
-    single continuously incrementing counter is not sufficient":
-      1 (0 -> phase1_end_fraction)   — ONLY contributions shown, counting
-                                        up to its full final value alone.
-      2 (phase1_end_fraction ->
-         phase2_end_fraction)         — balance appears with its label,
-                                        contributions holds at its final
-                                        value, growth appears for the
-                                        first time with emphasis.
-      3 (phase2_end_fraction -> end)  — all three numbers hold, with a
-                                        drawn "locked in" border.
+    (p1, p2, p3) fraction triple splitting the clip into four sequential
+    teaching beats — editorial direction (review of the 2026-07-15
+    validation render, item 3): "the viewer should not need to mentally
+    reconcile changing values throughout the animation. Teach one idea at
+    a time." A single continuously incrementing counter, and the earlier
+    two-boundary design that revealed contributions before the balance
+    even appeared, both asked the viewer to track more than one number at
+    once. This design shows exactly one thing at a time, with a real
+    pause between ideas:
+      1 (0 -> p1)       — ONLY the balance counts up, from start_value to
+                           end_value. No contributions/growth line exists
+                           yet.
+      2 (p1 -> p2)      — a pause: balance holds at its final value,
+                           still nothing else on screen. The beat of
+                           silence the editorial direction asks for
+                           before the breakdown begins.
+      3 (p2 -> p3)      — CONTRIBUTED reveals: the contributions line
+                           counts up to its own final value while balance
+                           stays static above it.
+      4 (p3 -> end)     — GROWTH reveals: the growth line counts up
+                           (computed fresh each frame as balance minus
+                           contributed principal, never a separately-
+                           tracked number that could drift), emphasized
+                           while animating, then settles into a "locked
+                           in" bordered hold for the final ~15% of this
+                           phase — the reel's one-time-per-scene final
+                           breakdown.
     When omitted (default), renders the original single continuous
     animation — every existing caller is unaffected.
     """
@@ -307,64 +319,67 @@ def render_counter_clip(
     with tempfile.TemporaryDirectory(prefix="finance_graphics_") as tmp:
         for i in range(n_frames):
             frame_fraction = i / (n_frames - 1) if n_frames > 1 else 1.0
-            if i < count_frames and count_frames > 1:
-                linear_t = i / (count_frames - 1)
-                t = _smoothstep(linear_t)
-            else:
-                linear_t = 1.0
-                t = 1.0
-            value = start_value + (end_value - start_value) * t
-            text = _format_value(value, prefix, suffix, decimals)
 
             contributions_text = None
             growth_text = None
-            phase = None
             emphasize_growth = False
             locked = False
-            if contributions_end_value is not None:
-                if phase_boundaries is not None:
-                    phase1_end, phase2_end = phase_boundaries
-                    # Contributions completes its own count-up entirely
-                    # within phase 1 (not linear across the whole clip) —
-                    # this is what makes "contributions accumulating" a
-                    # real, finishable phase rather than an indistinct
-                    # background trickle.
-                    contrib_linear_t = min(1.0, frame_fraction / phase1_end) if phase1_end > 0 else 1.0
-                    if frame_fraction < phase1_end:
-                        phase = 1
-                    elif frame_fraction < phase2_end:
-                        phase = 2
-                        emphasize_growth = True
-                    else:
-                        phase = 3
-                        locked = True
-                else:
-                    contrib_linear_t = linear_t
 
-                contrib_value = contributions_end_value * contrib_linear_t
-                contrib_value_text = _format_value(contrib_value, prefix, suffix, decimals)
-                contributions_text = f"{contributions_label}: {contrib_value_text}"
-                growth_value = value - contrib_value
-                growth_text = f"{growth_label}: {_format_value(growth_value, prefix, suffix, decimals)}"
+            if phase_boundaries is not None:
+                p1, p2, p3 = phase_boundaries
+                # Phase 1: balance counts up alone, completing entirely
+                # within [0, p1] — not spread across the whole clip — so
+                # phase 2's pause has a genuinely settled number to hold
+                # on, and phases 3/4 never re-animate it.
+                balance_t = _smoothstep(min(1.0, frame_fraction / p1)) if p1 > 0 else 1.0
+                value = start_value + (end_value - start_value) * balance_t
+                text = _format_value(value, prefix, suffix, decimals)
 
-            if phase == 1:
-                # Repurpose the normal headline+label slot to show
-                # contributions alone — reuses the exact same, already-
-                # correct layout/wrapping the balance normally uses,
-                # rather than a separate layout that (confirmed by
-                # rendering an actual frame during this feature's own
-                # development) overflowed the frame at full headline size.
-                frame = _render_frame(
-                    contrib_value_text, contributions_label, width, height, value_font, label_font,
-                    value_fill=(120, 200, 170),
-                )
+                if frame_fraction >= p2:
+                    # Phase 3: contributed reveals over [p2, p3].
+                    contrib_span = max(1e-9, p3 - p2)
+                    contrib_t = _smoothstep(min(1.0, (frame_fraction - p2) / contrib_span))
+                    contrib_value = contributions_end_value * contrib_t
+                    contributions_text = f"{contributions_label} {_format_value(contrib_value, prefix, suffix, decimals)}"
+
+                if frame_fraction >= p3:
+                    # Phase 4: growth reveals over [p3, 1.0], computed
+                    # fresh from the real final figures (never a
+                    # separately-tracked number), then locks for the
+                    # phase's final ~15% — the reel's one-time breakdown.
+                    growth_span = max(1e-9, 1.0 - p3)
+                    growth_t = _smoothstep(min(1.0, (frame_fraction - p3) / growth_span))
+                    growth_final = end_value - contributions_end_value
+                    growth_value = growth_final * growth_t
+                    growth_text = f"{growth_label} {_format_value(growth_value, prefix, suffix, decimals)}"
+                    lock_point = p3 + growth_span * 0.85
+                    emphasize_growth = frame_fraction < lock_point
+                    locked = frame_fraction >= lock_point
             else:
-                frame = _render_frame(
-                    text, label, width, height, value_font, label_font,
-                    contributions_text=contributions_text, contributions_font=contributions_font,
-                    growth_text=growth_text, growth_font=growth_font,
-                    emphasize_growth=emphasize_growth, locked=locked,
-                )
+                if i < count_frames and count_frames > 1:
+                    linear_t = i / (count_frames - 1)
+                    t = _smoothstep(linear_t)
+                else:
+                    linear_t = 1.0
+                    t = 1.0
+                value = start_value + (end_value - start_value) * t
+                text = _format_value(value, prefix, suffix, decimals)
+
+                if contributions_end_value is not None:
+                    # Legacy (non-phased) behavior, unchanged: contributions
+                    # grow linearly across the whole clip alongside balance's
+                    # eased curve, growth shown throughout at normal color.
+                    contrib_value = contributions_end_value * linear_t
+                    contributions_text = f"{contributions_label} {_format_value(contrib_value, prefix, suffix, decimals)}"
+                    growth_value = value - contrib_value
+                    growth_text = f"{growth_label} {_format_value(growth_value, prefix, suffix, decimals)}"
+
+            frame = _render_frame(
+                text, label, width, height, value_font, label_font,
+                contributions_text=contributions_text, contributions_font=contributions_font,
+                growth_text=growth_text, growth_font=growth_font,
+                emphasize_growth=emphasize_growth, locked=locked,
+            )
             frame.save(str(Path(tmp) / f"frame_{i:05d}.png"))
 
         proc = subprocess.run(
@@ -636,3 +651,35 @@ def hook_reveal_spec_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": _format_value(spec["end_value"], spec["prefix"], spec["suffix"], spec["decimals"])},
         ]
     return None
+
+
+def payoff_reveal_spec_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """
+    Returns the ordered escalating reveal stages for the payoff beat via
+    render_hook_reveal_clip() — same "never fabricate" contract as
+    counter_spec_for_topic(), and reuses its own numbers so payoff can
+    never disagree with proof about the final value.
+
+    Editorial direction (review of the 2026-07-15 validation render, item
+    4): the payoff must escalate to its own conclusion, not repeat
+    proof's balance-first layout. Order is contributed -> growth ->
+    final balance, so the balance — already taught in proof — is what
+    the viewer is left holding at the very end, not what they see first:
+    "I put in less than half of what I ended up with."
+    """
+    spec = counter_spec_for_topic(topic_id)
+    if spec is None:
+        return None
+    contributions_end_value = spec.get("contributions_end_value")
+    if contributions_end_value is None:
+        return None
+
+    def fmt(v: float) -> str:
+        return _format_value(v, spec["prefix"], spec["suffix"], spec["decimals"])
+
+    growth_value = spec["end_value"] - contributions_end_value
+    return [
+        {"text": f"YOU PUT IN {fmt(contributions_end_value)}"},
+        {"text": f"TIME ADDED {fmt(growth_value)}"},
+        {"text": f"FINAL BALANCE {fmt(spec['end_value'])}"},
+    ]

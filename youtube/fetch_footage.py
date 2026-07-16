@@ -5,6 +5,7 @@ Improved keyword extraction for better footage relevance.
 """
 import os
 import re
+import uuid
 from collections import Counter
 from dataclasses import dataclass, field as dataclass_field
 from pathlib import Path
@@ -227,9 +228,22 @@ def fetch_footage(
             break
 
     paths: list[str] = []
-    for i, clip in enumerate(candidates[:count]):
+    for clip in candidates[:count]:
         ext = ".mp4"
-        dest = FOOTAGE_DIR / f"clip_{i:03d}_{clip['source']}{ext}"
+        # Confirmed real defect (2026-07-15 validation render, GitHub
+        # Actions run 29459845835): this filename used to be built from
+        # `enumerate()`'s index, scoped to THIS call's own candidate
+        # list — every SEPARATE call to fetch_footage() (one per scene,
+        # for any multi-scene video) restarted that index at 0, so each
+        # scene's downloaded clip silently overwrote the PREVIOUS scene's
+        # file on disk at the identical path. A scene's own recorded
+        # provenance (query, page_url) could correctly describe a real,
+        # distinct download that had already been overwritten by the
+        # time the compositor actually read the file — confirmed via a
+        # real extracted frame showing a later scene's footage where an
+        # earlier scene's was expected. uuid4 guarantees a unique
+        # filename regardless of call count or order.
+        dest = FOOTAGE_DIR / f"clip_{uuid.uuid4().hex[:12]}_{clip['source']}{ext}"
         result = _download_clip(clip["url"], dest)
         if result:
             paths.append(result)
@@ -478,7 +492,14 @@ def search_footage_with_provenance(
                 candidate.needs_human_review = True
                 candidate.review_reason = review_reason
 
-            dest = FOOTAGE_DIR / f"clip_{len(all_candidates):03d}_{candidate.provider}.mp4"
+            # uuid4, not len(all_candidates) — see fetch_footage()'s own
+            # comment above for the confirmed real defect this fixes:
+            # a per-call-local counter collides across the SEPARATE
+            # calls live_generation.py now makes per hybrid/footage
+            # scene, silently overwriting an earlier scene's downloaded
+            # file with a later scene's before the compositor ever reads
+            # it.
+            dest = FOOTAGE_DIR / f"clip_{uuid.uuid4().hex[:12]}_{candidate.provider}.mp4"
             local_path = _download_clip(candidate.download_url, dest)
             if local_path:
                 candidate.selected = True

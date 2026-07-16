@@ -29,6 +29,7 @@ from v2.finance_graphics import (
     _wrap_text_to_width,
     counter_spec_for_topic,
     hook_reveal_spec_for_topic,
+    payoff_reveal_spec_for_topic,
     render_counter_clip,
     render_hook_reveal_clip,
 )
@@ -301,6 +302,46 @@ class TestHookRevealSpecForTopic:
         assert stages[-1]["text"] == expected
 
 
+class TestPayoffRevealSpecForTopic:
+    """Editorial direction (item 4): the payoff must escalate to its own
+    conclusion — contributed, then growth, then FINAL BALANCE last — not
+    repeat proof's balance-first layout."""
+
+    def test_known_topic_returns_three_stages(self):
+        stages = payoff_reveal_spec_for_topic("compound_100mo_20yr")
+        assert stages is not None
+        assert len(stages) == 3
+
+    def test_stages_are_ordered_contributed_then_growth_then_balance(self):
+        stages = payoff_reveal_spec_for_topic("compound_100mo_20yr")
+        assert "YOU PUT IN" in stages[0]["text"]
+        assert "TIME ADDED" in stages[1]["text"]
+        assert "FINAL BALANCE" in stages[2]["text"]
+
+    def test_stages_state_the_real_numbers_not_placeholders(self):
+        stages = payoff_reveal_spec_for_topic("compound_100mo_20yr")
+        spec = counter_spec_for_topic("compound_100mo_20yr")
+        contributed_text = _format_value(spec["contributions_end_value"], spec["prefix"], spec["suffix"], spec["decimals"])
+        growth_text = _format_value(
+            spec["end_value"] - spec["contributions_end_value"], spec["prefix"], spec["suffix"], spec["decimals"],
+        )
+        balance_text = _format_value(spec["end_value"], spec["prefix"], spec["suffix"], spec["decimals"])
+        assert contributed_text in stages[0]["text"]
+        assert growth_text in stages[1]["text"]
+        assert balance_text in stages[2]["text"]
+
+    def test_unknown_topic_returns_none_never_a_fabricated_reveal(self):
+        assert payoff_reveal_spec_for_topic("some_topic_this_module_has_no_template_for") is None
+
+    def test_final_stage_matches_counter_spec_end_value_exactly(self):
+        """Payoff and proof must never disagree about the final number —
+        both derive from the same counter_spec_for_topic() call."""
+        stages = payoff_reveal_spec_for_topic("compound_100mo_20yr")
+        spec = counter_spec_for_topic("compound_100mo_20yr")
+        expected = _format_value(spec["end_value"], spec["prefix"], spec["suffix"], spec["decimals"])
+        assert expected in stages[-1]["text"]
+
+
 @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
 class TestRenderCounterClipRealFfmpeg:
     def test_produces_a_real_video_file(self, tmp_path):
@@ -365,7 +406,7 @@ class TestRenderCounterClipRealFfmpeg:
         with pytest.raises(FinanceGraphicsError, match="phase_boundaries"):
             render_counter_clip(
                 str(tmp_path / "bad.mp4"), end_value=52093, label="Balance", duration=2.0,
-                phase_boundaries=(0.35, 0.75),
+                phase_boundaries=(0.4, 0.5, 0.75),
             )
 
 
@@ -393,18 +434,20 @@ def _count_pixels_near(img, target: tuple, tol: int = 12, step: int = 2) -> int:
 
 
 @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
-class TestRenderCounterClipThreePhasesRealFfmpeg:
-    """User-mandated constraint B: the proof scene must show at least
-    three visually distinguishable internal phases (contributions alone ->
-    growth separating with emphasis -> final breakdown locked in), not a
-    single continuously incrementing counter. Verified against real
+class TestRenderCounterClipSequentialRevealRealFfmpeg:
+    """Editorial direction (review of the 2026-07-15 validation render,
+    item 3): 'the viewer should not need to mentally reconcile changing
+    values throughout the animation. Teach one idea at a time.' The proof
+    scene now has four sequential beats — balance alone -> pause ->
+    contributed reveals -> growth reveals+locks — verified against real
     extracted frames, using the exact fill colors finance_graphics.py's
     _render_frame draws: growth normal (230, 190, 110), growth emphasized
-    (255, 225, 140) — used ONLY in phase 2 — and the phase-3 locked border,
-    drawn in the normal gold color, which phase 1 has neither of."""
+    (255, 225, 140), and the contributions line's fixed accent color
+    (120, 200, 170)."""
 
     _NORMAL_GOLD = (230, 190, 110)
     _EMPHASIZED_GOLD = (255, 225, 140)
+    _CONTRIB_COLOR = (120, 200, 170)
     # yuv420p chroma subsampling / anti-aliased text edges can land a
     # stray sampled pixel or two within tolerance of an unrelated color by
     # sheer coincidence — real drawn text/border content shows up as
@@ -412,63 +455,82 @@ class TestRenderCounterClipThreePhasesRealFfmpeg:
     # noise, not evidence the color is actually present.
     _NOISE_THRESHOLD = 20
 
-    def _render_phased(self, tmp_path, duration=6.0, fps=6):
+    def _render_phased(self, tmp_path, duration=8.0, fps=6):
         path = str(tmp_path / "phased.mp4")
         render_counter_clip(
             path, end_value=52093, start_value=0, label="Balance after 20 years",
             duration=duration, fps=fps, width=320, height=568,
-            contributions_end_value=24000, phase_boundaries=(0.35, 0.75),
+            contributions_end_value=24000, phase_boundaries=(0.4, 0.5, 0.75),
         )
         return path
 
-    def test_phase1_frame_has_no_growth_line_at_all(self, tmp_path):
-        """Phase 1 (contributions accumulating): only the contributions
-        figure is drawn — the growth line doesn't exist yet in either
-        color, real evidence phase 1 isn't just an early frame of the old
-        single continuous counter."""
+    def test_phase1_balance_counting_has_no_contributed_or_growth_line(self, tmp_path):
+        """Phase 1 (0 -> 0.4): only the balance number is on screen —
+        no contributed line, no growth line — real evidence the viewer is
+        only ever asked to track one number at a time."""
         path = self._render_phased(tmp_path)
-        frame = _extract_frame_rgb(path, 0.8, tmp_path)  # fraction ~0.13, well inside phase 1 (< 0.35)
+        frame = _extract_frame_rgb(path, 1.0, tmp_path)  # fraction 0.125, well inside phase 1
+        assert _count_pixels_near(frame, self._CONTRIB_COLOR) < self._NOISE_THRESHOLD
         assert _count_pixels_near(frame, self._NORMAL_GOLD) < self._NOISE_THRESHOLD
         assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) < self._NOISE_THRESHOLD
 
-    def test_phase2_frame_shows_emphasized_growth_separating(self, tmp_path):
-        """Phase 2 (growth separating from contributions): the growth
-        line appears for the first time, in its brighter/larger emphasized
-        color — distinct from both phase 1 (absent) and phase 3 (settled,
-        normal color)."""
+    def test_phase2_pause_still_has_no_contributed_or_growth_line(self, tmp_path):
+        """Phase 2 (0.4 -> 0.5): a real pause — balance holds at its
+        final value but nothing new appears yet. Distinguishing a genuine
+        beat of silence from the contributed reveal that follows it."""
         path = self._render_phased(tmp_path)
-        frame = _extract_frame_rgb(path, 3.0, tmp_path)  # fraction 0.5, inside phase 2 (0.35-0.75)
+        frame = _extract_frame_rgb(path, 3.6, tmp_path)  # fraction 0.45, inside the pause
+        assert _count_pixels_near(frame, self._CONTRIB_COLOR) < self._NOISE_THRESHOLD
+        assert _count_pixels_near(frame, self._NORMAL_GOLD) < self._NOISE_THRESHOLD
+        assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) < self._NOISE_THRESHOLD
+
+    def test_phase3_contributed_reveals_alone_without_growth(self, tmp_path):
+        """Phase 3 (0.5 -> 0.75): the contributed line appears on its
+        own — growth still doesn't exist yet, teaching exactly one new
+        idea before the next."""
+        path = self._render_phased(tmp_path)
+        frame = _extract_frame_rgb(path, 5.0, tmp_path)  # fraction 0.625, inside phase 3
+        assert _count_pixels_near(frame, self._CONTRIB_COLOR) > 0
+        assert _count_pixels_near(frame, self._NORMAL_GOLD) < self._NOISE_THRESHOLD
+        assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) < self._NOISE_THRESHOLD
+
+    def test_phase4_growth_reveals_emphasized_before_locking(self, tmp_path):
+        """Phase 4 (0.75 -> 1.0), early: growth appears for the first
+        time in its brighter/larger emphasized color while still
+        animating, with contributed still visible above it."""
+        path = self._render_phased(tmp_path)
+        frame = _extract_frame_rgb(path, 6.5, tmp_path)  # fraction 0.8125, inside phase 4, before the lock point
+        assert _count_pixels_near(frame, self._CONTRIB_COLOR) > 0
         assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) > 0
         assert _count_pixels_near(frame, self._NORMAL_GOLD) < self._NOISE_THRESHOLD
 
-    def test_phase3_frame_locks_in_with_normal_color_border(self, tmp_path):
-        """Phase 3 (final balance breakdown locking into place): growth
-        reverts to its normal (non-emphasized) color and a border is drawn
-        around the whole number block — real, additional drawn content
-        versus phase 2's mid-animation appearance of the same numbers."""
+    def test_phase4_locks_in_with_normal_color_border_at_the_end(self, tmp_path):
+        """The final ~15% of phase 4: growth settles to its normal
+        (non-emphasized) color and a border locks the whole breakdown in
+        place — the reel's one-time final breakdown, not a re-animation."""
         path = self._render_phased(tmp_path)
-        frame = _extract_frame_rgb(path, 5.5, tmp_path)  # fraction ~0.92, inside phase 3 (>= 0.75)
+        frame = _extract_frame_rgb(path, 7.8, tmp_path)  # fraction 0.975, inside the locked tail
         assert _count_pixels_near(frame, self._NORMAL_GOLD) > 0
         assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) < self._NOISE_THRESHOLD
 
-    def test_three_phases_are_visually_distinguishable_not_a_flat_continuous_counter(self, tmp_path):
+    def test_four_beats_are_visually_distinguishable_not_a_flat_continuous_counter(self, tmp_path):
         """Direct regression test for the editorial requirement's exact
-        wording: 'a single continuously incrementing counter is not
-        sufficient.' A flat continuous counter would never show the
-        emphasized-then-normal gold transition below — three genuinely
-        different rendered states, not one smoothly interpolated value."""
+        wording: 'the viewer should not need to mentally reconcile
+        changing values throughout the animation.' A flat continuous
+        counter would never show these four genuinely different rendered
+        states in sequence."""
         path = self._render_phased(tmp_path)
-        phase1 = _extract_frame_rgb(path, 0.8, tmp_path)
-        phase2 = _extract_frame_rgb(path, 3.0, tmp_path)
-        phase3 = _extract_frame_rgb(path, 5.5, tmp_path)
+        phase1 = _extract_frame_rgb(path, 1.0, tmp_path)
+        phase3 = _extract_frame_rgb(path, 5.0, tmp_path)
+        phase4_early = _extract_frame_rgb(path, 6.5, tmp_path)
+        phase4_locked = _extract_frame_rgb(path, 7.8, tmp_path)
 
-        phase1_gold = _count_pixels_near(phase1, self._NORMAL_GOLD) + _count_pixels_near(phase1, self._EMPHASIZED_GOLD)
-        phase2_emphasized = _count_pixels_near(phase2, self._EMPHASIZED_GOLD)
-        phase3_normal = _count_pixels_near(phase3, self._NORMAL_GOLD)
-
-        assert phase1_gold < self._NOISE_THRESHOLD
-        assert phase2_emphasized > 0
-        assert phase3_normal > 0
+        assert _count_pixels_near(phase1, self._CONTRIB_COLOR) < self._NOISE_THRESHOLD
+        assert _count_pixels_near(phase3, self._CONTRIB_COLOR) > 0
+        assert _count_pixels_near(phase3, self._NORMAL_GOLD) < self._NOISE_THRESHOLD
+        assert _count_pixels_near(phase4_early, self._EMPHASIZED_GOLD) > 0
+        assert _count_pixels_near(phase4_locked, self._NORMAL_GOLD) > 0
+        assert _count_pixels_near(phase4_locked, self._EMPHASIZED_GOLD) < self._NOISE_THRESHOLD
 
     def test_without_phase_boundaries_growth_line_uses_normal_color_throughout(self, tmp_path):
         """Legacy (non-phased) behavior is unaffected: with no
