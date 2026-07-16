@@ -3620,7 +3620,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-15T14:44:29.037952+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-16T18:51:30.906864+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Rich People\u2019s Secret to Wealth"
   },
   {
     "video_id": "1HROoqbcOZo",
@@ -3629,7 +3633,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-07-15T14:45:34.671951+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-16T18:51:31.324229+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Inside a $50K Hotel Room Experience"
   },
   {
     "video_id": "1g6GYcFjQsU",
@@ -3638,7 +3646,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-07-15T14:44:46.902803+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-16T18:51:31.725205+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Turn PDFs into Online Courses Fast"
   },
   {
     "video_id": "29yoazu3Um0",
