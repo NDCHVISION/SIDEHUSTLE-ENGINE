@@ -318,6 +318,71 @@ class TestDuplicateAssetRejection:
         assert len(rejected_as_dup) == 1
 
 
+class TestDestinationFilenamesAreGloballyUnique:
+    """Regression test for a real, confirmed defect (2026-07-15
+    validation render, GitHub Actions run 29459845835): the destination
+    filename used to be built from a counter scoped to ONE call's own
+    candidate list (enumerate()'s index / len(all_candidates)) — every
+    SEPARATE call to search_footage_with_provenance() or fetch_footage()
+    (one per scene, for any multi-scene video — not new to the hybrid
+    pilot; every multi-scene Tech/Luxury/Finance video already called
+    fetch_footage_fn once per scene) restarted that counter at 0, so a
+    later scene's download silently overwrote an earlier scene's file on
+    disk at the identical path — confirmed via an actual extracted frame
+    showing a later scene's real footage where an earlier scene's own,
+    correctly-recorded-provenance download was expected."""
+
+    def _search_once(self, query_url_suffix):
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response(url=f"https://videos.pexels.com/{query_url_suffix}.mp4")
+        mock_resp.raise_for_status = lambda: None
+        downloaded_dests = []
+
+        def tracking_download(url, dest):
+            downloaded_dests.append(str(dest))
+            return str(dest)
+
+        with patch("fetch_footage.requests.get", return_value=mock_resp), \
+             patch("fetch_footage._download_clip", side_effect=tracking_download):
+            fetch_footage.search_footage_with_provenance(["query"], count=1, topic="")
+        return downloaded_dests[0]
+
+    def test_two_separate_calls_never_collide_on_the_same_destination_path(self, monkeypatch):
+        """The exact confirmed scenario: two SEPARATE calls (standing in
+        for two different scenes' background/footage searches), each
+        with exactly one candidate — the old len(all_candidates)-based
+        naming would give both call's first candidate the identical
+        'clip_000_pexels.mp4' path."""
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        dest1 = self._search_once("clip-a")
+        dest2 = self._search_once("clip-b")
+        assert dest1 != dest2
+
+    def test_fetch_footage_two_separate_calls_never_collide_either(self, monkeypatch):
+        """Same defect, same fix, in the legacy fetch_footage() path
+        (what daily_upload.yml's production pipeline actually calls)."""
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+
+        def _call(url_suffix):
+            mock_resp = MagicMock()
+            mock_resp.json.return_value = make_pexels_response(url=f"https://videos.pexels.com/{url_suffix}.mp4")
+            mock_resp.raise_for_status = lambda: None
+            downloaded_dests = []
+
+            def tracking_download(url, dest):
+                downloaded_dests.append(str(dest))
+                return str(dest)
+
+            with patch("fetch_footage.requests.get", return_value=mock_resp), \
+                 patch("fetch_footage._download_clip", side_effect=tracking_download):
+                fetch_footage.fetch_footage(["query"], count=1, topic="")
+            return downloaded_dests[0]
+
+        dest1 = _call("clip-a")
+        dest2 = _call("clip-b")
+        assert dest1 != dest2
+
+
 class TestDoesNotTouchProductionFetchFootage:
     def test_fetch_footage_function_unchanged(self, monkeypatch):
         """fetch_footage() itself (what youtube/pipeline.py calls in

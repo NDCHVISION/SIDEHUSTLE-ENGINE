@@ -691,13 +691,13 @@ def generate_live_video(
         for topics predating the pilot taxonomy — both resolve to the same
         value for the beats that matter here):
           hook   -> the stacking numeric reveal (render_hook_reveal_clip)
-          proof  -> the 3-phase contribution/growth/lock-in counter
-                    (editorial requirement: a single continuously
-                    incrementing counter is not sufficient)
-          payoff -> the counter held STATIC at its final value, with the
-                    contributed/growth breakdown locked in one last time
-                    (phase_boundaries=(0.0, 0.0)) — already taught in
-                    proof, presented here with maximum hierarchy
+          proof  -> the sequential balance -> pause -> contributed ->
+                    growth counter (editorial direction, 2026-07-15
+                    review, item 3: "teach one idea at a time")
+          payoff -> the escalating stacking reveal (render_hook_reveal_clip,
+                    same mechanism as hook), ending on FINAL BALANCE —
+                    editorial direction item 4: the payoff must conclude
+                    the argument, not repeat proof's balance-first layout
           brand_close -> a restrained, text-only CTA end card
                     (render_brand_close_clip) — no financial spec
                     involved at all
@@ -710,6 +710,7 @@ def generate_live_video(
             FinanceGraphicsError,
             counter_spec_for_topic,
             hook_reveal_spec_for_topic,
+            payoff_reveal_spec_for_topic,
             render_brand_close_clip,
             render_counter_clip,
             render_hook_reveal_clip,
@@ -742,6 +743,26 @@ def generate_live_video(
                 return None, redact_known_secrets(str(exc))
             return graphic_path, None
 
+        if family == "payoff":
+            # Escalating stacked reveal (editorial direction, item 4): the
+            # relationship was already taught in proof; this beat is the
+            # argument's conclusion, not a repeat of proof's balance-first
+            # layout. Reuses render_hook_reveal_clip exactly as hook does
+            # — same mechanism, a different real spec — so FINAL BALANCE
+            # is the last thing on screen, not the first.
+            stages = payoff_reveal_spec_for_topic(topic["topic_id"])
+            if stages is None:
+                return None, (
+                    f"scene {scene.scene_id} needs a payoff reveal graphic but "
+                    f"payoff_reveal_spec_for_topic({topic['topic_id']!r}) returned None — "
+                    "refusing to silently fall back to stock footage."
+                )
+            try:
+                render_hook_reveal_clip(graphic_path, stages=stages, duration=duration)
+            except FinanceGraphicsError as exc:
+                return None, redact_known_secrets(str(exc))
+            return graphic_path, None
+
         spec = counter_spec_for_topic(topic["topic_id"])
         if spec is None:
             return None, (
@@ -750,43 +771,20 @@ def generate_live_video(
                 "refusing to silently fall back to stock footage."
             )
 
-        if family == "payoff":
-            # Static hold at the final value — the relationship was
-            # already taught in proof; this beat is about hierarchy, not
-            # re-explaining. start_value == end_value means every frame
-            # already shows the settled final number. Editorial direction
-            # (review of the 2026-07-14 validation render, item 8): the
-            # payoff still shows the contributed/growth breakdown one
-            # last time as the culmination — phase_boundaries=(0.0, 0.0)
-            # forces phase 3 (locked, bordered, fully static) for every
-            # single frame, so contributions/growth hold at their final
-            # values throughout rather than re-animating.
-            try:
-                render_counter_clip(
-                    graphic_path, end_value=spec["end_value"], start_value=spec["end_value"],
-                    label="BALANCE", prefix=spec["prefix"], suffix=spec["suffix"],
-                    decimals=spec["decimals"], duration=duration,
-                    contributions_end_value=spec.get("contributions_end_value"),
-                    contributions_label="You contributed", growth_label="Compounding added",
-                    phase_boundaries=(0.0, 0.0),
-                )
-            except FinanceGraphicsError as exc:
-                return None, redact_known_secrets(str(exc))
-            return graphic_path, None
-
         contributions_end_value = spec.get("contributions_end_value")
-        # 3-phase animation only for the real proof beat (editorial
-        # requirement B) — a fallback graphic standing in for missing
-        # footage (explanation/reset) keeps the simpler single-continuous
-        # animation, since it's not the video's primary teaching moment.
-        phase_boundaries = (0.35, 0.75) if (family == "proof" and contributions_end_value is not None) else None
+        # Sequential balance/pause/contributed/growth reveal only for the
+        # real proof beat (editorial direction, item 3) — a fallback
+        # graphic standing in for missing footage (explanation/reset)
+        # keeps the simpler single-continuous animation, since it's not
+        # the video's primary teaching moment.
+        phase_boundaries = (0.4, 0.5, 0.75) if (family == "proof" and contributions_end_value is not None) else None
         try:
             render_counter_clip(
                 graphic_path, end_value=spec["end_value"], start_value=spec["start_value"],
                 label="BALANCE", prefix=spec["prefix"], suffix=spec["suffix"],
                 decimals=spec["decimals"], duration=duration,
                 contributions_end_value=contributions_end_value,
-                contributions_label="You contributed", growth_label="Compounding added",
+                contributions_label="YOU CONTRIBUTED", growth_label="TIME AND COMPOUNDING ADDED",
                 phase_boundaries=phase_boundaries,
             )
         except FinanceGraphicsError as exc:
