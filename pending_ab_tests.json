@@ -3639,5 +3639,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-15T14:44:46.902803+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "29yoazu3Um0",
+    "title_a": "AI Tools to Earn Money on Autopilot",
+    "title_b": "How to Let AI Earn Money for You",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-16T14:49:56.226696+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "pnOi5y_-aLk",
+    "title_a": "Stop Saving Money? Try This Instead!",
+    "title_b": "Warren Buffett's Surprising Money Rule",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-16T14:51:21.989534+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "rkJQUm4HBsY",
+    "title_a": "Things Every Wealthy Person Owns",
+    "title_b": "Wealth-Building Habits You Didn't Know",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-16T14:48:33.854183+00:00",
+    "evaluated": false
   }
 ]
