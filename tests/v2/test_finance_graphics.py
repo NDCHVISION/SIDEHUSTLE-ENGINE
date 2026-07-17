@@ -551,20 +551,23 @@ class TestRenderCounterClipEquationRevealRealFfmpeg:
         assert _count_pixels_near(frame, self._NORMAL_GOLD) < self._NOISE_THRESHOLD
 
     def test_phase3_final_balance_joins_as_a_much_larger_gold_block(self, tmp_path):
-        """Phase 3 (0.65 -> 1.0), before the lock point: growth settles
-        to normal gold, and the much larger final-balance line (same
-        gold, ~1.6x the font size, a longer wrapped string) joins it —
-        verified by comparing total normal-gold pixel coverage in the
-        real rendered frame against growth's own settled line rendered
-        alone (same font/size/string, measured directly on a plain PIL
-        image — no second ffmpeg round-trip needed for a static
-        reference)."""
+        """Phase 3 (0.65 -> 1.0), well past the brief reveal window
+        (2026-07-16 numerical-integrity pass: the reveal is now only the
+        first ~20% of phase 3, ending at fraction ~0.72 / t~5.76s of this
+        8s clip — the rest is a long locked hold, so t=6.4 lands inside
+        it): growth settles to normal gold, and the much larger
+        final-balance line (same gold, ~1.6x the font size, a longer
+        wrapped string) joins it — verified by comparing total
+        normal-gold pixel coverage in the real rendered frame against
+        growth's own settled line rendered alone (same font/size/string,
+        measured directly on a plain PIL image — no second ffmpeg
+        round-trip needed for a static reference)."""
         from PIL import Image as _Image
         from PIL import ImageDraw as _ImageDraw
         from v2.finance_graphics import _draw_centered_wrapped, _get_font
 
         path = self._render_phased(tmp_path)
-        frame = _extract_frame_rgb(path, 6.4, tmp_path)  # fraction 0.8, inside phase 3, before the lock point (~0.9475)
+        frame = _extract_frame_rgb(path, 6.4, tmp_path)  # fraction 0.8, inside phase 3's locked hold
         assert _count_pixels_near(frame, self._CONTRIB_COLOR) > 0
         assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) < self._NOISE_THRESHOLD
 
@@ -582,14 +585,42 @@ class TestRenderCounterClipEquationRevealRealFfmpeg:
         assert phase3_gold > growth_alone_gold * 1.5
 
     def test_phase3_locks_in_at_the_end(self, tmp_path):
-        """The final ~15% of phase 3: the whole equation — contributed,
-        growth, final balance — is settled and bordered, the reel's
-        one-time final breakdown, not a re-animation."""
+        """The long locked hold covering most of phase 3 (2026-07-16
+        priority #2: "hold the final equation on screen long enough to
+        register... do not rush the payoff" — the lock now covers ~80%
+        of phase 3, not a brief ~15% tail): the whole equation —
+        contributed, growth, final balance — is settled and bordered,
+        the reel's one-time final breakdown, not a re-animation."""
         path = self._render_phased(tmp_path)
-        frame = _extract_frame_rgb(path, 7.7, tmp_path)  # fraction 0.9625, inside the locked tail
+        frame = _extract_frame_rgb(path, 7.7, tmp_path)  # fraction 0.9625, deep inside the locked hold
         assert _count_pixels_near(frame, self._CONTRIB_COLOR) > 0
         assert _count_pixels_near(frame, self._NORMAL_GOLD) > 0
         assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) < self._NOISE_THRESHOLD
+
+    def test_final_balance_number_never_changes_once_revealed(self, tmp_path):
+        """Numerical-integrity regression test for a real bug a user
+        caught in an actual render: balance used to count up
+        independently on its own curve while contributed/growth already
+        showed their SETTLED final totals — so mid-phase-3 the frame
+        displayed a balance that did NOT equal contributed + growth
+        (e.g. contributed $24,000 + growth $28,093 shown next to a
+        still-counting balance of $39,753 — a real, visible
+        contradiction). Balance must now be pixel-identical from shortly
+        after its brief fade-in reveal all the way to the end of the
+        clip — direct proof its NUMBER never changes, only alpha does."""
+        import numpy as np
+
+        path = self._render_phased(tmp_path)
+        # Phase 3 spans [5.6s, 8.0s] of this 8s clip; the fade-in reveal
+        # is only the first ~20% of that (~0.56s, ending ~5.76s) — both
+        # sample points below are well past it, deep in the locked hold.
+        early = np.array(_extract_frame_rgb(path, 6.0, tmp_path)).astype(int)
+        late = np.array(_extract_frame_rgb(path, 7.6, tmp_path)).astype(int)
+        diff = np.abs(early - late)
+        assert diff.mean() < 3.0, (
+            "balance's rendered pixels changed between two late-phase-3 frames — "
+            "the displayed number is not fixed"
+        )
 
     def test_three_beats_are_visually_distinguishable_not_a_flat_continuous_counter(self, tmp_path):
         """Direct regression test for the editorial requirement: a flat

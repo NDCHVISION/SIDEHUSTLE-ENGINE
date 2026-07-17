@@ -224,7 +224,7 @@ def _render_equation_frame(
     contributions_text: Optional[str], contributions_font: Optional[ImageFont.FreeTypeFont],
     growth_text: Optional[str], growth_font: Optional[ImageFont.FreeTypeFont], emphasize_growth: bool,
     balance_text: Optional[str], balance_font: Optional[ImageFont.FreeTypeFont],
-    locked: bool,
+    locked: bool, balance_alpha: float = 1.0,
 ) -> Image.Image:
     """
     Proof's real teaching moment — editorial direction (2026-07-16 final
@@ -237,6 +237,17 @@ def _render_equation_frame(
     (medium, separating) -> FINAL BALANCE (large, gold, dominant, the
     conclusion of the equation) — so the final balance is what the
     viewer is left holding at the end, not what they see first.
+
+    balance_text must ALWAYS be the exact, final, correct total (never a
+    partial count) — numerical-integrity fix (2026-07-16 follow-up pass):
+    a real bug, caught by the user watching the actual render, where
+    balance independently counted up on its own curve while contributed
+    and growth already sat at their settled totals, so mid-animation the
+    frame displayed a balance that did not equal contributed + growth
+    (e.g. contributed $24,000 + growth $28,093 shown alongside a balance
+    still mid-count at $39,753 — a real, visible contradiction). Balance
+    now only ever fades in (via balance_alpha) at its one true value;
+    the number itself never changes.
     """
     img = Image.new("RGB", (width, height), (10, 12, 18))
     draw = ImageDraw.Draw(img)
@@ -265,12 +276,18 @@ def _render_equation_frame(
         # Gold for growth and final payoff." The final balance is
         # distinguished from growth by SIZE (balance_font is the
         # largest, most dominant type on screen), not by a different hue.
-        block_bottom = _draw_centered_wrapped(draw, balance_text, balance_font, width, y, fill=(230, 190, 110))
+        # balance_alpha fades the reveal in — the NUMBER is always exact.
+        color = (230, 190, 110)
+        fill = tuple(int(c * balance_alpha) for c in color)
+        block_bottom = _draw_centered_wrapped(draw, balance_text, balance_font, width, y, fill=fill)
 
     if locked:
         # The final "equation locking into place" signal — a border
         # framing the whole block once contributed + growth + final
-        # balance are all settled and no longer animating.
+        # balance are all settled and no longer animating. Held for the
+        # majority of this phase (editorial direction, priority #2:
+        # "hold the final equation on screen long enough to register...
+        # do not rush the payoff"), not just a brief tail.
         pad = 24
         draw.rectangle(
             [pad, block_top - pad, width - pad, block_bottom + pad // 2],
@@ -348,10 +365,15 @@ def render_counter_clip(
       3 (p2 -> 1.0) — the FINAL EQUATION locks into place: contributions
                        and growth both hold settled above, while the
                        final balance line — `label`, e.g. "FINAL
-                       BALANCE" — counts up from start_value to
-                       end_value in the largest, gold, dominant type on
+                       BALANCE" — fades in at its one true value (the
+                       exact end_value, NEVER a partial count — a real
+                       bug once existed here where balance animated
+                       independently and briefly displayed a number that
+                       didn't equal the already-settled contributed +
+                       growth sum) in the largest, gold, dominant type on
                        screen, then locks with a bordered hold for the
-                       final ~15% of this phase.
+                       remaining ~80% of this phase — a deliberately long
+                       hold so the equation registers, not a brief tail.
     When omitted (default), renders the original single continuous
     animation via _render_frame — every non-proof caller is unaffected.
     """
@@ -387,6 +409,7 @@ def render_counter_clip(
                 locked = False
                 growth_text = None
                 balance_text = None
+                balance_alpha = 1.0
 
                 # Phase 1: contributions count up alone, completing
                 # entirely within [0, p1] — settled before growth ever
@@ -407,15 +430,27 @@ def render_counter_clip(
                     emphasize_growth = frame_fraction < p2
 
                 if frame_fraction >= p2:
-                    # Phase 3: the final balance counts up over [p2, 1.0]
-                    # — the equation's conclusion — then locks for the
-                    # final ~15% of this phase, the reel's one-time
-                    # final breakdown.
+                    # Phase 3: the final balance appears over [p2, 1.0] —
+                    # the equation's conclusion. Numerical-integrity fix
+                    # (2026-07-16 follow-up pass): balance is ALWAYS the
+                    # exact end_value here, never a partial count — by
+                    # this point contributions and growth are already
+                    # fully settled to their own final totals, so any
+                    # value other than their exact sum would be a real,
+                    # visible contradiction (a bug a user actually caught
+                    # in a real render). Only its reveal fades in
+                    # (balance_alpha), never the number itself. The reveal
+                    # is brief; the locked hold — priority #2: "hold the
+                    # final equation on screen long enough to register...
+                    # do not rush the payoff" — takes the rest of this
+                    # phase, comfortably exceeding the requested 1.5-2s
+                    # minimum in any real proof-scene duration.
                     balance_span = max(1e-9, 1.0 - p2)
-                    balance_t = _smoothstep(min(1.0, (frame_fraction - p2) / balance_span))
-                    balance_value = start_value + (end_value - start_value) * balance_t
-                    balance_text = f"{label} {_format_value(balance_value, prefix, suffix, decimals)}"
-                    lock_point = p2 + balance_span * 0.85
+                    reveal_span = balance_span * 0.2
+                    reveal_t = min(1.0, (frame_fraction - p2) / reveal_span) if reveal_span > 0 else 1.0
+                    balance_alpha = _smoothstep(reveal_t)
+                    balance_text = f"{label} {_format_value(end_value, prefix, suffix, decimals)}"
+                    lock_point = p2 + reveal_span
                     locked = frame_fraction >= lock_point
 
                 frame = _render_equation_frame(
@@ -423,7 +458,7 @@ def render_counter_clip(
                     contributions_text, eq_contrib_font,
                     growth_text, eq_growth_font, emphasize_growth,
                     balance_text, eq_balance_font,
-                    locked,
+                    locked, balance_alpha,
                 )
             else:
                 if i < count_frames and count_frames > 1:
