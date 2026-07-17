@@ -3659,7 +3659,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-07-16T14:49:56.226696+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-17T18:51:07.127361+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Tools to Earn Money on Autopilot"
   },
   {
     "video_id": "pnOi5y_-aLk",
@@ -3668,7 +3672,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-16T14:51:21.989534+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-17T18:51:07.771924+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Stop Saving Money? Try This Instead!"
   },
   {
     "video_id": "rkJQUm4HBsY",
@@ -3677,7 +3685,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-07-16T14:48:33.854183+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-17T18:51:08.233920+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Things Every Wealthy Person Owns"
   },
   {
     "video_id": "GNlwJzFU8jY",
