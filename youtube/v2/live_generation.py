@@ -183,11 +183,16 @@ FINANCE_EDITORIAL_STYLE_GUIDANCE = (
     "Avoid generic motivational phrases (\"imagine what you could do\", \"guess what\", "
     "\"the power of\", exclamation-point energy). "
     "The closing lines must state a specific, intellectually satisfying comparison between the "
-    "amount contributed and the amount compounding added — for example: \"You contributed $24,000. "
-    "Compounding contributed the rest.\" Do not use a vague aspirational close. "
+    "amount contributed and the amount compounding added, making clear the growth exceeded the "
+    "contribution — for example: \"You contributed twenty-four thousand. Time and compounding "
+    "added twenty-eight thousand more.\" Do not use a vague aspirational close. "
+    "Never state or imply a specific annual return (e.g. 7%) as guaranteed — if the script states "
+    "an assumed rate, frame it explicitly as an assumption, e.g. \"At an assumed seven-percent "
+    "annual return...\" — but this qualifier must stay brief and must not dominate the reel. "
+    "Avoid exaggerated wealth promises and guaranteed-return language entirely. "
     "The final call-to-action must be exactly one short, identity-driven line in this style: "
-    "\"Follow NDCH Finance for the math behind everyday money.\" No exclamation points in the CTA, "
-    "no overselling, no urgency language."
+    "\"Follow NDCH Finance for the systems behind money and wealth.\" No exclamation points in "
+    "the CTA, no overselling, no urgency language, no affiliate or referral mention."
 )
 
 # ---------------------------------------------------------------------------
@@ -691,13 +696,19 @@ def generate_live_video(
         for topics predating the pilot taxonomy — both resolve to the same
         value for the beats that matter here):
           hook   -> the stacking numeric reveal (render_hook_reveal_clip)
-          proof  -> the sequential balance -> pause -> contributed ->
-                    growth counter (editorial direction, 2026-07-15
-                    review, item 3: "teach one idea at a time")
+          proof  -> the sequential contributed -> growth -> final-balance
+                    equation counter (render_counter_clip's
+                    _render_equation_frame path) — editorial direction,
+                    2026-07-16 final lock pass: the viewer must
+                    understand growth exceeded the contribution, not
+                    merely remember the ending balance, so the final
+                    balance is the largest/dominant element and appears
+                    last, not first
           payoff -> the escalating stacking reveal (render_hook_reveal_clip,
                     same mechanism as hook), ending on FINAL BALANCE —
-                    editorial direction item 4: the payoff must conclude
-                    the argument, not repeat proof's balance-first layout
+                    same contributed -> growth -> balance order and
+                    wording as proof, so the reel never disagrees with
+                    itself about the relationship
           brand_close -> a restrained, text-only CTA end card
                     (render_brand_close_clip) — no financial spec
                     involved at all
@@ -772,19 +783,21 @@ def generate_live_video(
             )
 
         contributions_end_value = spec.get("contributions_end_value")
-        # Sequential balance/pause/contributed/growth reveal only for the
-        # real proof beat (editorial direction, item 3) — a fallback
-        # graphic standing in for missing footage (explanation/reset)
-        # keeps the simpler single-continuous animation, since it's not
-        # the video's primary teaching moment.
-        phase_boundaries = (0.4, 0.5, 0.75) if (family == "proof" and contributions_end_value is not None) else None
+        # Contributed/growth/final-balance equation reveal only for the
+        # real proof beat (editorial direction, 2026-07-16 final lock
+        # pass) — a fallback graphic standing in for missing footage
+        # (explanation/reset) keeps the simpler single-continuous
+        # animation, since it's not the video's primary teaching moment.
+        is_proof_equation = family == "proof" and contributions_end_value is not None
+        phase_boundaries = (0.35, 0.65) if is_proof_equation else None
         try:
             render_counter_clip(
                 graphic_path, end_value=spec["end_value"], start_value=spec["start_value"],
-                label="BALANCE", prefix=spec["prefix"], suffix=spec["suffix"],
+                label="FINAL BALANCE" if is_proof_equation else "BALANCE",
+                prefix=spec["prefix"], suffix=spec["suffix"],
                 decimals=spec["decimals"], duration=duration,
                 contributions_end_value=contributions_end_value,
-                contributions_label="YOU CONTRIBUTED", growth_label="TIME AND COMPOUNDING ADDED",
+                contributions_label="YOU CONTRIBUTED", growth_label="COMPOUNDING ADDED",
                 phase_boundaries=phase_boundaries,
             )
         except FinanceGraphicsError as exc:
