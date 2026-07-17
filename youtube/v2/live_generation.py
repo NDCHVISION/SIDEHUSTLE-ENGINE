@@ -1075,6 +1075,25 @@ def generate_live_video(
     else:
         scene_asset_files_valid = output_file_valid
 
+    # Master-template lock hardening (2026-07-17 pass): thread the real
+    # caption chunks (from the scene-aware compositor's own layout
+    # report) and the topic's canonical financial spec into the gate —
+    # both None for non-compositor callers / non-finance topics, matching
+    # every other optional field's "n/a, passes" pattern.
+    caption_chunks_for_gate = None
+    if compositor_report and compositor_report.get("caption_layout_report"):
+        caption_chunks_for_gate = compositor_report["caption_layout_report"].get("chunks")
+
+    canonical_financial_spec = None
+    from v2.finance_graphics import counter_spec_for_topic as _counter_spec_for_topic
+    _fin_spec = _counter_spec_for_topic(topic["topic_id"])
+    if _fin_spec and _fin_spec.get("contributions_end_value") is not None:
+        canonical_financial_spec = {
+            "contributions": _fin_spec["contributions_end_value"],
+            "growth": _fin_spec["end_value"] - _fin_spec["contributions_end_value"],
+            "balance": _fin_spec["end_value"],
+        }
+
     gate_inputs = QualityGateInputs(
         video_id=video.video_id, channel=channel, topic_score=8.0,  # topics already passed a >=6.0 curation bar upstream
         evidence_brief=brief, scenes=scenes, format_id=topic["format_id"],
@@ -1095,6 +1114,8 @@ def generate_live_video(
         hook_score=hook_rank[0].score,
         measured_visual_variance=measured_visual_variance,
         scene_fulfillment_results=scene_fulfillment_results,
+        caption_chunks=caption_chunks_for_gate,
+        canonical_financial_spec=canonical_financial_spec,
     )
     gate_result = run_quality_gate(gate_inputs)
 

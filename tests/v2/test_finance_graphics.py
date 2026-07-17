@@ -512,6 +512,9 @@ class TestRenderCounterClipEquationRevealRealFfmpeg:
     _NORMAL_GOLD = (230, 190, 110)
     _EMPHASIZED_GOLD = (255, 225, 140)
     _CONTRIB_COLOR = (220, 222, 232)
+    _CROSSOVER_GOLD = (255, 250, 210)
+    _QUALIFIER_CONTRIB_COLOR = (150, 155, 175)
+    _QUALIFIER_GROWTH_COLOR = (200, 175, 120)
     # yuv420p chroma subsampling / anti-aliased text edges can land a
     # stray sampled pixel or two within tolerance of an unrelated color by
     # sheer coincidence — real drawn text/border content shows up as
@@ -549,6 +552,48 @@ class TestRenderCounterClipEquationRevealRealFfmpeg:
         assert _count_pixels_near(frame, self._CONTRIB_COLOR) > 0
         assert _count_pixels_near(frame, self._EMPHASIZED_GOLD) > 0
         assert _count_pixels_near(frame, self._NORMAL_GOLD) < self._NOISE_THRESHOLD
+
+    def test_contributions_qualifier_present_while_animating_gone_once_settled(self, tmp_path):
+        """Editorial direction (2026-07-17 master-template lock pass,
+        'clarify intermediate states'): a still-animating (not yet
+        final) contributions line carries a 'SO FAR' qualifier, rendered
+        in its own dimmer color — dropped the instant it settles. A
+        tighter tolerance than the usual noise threshold is used here:
+        the qualifier is small text at this test's deliberately tiny
+        320x568 render size, and anti-aliased edges of the much larger
+        nearby contributions/growth text can otherwise blend through a
+        wide range of intermediate colors, occasionally landing within
+        the default tol=12 of this specific dim color by coincidence."""
+        path = self._render_phased(tmp_path)
+        animating = _extract_frame_rgb(path, 1.2, tmp_path)  # fraction 0.15, well inside phase 1
+        settled = _extract_frame_rgb(path, 4.0, tmp_path)  # fraction 0.5, phase 1 long since settled
+        assert _count_pixels_near(animating, self._QUALIFIER_CONTRIB_COLOR, tol=5) > 0
+        assert _count_pixels_near(settled, self._QUALIFIER_CONTRIB_COLOR, tol=5) < 5
+
+    def test_growth_qualifier_present_while_animating_gone_once_settled(self, tmp_path):
+        """Same 'SO FAR' treatment for growth while it's still counting
+        up, dropped once it settles in phase 3. Tight tolerance for the
+        same anti-aliasing-bleed reason as the contributions test above."""
+        path = self._render_phased(tmp_path)
+        animating = _extract_frame_rgb(path, 3.5, tmp_path)  # fraction ~0.44, well inside phase 2, before crossover
+        settled = _extract_frame_rgb(path, 6.4, tmp_path)  # fraction 0.8, deep in phase 3's locked hold
+        assert _count_pixels_near(animating, self._QUALIFIER_GROWTH_COLOR, tol=5) > 0
+        assert _count_pixels_near(settled, self._QUALIFIER_GROWTH_COLOR, tol=5) < 5
+
+    def test_growth_crossover_marker_appears_only_after_the_real_crossover(self, tmp_path):
+        """'Phase C' (2026-07-17 master-template lock pass): growth's own
+        live value ($28,093 final) genuinely passes contributions
+        ($24,000) partway through phase 2's own animation — computed
+        here as t=3.5s (growth_value ~$6,068, not yet crossed) vs.
+        t=4.9s (growth_value ~$27,000+, crossed), both still within
+        phase 2 (ends at t=5.2s in this 8s clip)."""
+        path = self._render_phased(tmp_path)
+        before_crossover = _extract_frame_rgb(path, 3.5, tmp_path)
+        after_crossover = _extract_frame_rgb(path, 4.9, tmp_path)
+        assert _count_pixels_near(before_crossover, self._CROSSOVER_GOLD) < self._NOISE_THRESHOLD
+        assert _count_pixels_near(after_crossover, self._CROSSOVER_GOLD) > 0
+        # Still mid-animation at both points, not yet the settled phase 3 balance.
+        assert _count_pixels_near(after_crossover, self._NORMAL_GOLD) < self._NOISE_THRESHOLD
 
     def test_phase3_final_balance_joins_as_a_much_larger_gold_block(self, tmp_path):
         """Phase 3 (0.65 -> 1.0), well past the brief reveal window

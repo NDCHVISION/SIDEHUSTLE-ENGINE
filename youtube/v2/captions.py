@@ -203,6 +203,7 @@ def _resplit_for_lower_zone(chunk: "CaptionChunk") -> list["CaptionChunk"]:
 
 def build_v2_captions(
     script: str, total_duration: float, proof_windows: Optional[list[tuple[float, float]]] = None,
+    caption_end_time: Optional[float] = None,
 ) -> list[CaptionChunk]:
     """
     Splits `script` into phrase-level chunks and assigns each a time slice
@@ -214,6 +215,18 @@ def build_v2_captions(
     chunks longer than LOWER_ZONE_MAX_WORDS_PER_CHUNK are further re-split
     (_resplit_for_lower_zone) — shorter phrases specifically where the
     caption shares the frame with a numeric graphic.
+
+    caption_end_time (optional): editorial direction (2026-07-17
+    master-template lock pass) — "captions must end before the final
+    brand card begins... do not repeat the same phrase in captions and
+    branded text." A real, confirmed defect: captions previously ran
+    straight through brand_close's window (just repositioned to the
+    lower zone, since brand_close is also a motion_graphic scene),
+    literally repeating the card's own "the systems behind money and
+    wealth" subtext underneath it. Any chunk starting at or after
+    caption_end_time is dropped entirely; any chunk spanning across it
+    is trimmed to end exactly at the cutoff — the brand card gets to
+    stand alone, captions never re-narrate what it already says.
     """
     proof_windows = proof_windows or []
     phrases = _split_into_phrases(script)
@@ -240,6 +253,17 @@ def build_v2_captions(
             final_chunks.extend(_resplit_for_lower_zone(chunk))
         else:
             final_chunks.append(chunk)
+
+    if caption_end_time is not None:
+        clipped: list[CaptionChunk] = []
+        for chunk in final_chunks:
+            if chunk.start >= caption_end_time:
+                continue
+            if chunk.end > caption_end_time:
+                chunk = CaptionChunk(text=chunk.text, start=chunk.start, end=caption_end_time, safe_zone=chunk.safe_zone)
+            clipped.append(chunk)
+        final_chunks = clipped
+
     return final_chunks
 
 

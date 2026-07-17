@@ -378,3 +378,95 @@ class TestProofSceneShowsRelationshipWarning:
         check = next(c for c in result.passed_checks if c.name == "proof_scene_shows_relationship")
         assert check.passed is True
         assert "n/a" in check.message
+
+
+class TestMasterTemplateLockChecks:
+    """2026-07-17 master-template lock pass: the minimum quality-gate
+    checks needed to enforce the locked template's own rules — captions
+    stopping before the brand card, no duplicated end-card messaging, no
+    orphaned caption fragments, and the final equation matching its
+    canonical source. All four are optional-field-gated (None = n/a,
+    passes) so non-compositor/non-finance callers are unaffected."""
+
+    def _brand_close_scene(self, start=28.0, end=30.0):
+        return SceneRecord(
+            video_id="vid_1", narration_start=start, narration_end=end, purpose="BRAND_CLOSE",
+            purpose_family="brand_close", visual_subject="x", visual_action="y", media_type="motion_graphic",
+            expected_duration=end - start, transition_reason="beat change",
+            semantic_relevance_score=5.0, novelty_score=5.0,
+        )
+
+    def test_no_caption_chunks_supplied_is_na_and_passes(self):
+        result = run_quality_gate(make_passing_inputs(caption_chunks=None))
+        for name in ("captions_stop_before_brand_card", "no_duplicated_end_card_messaging", "no_orphaned_caption_fragments"):
+            check = next(c for c in result.passed_checks if c.name == name)
+            assert check.passed is True
+            assert "n/a" in check.message
+
+    def test_captions_ending_before_brand_card_passes(self):
+        scenes = [self._brand_close_scene()]
+        chunks = [{"text": "Follow NDCH Finance", "start": 26.0, "end": 27.9}]
+        result = run_quality_gate(make_passing_inputs(scenes=scenes, caption_chunks=chunks))
+        check = next(c for c in result.passed_checks if c.name == "captions_stop_before_brand_card")
+        assert check.passed is True
+
+    def test_caption_running_into_brand_card_warns(self):
+        scenes = [self._brand_close_scene(start=28.0)]
+        chunks = [{"text": "the systems behind money", "start": 27.0, "end": 29.0}]
+        result = run_quality_gate(make_passing_inputs(scenes=scenes, caption_chunks=chunks))
+        warned = next(c for c in result.warned_checks if c.name == "captions_stop_before_brand_card")
+        assert not warned.passed
+
+    def test_caption_overlapping_brand_card_repeating_its_subtext_warns(self):
+        scenes = [self._brand_close_scene(start=28.0)]
+        chunks = [{"text": "the systems behind money and wealth", "start": 27.5, "end": 29.5}]
+        result = run_quality_gate(make_passing_inputs(scenes=scenes, caption_chunks=chunks))
+        warned = next(c for c in result.warned_checks if c.name == "no_duplicated_end_card_messaging")
+        assert not warned.passed
+
+    def test_caption_before_brand_card_speaking_the_cta_is_not_flagged(self):
+        """Speaking the CTA once, before the card, is the intended
+        design (narration + a visual echo) — only a caption OVERLAPPING
+        the card's own window repeating its text is the real defect."""
+        scenes = [self._brand_close_scene(start=28.0)]
+        chunks = [{"text": "the systems behind money and wealth", "start": 20.0, "end": 21.5}]
+        result = run_quality_gate(make_passing_inputs(scenes=scenes, caption_chunks=chunks))
+        check = next(c for c in result.passed_checks if c.name == "no_duplicated_end_card_messaging")
+        assert check.passed is True
+
+    def test_single_word_orphan_fragment_warns(self):
+        chunks = [{"text": "Most people think", "start": 0.0, "end": 1.0}, {"text": "matter", "start": 1.0, "end": 1.5}]
+        result = run_quality_gate(make_passing_inputs(caption_chunks=chunks))
+        warned = next(c for c in result.warned_checks if c.name == "no_orphaned_caption_fragments")
+        assert not warned.passed
+        assert "matter" in warned.message
+
+    def test_all_multi_word_chunks_pass(self):
+        chunks = [{"text": "Most people think", "start": 0.0, "end": 1.0}, {"text": "too small to matter.", "start": 1.0, "end": 2.5}]
+        result = run_quality_gate(make_passing_inputs(caption_chunks=chunks))
+        check = next(c for c in result.passed_checks if c.name == "no_orphaned_caption_fragments")
+        assert check.passed is True
+
+    def test_no_canonical_spec_supplied_is_na_and_passes(self):
+        result = run_quality_gate(make_passing_inputs(canonical_financial_spec=None))
+        check = next(c for c in result.passed_checks if c.name == "final_equation_matches_canonical_source")
+        assert check.passed is True
+        assert "n/a" in check.message
+
+    def test_matching_equation_passes(self):
+        spec = {"contributions": 24000, "growth": 28093, "balance": 52093}
+        result = run_quality_gate(make_passing_inputs(canonical_financial_spec=spec))
+        check = next(c for c in result.passed_checks if c.name == "final_equation_matches_canonical_source")
+        assert check.passed is True
+
+    def test_contradictory_equation_rejects_the_whole_video(self):
+        """Direct regression test for the real, user-confirmed bug this
+        check exists to catch: a balance that does not equal contributed
+        + growth (e.g. $24,000 + $28,093 shown alongside a contradictory
+        $39,753) must reject, not merely warn — this is the one defect
+        priority the whole pass exists to prevent."""
+        spec = {"contributions": 24000, "growth": 28093, "balance": 39753}
+        result = run_quality_gate(make_passing_inputs(canonical_financial_spec=spec))
+        assert result.passed is False
+        failed = next(c for c in result.failed_checks if c.name == "final_equation_matches_canonical_source")
+        assert not failed.passed
