@@ -3678,5 +3678,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-16T14:48:33.854183+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "GNlwJzFU8jY",
+    "title_a": "Create a Digital Product Using AI Easily",
+    "title_b": "Build Products with AI - No Skills Needed",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-17T14:46:44.812482+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "D6rKCKCNnY4",
+    "title_a": "I Went from $0 to $100k with One Mindset Shift",
+    "title_b": "The Mindset Shift That Built My Wealth",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-17T14:43:51.685130+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "RBHCTf7goqY",
+    "title_a": "What a $200,000 Watch Reveals About You",
+    "title_b": "The Secret Wealth Habits of the Rich",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-07-17T14:42:50.565975+00:00",
+    "evaluated": false
   }
 ]
