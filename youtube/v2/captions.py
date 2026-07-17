@@ -105,6 +105,32 @@ def _get_font(size: int) -> ImageFont.FreeTypeFont:
 _PHRASE_SPLIT = re.compile(r"(?<=[.!?,])\s+")
 
 
+def _balanced_split(words: list[str], max_per_chunk: int) -> list[list[str]]:
+    """
+    Splits `words` into as-even-as-possible pieces, each no longer than
+    max_per_chunk — editorial direction (2026-07-16 numerical-integrity
+    follow-up pass): "very short fragments occasionally feel machine
+    segmented" (e.g. "is too" / "small to matter"). A greedy left-packed
+    split (fixed-size chunks, remainder trailing) reliably produces an
+    awkward small leftover whenever the word count doesn't divide evenly
+    — 6 words at a cap of 4 becomes 4+2, not 3+3. Balancing avoids that
+    orphan without changing the cap itself or reassembling long
+    sentences back together.
+    """
+    n = len(words)
+    if n <= max_per_chunk:
+        return [words] if words else []
+    num_chunks = -(-n // max_per_chunk)  # ceil division
+    base, remainder = divmod(n, num_chunks)
+    chunks: list[list[str]] = []
+    idx = 0
+    for i in range(num_chunks):
+        size = base + (1 if i < remainder else 0)
+        chunks.append(words[idx:idx + size])
+        idx += size
+    return chunks
+
+
 def _split_into_phrases(script: str) -> list[str]:
     raw_phrases = [p.strip() for p in _PHRASE_SPLIT.split(script.strip()) if p.strip()]
     if not raw_phrases:
@@ -113,11 +139,8 @@ def _split_into_phrases(script: str) -> list[str]:
     phrases: list[str] = []
     for phrase in raw_phrases:
         words = phrase.split()
-        if len(words) <= MAX_WORDS_PER_CHUNK:
-            phrases.append(phrase)
-            continue
-        for i in range(0, len(words), MAX_WORDS_PER_CHUNK):
-            phrases.append(" ".join(words[i:i + MAX_WORDS_PER_CHUNK]))
+        for piece in _balanced_split(words, MAX_WORDS_PER_CHUNK):
+            phrases.append(" ".join(piece))
 
     # Merge a trailing too-short fragment into the previous phrase rather
     # than leaving an awkward one-word caption on screen by itself.
@@ -157,7 +180,7 @@ def _resplit_for_lower_zone(chunk: "CaptionChunk") -> list["CaptionChunk"]:
     if len(words) <= LOWER_ZONE_MAX_WORDS_PER_CHUNK:
         return [chunk]
 
-    pieces = [" ".join(words[i:i + LOWER_ZONE_MAX_WORDS_PER_CHUNK]) for i in range(0, len(words), LOWER_ZONE_MAX_WORDS_PER_CHUNK)]
+    pieces = [" ".join(piece) for piece in _balanced_split(words, LOWER_ZONE_MAX_WORDS_PER_CHUNK)]
     merged: list[str] = []
     for piece in pieces:
         if merged and len(piece.split()) < MIN_WORDS_PER_CHUNK:

@@ -171,6 +171,33 @@ class TestLowerZoneCaptionsAreShorter:
         )
         assert all(len(c.text.split()) >= 2 for c in chunks)
 
+    def test_balanced_split_avoids_the_confirmed_orphan_fragment(self):
+        """Regression test for a real complaint (2026-07-16 numerical-
+        integrity follow-up pass, priority #5): the user watching a real
+        render saw 'is too' and 'small to matter' as separate, awkward
+        captions. Root cause: a greedy left-packed split of 'Most people
+        think $100/month is too small to matter.' left a 2-word orphan
+        ('is too') once the lower-zone re-split kicked in. A balanced
+        split must never produce that specific orphan again."""
+        chunks = build_v2_captions(
+            "Most people think $100/month is too small to matter.",
+            10.0, proof_windows=[(0.0, 10.0)],
+        )
+        texts = [c.text for c in chunks]
+        assert "is too" not in texts
+        assert "small to matter." not in texts
+
+    def test_balanced_split_never_produces_a_worse_imbalance_than_greedy(self):
+        """A balanced split of an evenly-divisible phrase should produce
+        chunks of equal (or near-equal) size, never a large-then-tiny
+        pair like the old greedy 4+2 split."""
+        chunks = build_v2_captions(
+            "One two three four five six seven eight.",  # 8 words, exactly 2x the lower-zone cap
+            10.0, proof_windows=[(0.0, 10.0)],
+        )
+        word_counts = [len(c.text.split()) for c in chunks]
+        assert max(word_counts) - min(word_counts) <= 1
+
 
 class TestCaptionLineWrapping:
     def test_short_text_stays_on_one_line(self):
