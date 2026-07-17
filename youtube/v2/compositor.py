@@ -417,7 +417,11 @@ def render_scene_aware_video(
     # much "on-screen numbers a caption shouldn't compete with" as the
     # proof counter is.
     graphic_windows = [(s.start_time, s.end_time) for s in ordered_scenes if s.media_type == "motion_graphic"]
-    caption_chunks = build_v2_captions(script_text, total_duration, graphic_windows)
+    # Editorial direction (2026-07-17 master-template lock pass): captions
+    # must end before the brand card begins, never repeat its own subtext
+    # underneath it. brand_close's start_time is the hard cutoff.
+    brand_close_start = next((s.start_time for s in ordered_scenes if s.purpose_family == "brand_close"), None)
+    caption_chunks = build_v2_captions(script_text, total_duration, graphic_windows, caption_end_time=brand_close_start)
     caption_clips, caption_report = render_caption_clips(caption_chunks, width, height)
 
     voice_audio, voice_duration = _prepare_voice_audio(voice_path)

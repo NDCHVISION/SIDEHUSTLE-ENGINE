@@ -224,19 +224,23 @@ _PROOF_ATMOSPHERIC_QUERIES = [
 # ATTENTION_RESET / EXPLANATION_FOOTAGE's pool — a genuinely different
 # visual environment from hook/proof's calendar/clock motifs (editorial
 # direction: an "attention reset" that returns to the same visual
-# environment proof just used isn't a real reset). Preferred categories
-# per editorial direction: automatic bank transfer, recurring monthly
-# contribution, hand setting a savings/investment instruction, changing
-# seasons, city time-lapse, calendar reminder or scheduled payment,
-# restrained desk-planning footage.
+# environment proof just used isn't a real reset). Editorial direction
+# (2026-07-17 master-template lock pass): the earlier "hand setting
+# phone banking transfer" query reliably surfaced generic phone/card
+# stock footage — the reel's confirmed weakest visual element, flagged
+# explicitly as "generic smartphone scrolling" to avoid. Replaced with
+# planning/ledger/economic-progression imagery (restrained planning
+# desk, handwritten ledger, organized workspace) plus the
+# still-good non-phone entries (changing seasons, city time-lapse) —
+# never generic banking-app or smartphone-scrolling footage again.
 _RESET_EXPLANATION_QUERIES = [
-    "hand setting phone banking transfer",
-    "automatic recurring payment phone notification",
+    "handwritten ledger notebook close up",
+    "financial planning notebook writing pen",
+    "organized desk workspace overhead",
+    "person planning finances at desk calm",
     "changing seasons time lapse landscape",
     "time lapse city skyline day to night",
-    "calendar reminder notification phone",
-    "person planning finances at desk calm",
-    "organized desk workspace overhead",
+    "architectural office window light time lapse",
 ]
 
 _RANKING_CRITERIA_FREE_FOOTAGE = [

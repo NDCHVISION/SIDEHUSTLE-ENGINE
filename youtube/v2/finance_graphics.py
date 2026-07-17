@@ -224,7 +224,8 @@ def _render_equation_frame(
     contributions_text: Optional[str], contributions_font: Optional[ImageFont.FreeTypeFont],
     growth_text: Optional[str], growth_font: Optional[ImageFont.FreeTypeFont], emphasize_growth: bool,
     balance_text: Optional[str], balance_font: Optional[ImageFont.FreeTypeFont],
-    locked: bool, balance_alpha: float = 1.0,
+    locked: bool, balance_alpha: float = 1.0, growth_crossed_contributions: bool = False,
+    contributions_qualifier: Optional[str] = None, growth_qualifier: Optional[str] = None,
 ) -> Image.Image:
     """
     Proof's real teaching moment — editorial direction (2026-07-16 final
@@ -248,6 +249,26 @@ def _render_equation_frame(
     still mid-count at $39,753 — a real, visible contradiction). Balance
     now only ever fades in (via balance_alpha) at its one true value;
     the number itself never changes.
+
+    growth_crossed_contributions (2026-07-17 master-template lock pass,
+    "phase C — growth overtakes total contributions"): once growth's own
+    live count-up value passes contributions_end_value — a real,
+    mathematically genuine moment since final growth ($28,093) exceeds
+    final contributions ($24,000) — the growth line switches to an even
+    brighter crossover tone, a distinct visual marker for "what
+    compounding added just passed what you put in," on top of (not
+    instead of) the existing emphasized-while-animating treatment.
+
+    contributions_qualifier / growth_qualifier (2026-07-17
+    master-template lock pass, "clarify intermediate states"): an
+    optional "SO FAR" marker for a still-animating (not yet final) line,
+    rendered as its OWN guaranteed-single-line smaller caption beneath
+    the value — never folded into the main value's wrapped text. Folding
+    it in was tried first and rejected: word-wrap has no concept of
+    keeping "SO FAR" together, so depending on how many digits the
+    in-progress number happened to have, it could split awkwardly
+    mid-phrase ("...ADDED $27,713 SO" / "FAR"), confirmed by direct
+    rendering. A separate fixed line never has this failure mode.
     """
     img = Image.new("RGB", (width, height), (10, 12, 18))
     draw = ImageDraw.Draw(img)
@@ -258,15 +279,28 @@ def _render_equation_frame(
 
     if contributions_text and contributions_font:
         y = _draw_centered_wrapped(draw, contributions_text, contributions_font, width, y, fill=(220, 222, 232))
+        if contributions_qualifier and hasattr(contributions_font, "path"):
+            qualifier_font = ImageFont.truetype(contributions_font.path, int(contributions_font.size * 0.6))
+            y += 6
+            y = _draw_centered_wrapped(draw, contributions_qualifier, qualifier_font, width, y, fill=(150, 155, 175))
         y += 28
         block_bottom = y
 
     if growth_text and growth_font:
-        fill = (255, 225, 140) if emphasize_growth else (230, 190, 110)
+        if growth_crossed_contributions:
+            fill = (255, 250, 210)
+        elif emphasize_growth:
+            fill = (255, 225, 140)
+        else:
+            fill = (230, 190, 110)
         font_use = growth_font
         if emphasize_growth and hasattr(growth_font, "path"):
             font_use = ImageFont.truetype(growth_font.path, int(growth_font.size * 1.15))
         y = _draw_centered_wrapped(draw, growth_text, font_use, width, y, fill=fill)
+        if growth_qualifier and hasattr(growth_font, "path"):
+            qualifier_font = ImageFont.truetype(growth_font.path, int(growth_font.size * 0.55))
+            y += 6
+            y = _draw_centered_wrapped(draw, growth_qualifier, qualifier_font, width, y, fill=(200, 175, 120))
         y += 34
         block_bottom = y
 
@@ -406,17 +440,29 @@ def render_counter_clip(
                 p1, p2 = phase_boundaries
                 growth_final = end_value - contributions_end_value
                 emphasize_growth = False
+                growth_crossed_contributions = False
                 locked = False
                 growth_text = None
+                growth_qualifier = None
                 balance_text = None
                 balance_alpha = 1.0
 
                 # Phase 1: contributions count up alone, completing
                 # entirely within [0, p1] — settled before growth ever
                 # appears, so the viewer tracks exactly one number first.
+                # Editorial direction (2026-07-17 master-template lock
+                # pass, "clarify intermediate states"): while still
+                # counting (not yet the final total), a "SO FAR"
+                # qualifier — rendered as its own separate, guaranteed
+                # single line by _render_equation_frame, never folded
+                # into the wrapped value text — makes clear a paused/
+                # screenshotted frame is not the final contributed
+                # figure. Dropped the instant it settles.
+                contrib_settled = frame_fraction >= p1
                 contrib_t = _smoothstep(min(1.0, frame_fraction / p1)) if p1 > 0 else 1.0
                 contrib_value = contributions_end_value * contrib_t
                 contributions_text = f"{contributions_label} {_format_value(contrib_value, prefix, suffix, decimals)}"
+                contributions_qualifier = None if contrib_settled else "SO FAR"
 
                 if frame_fraction >= p1:
                     # Phase 2: growth separates over [p1, p2], emphasized
@@ -426,8 +472,14 @@ def render_counter_clip(
                     growth_span = max(1e-9, p2 - p1)
                     growth_t = _smoothstep(min(1.0, (frame_fraction - p1) / growth_span))
                     growth_value = growth_final * growth_t
-                    growth_text = f"{growth_label} {_format_value(growth_value, prefix, suffix, decimals)}"
                     emphasize_growth = frame_fraction < p2
+                    growth_text = f"{growth_label} {_format_value(growth_value, prefix, suffix, decimals)}"
+                    growth_qualifier = "SO FAR" if emphasize_growth else None
+                    # "Phase C" (2026-07-17 master-template lock pass): the
+                    # real, mathematically genuine moment growth's own
+                    # live value passes what was contributed — marked with
+                    # a distinct brighter tone, not a new animation phase.
+                    growth_crossed_contributions = emphasize_growth and growth_value >= contributions_end_value
 
                 if frame_fraction >= p2:
                     # Phase 3: the final balance appears over [p2, 1.0] —
@@ -458,7 +510,8 @@ def render_counter_clip(
                     contributions_text, eq_contrib_font,
                     growth_text, eq_growth_font, emphasize_growth,
                     balance_text, eq_balance_font,
-                    locked, balance_alpha,
+                    locked, balance_alpha, growth_crossed_contributions,
+                    contributions_qualifier, growth_qualifier,
                 )
             else:
                 if i < count_frames and count_frames > 1:

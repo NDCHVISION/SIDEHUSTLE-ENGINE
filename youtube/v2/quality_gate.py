@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Literal, Optional
+from typing import TYPE_CHECKING, Any, Literal, Optional
 
 from v2.evidence import EvidenceBrief, OverclaimFlag
 from v2.schema import SceneRecord
@@ -161,6 +161,14 @@ class QualityGateInputs:
     # dry_run.py, or live_generation.py's legacy render_fn path) are
     # unaffected.
     scene_fulfillment_results: Optional[list[SceneFulfillmentResult]] = None
+
+    # ── Master-template lock hardening (2026-07-17 pass) ── None = not
+    # supplied (n/a, matches every other optional field's pattern) —
+    # callers that don't build a scene-aware compositor caption report or
+    # a canonical financial spec (Tech/Luxury/non-pilot Finance topics)
+    # are unaffected.
+    caption_chunks: Optional[list[dict[str, Any]]] = None  # each: {"text": str, "start": float, "end": float}
+    canonical_financial_spec: Optional[dict[str, float]] = None  # {"contributions": x, "growth": y, "balance": z}
 
 
 def _check_topic_score(inputs: QualityGateInputs) -> CheckResult:
@@ -565,6 +573,111 @@ def _check_proof_scene_shows_relationship(inputs: QualityGateInputs) -> CheckRes
     )
 
 
+# ---------------------------------------------------------------------------
+# Master-template lock hardening (2026-07-17 pass) — the minimum checks
+# needed to enforce the locked template's own rules, not a new QA
+# subsystem: each one reads structural data already produced elsewhere
+# (compositor.py's caption_layout_report, finance_graphics.py's canonical
+# spec) rather than re-analyzing rendered video. All four are "warn"
+# severity except the numerical-integrity one, which is "reject" — a
+# contradictory financial figure is the one defect this whole pass exists
+# to prevent, not a style note.
+# ---------------------------------------------------------------------------
+
+_BRAND_CARD_SUBTEXT = "the systems behind money and wealth"
+
+
+def _check_captions_stop_before_brand_card(inputs: QualityGateInputs) -> CheckResult:
+    """Editorial direction (2026-07-17 master-template lock pass): "captions
+    must end before the final brand card begins." n/a (passes) when no
+    caption_chunks were supplied (non-compositor callers) or no brand_close
+    scene exists in this plan."""
+    if inputs.caption_chunks is None:
+        return CheckResult("captions_stop_before_brand_card", "warn", True, "no caption_chunks supplied — n/a")
+    brand_close = next((s for s in inputs.scenes if s.purpose_family == "brand_close"), None)
+    if brand_close is None:
+        return CheckResult("captions_stop_before_brand_card", "warn", True, "no brand_close scene in this plan — n/a")
+    epsilon = 0.05
+    overlapping = [c for c in inputs.caption_chunks if c["end"] > brand_close.narration_start + epsilon]
+    if not overlapping:
+        return CheckResult(
+            "captions_stop_before_brand_card", "warn", True,
+            f"no caption extends past brand_close's start ({brand_close.narration_start}s)",
+        )
+    return CheckResult(
+        "captions_stop_before_brand_card", "warn", False,
+        f"{len(overlapping)} caption chunk(s) run into the brand card's window (starts {brand_close.narration_start}s)",
+    )
+
+
+def _check_no_duplicated_end_card_messaging(inputs: QualityGateInputs) -> CheckResult:
+    """Editorial direction (2026-07-17 master-template lock pass): "do not
+    repeat the same phrase in captions and branded text." Independent of
+    _check_captions_stop_before_brand_card (a temporal-overlap check) —
+    this is a content check: no caption chunk overlapping brand_close's
+    window may literally contain the brand card's own subtext, a
+    different failure mode than a boundary/timing bug. n/a (passes) when
+    no caption_chunks were supplied or no brand_close scene exists."""
+    if inputs.caption_chunks is None:
+        return CheckResult("no_duplicated_end_card_messaging", "warn", True, "no caption_chunks supplied — n/a")
+    brand_close = next((s for s in inputs.scenes if s.purpose_family == "brand_close"), None)
+    if brand_close is None:
+        return CheckResult("no_duplicated_end_card_messaging", "warn", True, "no brand_close scene in this plan — n/a")
+    duplicated = [
+        c for c in inputs.caption_chunks
+        if c["end"] > brand_close.narration_start and _BRAND_CARD_SUBTEXT in c["text"].lower()
+    ]
+    if not duplicated:
+        return CheckResult(
+            "no_duplicated_end_card_messaging", "warn", True,
+            "no caption overlapping the brand card repeats its own subtext",
+        )
+    return CheckResult(
+        "no_duplicated_end_card_messaging", "warn", False,
+        f"{len(duplicated)} caption chunk(s) overlapping the brand card literally repeat its subtext",
+    )
+
+
+def _check_no_orphaned_caption_fragments(inputs: QualityGateInputs) -> CheckResult:
+    """Editorial direction (2026-07-17 master-template lock pass): "avoid
+    orphaned prepositions or auxiliaries... avoid one- or two-word
+    fragments unless intentional." captions.py's own MIN_WORDS_PER_CHUNK
+    merge already enforces this at generation time — this is a
+    defense-in-depth check at the quality-gate level, catching any future
+    regression in that logic rather than trusting it silently. n/a
+    (passes) when no caption_chunks were supplied."""
+    if inputs.caption_chunks is None:
+        return CheckResult("no_orphaned_caption_fragments", "warn", True, "no caption_chunks supplied — n/a")
+    orphans = [c["text"] for c in inputs.caption_chunks if len(c["text"].split()) < 2]
+    if not orphans:
+        return CheckResult("no_orphaned_caption_fragments", "warn", True, "every caption chunk has at least 2 words")
+    return CheckResult(
+        "no_orphaned_caption_fragments", "warn", False,
+        f"{len(orphans)} caption chunk(s) are single-word orphans: {orphans}",
+    )
+
+
+def _check_final_equation_matches_canonical_source(inputs: QualityGateInputs) -> CheckResult:
+    """Editorial direction (2026-07-17 master-template lock pass), direct
+    answer to a real, user-confirmed bug: "every displayed number must be
+    generated from that calculation... intermediate values must never
+    contradict final values." This is the one defect priority the whole
+    pass exists to prevent, so unlike the other three "warn" additions
+    above, this is "reject" severity. n/a (passes) when no
+    canonical_financial_spec was supplied (non-finance / non-pilot
+    topics have no such spec to check)."""
+    spec = inputs.canonical_financial_spec
+    if spec is None:
+        return CheckResult("final_equation_matches_canonical_source", "reject", True, "no canonical_financial_spec supplied — n/a")
+    contributions, growth, balance = spec["contributions"], spec["growth"], spec["balance"]
+    passed = abs((contributions + growth) - balance) < 0.01
+    return CheckResult(
+        "final_equation_matches_canonical_source", "reject", passed,
+        f"contributions ({contributions}) + growth ({growth}) = {contributions + growth}, "
+        f"canonical balance = {balance}",
+    )
+
+
 ALL_CHECKS = [
     _check_topic_score,
     _check_evidence_sufficient,
@@ -590,6 +703,10 @@ ALL_CHECKS = [
     _check_scene_fulfillment,
     _check_background_asset_repetition,
     _check_proof_scene_shows_relationship,
+    _check_captions_stop_before_brand_card,
+    _check_no_duplicated_end_card_messaging,
+    _check_no_orphaned_caption_fragments,
+    _check_final_equation_matches_canonical_source,
 ]
 
 
