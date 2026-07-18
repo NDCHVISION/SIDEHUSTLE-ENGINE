@@ -67,11 +67,18 @@ def _smoothstep(t: float) -> float:
 
 
 def _format_value(value: float, prefix: str, suffix: str, decimals: int) -> str:
+    # Sign goes before the prefix ("-$54,753"), not between prefix and
+    # digits ("$-54,753") — a real defect caught by inspecting an actual
+    # rendered frame of Decision Comparison's net-cost values, which can
+    # legitimately go negative (net cost that's gone below zero means the
+    # option is now a net financial gain, not a cost).
+    sign = "-" if value < 0 else ""
+    magnitude = abs(value)
     if decimals == 0:
-        number = f"{value:,.0f}"
+        number = f"{magnitude:,.0f}"
     else:
-        number = f"{value:,.{decimals}f}"
-    return f"{prefix}{number}{suffix}"
+        number = f"{magnitude:,.{decimals}f}"
+    return f"{sign}{prefix}{number}{suffix}"
 
 
 def _wrap_text_to_width(
@@ -813,6 +820,253 @@ def render_brand_close_clip(
 
 
 # ---------------------------------------------------------------------------
+# Decision Comparison family (Phase 6, NDCH Finance V2 Proof Architecture
+# mission) — Comparison Panel + Cumulative Cost Line + Break-Even Marker,
+# combined into one scene exactly as documented in
+# docs/v2/finance/FINANCE_PROOF_ARCHITECTURE.md's Decision Comparison scene
+# grammar. Reuses this module's existing PIL-frames-then-ffmpeg technique
+# and its existing helpers (_get_font, _draw_centered_wrapped,
+# _wrap_text_to_width, _smoothstep, _format_value) — no new rendering
+# approach, the same discipline render_hook_reveal_clip followed when it
+# was added alongside render_counter_clip.
+# ---------------------------------------------------------------------------
+
+_COMPARISON_WINNER_COLOR = (230, 190, 110)   # Telemetry Gold — matches locked payoff/growth color
+_COMPARISON_OTHER_COLOR = (220, 222, 232)    # Bone White — matches locked baseline color
+_COMPARISON_AXIS_COLOR = (70, 76, 92)
+_COMPARISON_BREAKEVEN_COLOR = (255, 250, 210)  # matches the locked "crossover" gold
+
+
+def _draw_comparison_panel(
+    draw: ImageDraw.ImageDraw, width: int, y: int,
+    option_a_label: str, option_a_text: str, option_b_label: str, option_b_text: str,
+    label_font: ImageFont.FreeTypeFont, value_font: ImageFont.FreeTypeFont,
+    winner: Optional[str],  # "a" | "b" | None
+) -> int:
+    """
+    Two columns, side by side — never more than two (a third or more is
+    Criteria Matrix's job, not Comparison Panel's, per
+    FINANCE_PROOF_ARCHITECTURE.md's prohibited-misuse note). The winning
+    side (lower net cost) renders in Telemetry Gold; the other in Bone
+    White — reusing the exact colors _render_equation_frame already
+    established for "this is the number that matters" vs. baseline.
+    """
+    col_width = width // 2
+    a_fill = _COMPARISON_WINNER_COLOR if winner == "a" else _COMPARISON_OTHER_COLOR
+    b_fill = _COMPARISON_WINNER_COLOR if winner == "b" else _COMPARISON_OTHER_COLOR
+
+    bottoms = []
+    for col_index, (label, value_text, fill) in enumerate(
+        [(option_a_label, option_a_text, a_fill), (option_b_label, option_b_text, b_fill)]
+    ):
+        col_x0 = col_index * col_width
+        label_bbox = draw.textbbox((0, 0), label, font=label_font)
+        label_w = label_bbox[2] - label_bbox[0]
+        draw.text((col_x0 + (col_width - label_w) // 2, y), label, font=label_font, fill=(160, 170, 190))
+
+        value_lines = _wrap_text_to_width(draw, value_text, value_font, int(col_width * 0.9))
+        line_height = value_font.size + 10
+        value_y = y + label_font.size + 20
+        for line in value_lines:
+            bbox = draw.textbbox((0, 0), line, font=value_font)
+            line_w = bbox[2] - bbox[0]
+            draw.text((col_x0 + (col_width - line_w) // 2, value_y), line, font=value_font, fill=fill)
+            value_y += line_height
+        bottoms.append(value_y)
+
+    return max(bottoms)
+
+
+def _draw_cost_line_chart(
+    draw: ImageDraw.ImageDraw, chart_rect: tuple[int, int, int, int],
+    years: list[float], series_a: list[float], series_b: list[float],
+    sweep_fraction: float, color_a: tuple, color_b: tuple,
+    breakeven_year: Optional[float], breakeven_alpha: float,
+    label_font: ImageFont.FreeTypeFont,
+) -> None:
+    """
+    Draws both cumulative-cost series as polylines within chart_rect,
+    revealing only the portion up to sweep_fraction * max(years) — a
+    left-to-right "drawing itself in" reveal, the Cumulative Cost Line
+    module's defining animation behavior. Once the sweep passes
+    breakeven_year, draws a vertical marker + label there (the Break-Even
+    Marker module) — never shown before the sweep reaches it, and never
+    shown at all if breakeven_year is None (no faking a crossover that
+    isn't real, per that module's prohibited-misuse rule).
+    """
+    x0, y0, x1, y1 = chart_rect
+    max_year = years[-1]
+    all_values = series_a + series_b
+    max_value = max(max(all_values), 0.0)
+    min_value = min(min(all_values), 0.0)
+    value_range = max_value - min_value or 1.0
+
+    def to_px(year: float, value: float) -> tuple[float, float]:
+        x = x0 + (year / max_year) * (x1 - x0)
+        t = (value - min_value) / value_range
+        y = y1 - t * (y1 - y0)
+        return (x, y)
+
+    zero_left = to_px(0, 0)
+    zero_right = to_px(max_year, 0)
+    draw.line([zero_left, zero_right], fill=_COMPARISON_AXIS_COLOR, width=1)
+
+    visible_year_limit = max_year * sweep_fraction
+
+    def draw_series(series: list[float], color: tuple) -> None:
+        points = [to_px(yv, val) for yv, val in zip(years, series) if yv <= visible_year_limit + 1e-9]
+        if len(points) >= 2:
+            draw.line(points, fill=color, width=5, joint="curve")
+        elif len(points) == 1:
+            px, py = points[0]
+            draw.ellipse([px - 4, py - 4, px + 4, py + 4], fill=color)
+
+    draw_series(series_a, color_a)
+    draw_series(series_b, color_b)
+
+    if breakeven_year is not None and visible_year_limit >= breakeven_year and breakeven_alpha > 0:
+        # Interpolate the series' value at the exact breakeven_year for the
+        # marker dot — breakeven_year always falls exactly on a recorded
+        # year in this module's real callers (RentVsBuySeries records one
+        # point per whole year and breakeven_year is always one of them),
+        # so an exact match is expected, not approximated.
+        idx = min(range(len(years)), key=lambda i: abs(years[i] - breakeven_year))
+        marker_x, marker_y = to_px(years[idx], series_a[idx])
+        fill = tuple(int(c * breakeven_alpha) for c in _COMPARISON_BREAKEVEN_COLOR)
+        draw.line([(marker_x, y0), (marker_x, y1)], fill=fill, width=2)
+        draw.ellipse([marker_x - 6, marker_y - 6, marker_x + 6, marker_y + 6], fill=fill)
+        label = f"BREAK-EVEN: YEAR {breakeven_year:.0f}"
+        label_bbox = draw.textbbox((0, 0), label, font=label_font)
+        label_w = label_bbox[2] - label_bbox[0]
+        label_x = min(max(x0, marker_x - label_w / 2), x1 - label_w)
+        draw.text((label_x, y0 - label_font.size - 12), label, font=label_font, fill=fill)
+
+
+def _render_decision_comparison_frame(
+    width: int, height: int,
+    option_a_label: str, option_a_final_value: float, option_b_label: str, option_b_final_value: float,
+    panel_t: float, winner: Optional[str],
+    years: list[float], series_a: list[float], series_b: list[float],
+    sweep_fraction: float, breakeven_year: Optional[float], breakeven_alpha: float,
+    prefix: str, suffix: str, decimals: int,
+    label_font: ImageFont.FreeTypeFont, value_font: ImageFont.FreeTypeFont, chart_label_font: ImageFont.FreeTypeFont,
+) -> Image.Image:
+    img = Image.new("RGB", (width, height), (10, 12, 18))
+    draw = ImageDraw.Draw(img)
+
+    panel_a_value = option_a_final_value * panel_t
+    panel_b_value = option_b_final_value * panel_t
+    panel_bottom = _draw_comparison_panel(
+        draw, width, int(height * 0.14),
+        option_a_label, _format_value(panel_a_value, prefix, suffix, decimals),
+        option_b_label, _format_value(panel_b_value, prefix, suffix, decimals),
+        label_font, value_font, winner if panel_t >= 0.999 else None,
+    )
+
+    chart_top = panel_bottom + int(height * 0.06)
+    chart_rect = (int(width * 0.10), chart_top, int(width * 0.90), chart_top + int(height * 0.32))
+    _draw_cost_line_chart(
+        draw, chart_rect, years, series_a, series_b, sweep_fraction,
+        _COMPARISON_OTHER_COLOR, _COMPARISON_WINNER_COLOR,
+        breakeven_year, breakeven_alpha, chart_label_font,
+    )
+
+    return img
+
+
+def render_decision_comparison_clip(
+    output_path: str,
+    option_a_label: str, option_a_series: list[float],
+    option_b_label: str, option_b_series: list[float],
+    years: list[float],
+    breakeven_year: Optional[float],
+    prefix: str = "$", suffix: str = "", decimals: int = 0,
+    duration: float = 8.0, fps: int = 24, width: int = 1080, height: int = 1920,
+) -> str:
+    """
+    Renders a real MP4 for the Decision Comparison family's "proof" beat:
+    a Comparison Panel (two final totals counting up side by side, winner
+    in Telemetry Gold), then a Cumulative Cost Line sweeping across
+    `years` for both series, then a Break-Even Marker at breakeven_year
+    once the sweep reaches it — matching
+    docs/v2/finance/FINANCE_PROOF_ARCHITECTURE.md's Decision Comparison
+    scene grammar exactly. `option_a_series`/`option_b_series` must be
+    real, pre-computed values (e.g. from evidence.rent_vs_buy_breakeven) —
+    this function only draws them, it never computes or estimates a
+    number itself, the same "never fabricate" contract
+    counter_spec_for_topic() already follows.
+
+    The winner is derived from the series' own final values (lower is
+    better — this renders NET COST, not value), never asserted
+    independently, so the panel and the chart can never disagree about
+    who wins.
+    """
+    if duration <= 0:
+        raise FinanceGraphicsError(f"duration must be positive, got {duration!r}")
+    if not years or len(years) != len(option_a_series) or len(years) != len(option_b_series):
+        raise FinanceGraphicsError("years, option_a_series, and option_b_series must be equal-length and non-empty")
+
+    winner = "a" if option_a_series[-1] <= option_b_series[-1] else "b"
+
+    label_font = _get_font(int(height * 0.024))
+    value_font = _get_font(int(height * 0.052))
+    chart_label_font = _get_font(int(height * 0.022))
+
+    n_frames = max(2, int(duration * fps))
+    PANEL_FRACTION = 0.35
+    BREAKEVEN_FADE_FRACTION = 0.08
+    panel_frames = max(1, int(n_frames * PANEL_FRACTION))
+    chart_frames = n_frames - panel_frames
+
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix="finance_graphics_comparison_") as tmp:
+        for i in range(n_frames):
+            if i < panel_frames:
+                panel_t = _smoothstep(min(1.0, i / max(1, panel_frames - 1)))
+                sweep_fraction = 0.0
+                breakeven_alpha = 0.0
+            else:
+                panel_t = 1.0
+                chart_i = i - panel_frames
+                sweep_fraction = _smoothstep(min(1.0, chart_i / max(1, chart_frames - 1)))
+                if breakeven_year is not None:
+                    breakeven_sweep_year = sweep_fraction * years[-1]
+                    frames_since_reached = max(0.0, (breakeven_sweep_year - breakeven_year) / years[-1] * chart_frames)
+                    fade_frames = max(1, int(chart_frames * BREAKEVEN_FADE_FRACTION))
+                    breakeven_alpha = min(1.0, frames_since_reached / fade_frames) if breakeven_sweep_year >= breakeven_year else 0.0
+                else:
+                    breakeven_alpha = 0.0
+
+            frame = _render_decision_comparison_frame(
+                width, height,
+                option_a_label, option_a_series[-1], option_b_label, option_b_series[-1],
+                panel_t, winner,
+                years, option_a_series, option_b_series,
+                sweep_fraction, breakeven_year, breakeven_alpha,
+                prefix, suffix, decimals,
+                label_font, value_font, chart_label_font,
+            )
+            frame.save(str(Path(tmp) / f"frame_{i:05d}.png"))
+
+        proc = subprocess.run(
+            [
+                "ffmpeg", "-y", "-framerate", str(fps),
+                "-i", str(Path(tmp) / "frame_%05d.png"),
+                "-pix_fmt", "yuv420p", str(out),
+            ],
+            capture_output=True, text=True, timeout=120,
+        )
+        if proc.returncode != 0 or not out.is_file():
+            raise FinanceGraphicsError(
+                f"ffmpeg failed to encode decision comparison clip (exit {proc.returncode}): {proc.stderr[-500:]}"
+            )
+
+    return str(out)
+
+
+# ---------------------------------------------------------------------------
 # Topic-specific real values — real evidence.py computations, never a
 # fabricated placeholder number. Extend this map as more Finance topics
 # get their own real graphic instead of falling back to licensed_stock.
@@ -898,3 +1152,92 @@ def payoff_reveal_spec_for_topic(topic_id: str) -> Optional[list[dict]]:
         {"text": f"COMPOUNDING ADDED {fmt(growth_value)}"},
         {"text": f"FINAL BALANCE {fmt(spec['end_value'])}"},
     ]
+
+
+# ---------------------------------------------------------------------------
+# Decision Comparison topic specs (Phase 6 pilot) — same "never fabricate"
+# contract as the Calculation specs above: every number here traces back
+# to evidence.rent_vs_buy_breakeven's real simulation, never a hand-picked
+# placeholder.
+# ---------------------------------------------------------------------------
+
+def comparison_spec_for_topic(topic_id: str) -> Optional[dict]:
+    """
+    Returns the real (series, labels, breakeven) spec for
+    render_decision_comparison_clip(), or None for topics without a real
+    spec. All rate/price assumptions are stated explicitly in
+    "assumptions" for on-screen/caption disclosure — the same "assumed 7%"
+    discipline the locked Calculation template already follows.
+    """
+    from v2.evidence import rent_vs_buy_breakeven
+
+    if topic_id == "dc_rent_vs_buy_breakeven":
+        series = rent_vs_buy_breakeven(
+            monthly_rent=1900, home_price=350000, down_payment_pct=0.20,
+            mortgage_rate=0.065, loan_term_years=30, closing_cost_pct=0.03,
+            annual_ownership_cost_pct=0.02, home_appreciation_rate=0.035,
+            rent_growth_rate=0.035, renter_investment_return_rate=0.06, max_years=30,
+        )
+        return {
+            "option_a_label": "RENTING", "option_a_series": series.rent_cumulative_cost,
+            "option_b_label": "BUYING", "option_b_series": series.buy_net_cost,
+            "years": series.years, "breakeven_year": series.breakeven_year,
+            "prefix": "$", "suffix": "", "decimals": 0,
+            "assumptions": (
+                "Assumes $1,900/month rent (3.5% annual growth), a $350,000 home "
+                "with 20% down, a 6.5% 30-year mortgage rate, 2% annual property "
+                "tax/insurance/maintenance, 3.5% annual home appreciation, and "
+                "that a renter invests what they save at a 6% annual return."
+            ),
+        }
+    return None
+
+
+def comparison_hook_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """
+    Hook-beat reveal stages for render_hook_reveal_clip() — Decision
+    Comparison's equivalent of hook_reveal_spec_for_topic(), reusing
+    comparison_spec_for_topic()'s own numbers so hook and proof can never
+    disagree about the breakeven year.
+    """
+    spec = comparison_spec_for_topic(topic_id)
+    if spec is None:
+        return None
+
+    if topic_id == "dc_rent_vs_buy_breakeven":
+        breakeven = spec["breakeven_year"]
+        payoff_text = f"BREAK-EVEN: YEAR {breakeven:.0f}" if breakeven is not None else "BUYING NEVER BREAKS EVEN"
+        return [
+            {"text": "RENT $1,900/MONTH"},
+            {"text": "OR BUY A $350,000 HOME"},
+            {"text": payoff_text},
+        ]
+    return None
+
+
+def comparison_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """
+    Payoff-beat escalating reveal stages via render_hook_reveal_clip() —
+    Decision Comparison's equivalent of payoff_reveal_spec_for_topic().
+    Order is rent's final net cost -> buy's final net cost -> the
+    breakeven conclusion, so the actionable takeaway (WHEN buying wins) is
+    what the viewer is left holding at the very end.
+    """
+    spec = comparison_spec_for_topic(topic_id)
+    if spec is None:
+        return None
+
+    def fmt(v: float) -> str:
+        return _format_value(v, spec["prefix"], spec["suffix"], spec["decimals"])
+
+    if topic_id == "dc_rent_vs_buy_breakeven":
+        rent_final = spec["option_a_series"][-1]
+        buy_final = spec["option_b_series"][-1]
+        breakeven = spec["breakeven_year"]
+        conclusion = f"BUYING WINS AFTER YEAR {breakeven:.0f}" if breakeven is not None else "RENTING WINS THE WHOLE WAY"
+        return [
+            {"text": f"30-YEAR RENT COST {fmt(rent_final)}"},
+            {"text": f"30-YEAR BUY NET COST {fmt(buy_final)}"},
+            {"text": conclusion},
+        ]
+    return None

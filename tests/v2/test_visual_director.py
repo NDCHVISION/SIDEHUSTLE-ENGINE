@@ -195,11 +195,18 @@ class TestTemplateFamilies:
     def test_unknown_topic_returns_none(self):
         assert family_for_topic("some_topic_with_no_real_evidence") is None
 
-    def test_only_time_and_compounding_has_any_implemented_topics(self):
+    def test_dc_rent_vs_buy_breakeven_belongs_to_cost_and_tradeoff(self):
+        """Decision Comparison family (Phase 6, NDCH Finance V2 Proof
+        Architecture mission) — the first real topic in COST_AND_TRADEOFF,
+        backed by finance_graphics.comparison_spec_for_topic()."""
+        assert family_for_topic("dc_rent_vs_buy_breakeven") == "COST_AND_TRADEOFF"
+
+    def test_only_time_and_compounding_and_cost_and_tradeoff_have_implemented_topics(self):
         implemented = {name: fam["topics_implemented"] for name, fam in TEMPLATE_FAMILIES.items()}
         assert implemented["TIME_AND_COMPOUNDING"] == ["compound_100mo_20yr"]
+        assert implemented["COST_AND_TRADEOFF"] == ["dc_rent_vs_buy_breakeven"]
         for name, topics in implemented.items():
-            if name != "TIME_AND_COMPOUNDING":
+            if name not in ("TIME_AND_COMPOUNDING", "COST_AND_TRADEOFF"):
                 assert topics == [], f"{name} should have no implemented topics yet"
 
     def test_every_family_has_six_beats_and_matching_default_modes(self):

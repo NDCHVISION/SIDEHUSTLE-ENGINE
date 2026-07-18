@@ -170,6 +170,14 @@ class QualityGateInputs:
     caption_chunks: Optional[list[dict[str, Any]]] = None  # each: {"text": str, "start": float, "end": float}
     canonical_financial_spec: Optional[dict[str, float]] = None  # {"contributions": x, "growth": y, "balance": z}
 
+    # ── Decision Comparison family hardening (Phase 6, NDCH Finance V2
+    # Proof Architecture mission) ── None = not supplied (n/a, matches
+    # every other optional field's pattern) — Calculation and non-pilot
+    # topics don't build this spec.
+    canonical_decision_comparison_spec: Optional[dict[str, Any]] = None
+    # {"option_a_final": float, "option_b_final": float, "asserted_winner": "a"|"b",
+    #  "breakeven_year": Optional[float], "asserted_breakeven_year": Optional[float]}
+
 
 def _check_topic_score(inputs: QualityGateInputs) -> CheckResult:
     passed = inputs.topic_score >= DEFAULT_TOPIC_SCORE_THRESHOLD
@@ -678,6 +686,77 @@ def _check_final_equation_matches_canonical_source(inputs: QualityGateInputs) ->
     )
 
 
+# ---------------------------------------------------------------------------
+# Decision Comparison family hardening (Phase 6, NDCH Finance V2 Proof
+# Architecture mission) — the same numerical-integrity discipline
+# _check_final_equation_matches_canonical_source already enforces for
+# Calculation, generalized to Decision Comparison's own two claims: which
+# option wins, and where (if anywhere) the break-even point falls. Both
+# "reject" severity, matching the equation check's precedent — a wrong
+# winner or a fabricated crossover is the exact defect class this whole
+# family-specific hardening pass exists to prevent, not a style note.
+# ---------------------------------------------------------------------------
+
+def _check_comparison_winner_matches_canonical_source(inputs: QualityGateInputs) -> CheckResult:
+    """The video's asserted winner (whichever option the script/graphics
+    claim is cheaper) must match the option with the actually lower final
+    net cost in the canonical computed series. n/a (passes) when no
+    canonical_decision_comparison_spec was supplied (non-Decision-
+    Comparison topics)."""
+    spec = inputs.canonical_decision_comparison_spec
+    if spec is None:
+        return CheckResult(
+            "comparison_winner_matches_canonical_source", "reject", True,
+            "no canonical_decision_comparison_spec supplied — n/a",
+        )
+    computed_winner = "a" if spec["option_a_final"] <= spec["option_b_final"] else "b"
+    passed = computed_winner == spec["asserted_winner"]
+    return CheckResult(
+        "comparison_winner_matches_canonical_source", "reject", passed,
+        f"computed winner={computed_winner} (option_a_final={spec['option_a_final']}, "
+        f"option_b_final={spec['option_b_final']}), asserted winner={spec['asserted_winner']}",
+    )
+
+
+def _check_breakeven_marker_matches_canonical_source(inputs: QualityGateInputs) -> CheckResult:
+    """A Break-Even Marker (or an on-screen/scripted breakeven-year claim)
+    must match the canonically computed crossover year — never a
+    hand-picked or rounded-differently number. n/a (passes) when no
+    canonical spec is supplied. A topic whose series genuinely never
+    crosses within the modeled horizon (computed=None) is only consistent
+    if nothing was asserted either — 'renting wins the whole way' is a
+    valid, real answer, not a missing check."""
+    spec = inputs.canonical_decision_comparison_spec
+    if spec is None:
+        return CheckResult(
+            "breakeven_marker_matches_canonical_source", "reject", True,
+            "no canonical_decision_comparison_spec supplied — n/a",
+        )
+    computed = spec.get("breakeven_year")
+    asserted = spec.get("asserted_breakeven_year")
+
+    if computed is None and asserted is None:
+        return CheckResult(
+            "breakeven_marker_matches_canonical_source", "reject", True,
+            "no break-even crossover exists in the canonical series and none was asserted — consistent",
+        )
+    if computed is None and asserted is not None:
+        return CheckResult(
+            "breakeven_marker_matches_canonical_source", "reject", False,
+            f"asserted a break-even year ({asserted}) but the canonical series never crosses within the modeled horizon",
+        )
+    if computed is not None and asserted is None:
+        return CheckResult(
+            "breakeven_marker_matches_canonical_source", "reject", False,
+            f"canonical series crosses at year {computed} but no break-even was asserted on screen",
+        )
+    passed = abs(computed - asserted) < 0.5
+    return CheckResult(
+        "breakeven_marker_matches_canonical_source", "reject", passed,
+        f"canonical breakeven_year={computed}, asserted breakeven_year={asserted}",
+    )
+
+
 ALL_CHECKS = [
     _check_topic_score,
     _check_evidence_sufficient,
@@ -707,6 +786,8 @@ ALL_CHECKS = [
     _check_no_duplicated_end_card_messaging,
     _check_no_orphaned_caption_fragments,
     _check_final_equation_matches_canonical_source,
+    _check_comparison_winner_matches_canonical_source,
+    _check_breakeven_marker_matches_canonical_source,
 ]
 
 

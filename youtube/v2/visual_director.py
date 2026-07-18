@@ -155,7 +155,16 @@ TEMPLATE_FAMILIES: dict[str, dict] = {
             "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
             "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC", "brand_close": "MOTION_GRAPHIC",
         },
-        "topics_implemented": [],
+        # Decision Comparison family (Phase 6, NDCH Finance V2 Proof
+        # Architecture mission) — dc_rent_vs_buy_breakeven is the first
+        # real topic in this family, backed by
+        # finance_graphics.comparison_spec_for_topic() and
+        # evidence.rent_vs_buy_breakeven()'s real computed series. Same
+        # beat sequence/default_modes as TIME_AND_COMPOUNDING (reusing the
+        # compositor, captions, and color/typography system unchanged) —
+        # only the "proof" beat's actual graphic differs, per
+        # direct_scene_visual_source()'s has_real_graphic_template gating.
+        "topics_implemented": ["dc_rent_vs_buy_breakeven"],
     },
     "DEBT_AND_INTEREST": {
         "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff", "brand_close"],

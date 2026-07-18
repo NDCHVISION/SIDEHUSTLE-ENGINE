@@ -14,6 +14,8 @@ from v2.evidence import (
     compound_growth,
     loan_payment,
     percentage_difference,
+    remaining_loan_balance,
+    rent_vs_buy_breakeven,
     scan_for_overclaims,
     time_to_reach_target,
     total_interest_paid,
@@ -71,6 +73,83 @@ class TestTimeToReachTarget:
             monthly_contribution=1, annual_rate=0.01, target=10_000_000, max_years=5,
         )
         assert years is None
+
+
+class TestRemainingLoanBalance:
+    def test_zero_years_elapsed_is_full_principal(self):
+        assert remaining_loan_balance(300_000, 0.06, 30, 0) == 300_000
+
+    def test_full_term_elapsed_is_zero(self):
+        assert remaining_loan_balance(300_000, 0.06, 30, 30) == 0.0
+
+    def test_front_loaded_interest_means_slow_early_paydown(self):
+        # Amortization front-loads interest — after 1/3 of a 30-year term
+        # (10 years), the remaining balance should still be well over 2/3
+        # of the original principal (a linear paydown would predict ~2/3
+        # exactly; real amortization predicts more still owed than that).
+        balance = remaining_loan_balance(300_000, 0.06, 30, 10)
+        assert balance > 300_000 * (2 / 3)
+
+    def test_zero_rate_is_linear_paydown(self):
+        balance = remaining_loan_balance(120_000, 0.0, 10, 5)
+        assert balance == pytest.approx(60_000, rel=1e-6)
+
+
+class TestRentVsBuyBreakeven:
+    def test_produces_a_real_crossover_with_realistic_inputs(self):
+        series = rent_vs_buy_breakeven(
+            monthly_rent=1900, home_price=350_000, down_payment_pct=0.20,
+            mortgage_rate=0.065, loan_term_years=30, closing_cost_pct=0.03,
+            annual_ownership_cost_pct=0.02, home_appreciation_rate=0.035,
+            rent_growth_rate=0.035, renter_investment_return_rate=0.06, max_years=30,
+        )
+        assert series.breakeven_year is not None
+        assert 0 < series.breakeven_year <= 30
+        assert len(series.years) == 30
+        assert len(series.rent_cumulative_cost) == len(series.years)
+        assert len(series.buy_net_cost) == len(series.years)
+
+    def test_breakeven_year_is_where_buy_first_overtakes_rent(self):
+        series = rent_vs_buy_breakeven(
+            monthly_rent=1900, home_price=350_000, down_payment_pct=0.20,
+            mortgage_rate=0.065, loan_term_years=30, closing_cost_pct=0.03,
+            annual_ownership_cost_pct=0.02, home_appreciation_rate=0.035,
+            rent_growth_rate=0.035, renter_investment_return_rate=0.06, max_years=30,
+        )
+        idx = series.years.index(series.breakeven_year)
+        assert series.buy_net_cost[idx] <= series.rent_cumulative_cost[idx]
+        if idx > 0:
+            # The year immediately before breakeven must NOT already have
+            # buy ahead — otherwise breakeven_year isn't the FIRST crossing.
+            assert series.buy_net_cost[idx - 1] > series.rent_cumulative_cost[idx - 1]
+
+    def test_ignoring_renter_opportunity_cost_would_understate_breakeven(self):
+        """
+        Real regression guard: an earlier draft of this function didn't
+        credit the renter with investing their unspent down payment, which
+        made buying's break-even look artificially fast (year 2 instead of
+        a realistic double-digit year). Confirms the fix stays in place.
+        """
+        series = rent_vs_buy_breakeven(
+            monthly_rent=1900, home_price=350_000, down_payment_pct=0.20,
+            mortgage_rate=0.065, loan_term_years=30, closing_cost_pct=0.03,
+            annual_ownership_cost_pct=0.02, home_appreciation_rate=0.035,
+            rent_growth_rate=0.035, renter_investment_return_rate=0.06, max_years=30,
+        )
+        assert series.breakeven_year > 5
+
+    def test_never_crossing_returns_none_not_a_fabricated_year(self):
+        # An extreme renter-return assumption relative to a weak home
+        # appreciation assumption should mean renting never loses within
+        # the horizon — breakeven_year must honestly report None, never a
+        # guessed value past max_years.
+        series = rent_vs_buy_breakeven(
+            monthly_rent=800, home_price=350_000, down_payment_pct=0.20,
+            mortgage_rate=0.065, loan_term_years=30, closing_cost_pct=0.03,
+            annual_ownership_cost_pct=0.02, home_appreciation_rate=0.01,
+            rent_growth_rate=0.01, renter_investment_return_rate=0.10, max_years=15,
+        )
+        assert series.breakeven_year is None
 
 
 class TestCheckCalculation:
