@@ -3717,5 +3717,32 @@
     "title_used": "a",
     "uploaded_at": "2026-07-17T14:42:50.565975+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "TjKfuLHlVYc",
+    "title_a": "The AI Side Hustle Earning $10k Monthly",
+    "title_b": "Earn $10k/Month With AI From Home",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-18T14:33:50.820825+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "1NiqEXuIo5M",
+    "title_a": "This Decision Can Make or Break Your Retirement",
+    "title_b": "Are You Making This Costly Financial Mistake?",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-18T14:36:18.732651+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "ZUuVa1Fof-o",
+    "title_a": "Why Billionaires Stay Calm in Chaos",
+    "title_b": "Secrets Behind a Quiet Billionaire Morning",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-18T14:33:23.864814+00:00",
+    "evaluated": false
   }
 ]
