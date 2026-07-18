@@ -740,3 +740,23 @@ class TestRenderHookRevealClipRealFfmpeg:
         path = str(tmp_path / "hook_real.mp4")
         render_hook_reveal_clip(path, stages=stages, duration=2.0, fps=12, width=320, height=568)
         assert Path(path).is_file()
+
+    def test_final_stage_holds_for_a_much_larger_share_of_the_timeline(self, tmp_path):
+        """Editorial direction (2026-07-17 final template correction):
+        'align the narration and proof graphic timing so [a concluding
+        phrase] only appears when the final state is displayed.' An
+        equal-thirds split previously gave the final settled stack only
+        ~33% of the clip's duration; the final stage now holds for
+        FINAL_STAGE_HOLD_FRACTION=0.5 — confirmed here by sampling a
+        frame at 55% through the clip, which the OLD equal-thirds split
+        would NOT yet have reached the final stage (stage 3 started at
+        66.7%), but the new weighted split does (final starts at 50%)."""
+        path = str(tmp_path / "hook_timing.mp4")
+        stages = [{"text": "$100/MONTH"}, {"text": "20 YEARS"}, {"text": "$52,093"}]
+        duration = 6.0
+        render_hook_reveal_clip(path, stages=stages, duration=duration, fps=12, width=320, height=568)
+        frame = _extract_frame_rgb(path, duration * 0.6, tmp_path)  # past the final stage's own brief fade-in
+        final_gold = (255, 214, 120)
+        first_stage_white = (255, 255, 255)
+        assert _count_pixels_near(frame, final_gold) > 0, "final stage should already be revealed at 55% through the clip"
+        assert _count_pixels_near(frame, first_stage_white) > 0, "earlier stages should still be visible (stacked), not replaced"

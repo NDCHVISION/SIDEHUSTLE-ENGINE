@@ -665,6 +665,23 @@ def render_hook_reveal_clip(
     rendered larger and in an accent color as the payoff. Raises
     FinanceGraphicsError if ffmpeg fails, matching render_counter_clip's
     no-silent-failure contract.
+
+    Timing (2026-07-17 final template correction): stages do NOT claim
+    equal slices of the timeline. The final (already-complete) stage
+    holds for a much larger share (FINAL_STAGE_HOLD_FRACTION) — "align
+    the narration and proof graphic timing so [a concluding phrase] only
+    appears when the final state is displayed." An equal-thirds split
+    previously gave the final settled stack only ~1.1s of hold at hook's
+    typical ~3.4s duration, confirmed too brief watching a real render —
+    narration referencing the outcome ("after 20 years") often landed
+    after the cut to the next scene, over content that hadn't caught up
+    yet. A much longer final hold is the same "hold long enough to
+    register" principle already applied to proof's own final equation;
+    it cannot guarantee frame-perfect sync with arbitrary generated
+    narration, but it substantially widens the real overlap window.
+    Each stage's own fade-in window is also shorter than before
+    (FADE_FRACTION) — "shorten the near-black transition slightly" — so
+    text appears sooner rather than lingering near-black at reveal.
     """
     if duration <= 0:
         raise FinanceGraphicsError(f"duration must be positive, got {duration!r}")
@@ -676,19 +693,35 @@ def render_hook_reveal_clip(
 
     n_frames = max(2, int(duration * fps))
     n_stages = len(stages)
-    # Each stage claims an equal slice of the timeline; a short fade
-    # window (first ~25% of its own slice) at reveal, then holds.
-    frames_per_stage = max(1, n_frames // n_stages)
-    fade_frames = max(1, int(frames_per_stage * 0.25))
+
+    FINAL_STAGE_HOLD_FRACTION = 0.5
+    FADE_FRACTION = 0.15
+
+    if n_stages == 1:
+        stage_frame_counts = [n_frames]
+    else:
+        final_frames = max(1, int(n_frames * FINAL_STAGE_HOLD_FRACTION))
+        remaining_frames = max(n_stages - 1, n_frames - final_frames)
+        per_earlier_stage = remaining_frames // (n_stages - 1)
+        stage_frame_counts = [per_earlier_stage] * (n_stages - 1)
+        stage_frame_counts.append(n_frames - sum(stage_frame_counts))
+
+    cumulative_frames = []
+    running_total = 0
+    for count in stage_frame_counts:
+        running_total += count
+        cumulative_frames.append(running_total)
 
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory(prefix="finance_graphics_hook_") as tmp:
         for i in range(n_frames):
-            stage_index = min(n_stages - 1, i // frames_per_stage)
+            stage_index = next(idx for idx, boundary in enumerate(cumulative_frames) if i < boundary)
             revealed_count = stage_index + 1
-            frame_within_stage = i - stage_index * frames_per_stage
+            stage_start = cumulative_frames[stage_index - 1] if stage_index > 0 else 0
+            frame_within_stage = i - stage_start
+            fade_frames = max(1, int(stage_frame_counts[stage_index] * FADE_FRACTION))
             fade_t = min(1.0, frame_within_stage / fade_frames) if fade_frames > 0 else 1.0
 
             frame = _render_hook_reveal_frame(

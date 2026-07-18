@@ -62,6 +62,18 @@ FINANCE_GROWTH_EXCLUDED_TERMS: list[str] = [
     # "prominent logos or branded interfaces" — a real app/brand UI on
     # screen implies an endorsement this pipeline never actually made.
     "logo close up", "app interface screen", "branded screen",
+    # TEXT-AGNOSTIC SUPPORTING VISUALS (2026-07-17 final template
+    # correction): a confirmed defect — "handwritten ledger notebook"
+    # footage surfaced visible Arabic writing, culturally/linguistically
+    # specific content NDCH Finance's supporting visuals must never
+    # depend on. Defense-in-depth against any candidate whose own
+    # metadata signals visible writing, institutional branding, or
+    # recognizable media formats, in any language — see
+    # docs/v2/finance_templates/FINANCE_MASTER_TEMPLATE_V1.md's
+    # "Text-Agnostic Supporting Visuals" rule.
+    "handwriting", "handwritten text", "written text", "calligraphy",
+    "newspaper", "newspaper headline", "tax form", "brokerage interface",
+    "financial influencer", "bank branding",
 ]
 
 
@@ -228,19 +240,28 @@ _PROOF_ATMOSPHERIC_QUERIES = [
 # (2026-07-17 master-template lock pass): the earlier "hand setting
 # phone banking transfer" query reliably surfaced generic phone/card
 # stock footage — the reel's confirmed weakest visual element, flagged
-# explicitly as "generic smartphone scrolling" to avoid. Replaced with
-# planning/ledger/economic-progression imagery (restrained planning
-# desk, handwritten ledger, organized workspace) plus the
-# still-good non-phone entries (changing seasons, city time-lapse) —
-# never generic banking-app or smartphone-scrolling footage again.
+# explicitly as "generic smartphone scrolling" to avoid.
+#
+# TEXT-AGNOSTIC SUPPORTING VISUALS (2026-07-17 final template correction):
+# the first replacement — "handwritten ledger notebook close up" /
+# "financial planning notebook writing pen" — was itself a real, confirmed
+# defect: real footage returned for those queries showed visible Arabic
+# writing, culturally/linguistically specific content NDCH Finance's
+# supporting visuals must never depend on. Replaced again with queries
+# that can only resolve to genuinely text-agnostic imagery — blank
+# notebooks, geometric/architectural sketches, minimalist calendars —
+# nothing that risks visible writing in any language. See
+# docs/v2/finance_templates/FINANCE_MASTER_TEMPLATE_V1.md's
+# "Text-Agnostic Supporting Visuals" rule for the full approved/
+# prohibited list this pool must stay within.
 _RESET_EXPLANATION_QUERIES = [
-    "handwritten ledger notebook close up",
-    "financial planning notebook writing pen",
+    "blank notebook planner flat lay",
+    "minimalist calendar planning overhead",
+    "architectural blueprint drafting close up",
+    "geometric sketch drawing close up",
     "organized desk workspace overhead",
-    "person planning finances at desk calm",
     "changing seasons time lapse landscape",
     "time lapse city skyline day to night",
-    "architectural office window light time lapse",
 ]
 
 _RANKING_CRITERIA_FREE_FOOTAGE = [

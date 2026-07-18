@@ -190,11 +190,37 @@ PROHIBITED_PATTERNS: tuple[str, ...] = (
     "Fabricated or placeholder financial numbers",
     "A displayed total inconsistent with its own contributed + growth components, at any frame",
     "Generic phone-scrolling / banking-app / meme-finance / cash-stack / luxury-lifestyle footage standing in for evidence",
+    "Supporting footage with visible writing in any language, newspaper headlines, tax forms, brokerage interfaces, or institution branding",
     "Captions repeating on-screen graphic text simultaneously, or running into the brand card",
     "A return presented as guaranteed",
     "Affiliate or referral language of any kind",
     "Crimson used as generic decoration rather than risk/loss/warning signaling",
     "Forcing a non-Calculation content mode into a calculator-style counter animation",
+)
+
+
+# ---------------------------------------------------------------------------
+# Text-agnostic supporting visuals — §5.1 of the master template doc.
+# A real, confirmed defect (not hypothetical): a text-agnostic-sounding
+# English query still surfaced footage with visible Arabic writing.
+# Supporting visuals must communicate concepts, never literal/linguistic
+# information, regardless of the viewer's language, country, culture, or
+# financial-literacy level.
+# ---------------------------------------------------------------------------
+
+TEXT_AGNOSTIC_APPROVED_EXAMPLES: tuple[str, ...] = (
+    "blank notebooks", "minimalist planners", "geometric sketches", "contribution timelines",
+    "financial diagrams without language", "calendar planning", "clocks", "hourglasses",
+    "architectural drafting", "elegant desk layouts", "account-growth graphics",
+    "timeline animations", "organizational systems", "restrained economic imagery",
+)
+
+TEXT_AGNOSTIC_PROHIBITED_EXAMPLES: tuple[str, ...] = (
+    "visible Arabic writing", "visible English writing", "visible Mandarin writing",
+    "newspaper headlines", "tax forms", "brokerage interfaces", "CNBC-style graphics",
+    "stock tickers", "recognizable apps", "visible institution names", "bank branding",
+    "financial influencers", "baked-in informational text",
+    "culturally specific writing systems unless explicitly required by the topic",
 )
 
 

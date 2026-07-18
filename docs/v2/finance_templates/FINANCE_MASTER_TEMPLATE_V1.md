@@ -99,11 +99,27 @@ Footage provides **atmosphere, context, transition, human relevance, scale, time
 | Captions | Comprehension |
 | Narration | Argument |
 
-**Confirmed weak pattern (do not repeat):** generic phone-scrolling / banking-app stock footage. It reads as decoration standing in for proof, exactly what footage must never do. Replaced with planning/ledger/economic-progression imagery (`_RESET_EXPLANATION_QUERIES` in `visual_director.py`).
+**Confirmed weak patterns (do not repeat):**
+1. Generic phone-scrolling / banking-app stock footage. It reads as decoration standing in for proof, exactly what footage must never do.
+2. Its first replacement — "handwritten ledger notebook" footage — surfaced real footage with visible Arabic writing. Not a footage-quality problem; a **category** problem (see §5.1). Both are fixed in `_RESET_EXPLANATION_QUERIES` in `visual_director.py`.
 
 **Avoid:** generic smartphone scrolling, finance-influencer imagery, stacks of cash, luxury-lifestyle filler, random trading screens, meme-like footage, unrelated banking-app shots.
 
 **Prefer:** elegant account/timeline imagery, calendar progression, contribution schedules, restrained planning-desk footage, financial dashboards, ledger/allocation graphics, subtle economic time-lapses.
+
+### 5.1 Text-Agnostic Supporting Visuals (permanent rule)
+
+**Supporting visuals must communicate concepts rather than literal information.** The viewer should understand the visual regardless of language, country, culture, or financial-literacy level.
+
+This was a real, confirmed defect, not a hypothetical: a footage query written in English ("handwritten ledger notebook close up") returned real stock footage of a notebook with visible **Arabic** writing — culturally/linguistically specific content that has no place in a channel built on universal financial concepts, regardless of which language happened to appear.
+
+Supporting footage should communicate: time, planning, discipline, systems, ownership, organization, progression, growth, patience, long-term thinking, strategic decision-making.
+
+**Approved examples:** blank notebooks, minimalist planners, geometric sketches, contribution timelines, financial diagrams without language, calendar planning, clocks, hourglasses, architectural drafting, elegant desk layouts, account-growth graphics, timeline animations, organizational systems, restrained economic imagery.
+
+**Prohibited examples:** visible Arabic writing, visible English writing, visible Mandarin writing, newspaper headlines, tax forms, brokerage interfaces, CNBC-style graphics, stock tickers, recognizable apps, visible institution names, bank branding, financial influencers, baked-in informational text, culturally specific writing systems unless explicitly required by the topic.
+
+**Enforcement:** query pools are written to only plausibly resolve to text-agnostic imagery (never "handwritten," "writing," or similar), and `FINANCE_GROWTH_EXCLUDED_TERMS` in `visual_director.py` filters candidates by metadata as defense-in-depth (`handwriting`, `handwritten text`, `written text`, `calligraphy`, `newspaper`, `tax form`, `brokerage interface`, `financial influencer`, `bank branding`). Neither mechanism can inspect pixels directly — a human frame-check before publishing remains the final safeguard.
 
 If a designed motion graphic is stronger than available stock for a given beat, use the designed graphic — footage is not mandatory for reset/explanation, it's the default.
 
@@ -224,6 +240,7 @@ Checks added specifically to enforce this locked template (`youtube/v2/quality_g
 - Fabricated or placeholder numbers (`counter_spec_for_topic`-style functions must return `None` for topics they don't have a real template for — never a guessed number).
 - A displayed final total inconsistent with its own contributed + growth components, at *any* frame, not just the final one.
 - Generic phone-scrolling / banking-app / meme-finance / cash-stack / luxury-lifestyle footage standing in for evidence.
+- Supporting footage with visible writing in any language, newspaper headlines, tax forms, brokerage interfaces, or institution branding (§5.1 — a confirmed real defect, not hypothetical).
 - Captions repeating on-screen graphic text simultaneously, or running into the brand card.
 - A return presented as guaranteed (`"assume a 7% annual return"`, never `"you'll get 7%"`).
 - Affiliate or referral language of any kind.
