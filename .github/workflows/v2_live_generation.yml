@@ -41,6 +41,10 @@ on:
         description: 'Number of videos to generate in this batch'
         required: false
         default: '2'
+      topic_id:
+        description: 'Optional: render only this specific topic_id (overrides count-based selection)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -93,7 +97,8 @@ jobs:
           PYTHONPATH=youtube python youtube/v2/live_run.py \
             --channel "${{ github.event.inputs.channel }}" \
             --count "${{ github.event.inputs.count || '2' }}" \
-            --output-dir live_output
+            --output-dir live_output \
+            --topic-id "${{ github.event.inputs.topic_id }}"
 
       - name: Upload review packages (private artifact — rendered videos, scripts, Quality Gate results, cost)
         if: always()
