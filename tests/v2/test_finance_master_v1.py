@@ -16,12 +16,14 @@ from v2.captions import (
     _SAFE_ZONE_FONT_SCALE,
 )
 from v2.quality_gate import ALL_CHECKS
+from v2.visual_director import FINANCE_GROWTH_EXCLUDED_TERMS, _RESET_EXPLANATION_QUERIES
 from v2.templates.finance_master_v1 import (
     CALCULATION_PROOF_PHASES,
     CAPTION_RULES,
     CONTENT_MODES,
     LOCKED_CTA,
     LOCKED_QUALITY_GATE_CHECKS,
+    TEXT_AGNOSTIC_PROHIBITED_EXAMPLES,
     BRAND_CARD_SUBTEXT,
     CHANNEL_PROMISE,
 )
@@ -81,3 +83,34 @@ class TestChannelPositioning:
 
     def test_brand_card_subtext_matches_channel_promise(self):
         assert CHANNEL_PROMISE.upper() in BRAND_CARD_SUBTEXT.replace("\n", " ")
+
+
+class TestTextAgnosticSupportingVisuals:
+    """2026-07-17 final template correction: a real, confirmed defect —
+    an English query ("handwritten ledger notebook close up") surfaced
+    real footage with visible Arabic writing. Cross-checks the actual
+    query pool and exclusion list stay consistent with the documented
+    text-agnostic rule, so this can't silently regress."""
+
+    _WRITING_RISK_TERMS = ("handwritten", "writing", "written", "notebook writing")
+
+    def test_reset_explanation_queries_never_invite_visible_writing(self):
+        for query in _RESET_EXPLANATION_QUERIES:
+            for risky in self._WRITING_RISK_TERMS:
+                assert risky not in query.lower(), f"query {query!r} risks surfacing visible writing ({risky!r})"
+
+    def test_exclusion_list_covers_the_confirmed_defect_categories(self):
+        combined = " ".join(FINANCE_GROWTH_EXCLUDED_TERMS).lower()
+        for must_have in ("handwriting", "handwritten text", "written text", "newspaper", "tax form"):
+            assert must_have in combined
+
+    def test_prohibited_examples_are_reflected_in_the_real_exclusion_list(self):
+        """Not every prohibited example maps 1:1 to an exclusion term
+        (some are query-pool-level, not exclusion-list-level) — this
+        checks the ones that plausibly should be, so the documented rule
+        and the real enforcement mechanism don't quietly diverge."""
+        combined = " ".join(FINANCE_GROWTH_EXCLUDED_TERMS).lower()
+        assert "newspaper headlines" in TEXT_AGNOSTIC_PROHIBITED_EXAMPLES
+        assert "newspaper" in combined
+        assert "tax forms" in TEXT_AGNOSTIC_PROHIBITED_EXAMPLES
+        assert "tax form" in combined
