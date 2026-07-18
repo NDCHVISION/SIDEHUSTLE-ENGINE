@@ -28,10 +28,14 @@ from v2.finance_graphics import (
     _render_hook_reveal_frame,
     _smoothstep,
     _wrap_text_to_width,
+    comparison_hook_stages_for_topic,
+    comparison_payoff_stages_for_topic,
+    comparison_spec_for_topic,
     counter_spec_for_topic,
     hook_reveal_spec_for_topic,
     payoff_reveal_spec_for_topic,
     render_counter_clip,
+    render_decision_comparison_clip,
     render_hook_reveal_clip,
 )
 
@@ -53,6 +57,18 @@ class TestFormatValue:
 
     def test_zero_formats_cleanly(self):
         assert _format_value(0, "$", "", 0) == "$0"
+
+    def test_negative_value_puts_sign_before_prefix(self):
+        """Real defect caught by inspecting an actual rendered Decision
+        Comparison frame: a naive f"{prefix}{number}" put the sign BETWEEN
+        the prefix and the digits ("$-54,753"), not before the prefix
+        ("-$54,753") — the standard, readable convention. Decision
+        Comparison's net-cost values can legitimately go negative (a net
+        cost below zero means the option is a net financial gain)."""
+        assert _format_value(-54753.2, "$", "", 0) == "-$54,753"
+
+    def test_negative_value_with_decimals(self):
+        assert _format_value(-1234.5, "$", "", 2) == "-$1,234.50"
 
 
 class TestSmoothstep:
@@ -760,3 +776,189 @@ class TestRenderHookRevealClipRealFfmpeg:
         first_stage_white = (255, 255, 255)
         assert _count_pixels_near(frame, final_gold) > 0, "final stage should already be revealed at 55% through the clip"
         assert _count_pixels_near(frame, first_stage_white) > 0, "earlier stages should still be visible (stacked), not replaced"
+
+
+# ---------------------------------------------------------------------------
+# Decision Comparison family (Phase 6, NDCH Finance V2 Proof Architecture
+# mission) — same "never fabricate a number" contract as the Calculation
+# specs above, applied to comparison_spec_for_topic() and its hook/payoff
+# equivalents, plus render_decision_comparison_clip() itself.
+# ---------------------------------------------------------------------------
+
+class TestComparisonSpecForTopic:
+    def test_known_topic_returns_real_computed_series(self):
+        spec = comparison_spec_for_topic("dc_rent_vs_buy_breakeven")
+        assert spec is not None
+        assert spec["option_a_label"] == "RENTING"
+        assert spec["option_b_label"] == "BUYING"
+        assert len(spec["years"]) == len(spec["option_a_series"]) == len(spec["option_b_series"])
+        assert spec["breakeven_year"] is not None
+        assert 0 < spec["breakeven_year"] <= spec["years"][-1]
+        assert "assumptions" in spec and spec["assumptions"]
+
+    def test_unknown_topic_returns_none_never_a_fabricated_series(self):
+        assert comparison_spec_for_topic("some_topic_this_module_has_no_template_for") is None
+
+    def test_matches_evidence_module_directly_no_independent_recomputation(self):
+        """comparison_spec_for_topic() must be a thin wrapper around
+        evidence.rent_vs_buy_breakeven() — never a second, independently
+        maintained copy of the same math that could drift out of sync."""
+        from v2.evidence import rent_vs_buy_breakeven
+
+        spec = comparison_spec_for_topic("dc_rent_vs_buy_breakeven")
+        series = rent_vs_buy_breakeven(
+            monthly_rent=1900, home_price=350_000, down_payment_pct=0.20,
+            mortgage_rate=0.065, loan_term_years=30, closing_cost_pct=0.03,
+            annual_ownership_cost_pct=0.02, home_appreciation_rate=0.035,
+            rent_growth_rate=0.035, renter_investment_return_rate=0.06, max_years=30,
+        )
+        assert spec["breakeven_year"] == series.breakeven_year
+        assert spec["option_a_series"] == series.rent_cumulative_cost
+        assert spec["option_b_series"] == series.buy_net_cost
+
+
+class TestComparisonHookStagesForTopic:
+    def test_known_topic_returns_three_stages(self):
+        stages = comparison_hook_stages_for_topic("dc_rent_vs_buy_breakeven")
+        assert stages is not None
+        assert len(stages) == 3
+
+    def test_unknown_topic_returns_none(self):
+        assert comparison_hook_stages_for_topic("some_topic_this_module_has_no_template_for") is None
+
+    def test_final_stage_states_the_real_breakeven_year(self):
+        stages = comparison_hook_stages_for_topic("dc_rent_vs_buy_breakeven")
+        spec = comparison_spec_for_topic("dc_rent_vs_buy_breakeven")
+        assert f"{spec['breakeven_year']:.0f}" in stages[-1]["text"]
+
+
+class TestComparisonPayoffStagesForTopic:
+    def test_known_topic_returns_three_stages_ordered_rent_buy_conclusion(self):
+        stages = comparison_payoff_stages_for_topic("dc_rent_vs_buy_breakeven")
+        assert stages is not None
+        assert len(stages) == 3
+        assert "RENT" in stages[0]["text"]
+        assert "BUY" in stages[1]["text"]
+
+    def test_unknown_topic_returns_none(self):
+        assert comparison_payoff_stages_for_topic("some_topic_this_module_has_no_template_for") is None
+
+    def test_conclusion_states_the_real_breakeven_year(self):
+        stages = comparison_payoff_stages_for_topic("dc_rent_vs_buy_breakeven")
+        spec = comparison_spec_for_topic("dc_rent_vs_buy_breakeven")
+        assert f"{spec['breakeven_year']:.0f}" in stages[-1]["text"]
+
+    def test_final_totals_match_the_canonical_series_exactly(self):
+        stages = comparison_payoff_stages_for_topic("dc_rent_vs_buy_breakeven")
+        spec = comparison_spec_for_topic("dc_rent_vs_buy_breakeven")
+        rent_final_text = _format_value(spec["option_a_series"][-1], spec["prefix"], spec["suffix"], spec["decimals"])
+        buy_final_text = _format_value(spec["option_b_series"][-1], spec["prefix"], spec["suffix"], spec["decimals"])
+        assert rent_final_text in stages[0]["text"]
+        assert buy_final_text in stages[1]["text"]
+
+
+@pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
+class TestRenderDecisionComparisonClipRealFfmpeg:
+    def test_produces_a_real_video_file(self, tmp_path):
+        path = str(tmp_path / "comparison.mp4")
+        result = render_decision_comparison_clip(
+            path,
+            option_a_label="RENTING", option_a_series=[10_000, 20_000, 30_000],
+            option_b_label="BUYING", option_b_series=[15_000, 18_000, 21_000],
+            years=[1, 2, 3], breakeven_year=2,
+            duration=2.0, fps=12, width=320, height=568,
+        )
+        assert result == path
+        assert Path(path).is_file()
+        assert Path(path).stat().st_size > 0
+
+    def test_output_is_not_static(self, tmp_path):
+        from v2.live_generation import measure_visual_variance
+
+        path = str(tmp_path / "comparison.mp4")
+        render_decision_comparison_clip(
+            path,
+            option_a_label="RENTING", option_a_series=[10_000, 20_000, 30_000],
+            option_b_label="BUYING", option_b_series=[15_000, 18_000, 21_000],
+            years=[1, 2, 3], breakeven_year=2,
+            duration=3.0, fps=12, width=320, height=568,
+        )
+        variance = measure_visual_variance(path)
+        assert variance is not None
+        assert variance > 0.0
+
+    def test_invalid_duration_raises(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_decision_comparison_clip(
+                str(tmp_path / "bad.mp4"),
+                option_a_label="A", option_a_series=[1, 2], option_b_label="B", option_b_series=[1, 2],
+                years=[1, 2], breakeven_year=None, duration=0,
+            )
+
+    def test_mismatched_series_lengths_raise_rather_than_silently_truncating(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_decision_comparison_clip(
+                str(tmp_path / "bad.mp4"),
+                option_a_label="A", option_a_series=[1, 2, 3], option_b_label="B", option_b_series=[1, 2],
+                years=[1, 2, 3], breakeven_year=None, duration=2.0,
+            )
+
+    def test_empty_series_raise_rather_than_producing_a_blank_clip(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_decision_comparison_clip(
+                str(tmp_path / "bad.mp4"),
+                option_a_label="A", option_a_series=[], option_b_label="B", option_b_series=[],
+                years=[], breakeven_year=None, duration=2.0,
+            )
+
+    def test_real_finance_topic_end_to_end(self, tmp_path):
+        spec = comparison_spec_for_topic("dc_rent_vs_buy_breakeven")
+        path = str(tmp_path / "comparison_real.mp4")
+        render_decision_comparison_clip(
+            path,
+            option_a_label=spec["option_a_label"], option_a_series=spec["option_a_series"],
+            option_b_label=spec["option_b_label"], option_b_series=spec["option_b_series"],
+            years=spec["years"], breakeven_year=spec["breakeven_year"],
+            prefix=spec["prefix"], suffix=spec["suffix"], decimals=spec["decimals"],
+            duration=2.0, fps=12, width=320, height=568,
+        )
+        assert Path(path).is_file()
+
+    def test_winner_column_is_the_option_with_lower_final_cost(self, tmp_path):
+        """The Comparison Panel's winner color must be derived from the
+        series' own final values, never asserted independently — here
+        option_b (BUYING) ends lower, so its final-panel color must be
+        Telemetry Gold, not option_a's."""
+        path = str(tmp_path / "comparison_winner.mp4")
+        duration = 4.0
+        render_decision_comparison_clip(
+            path,
+            option_a_label="RENTING", option_a_series=[10_000, 20_000, 30_000],
+            option_b_label="BUYING", option_b_series=[15_000, 18_000, 5_000],
+            years=[1, 2, 3], breakeven_year=3,
+            duration=duration, fps=12, width=320, height=568,
+        )
+        # Sample well into the panel phase (PANEL_FRACTION=0.35 of duration),
+        # after the count-up has settled, where the panel column colors are
+        # fully resolved.
+        frame = _extract_frame_rgb(path, duration * 0.30, tmp_path)
+        telemetry_gold = (230, 190, 110)
+        assert _count_pixels_near(frame, telemetry_gold, tol=15) > 0
+
+    def test_breakeven_marker_absent_when_no_crossover_exists(self, tmp_path):
+        """Prohibited-misuse rule (FINANCE_PROOF_ARCHITECTURE.md's
+        Break-Even Marker entry): never show a marker when there is no
+        real crossover. option_b stays above option_a throughout, so
+        breakeven_year=None must mean no marker is ever drawn."""
+        path = str(tmp_path / "comparison_no_breakeven.mp4")
+        duration = 3.0
+        render_decision_comparison_clip(
+            path,
+            option_a_label="RENTING", option_a_series=[10_000, 20_000, 30_000],
+            option_b_label="BUYING", option_b_series=[40_000, 50_000, 60_000],
+            years=[1, 2, 3], breakeven_year=None,
+            duration=duration, fps=12, width=320, height=568,
+        )
+        frame = _extract_frame_rgb(path, duration * 0.95, tmp_path)
+        crossover_gold = (255, 250, 210)
+        assert _count_pixels_near(frame, crossover_gold, tol=5) == 0

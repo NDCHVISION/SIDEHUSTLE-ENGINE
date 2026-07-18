@@ -470,3 +470,78 @@ class TestMasterTemplateLockChecks:
         assert result.passed is False
         failed = next(c for c in result.failed_checks if c.name == "final_equation_matches_canonical_source")
         assert not failed.passed
+
+
+class TestDecisionComparisonHardening:
+    """Decision Comparison family (Phase 6, NDCH Finance V2 Proof
+    Architecture mission) — same numerical-integrity discipline as
+    TestMasterTemplateLockHardening above, generalized to Decision
+    Comparison's own two claims: which option wins, and where (if
+    anywhere) the break-even point falls."""
+
+    def test_no_canonical_spec_supplied_is_na_and_passes(self):
+        result = run_quality_gate(make_passing_inputs(canonical_decision_comparison_spec=None))
+        winner_check = next(c for c in result.passed_checks if c.name == "comparison_winner_matches_canonical_source")
+        breakeven_check = next(c for c in result.passed_checks if c.name == "breakeven_marker_matches_canonical_source")
+        assert winner_check.passed is True and "n/a" in winner_check.message
+        assert breakeven_check.passed is True and "n/a" in breakeven_check.message
+
+    def test_correct_winner_and_breakeven_pass(self):
+        spec = {
+            "option_a_final": 585_459, "option_b_final": -54_753,
+            "asserted_winner": "b", "breakeven_year": 12.0, "asserted_breakeven_year": 12.0,
+        }
+        result = run_quality_gate(make_passing_inputs(canonical_decision_comparison_spec=spec))
+        winner_check = next(c for c in result.passed_checks if c.name == "comparison_winner_matches_canonical_source")
+        breakeven_check = next(c for c in result.passed_checks if c.name == "breakeven_marker_matches_canonical_source")
+        assert winner_check.passed is True
+        assert breakeven_check.passed is True
+
+    def test_wrong_asserted_winner_rejects_the_whole_video(self):
+        """Regression guard for the exact defect class this check exists
+        to prevent: the graphic/script asserting option_a wins when
+        option_b's final net cost is actually lower."""
+        spec = {
+            "option_a_final": 585_459, "option_b_final": -54_753,
+            "asserted_winner": "a", "breakeven_year": 12.0, "asserted_breakeven_year": 12.0,
+        }
+        result = run_quality_gate(make_passing_inputs(canonical_decision_comparison_spec=spec))
+        assert result.passed is False
+        failed = next(c for c in result.failed_checks if c.name == "comparison_winner_matches_canonical_source")
+        assert not failed.passed
+
+    def test_fabricated_breakeven_year_rejects(self):
+        """A break-even claim that doesn't match the canonically computed
+        crossover — never a hand-picked or rounded-differently number."""
+        spec = {
+            "option_a_final": 585_459, "option_b_final": -54_753,
+            "asserted_winner": "b", "breakeven_year": 12.0, "asserted_breakeven_year": 8.0,
+        }
+        result = run_quality_gate(make_passing_inputs(canonical_decision_comparison_spec=spec))
+        assert result.passed is False
+        failed = next(c for c in result.failed_checks if c.name == "breakeven_marker_matches_canonical_source")
+        assert not failed.passed
+
+    def test_asserting_a_breakeven_that_never_happens_rejects(self):
+        """A topic whose series genuinely never crosses (computed=None)
+        but whose script/graphic still asserts a break-even year is a
+        fabricated crossover — must reject."""
+        spec = {
+            "option_a_final": 100_000, "option_b_final": 200_000,
+            "asserted_winner": "a", "breakeven_year": None, "asserted_breakeven_year": 10.0,
+        }
+        result = run_quality_gate(make_passing_inputs(canonical_decision_comparison_spec=spec))
+        assert result.passed is False
+        failed = next(c for c in result.failed_checks if c.name == "breakeven_marker_matches_canonical_source")
+        assert not failed.passed
+
+    def test_no_crossover_and_none_asserted_is_consistent_and_passes(self):
+        """'Renting wins the whole way' is a valid, real answer — not a
+        missing check when neither side ever computes/asserts a break-even."""
+        spec = {
+            "option_a_final": 100_000, "option_b_final": 200_000,
+            "asserted_winner": "a", "breakeven_year": None, "asserted_breakeven_year": None,
+        }
+        result = run_quality_gate(make_passing_inputs(canonical_decision_comparison_spec=spec))
+        breakeven_check = next(c for c in result.passed_checks if c.name == "breakeven_marker_matches_canonical_source")
+        assert breakeven_check.passed is True

@@ -141,7 +141,40 @@ class CostBreakdown:
 # ---------------------------------------------------------------------------
 
 def build_live_evidence_brief(channel: str, topic: dict[str, Any], video_id: str, script_result: ScriptResult) -> EvidenceBrief:
-    if channel == "finance":
+    if channel == "finance" and topic.get("topic_id") == "dc_rent_vs_buy_breakeven":
+        # Decision Comparison family (Phase 6, NDCH Finance V2 Proof
+        # Architecture mission) — same "claim IS the computed value"
+        # discipline as Calculation's branch below, generalized to three
+        # real checks (breakeven year, each option's final net cost) so
+        # validate_finance_brief() has genuine per-topic evidence instead
+        # of silently reusing Calculation's compound_growth check for a
+        # topic it has nothing to do with.
+        from v2.finance_graphics import comparison_spec_for_topic
+        spec = comparison_spec_for_topic(topic["topic_id"])
+        breakeven = spec["breakeven_year"]
+        rent_final = spec["option_a_series"][-1]
+        buy_final = spec["option_b_series"][-1]
+        checks = [
+            check_calculation(
+                "30-year cumulative rent net cost", claimed_value=round(rent_final, -2), computed_value=rent_final,
+            ),
+            check_calculation(
+                "30-year buy net cost", claimed_value=round(buy_final, -2), computed_value=buy_final,
+            ),
+        ]
+        if breakeven is not None:
+            checks.append(check_calculation(
+                "rent-vs-buy break-even year", claimed_value=breakeven, computed_value=breakeven, tolerance_pct=0.5,
+            ))
+            core_claim = f"Buying breaks even with renting in year {breakeven:.0f}, under stated assumptions."
+        else:
+            core_claim = "Renting stays cheaper than buying across the entire modeled horizon, under stated assumptions."
+        brief = EvidenceBrief(
+            video_id=video_id, channel=channel, central_question=topic["text"],
+            core_claim=core_claim, calculation_checks=checks,
+            uncertainty=[spec["assumptions"]],
+        )
+    elif channel == "finance":
         computed = compound_growth(monthly_contribution=100, annual_rate=0.07, years=20)
         check = check_calculation("compound growth claim", claimed_value=round(computed, -2), computed_value=computed)
         brief = EvidenceBrief(
@@ -349,11 +382,13 @@ def build_live_scene_plan(
     defect a real validation render caught (payoff scene never appeared).
     Ignored for non-pilot topics/channels.
     """
-    from v2.finance_graphics import counter_spec_for_topic
+    from v2.finance_graphics import comparison_spec_for_topic, counter_spec_for_topic
     from v2.visual import build_scene_search_query
     from v2.visual_director import direct_scene_visual_source, family_for_topic
 
-    has_real_finance_graphic = channel == "finance" and counter_spec_for_topic(topic_id) is not None
+    has_real_finance_graphic = channel == "finance" and (
+        counter_spec_for_topic(topic_id) is not None or comparison_spec_for_topic(topic_id) is not None
+    )
     is_pilot_topic = channel == "finance" and family_for_topic(topic_id) is not None
     if is_pilot_topic:
         beats = _rescale_pilot_beats(_PILOT_SCENE_BEATS, estimated_duration_seconds)
@@ -716,14 +751,26 @@ def generate_live_video(
           fallback) -> the original single-continuous-animation counter,
                     unchanged from before this pass
         hook/proof/payoff all draw from the same counter_spec_for_topic()
-        numbers, so they can never disagree about the final value."""
+        numbers, so they can never disagree about the final value.
+
+        Decision Comparison topics (Phase 6, NDCH Finance V2 Proof
+        Architecture mission) dispatch through the same three beats via
+        comparison_hook_stages_for_topic/comparison_spec_for_topic/
+        comparison_payoff_stages_for_topic instead — checked FIRST in each
+        branch below, falling through to the Calculation-only specs
+        unchanged for every existing topic, so compound_100mo_20yr's
+        behavior is completely untouched."""
         from v2.finance_graphics import (
             FinanceGraphicsError,
+            comparison_hook_stages_for_topic,
+            comparison_payoff_stages_for_topic,
+            comparison_spec_for_topic,
             counter_spec_for_topic,
             hook_reveal_spec_for_topic,
             payoff_reveal_spec_for_topic,
             render_brand_close_clip,
             render_counter_clip,
+            render_decision_comparison_clip,
             render_hook_reveal_clip,
         )
 
@@ -732,11 +779,14 @@ def generate_live_video(
         family = scene.purpose_family or scene.purpose
 
         if family == "hook":
-            stages = hook_reveal_spec_for_topic(topic["topic_id"])
+            stages = comparison_hook_stages_for_topic(topic["topic_id"])
+            if stages is None:
+                stages = hook_reveal_spec_for_topic(topic["topic_id"])
             if stages is None:
                 return None, (
-                    f"scene {scene.scene_id} needs a hook reveal graphic but "
-                    f"hook_reveal_spec_for_topic({topic['topic_id']!r}) returned None — "
+                    f"scene {scene.scene_id} needs a hook reveal graphic but neither "
+                    f"comparison_hook_stages_for_topic nor hook_reveal_spec_for_topic "
+                    f"({topic['topic_id']!r}) returned a spec — "
                     "refusing to silently fall back to stock footage."
                 )
             try:
@@ -760,16 +810,44 @@ def generate_live_video(
             # argument's conclusion, not a repeat of proof's balance-first
             # layout. Reuses render_hook_reveal_clip exactly as hook does
             # — same mechanism, a different real spec — so FINAL BALANCE
-            # is the last thing on screen, not the first.
-            stages = payoff_reveal_spec_for_topic(topic["topic_id"])
+            # (or, for Decision Comparison, the breakeven conclusion) is
+            # the last thing on screen, not the first.
+            stages = comparison_payoff_stages_for_topic(topic["topic_id"])
+            if stages is None:
+                stages = payoff_reveal_spec_for_topic(topic["topic_id"])
             if stages is None:
                 return None, (
-                    f"scene {scene.scene_id} needs a payoff reveal graphic but "
-                    f"payoff_reveal_spec_for_topic({topic['topic_id']!r}) returned None — "
+                    f"scene {scene.scene_id} needs a payoff reveal graphic but neither "
+                    f"comparison_payoff_stages_for_topic nor payoff_reveal_spec_for_topic "
+                    f"({topic['topic_id']!r}) returned a spec — "
                     "refusing to silently fall back to stock footage."
                 )
             try:
                 render_hook_reveal_clip(graphic_path, stages=stages, duration=duration)
+            except FinanceGraphicsError as exc:
+                return None, redact_known_secrets(str(exc))
+            return graphic_path, None
+
+        comparison_spec = comparison_spec_for_topic(topic["topic_id"])
+        if comparison_spec is not None:
+            # Decision Comparison's own proof beat (and any non-hook/payoff/
+            # brand_close fallback, e.g. explanation/reset's search-empty
+            # fallback) — Comparison Panel + Cumulative Cost Line +
+            # Break-Even Marker, per FINANCE_PROOF_ARCHITECTURE.md's scene
+            # grammar. Never falls back to counter_spec_for_topic(), which
+            # returns None for every Decision Comparison topic anyway.
+            try:
+                render_decision_comparison_clip(
+                    graphic_path,
+                    option_a_label=comparison_spec["option_a_label"],
+                    option_a_series=comparison_spec["option_a_series"],
+                    option_b_label=comparison_spec["option_b_label"],
+                    option_b_series=comparison_spec["option_b_series"],
+                    years=comparison_spec["years"],
+                    breakeven_year=comparison_spec["breakeven_year"],
+                    prefix=comparison_spec["prefix"], suffix=comparison_spec["suffix"],
+                    decimals=comparison_spec["decimals"], duration=duration,
+                )
             except FinanceGraphicsError as exc:
                 return None, redact_known_secrets(str(exc))
             return graphic_path, None
@@ -1094,6 +1172,28 @@ def generate_live_video(
             "balance": _fin_spec["end_value"],
         }
 
+    # Decision Comparison family hardening (Phase 6, NDCH Finance V2 Proof
+    # Architecture mission) — same pattern as canonical_financial_spec
+    # above. "asserted" winner/breakeven are derived from the SAME series
+    # the render function itself computes them from (there is no separate
+    # script-claim-extraction step in this pipeline yet), matching
+    # canonical_financial_spec's own precedent: the check that consumes
+    # this is a structural safety net against a future regression (e.g. a
+    # hardcoded label that stops deriving from the series), not a check
+    # against independently-parsed script text.
+    canonical_decision_comparison_spec = None
+    from v2.finance_graphics import comparison_spec_for_topic as _comparison_spec_for_topic
+    _cmp_spec = _comparison_spec_for_topic(topic["topic_id"])
+    if _cmp_spec is not None:
+        _computed_winner = "a" if _cmp_spec["option_a_series"][-1] <= _cmp_spec["option_b_series"][-1] else "b"
+        canonical_decision_comparison_spec = {
+            "option_a_final": _cmp_spec["option_a_series"][-1],
+            "option_b_final": _cmp_spec["option_b_series"][-1],
+            "asserted_winner": _computed_winner,
+            "breakeven_year": _cmp_spec["breakeven_year"],
+            "asserted_breakeven_year": _cmp_spec["breakeven_year"],
+        }
+
     gate_inputs = QualityGateInputs(
         video_id=video.video_id, channel=channel, topic_score=8.0,  # topics already passed a >=6.0 curation bar upstream
         evidence_brief=brief, scenes=scenes, format_id=topic["format_id"],
@@ -1116,6 +1216,7 @@ def generate_live_video(
         scene_fulfillment_results=scene_fulfillment_results,
         caption_chunks=caption_chunks_for_gate,
         canonical_financial_spec=canonical_financial_spec,
+        canonical_decision_comparison_spec=canonical_decision_comparison_spec,
     )
     gate_result = run_quality_gate(gate_inputs)
 

@@ -55,6 +55,124 @@ def total_interest_paid(principal: float, annual_rate: float, years: float) -> f
     return payment * years * 12 - principal
 
 
+def remaining_loan_balance(
+    principal: float, annual_rate: float, years_term: float, years_elapsed: float,
+) -> float:
+    """
+    Outstanding balance after `years_elapsed` years of standard fixed-rate
+    amortizing payments — the present value of the remaining payments.
+    Standard closed-form remaining-balance formula, not a linear
+    approximation (a linear paydown estimate would understate how little
+    of the early payments go to principal, the same "amortization front-
+    loads interest" fact `calc_amortization_schedule_reveal` teaches).
+    """
+    if years_elapsed <= 0:
+        return principal
+    if years_elapsed >= years_term:
+        return 0.0
+    n = years_term * 12
+    p = years_elapsed * 12
+    if annual_rate == 0:
+        payment = principal / n
+        return max(0.0, principal - payment * p)
+    r = annual_rate / 12
+    balance = principal * (((1 + r) ** n - (1 + r) ** p) / ((1 + r) ** n - 1))
+    return max(0.0, balance)
+
+
+@dataclass
+class RentVsBuySeries:
+    years: list[float]
+    rent_cumulative_cost: list[float]
+    buy_net_cost: list[float]
+    breakeven_year: Optional[float]
+
+
+def rent_vs_buy_breakeven(
+    monthly_rent: float,
+    home_price: float,
+    down_payment_pct: float = 0.20,
+    mortgage_rate: float = 0.065,
+    loan_term_years: float = 30,
+    closing_cost_pct: float = 0.03,
+    annual_ownership_cost_pct: float = 0.02,
+    home_appreciation_rate: float = 0.035,
+    rent_growth_rate: float = 0.03,
+    renter_investment_return_rate: float = 0.07,
+    max_years: float = 30,
+) -> RentVsBuySeries:
+    """
+    Simulates renting vs. buying the same home month-by-month (same
+    simulation-over-closed-form style as time_to_reach_target — simple,
+    robust, testable), recording both paths' net cost at each whole year
+    and the first year buying's net cost drops to or below renting's.
+
+    Both sides get a recoverable asset, or the comparison is unfair:
+      - Buying's recoverable asset is home equity (home value, grown at
+        home_appreciation_rate, minus the remaining loan balance).
+      - Renting's recoverable asset is the down payment + closing costs
+        the renter did NOT spend, invested instead at
+        renter_investment_return_rate (the same "assumed 7%" the locked
+        Calculation template already uses for a market return) — plus,
+        every month buying's cash outflow (P&I + property tax/insurance/
+        maintenance) exceeds that month's rent, the renter invests the
+        difference too. Omitting this (an earlier draft of this function
+        did) made buying's break-even look artificially fast, since a
+        20%-down-payment's own opportunity cost was going untracked.
+
+    Renting's net cost(t) = cumulative rent paid(t) - renter's investment
+    balance(t). Buying's net cost(t) = cumulative cash paid(t) - home
+    equity(t). All rates are stated assumptions, not fetched live data.
+    """
+    down_payment = home_price * down_payment_pct
+    closing_costs = home_price * closing_cost_pct
+    loan_principal = home_price - down_payment
+    monthly_payment = loan_payment(loan_principal, mortgage_rate, loan_term_years)
+    monthly_ownership_cost = (annual_ownership_cost_pct * home_price) / 12
+    monthly_buy_outflow = monthly_payment + monthly_ownership_cost
+    monthly_investment_rate = renter_investment_return_rate / 12
+
+    years: list[float] = []
+    rent_cumulative_cost: list[float] = []
+    buy_net_cost: list[float] = []
+    breakeven_year: Optional[float] = None
+
+    cumulative_rent_paid = 0.0
+    cumulative_buy_cash = down_payment + closing_costs
+    renter_investment_balance = down_payment + closing_costs
+    current_rent = monthly_rent
+    max_months = int(max_years * 12)
+
+    for month in range(1, max_months + 1):
+        if month > 1 and (month - 1) % 12 == 0:
+            current_rent *= (1 + rent_growth_rate)
+        cumulative_rent_paid += current_rent
+        cumulative_buy_cash += monthly_buy_outflow
+
+        monthly_renter_savings = max(0.0, monthly_buy_outflow - current_rent)
+        renter_investment_balance = renter_investment_balance * (1 + monthly_investment_rate) + monthly_renter_savings
+
+        if month % 12 == 0:
+            years_elapsed = month / 12
+            balance = remaining_loan_balance(loan_principal, mortgage_rate, loan_term_years, years_elapsed)
+            home_value = home_price * (1 + home_appreciation_rate) ** years_elapsed
+            equity = home_value - balance
+            net_buy_cost = cumulative_buy_cash - equity
+            net_rent_cost = cumulative_rent_paid - renter_investment_balance
+
+            years.append(years_elapsed)
+            rent_cumulative_cost.append(net_rent_cost)
+            buy_net_cost.append(net_buy_cost)
+
+            if breakeven_year is None and net_buy_cost <= net_rent_cost:
+                breakeven_year = years_elapsed
+
+    return RentVsBuySeries(
+        years=years, rent_cumulative_cost=rent_cumulative_cost,
+        buy_net_cost=buy_net_cost, breakeven_year=breakeven_year,
+    )
+
+
 def percentage_difference(a: float, b: float) -> float:
     """How much bigger/smaller b is than a, as a percentage."""
     if a == 0:
