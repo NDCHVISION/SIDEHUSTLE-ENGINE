@@ -43,8 +43,23 @@ def _channel_config_for(channel: str) -> dict:
     return {"voice_id": os.environ.get(f"ELEVENLABS_VOICE_ID_{channel.upper()}", "").strip() or None}
 
 
-def run_live_for_channel(channel: str, count: int, output_dir: str) -> list[dict]:
-    topics = STUB_TOPICS[channel][:count]
+def run_live_for_channel(channel: str, count: int, output_dir: str, topic_id: str | None = None) -> list[dict]:
+    """
+    topic_id (optional): render only this specific topic_id, ignoring
+    --count's first-N-in-list-order selection. Added for the NDCH Finance
+    V2 Proof Architecture mission's Phase 6 pilot requirement ("generate
+    exactly one validation render" of a SPECIFIC new topic) — without
+    this, count=1 always selects STUB_TOPICS[channel][0], which would
+    keep rendering compound_100mo_20yr instead of any newly added topic
+    that isn't first in the list. Backward compatible: omitting topic_id
+    (the default) preserves the exact original --count behavior.
+    """
+    if topic_id is not None:
+        topics = [t for t in STUB_TOPICS[channel] if t["topic_id"] == topic_id]
+        if not topics:
+            raise ValueError(f"No topic with topic_id={topic_id!r} found for channel={channel!r}")
+    else:
+        topics = STUB_TOPICS[channel][:count]
     channel_config = _channel_config_for(channel)
     summaries = []
     for topic in topics:
@@ -94,10 +109,12 @@ def main() -> None:
     parser.add_argument("--channel", choices=["finance", "tech", "luxury"], required=True)
     parser.add_argument("--count", type=int, default=2)
     parser.add_argument("--output-dir", default="live_generation_output")
+    parser.add_argument("--topic-id", default=None, help="Render only this specific topic_id (overrides --count's selection)")
     args = parser.parse_args()
 
+    topic_id = (args.topic_id or "").strip() or None
     Path(args.output_dir).mkdir(parents=True, exist_ok=True)
-    summaries = run_live_for_channel(args.channel, args.count, args.output_dir)
+    summaries = run_live_for_channel(args.channel, args.count, args.output_dir, topic_id=topic_id)
 
     index_path = Path(args.output_dir) / "summary.json"
     index_path.write_text(json.dumps(summaries, indent=2))

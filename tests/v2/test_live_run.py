@@ -66,6 +66,68 @@ def test_run_live_for_channel_respects_count(tmp_path, monkeypatch):
     assert len(summaries) == 1
 
 
+class TestTopicIdFilter:
+    """NDCH Finance V2 Proof Architecture mission, Phase 6: without this
+    filter, --count=1 always selects STUB_TOPICS[channel][0]
+    (compound_100mo_20yr), so a newly added topic further down the list
+    (e.g. dc_rent_vs_buy_breakeven) could never be rendered on its own —
+    exactly what "generate exactly one validation render" of a specific
+    new pilot topic requires."""
+
+    def test_topic_id_selects_exactly_that_topic_regardless_of_count(self, tmp_path, monkeypatch):
+        calls = []
+
+        def fake_generate(channel, topic, output_dir, channel_config=None, **kwargs):
+            calls.append(topic["topic_id"])
+            return make_fake_result(channel, topic["topic_id"])
+
+        monkeypatch.setattr(live_run_module, "generate_live_video", fake_generate)
+        summaries = live_run_module.run_live_for_channel(
+            "finance", count=5, output_dir=str(tmp_path), topic_id="dc_rent_vs_buy_breakeven",
+        )
+        assert calls == ["dc_rent_vs_buy_breakeven"]
+        assert len(summaries) == 1
+
+    def test_unknown_topic_id_raises_rather_than_silently_falling_back(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            live_run_module, "generate_live_video",
+            lambda channel, topic, output_dir, channel_config=None, **kwargs: make_fake_result(channel, topic["topic_id"]),
+        )
+        with pytest.raises(ValueError, match="no_such_topic"):
+            live_run_module.run_live_for_channel(
+                "finance", count=1, output_dir=str(tmp_path), topic_id="no_such_topic",
+            )
+
+    def test_topic_id_none_preserves_original_count_based_behavior(self, tmp_path, monkeypatch):
+        calls = []
+
+        def fake_generate(channel, topic, output_dir, channel_config=None, **kwargs):
+            calls.append(topic["topic_id"])
+            return make_fake_result(channel, topic["topic_id"])
+
+        monkeypatch.setattr(live_run_module, "generate_live_video", fake_generate)
+        live_run_module.run_live_for_channel("finance", count=1, output_dir=str(tmp_path), topic_id=None)
+        assert calls == ["compound_100mo_20yr"]
+
+    def test_main_strips_and_treats_empty_string_topic_id_as_unset(self, tmp_path, monkeypatch):
+        """The workflow always passes --topic-id (default '' when the
+        dispatch input is left blank) — empty string must behave exactly
+        like the argument being omitted, not like an unknown topic_id."""
+        calls = []
+
+        def fake_generate(channel, topic, output_dir, channel_config=None, **kwargs):
+            calls.append(topic["topic_id"])
+            return make_fake_result(channel, topic["topic_id"])
+
+        monkeypatch.setattr(live_run_module, "generate_live_video", fake_generate)
+        monkeypatch.setattr(
+            sys, "argv",
+            ["live_run.py", "--channel", "finance", "--count", "1", "--topic-id", "", "--output-dir", str(tmp_path)],
+        )
+        live_run_module.main()
+        assert calls == ["compound_100mo_20yr"]
+
+
 def test_channel_summary_line_reports_cost_and_pass_count():
     line = live_run_module.channel_summary_line("finance", 3, 2, 0.045)
     assert "finance" in line
