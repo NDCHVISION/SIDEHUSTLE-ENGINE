@@ -221,12 +221,20 @@ class TestTemplateFamilies:
         backed by finance_graphics.comparison_spec_for_topic()."""
         assert family_for_topic("dc_rent_vs_buy_breakeven") == "COST_AND_TRADEOFF"
 
-    def test_only_time_and_compounding_and_cost_and_tradeoff_have_implemented_topics(self):
+    def test_se_how_banks_make_money_belongs_to_system_explanation(self):
+        """System Explanation family (NDCH Proof Engine V1 mission) — the
+        first real topic in SYSTEM_EXPLANATION, backed by
+        finance_graphics.flow_diagram_spec_for_topic()."""
+        assert family_for_topic("se_how_banks_make_money") == "SYSTEM_EXPLANATION"
+
+    def test_only_three_families_have_implemented_topics(self):
         implemented = {name: fam["topics_implemented"] for name, fam in TEMPLATE_FAMILIES.items()}
         assert implemented["TIME_AND_COMPOUNDING"] == ["compound_100mo_20yr"]
         assert implemented["COST_AND_TRADEOFF"] == ["dc_rent_vs_buy_breakeven"]
+        assert implemented["SYSTEM_EXPLANATION"] == ["se_how_banks_make_money"]
+        implemented_families = ("TIME_AND_COMPOUNDING", "COST_AND_TRADEOFF", "SYSTEM_EXPLANATION")
         for name, topics in implemented.items():
-            if name not in ("TIME_AND_COMPOUNDING", "COST_AND_TRADEOFF"):
+            if name not in implemented_families:
                 assert topics == [], f"{name} should have no implemented topics yet"
 
     def test_every_family_has_six_beats_and_matching_default_modes(self):

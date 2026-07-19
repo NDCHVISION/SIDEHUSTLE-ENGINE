@@ -201,6 +201,23 @@ TEMPLATE_FAMILIES: dict[str, dict] = {
         },
         "topics_implemented": [],
     },
+    "SYSTEM_EXPLANATION": {
+        "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff", "brand_close"],
+        "default_modes": {
+            "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
+            "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC", "brand_close": "MOTION_GRAPHIC",
+        },
+        # System Explanation family (NDCH Proof Engine V1 mission) —
+        # se_how_banks_make_money is the first real topic, backed by
+        # finance_graphics.flow_diagram_spec_for_topic() and
+        # evidence.bank_lending_spread_example()'s real computed economics.
+        # Same beat sequence/default_modes as every other family (reusing
+        # the compositor, captions, and color/typography system
+        # unchanged) — hook/proof/payoff all reuse render_hook_reveal_clip
+        # unchanged, per NDCH_PROOF_ENGINE_V1.md section 3's linear-flow-
+        # chain scoping (no new rendering technique required).
+        "topics_implemented": ["se_how_banks_make_money"],
+    },
 }
 
 

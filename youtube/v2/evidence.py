@@ -173,6 +173,44 @@ def rent_vs_buy_breakeven(
     )
 
 
+@dataclass
+class BankLendingSpreadExample:
+    deposit_amount: float
+    amount_lent: float
+    interest_paid_to_depositor: float
+    interest_earned_on_loan: float
+    bank_revenue: float
+    spread_pct: float
+
+
+def bank_lending_spread_example(
+    deposit_amount: float = 10_000,
+    reserve_ratio: float = 0.10,
+    deposit_rate: float = 0.005,
+    loan_rate: float = 0.06,
+) -> BankLendingSpreadExample:
+    """
+    NDCH Proof Engine mission, System Explanation family pilot
+    (se_how_banks_make_money) — real, computed fractional-reserve banking
+    economics, not a paraphrase. A bank keeps `reserve_ratio` of a deposit
+    on hand and lends the rest; the difference between what it earns on
+    that loan and what it pays the depositor is its revenue. All rates
+    are stated illustrative assumptions (the same "assumed 7%" discipline
+    the locked Calculation template already uses), not live market data.
+    """
+    amount_lent = deposit_amount * (1 - reserve_ratio)
+    interest_paid_to_depositor = deposit_amount * deposit_rate
+    interest_earned_on_loan = amount_lent * loan_rate
+    bank_revenue = interest_earned_on_loan - interest_paid_to_depositor
+    spread_pct = (loan_rate - deposit_rate) * 100
+    return BankLendingSpreadExample(
+        deposit_amount=deposit_amount, amount_lent=amount_lent,
+        interest_paid_to_depositor=interest_paid_to_depositor,
+        interest_earned_on_loan=interest_earned_on_loan,
+        bank_revenue=bank_revenue, spread_pct=spread_pct,
+    )
+
+
 def percentage_difference(a: float, b: float) -> float:
     """How much bigger/smaller b is than a, as a percentage."""
     if a == 0:

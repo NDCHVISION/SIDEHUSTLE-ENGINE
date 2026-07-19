@@ -85,6 +85,12 @@ REAL_TOPIC_WITH_CONTRACT = {
     "hook": "Most people think $100/month is too small to matter.",
 }
 
+REAL_SYSTEM_EXPLANATION_TOPIC = {
+    "topic_id": "se_how_banks_make_money", "cluster": "finance.banking_system",
+    "text": "how does a bank actually make money from your deposit", "format_id": "finance.system_explanation",
+    "hook": "Your bank pays you almost nothing on your savings.",
+}
+
 
 class SequencedScriptProvider:
     """Returns a different ScriptResult script text on each successive
@@ -581,6 +587,57 @@ class TestCanonicalEvidenceContractGrounding:
         assert result.video.monetization_mode == "growth_priority"
         assert result.video.upload_status != "uploaded"
         assert result.video.upload_status != "approved"
+
+
+class TestSystemExplanationPilot:
+    """NDCH Proof Engine V1 mission — se_how_banks_make_money, the System
+    Explanation family's first real pilot topic. Reuses the same
+    generate-then-check-then-regenerate grounding as Decision Comparison,
+    confirming it generalizes to a family whose canonical spec is
+    structural (stage_count) rather than purely numeric."""
+
+    _GOOD_SYSTEM_EXPLANATION_SCRIPT = (
+        "You deposit ten thousand dollars into savings. The bank lends nine thousand dollars to "
+        "borrowers. It charges them six percent while paying you half a percent. The bank keeps "
+        "the four hundred ninety dollar spread as revenue. Actual rates vary by bank and account type."
+    )
+
+    def test_contract_built_for_the_system_explanation_topic(self, tmp_path):
+        result = generate_live_video(
+            channel="finance", topic=REAL_SYSTEM_EXPLANATION_TOPIC, output_dir=str(tmp_path),
+            script_provider=SequencedScriptProvider([self._GOOD_SYSTEM_EXPLANATION_SCRIPT]),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        assert result.canonical_evidence_contract is not None
+        assert result.canonical_evidence_contract["topic_id"] == "se_how_banks_make_money"
+        assert result.canonical_evidence_contract["proof_family"] == "system_explanation"
+
+    def test_all_scenes_use_motion_graphic_for_the_flow_chain_beats(self, tmp_path):
+        """hook/proof/payoff all reuse render_hook_reveal_clip — confirms
+        the Flow Diagram module needed no new rendering technique."""
+        result = generate_live_video(
+            channel="finance", topic=REAL_SYSTEM_EXPLANATION_TOPIC, output_dir=str(tmp_path),
+            script_provider=SequencedScriptProvider([self._GOOD_SYSTEM_EXPLANATION_SCRIPT]),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        graphic_scenes = [s for s in result.scenes if s.purpose_family in ("hook", "proof", "payoff", "brand_close")]
+        assert graphic_scenes
+        assert all(s.media_type == "motion_graphic" for s in graphic_scenes)
+
+    def test_never_uploads_and_affiliate_stays_disabled(self, tmp_path):
+        result = generate_live_video(
+            channel="finance", topic=REAL_SYSTEM_EXPLANATION_TOPIC, output_dir=str(tmp_path),
+            script_provider=SequencedScriptProvider([self._GOOD_SYSTEM_EXPLANATION_SCRIPT]),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        assert result.video.monetization_mode == "growth_priority"
+        assert result.video.upload_status != "uploaded"
 
 
 class TestCostBreakdown:

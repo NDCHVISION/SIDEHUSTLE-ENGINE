@@ -32,6 +32,10 @@ from v2.finance_graphics import (
     comparison_payoff_stages_for_topic,
     comparison_spec_for_topic,
     counter_spec_for_topic,
+    flow_diagram_hook_stages_for_topic,
+    flow_diagram_payoff_stages_for_topic,
+    flow_diagram_proof_stages_for_topic,
+    flow_diagram_spec_for_topic,
     hook_reveal_spec_for_topic,
     payoff_reveal_spec_for_topic,
     render_counter_clip,
@@ -962,3 +966,124 @@ class TestRenderDecisionComparisonClipRealFfmpeg:
         frame = _extract_frame_rgb(path, duration * 0.95, tmp_path)
         crossover_gold = (255, 250, 210)
         assert _count_pixels_near(frame, crossover_gold, tol=5) == 0
+
+
+# ---------------------------------------------------------------------------
+# System Explanation family (NDCH Proof Engine V1 mission) — the Flow
+# Diagram module. Deliberately reuses render_hook_reveal_clip() unchanged;
+# only the topic-spec functions and stage content are new.
+# ---------------------------------------------------------------------------
+
+class TestFlowDiagramSpecForTopic:
+    def test_known_topic_returns_real_computed_economics(self):
+        spec = flow_diagram_spec_for_topic("se_how_banks_make_money")
+        assert spec is not None
+        assert spec["amount_lent"] == 9000.0
+        assert spec["bank_revenue"] == 490.0
+        assert spec["stage_count"] == 4
+        assert "assumptions" in spec and spec["assumptions"]
+
+    def test_unknown_topic_returns_none_never_a_fabricated_spec(self):
+        assert flow_diagram_spec_for_topic("some_topic_this_module_has_no_template_for") is None
+
+    def test_matches_evidence_module_directly_no_independent_recomputation(self):
+        from v2.evidence import bank_lending_spread_example
+
+        spec = flow_diagram_spec_for_topic("se_how_banks_make_money")
+        example = bank_lending_spread_example(deposit_amount=10_000, reserve_ratio=0.10, deposit_rate=0.005, loan_rate=0.06)
+        assert spec["amount_lent"] == example.amount_lent
+        assert spec["bank_revenue"] == example.bank_revenue
+
+
+class TestFlowDiagramHookStagesForTopic:
+    def test_known_topic_returns_three_stages(self):
+        stages = flow_diagram_hook_stages_for_topic("se_how_banks_make_money")
+        assert stages is not None
+        assert len(stages) == 3
+
+    def test_unknown_topic_returns_none(self):
+        assert flow_diagram_hook_stages_for_topic("some_topic_this_module_has_no_template_for") is None
+
+    def test_final_stage_states_the_real_bank_revenue(self):
+        stages = flow_diagram_hook_stages_for_topic("se_how_banks_make_money")
+        assert "$490" in stages[-1]["text"]
+
+
+class TestFlowDiagramProofStagesForTopic:
+    def test_known_topic_returns_four_stages(self):
+        """The full chain — all 4 real stages, the family's actual
+        teaching content, per NDCH_PROOF_ENGINE_V1.md section 3's
+        linear-flow-chain scoping."""
+        stages = flow_diagram_proof_stages_for_topic("se_how_banks_make_money")
+        assert stages is not None
+        assert len(stages) == 4
+
+    def test_unknown_topic_returns_none(self):
+        assert flow_diagram_proof_stages_for_topic("some_topic_this_module_has_no_template_for") is None
+
+    def test_stages_state_the_real_numbers_not_placeholders(self):
+        stages = flow_diagram_proof_stages_for_topic("se_how_banks_make_money")
+        assert "$10,000" in stages[0]["text"]
+        assert "$9,000" in stages[1]["text"]
+        assert "$490" in stages[3]["text"]
+
+    def test_stage_count_matches_the_canonical_spec_exactly(self):
+        stages = flow_diagram_proof_stages_for_topic("se_how_banks_make_money")
+        spec = flow_diagram_spec_for_topic("se_how_banks_make_money")
+        assert len(stages) == spec["stage_count"]
+
+
+class TestFlowDiagramPayoffStagesForTopic:
+    def test_known_topic_returns_three_stages(self):
+        stages = flow_diagram_payoff_stages_for_topic("se_how_banks_make_money")
+        assert stages is not None
+        assert len(stages) == 3
+
+    def test_unknown_topic_returns_none(self):
+        assert flow_diagram_payoff_stages_for_topic("some_topic_this_module_has_no_template_for") is None
+
+    def test_conclusion_states_the_real_bank_revenue(self):
+        stages = flow_diagram_payoff_stages_for_topic("se_how_banks_make_money")
+        assert "$490" in stages[-1]["text"]
+
+
+@pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
+class TestFlowDiagramRealFfmpeg:
+    """The Flow Diagram module reuses render_hook_reveal_clip() directly
+    — these tests confirm the 4-stage proof chain renders correctly
+    within frame bounds (a real defect caught during development: longer,
+    wrapped stage text overflowed both the top and bottom of the frame)."""
+
+    def test_four_stage_proof_chain_renders_a_real_video_file(self, tmp_path):
+        stages = flow_diagram_proof_stages_for_topic("se_how_banks_make_money")
+        path = str(tmp_path / "flow_proof.mp4")
+        render_hook_reveal_clip(path, stages=stages, duration=8.0, fps=12, width=320, height=568)
+        assert Path(path).is_file()
+        assert Path(path).stat().st_size > 0
+
+    def test_output_is_not_static(self, tmp_path):
+        from v2.live_generation import measure_visual_variance
+
+        stages = flow_diagram_proof_stages_for_topic("se_how_banks_make_money")
+        path = str(tmp_path / "flow_proof.mp4")
+        render_hook_reveal_clip(path, stages=stages, duration=8.0, fps=12, width=320, height=568)
+        variance = measure_visual_variance(path)
+        assert variance is not None
+        assert variance > 0.0
+
+    def test_final_stage_content_visible_within_frame_bounds(self, tmp_path):
+        """Regression test for the real overflow defect: with the ORIGINAL
+        (long, multi-line-wrapping) stage text, the first stage was cut
+        off at the top of the frame and the final stage was cut off at
+        the bottom. The current (short, single-line) stage text must stay
+        fully within frame bounds — confirmed here by checking that gold
+        (final-stage) pixels appear in the frame at all once the last
+        stage has revealed, which they did not when the frame was
+        overflowing past the visible canvas."""
+        stages = flow_diagram_proof_stages_for_topic("se_how_banks_make_money")
+        duration = 8.0
+        path = str(tmp_path / "flow_proof_overflow.mp4")
+        render_hook_reveal_clip(path, stages=stages, duration=duration, fps=12, width=320, height=568)
+        frame = _extract_frame_rgb(path, duration * 0.95, tmp_path)
+        final_gold = (255, 214, 120)
+        assert _count_pixels_near(frame, final_gold) > 0, "final stage should be visible within frame bounds"
