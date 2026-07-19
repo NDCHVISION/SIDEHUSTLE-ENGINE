@@ -1,0 +1,647 @@
+"""
+youtube/v2/canonical_evidence.py
+Canonical Evidence Contract — the single source of truth every Finance
+video's script, captions, graphics, title, and description must agree
+with (NDCH Finance V2 Canonical Evidence Contract mission).
+
+Confirmed defect this module exists to prevent: in the dc_rent_vs_buy_breakeven
+pilot render, the graphic correctly showed "BREAK-EVEN: YEAR 12" while the
+narration said "7 to 10 years" and invented an unrelated "$50,000/$60,000"
+example — because the script generator was only ever given a loose topic
+description (see live_generation.py's ScriptPrompt.evidence_summary, which
+had never been set for ANY Finance topic), leaving the LLM to invent
+plausible-sounding numbers wherever the topic text itself didn't already
+state them.
+
+Every field here is built directly from evidence.py's real computed values
+(via finance_graphics.py's *_spec_for_topic() functions) — never a
+paraphrase, never independently re-derived. build_canonical_evidence_contract()
+follows the same "return None, never fabricate" contract as
+counter_spec_for_topic()/comparison_spec_for_topic().
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Optional, Union
+
+SCHEMA_VERSION = "1.0"
+
+Number = Union[int, float]
+
+
+@dataclass
+class CanonicalEvidenceContract:
+    schema_version: str
+    topic_id: str
+    channel: str
+    proof_family: str
+    evidence_type: str
+    assumptions: dict[str, Number]
+    canonical_values: dict[str, Number]
+    computed_results: dict[str, Number]
+    exact_claims: list[str]
+    allowed_rounded_claims: list[str]
+    allowed_language: list[str]
+    prohibited_claims: list[str]
+    required_qualifiers: list[str]
+    uncertainty_notes: list[str] = field(default_factory=list)
+    source_references: list[str] = field(default_factory=list)
+    calculation_trace: list[str] = field(default_factory=list)
+    generated_at: str = ""
+    evidence_version: int = 1
+    evidence_hash: str = ""  # always set via compute_evidence_hash(), never hand-authored
+
+    def research_brief_text(self) -> str:
+        """
+        Renders this contract into the exact text passed as
+        ScriptPrompt.evidence_summary — generate_script.py's
+        `_build_user_prompt()` already labels this section "RESEARCH BRIEF
+        (use these facts — they make the script authoritative)"; this is
+        what actually populates it with real, computed numbers for the
+        first time, for any Finance topic.
+        """
+        lines = [
+            "CANONICAL FACTS — use ONLY the numbers below. "
+            "Do not invent any other number, year, percentage, or dollar amount.",
+            "",
+            "Assumptions (state these naturally somewhere in the script):",
+        ]
+        for k, v in self.assumptions.items():
+            lines.append(f"  - {k}: {v}")
+        lines.append("")
+        lines.append("Computed results (the ONLY numbers you may cite):")
+        for k, v in self.computed_results.items():
+            lines.append(f"  - {k}: {v}")
+        lines.append("")
+        lines.append("Exact claims you may state, in your own words:")
+        for c in self.exact_claims:
+            lines.append(f"  - {c}")
+        if self.allowed_rounded_claims:
+            lines.append("")
+            lines.append("Allowed rounded phrasings (same meaning, rounder numbers):")
+            for c in self.allowed_rounded_claims:
+                lines.append(f"  - {c}")
+        lines.append("")
+        lines.append("You MUST include, in your own words, a qualifier stating:")
+        for q in self.required_qualifiers:
+            lines.append(f"  - {q}")
+        if self.prohibited_claims:
+            lines.append("")
+            lines.append("You must NEVER say any of the following (or anything with equivalent meaning):")
+            for c in self.prohibited_claims:
+                lines.append(f"  - {c}")
+        return "\n".join(lines)
+
+
+def compute_evidence_hash(contract: CanonicalEvidenceContract) -> str:
+    """
+    Deterministic hash over the contract's factual content — excludes
+    generated_at (a timestamp, not a fact) and evidence_hash itself (would
+    be circular). Lets any downstream consumer (review package, Quality
+    Gate) verify the exact evidence version a video was built from,
+    without re-running the underlying calculation.
+    """
+    payload = {
+        "schema_version": contract.schema_version,
+        "topic_id": contract.topic_id,
+        "channel": contract.channel,
+        "proof_family": contract.proof_family,
+        "evidence_type": contract.evidence_type,
+        "assumptions": contract.assumptions,
+        "canonical_values": contract.canonical_values,
+        "computed_results": contract.computed_results,
+        "exact_claims": contract.exact_claims,
+        "allowed_rounded_claims": contract.allowed_rounded_claims,
+        "prohibited_claims": contract.prohibited_claims,
+        "required_qualifiers": contract.required_qualifiers,
+        "evidence_version": contract.evidence_version,
+    }
+    blob = json.dumps(payload, sort_keys=True, default=str)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -> Optional[CanonicalEvidenceContract]:
+    """
+    Returns the real canonical evidence contract for topics this module
+    has one for, or None for anything else — never a fabricated contract
+    for a topic without real backing evidence.
+    """
+    from v2.finance_graphics import comparison_spec_for_topic, counter_spec_for_topic
+
+    if topic_id == "dc_rent_vs_buy_breakeven":
+        spec = comparison_spec_for_topic(topic_id)
+        if spec is None:
+            return None
+        breakeven = spec["breakeven_year"]
+        rent_final = spec["option_a_series"][-1]
+        buy_final = spec["option_b_series"][-1]
+
+        if breakeven is not None:
+            headline_claim = f"Under these assumptions, buying breaks even with renting-and-investing around year {breakeven:.0f}."
+            rounded_breakeven_claim = f"breaks even around year {breakeven:.0f}"
+        else:
+            headline_claim = "Under these assumptions, renting-and-investing stays cheaper than buying across the entire 30-year horizon."
+            rounded_breakeven_claim = "never breaks even in this scenario"
+
+        contract = CanonicalEvidenceContract(
+            schema_version=SCHEMA_VERSION, topic_id=topic_id, channel=channel,
+            proof_family="decision_comparison", evidence_type="calculation",
+            assumptions={
+                "monthly_rent_usd": 1900, "home_price_usd": 350000, "down_payment_percent": 20,
+                "mortgage_rate_percent": 6.5, "loan_term_years": 30, "closing_cost_percent": 3,
+                "annual_ownership_cost_percent": 2, "home_appreciation_percent": 3.5,
+                "rent_growth_percent": 3.5, "renter_investment_return_percent": 6,
+                "modeled_horizon_years": 30,
+            },
+            canonical_values={"monthly_rent_usd": 1900.0, "home_price_usd": 350000.0},
+            computed_results={
+                "break_even_year": float(breakeven) if breakeven is not None else -1.0,
+                "buy_net_position_usd": round(buy_final, 2),
+                "rent_and_invest_net_position_usd": round(rent_final, 2),
+            },
+            exact_claims=[
+                headline_claim,
+                f"Over 30 years, the rent-and-invest path costs about ${rent_final:,.0f}.",
+                f"Over 30 years, the buy path nets about ${abs(buy_final):,.0f} "
+                f"{'in cost' if buy_final >= 0 else 'in net gain'}.",
+            ],
+            allowed_rounded_claims=[
+                rounded_breakeven_claim,
+                f"about ${round(rent_final, -3):,.0f}",
+                f"about ${round(abs(buy_final), -3):,.0f}",
+            ],
+            allowed_language=["under these assumptions", "in this scenario", "based on these numbers"],
+            prohibited_claims=[
+                "buying always wins", "renting is always better", "guaranteed", "risk-free",
+                "these returns are guaranteed", "always beats", "never beats", "certain to happen",
+            ],
+            required_qualifiers=["results depend on the stated assumptions"],
+            uncertainty_notes=[spec["assumptions"]],
+            source_references=["youtube/v2/evidence.py:rent_vs_buy_breakeven"],
+            calculation_trace=[
+                "down_payment = home_price * down_payment_pct; loan_principal = home_price - down_payment",
+                "monthly_payment = loan_payment(loan_principal, mortgage_rate, loan_term_years)",
+                "renter_investment_balance compounds monthly at renter_investment_return_rate, seeded "
+                "with the unspent down payment + closing costs, plus any month buy's outflow exceeds rent",
+                "net_buy_cost(t) = cumulative cash paid(t) - home_equity(t)",
+                "net_rent_cost(t) = cumulative rent paid(t) - renter_investment_balance(t)",
+                "breakeven_year = first year net_buy_cost(t) <= net_rent_cost(t)",
+            ],
+            generated_at=datetime.now(timezone.utc).isoformat(),
+        )
+        contract.evidence_hash = compute_evidence_hash(contract)
+        return contract
+
+    if topic_id == "compound_100mo_20yr":
+        spec = counter_spec_for_topic(topic_id)
+        if spec is None:
+            return None
+        contributions = spec["contributions_end_value"]
+        growth = spec["end_value"] - contributions
+
+        contract = CanonicalEvidenceContract(
+            schema_version=SCHEMA_VERSION, topic_id=topic_id, channel=channel,
+            proof_family="calculation", evidence_type="calculation",
+            assumptions={"monthly_contribution_usd": 100, "annual_rate_percent": 7, "years": 20},
+            canonical_values={"monthly_contribution_usd": 100.0, "annual_rate_percent": 7.0, "years": 20.0},
+            computed_results={
+                "contributions_usd": round(contributions, 2), "growth_usd": round(growth, 2),
+                "final_balance_usd": round(spec["end_value"], 2),
+            },
+            exact_claims=[
+                f"You contributed ${contributions:,.0f}.",
+                f"Compounding added ${growth:,.0f}.",
+                f"The final balance is ${spec['end_value']:,.0f}.",
+            ],
+            allowed_rounded_claims=[
+                f"about ${round(contributions, -3):,.0f} contributed",
+                f"about ${round(growth, -3):,.0f} in growth",
+                f"about ${round(spec['end_value'], -3):,.0f} final balance",
+            ],
+            allowed_language=["under these assumptions", "at this rate"],
+            prohibited_claims=["guaranteed", "risk-free", "always", "never fails", "certain to happen"],
+            required_qualifiers=["results depend on the stated 7% annual return assumption"],
+            uncertainty_notes=["7% annual return is a stated assumption, not a guaranteed market outcome."],
+            source_references=["youtube/v2/evidence.py:compound_growth"],
+            calculation_trace=[
+                "future value of a $100/month contribution compounded monthly at 7%/year for 20 years",
+            ],
+            generated_at=datetime.now(timezone.utc).isoformat(),
+        )
+        contract.evidence_hash = compute_evidence_hash(contract)
+        return contract
+
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Claim extraction — regex-based, deterministic, no LLM call needed to CHECK
+# a claim (only to generate one) — same split as evidence.py's own
+# check_calculation() vs. script generation.
+# ---------------------------------------------------------------------------
+
+_DOLLAR_RE = re.compile(r"-?\$\s?[\d,]+(?:\.\d+)?")
+_PERCENT_RE = re.compile(r"\b\d+(?:\.\d+)?\s?%")
+_YEAR_RANGE_RE = re.compile(r"\b(\d+)\s*(?:to|-|–|—)\s*(\d+)\s*years?\b", re.IGNORECASE)
+_YEAR_LABEL_RE = re.compile(r"\byear\s+(\d+)\b", re.IGNORECASE)
+_YEAR_COUNT_RE = re.compile(r"\b(\d+)\s+years?\b", re.IGNORECASE)
+_GUARANTEE_RE = re.compile(
+    r"\b(guaranteed?|risk[- ]free|always wins?|never fails?|certain(?:ly)? to happen|"
+    r"100%\s?(?:safe|guaranteed)|always beats|never beats|always better|can'?t lose)\b",
+    re.IGNORECASE,
+)
+_QUALIFIER_KEYWORDS = (
+    "assum", "depend", "based on these", "under these", "given these", "if these",
+    "in this scenario", "this scenario", "these numbers", "these figures",
+)
+
+
+def _clean_number(raw: str) -> float:
+    return float(raw.replace("$", "").replace(",", "").replace("%", "").strip())
+
+
+def extract_dollar_amounts(text: str) -> list[float]:
+    return [_clean_number(m) for m in _DOLLAR_RE.findall(text)]
+
+
+# Spoken-style number words — real, confirmed defect: the first
+# dc_rent_vs_buy_breakeven render's fabricated example ("contribute fifty
+# thousand over ten years, compounding might add another sixty thousand")
+# never used a "$" sign at all, so a purely digit/symbol-based extractor
+# (extract_dollar_amounts above) missed it completely. Finance scripts are
+# written to be spoken aloud, so round dollar figures are frequently
+# spelled out as words, not digits.
+_ONES = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
+    "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+    "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+}
+_TENS = {
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+    "eighty": 80, "ninety": 90,
+}
+_SCALES = {"hundred": 100, "thousand": 1000, "million": 1_000_000, "billion": 1_000_000_000}
+_NUMBER_WORDS = set(_ONES) | set(_TENS) | set(_SCALES) | {"and"}
+
+_WORD_NUMBER_TOKEN_RE = re.compile(
+    r"\b(?:" + "|".join(sorted(_NUMBER_WORDS, key=len, reverse=True)) + r")(?:[\s-]+(?:"
+    + "|".join(sorted(_NUMBER_WORDS, key=len, reverse=True)) + r"))*\b",
+    re.IGNORECASE,
+)
+
+
+def _parse_word_number(phrase: str) -> Optional[float]:
+    words = [w for w in re.split(r"[\s-]+", phrase.strip().lower()) if w and w != "and"]
+    if not words:
+        return None
+    total = 0
+    current = 0
+    matched_any = False
+    for w in words:
+        if w in _ONES:
+            current += _ONES[w]
+            matched_any = True
+        elif w in _TENS:
+            current += _TENS[w]
+            matched_any = True
+        elif w == "hundred":
+            current = (current or 1) * 100
+            matched_any = True
+        elif w in ("thousand", "million", "billion"):
+            current = (current or 1) * _SCALES[w]
+            total += current
+            current = 0
+            matched_any = True
+        else:
+            return None
+    total += current
+    return float(total) if matched_any else None
+
+
+def extract_word_dollar_amounts(text: str) -> list[float]:
+    """
+    Restricted to phrases containing a scale word (hundred/thousand/
+    million/billion) so ordinary prose numbers ("one of the", "six
+    scenes") aren't misread as fabricated dollar claims — a lightweight
+    heuristic, not a general number-word parser.
+    """
+    amounts = []
+    for m in _WORD_NUMBER_TOKEN_RE.finditer(text):
+        phrase = m.group(0)
+        if not re.search(r"\b(hundred|thousand|million|billion)\b", phrase, re.IGNORECASE):
+            continue
+        value = _parse_word_number(phrase)
+        if value is not None:
+            amounts.append(value)
+    return amounts
+
+
+def extract_percentages(text: str) -> list[float]:
+    return [_clean_number(m) for m in _PERCENT_RE.findall(text)]
+
+
+def extract_year_ranges(text: str) -> list[tuple[int, int]]:
+    return [(int(a), int(b)) for a, b in _YEAR_RANGE_RE.findall(text)]
+
+
+def extract_year_mentions(text: str) -> list[int]:
+    """Single-value year mentions ("year 12", "12 years") — excludes
+    numbers that are part of an already-extracted range (extract_year_ranges
+    handles those separately, since a range is its own distinct claim
+    shape, not just two single mentions)."""
+    range_spans = {m.span() for m in _YEAR_RANGE_RE.finditer(text)}
+
+    def _in_a_range(pos: int) -> bool:
+        return any(start <= pos < end for start, end in range_spans)
+
+    mentions = []
+    for m in _YEAR_LABEL_RE.finditer(text):
+        if not _in_a_range(m.start()):
+            mentions.append(int(m.group(1)))
+    for m in _YEAR_COUNT_RE.finditer(text):
+        if not _in_a_range(m.start()):
+            mentions.append(int(m.group(1)))
+    return mentions
+
+
+def extract_guarantee_language(text: str) -> list[str]:
+    return [m.group(0) for m in _GUARANTEE_RE.finditer(text)]
+
+
+def has_required_qualifier_language(text: str) -> bool:
+    lowered = text.lower()
+    return any(kw in lowered for kw in _QUALIFIER_KEYWORDS)
+
+
+@dataclass
+class ScriptEvidenceAlignmentResult:
+    supported_numbers: list[str] = field(default_factory=list)
+    unsupported_numbers: list[str] = field(default_factory=list)
+    supported_claims: list[str] = field(default_factory=list)
+    unsupported_claims: list[str] = field(default_factory=list)
+    missing_required_qualifiers: list[str] = field(default_factory=list)
+    rounding_violations: list[str] = field(default_factory=list)
+    passed: bool = False
+    failure_reasons: list[str] = field(default_factory=list)
+
+
+def _allowed_dollar_values(contract: CanonicalEvidenceContract) -> list[float]:
+    """
+    Filtered to keys naming an actual dollar quantity (every contract in
+    this module names them with a "_usd" suffix, consistently) — a rate
+    like mortgage_rate_percent=6.5 or a duration like loan_term_years=30
+    must never be treated as an allowed DOLLAR value just because it's
+    numeric, or a fabricated "$30" claim would wrongly read as supported.
+
+    Includes both the signed value and its absolute value — spoken
+    narration never says "negative fifty-four thousand dollars"; a signed
+    "net cost" of -$54,753 (a net gain) gets narrated as a positive
+    magnitude ("nets about $54,753 in gain"), exactly like the contract's
+    own exact_claims/allowed_rounded_claims phrase it.
+    """
+    values = []
+    for source in (contract.canonical_values, contract.computed_results, contract.assumptions):
+        for k, v in source.items():
+            if isinstance(v, (int, float)) and k.lower().endswith("_usd"):
+                values.append(float(v))
+                if v < 0:
+                    values.append(float(-v))
+    return values
+
+
+def _allowed_year_values(contract: CanonicalEvidenceContract) -> list[float]:
+    values = []
+    for k, v in contract.computed_results.items():
+        if "year" in k.lower() and isinstance(v, (int, float)) and v >= 0:
+            values.append(float(v))
+    for k, v in contract.assumptions.items():
+        if "year" in k.lower() and isinstance(v, (int, float)):
+            values.append(float(v))
+    return values
+
+
+def _allowed_percent_values(contract: CanonicalEvidenceContract) -> list[float]:
+    return [float(v) for k, v in contract.assumptions.items() if "percent" in k.lower() and isinstance(v, (int, float))]
+
+
+def _is_within_tolerance(value: float, allowed: list[float], abs_tol: float, rel_tol: float) -> bool:
+    for a in allowed:
+        if abs(value - a) <= max(abs_tol, abs(a) * rel_tol):
+            return True
+    return False
+
+
+def _is_exact_match(value: float, allowed: list[float], eps: float = 1e-6) -> bool:
+    return any(abs(value - a) <= eps for a in allowed)
+
+
+def check_script_evidence_alignment(
+    script_text: str, contract: CanonicalEvidenceContract,
+) -> ScriptEvidenceAlignmentResult:
+    """
+    Compares every extracted numeric claim in `script_text` against
+    `contract`. A number is:
+      - supported: exact match to a canonical/computed/assumption value,
+        or matches an allowed_rounded_claims value within a tight
+        tolerance (2% or $1,000, whichever is larger).
+      - a rounding_violation: within a looser tolerance (10%) of an
+        allowed value but not an exact or approved-rounded match — a
+        "close but not clean" number, the kind an LLM produces when it
+        tries to round on its own instead of using the approved phrasing.
+      - unsupported: not within even the loose tolerance of anything
+        allowed — a fabricated number.
+
+    Year RANGES (e.g. "7 to 10 years") are always unsupported_claims when
+    the contract's break_even_year is a specific single value — a range is
+    a hedge not present in exact_claims/allowed_rounded_claims, regardless
+    of whether the range happens to bracket the real number.
+    """
+    result = ScriptEvidenceAlignmentResult()
+
+    allowed_dollars = _allowed_dollar_values(contract)
+    allowed_years = _allowed_year_values(contract)
+    allowed_percents = _allowed_percent_values(contract)
+
+    all_dollar_amounts = extract_dollar_amounts(script_text) + extract_word_dollar_amounts(script_text)
+    for amount in all_dollar_amounts:
+        label = f"${amount:,.0f}"
+        if _is_exact_match(amount, allowed_dollars) or _is_within_tolerance(amount, allowed_dollars, abs_tol=1000, rel_tol=0.02):
+            result.supported_numbers.append(label)
+        elif _is_within_tolerance(amount, allowed_dollars, abs_tol=0, rel_tol=0.10):
+            result.rounding_violations.append(label)
+        else:
+            result.unsupported_numbers.append(label)
+
+    for pct in extract_percentages(script_text):
+        label = f"{pct}%"
+        if _is_exact_match(pct, allowed_percents) or _is_within_tolerance(pct, allowed_percents, abs_tol=0.25, rel_tol=0.05):
+            result.supported_numbers.append(label)
+        else:
+            result.unsupported_numbers.append(label)
+
+    year_ranges = extract_year_ranges(script_text)
+    for lo, hi in year_ranges:
+        result.unsupported_claims.append(
+            f"year range '{lo} to {hi} years' — ranges are not permitted when the canonical "
+            f"answer is a specific value (break_even_year={contract.computed_results.get('break_even_year')})"
+        )
+
+    for year in extract_year_mentions(script_text):
+        label = f"year {year}"
+        if _is_exact_match(float(year), allowed_years):
+            result.supported_numbers.append(label)
+        else:
+            result.unsupported_numbers.append(label)
+
+    guarantee_hits = extract_guarantee_language(script_text)
+    for hit in guarantee_hits:
+        result.unsupported_claims.append(f"guarantee/absolute language: {hit!r}")
+
+    if not has_required_qualifier_language(script_text):
+        result.missing_required_qualifiers.extend(contract.required_qualifiers)
+
+    result.failure_reasons = []
+    if result.unsupported_numbers:
+        result.failure_reasons.append(f"{len(result.unsupported_numbers)} unsupported number(s): {result.unsupported_numbers}")
+    if result.unsupported_claims:
+        result.failure_reasons.append(f"{len(result.unsupported_claims)} unsupported claim(s): {result.unsupported_claims}")
+    if result.rounding_violations:
+        result.failure_reasons.append(f"{len(result.rounding_violations)} rounding violation(s): {result.rounding_violations}")
+    if result.missing_required_qualifiers:
+        result.failure_reasons.append(f"missing required qualifier(s): {result.missing_required_qualifiers}")
+
+    result.passed = not result.failure_reasons
+    return result
+
+
+def build_correction_prompt(alignment: ScriptEvidenceAlignmentResult, contract: CanonicalEvidenceContract) -> str:
+    """
+    Renders a specific, actionable correction addendum for a regeneration
+    attempt after a failed alignment check — named exactly, not a vague
+    "try again," so the model can see precisely what it got wrong.
+    """
+    lines = ["CORRECTION REQUIRED — your previous script had these specific problems:"]
+    for reason in alignment.failure_reasons:
+        lines.append(f"  - {reason}")
+    lines.append("")
+    lines.append("Rewrite the script using ONLY the canonical facts below. Do not repeat any of the problems above.")
+    lines.append(contract.research_brief_text())
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# Cross-modal consistency — script, captions, graphics, title, and
+# description must all agree with the contract AND with each other. The
+# confirmed pilot defect was exactly a script-vs-graphics disagreement
+# (narration said "7 to 10 years," the graphic correctly said "year 12")
+# that no single-modality check would have caught on its own.
+# ---------------------------------------------------------------------------
+
+def check_graphics_match_contract(
+    contract: CanonicalEvidenceContract,
+    canonical_financial_spec: Optional[dict] = None,
+    canonical_decision_comparison_spec: Optional[dict] = None,
+) -> tuple[bool, list[str]]:
+    """
+    Asserts the ACTUAL rendered graphic's canonical spec (built directly
+    from evidence.py at render time — see live_generation.py's
+    canonical_financial_spec/canonical_decision_comparison_spec, already
+    threaded into the Quality Gate) matches this contract's
+    computed_results exactly. Both are already derived from the same
+    evidence.py functions, so this is a safety net against future drift
+    between the graphic-rendering path and the contract-building path,
+    not a re-derivation of either.
+    """
+    reasons: list[str] = []
+    if canonical_decision_comparison_spec is not None:
+        expected_breakeven = contract.computed_results.get("break_even_year")
+        actual_breakeven = canonical_decision_comparison_spec.get("breakeven_year")
+        if expected_breakeven is not None and expected_breakeven >= 0:
+            if actual_breakeven is None or abs(actual_breakeven - expected_breakeven) > 0.5:
+                reasons.append(f"graphic breakeven_year={actual_breakeven} != contract break_even_year={expected_breakeven}")
+        elif actual_breakeven is not None:
+            reasons.append(f"graphic asserts breakeven_year={actual_breakeven} but contract has no break-even")
+
+    if canonical_financial_spec is not None:
+        expected_balance = contract.computed_results.get("final_balance_usd")
+        actual_balance = canonical_financial_spec.get("balance")
+        if expected_balance is not None and actual_balance is not None and abs(expected_balance - actual_balance) > 1.0:
+            reasons.append(f"graphic balance={actual_balance} != contract final_balance_usd={expected_balance}")
+
+    return (not reasons, reasons)
+
+
+@dataclass
+class CrossModalEvidenceAlignmentResult:
+    script_vs_contract: bool = False
+    captions_vs_contract: bool = False
+    graphics_vs_contract: bool = False
+    title_vs_contract: bool = False
+    description_vs_contract: bool = False
+    script_vs_graphics: bool = False
+    captions_vs_graphics: bool = False
+    passed: bool = False
+    failure_reasons: list[str] = field(default_factory=list)
+
+
+def check_cross_modal_evidence_alignment(
+    contract: CanonicalEvidenceContract,
+    script_text: str,
+    captions_text: str,
+    title_text: str,
+    description_text: str,
+    canonical_financial_spec: Optional[dict] = None,
+    canonical_decision_comparison_spec: Optional[dict] = None,
+) -> CrossModalEvidenceAlignmentResult:
+    """
+    Title/description are held to a lighter bar than script/captions: no
+    fabricated numbers and no unsupported claims, but they are not
+    required to restate the required qualifier or every allowed claim —
+    a 60-character title has no room for a full assumptions disclosure.
+    """
+    result = CrossModalEvidenceAlignmentResult()
+    reasons: list[str] = []
+
+    script_alignment = check_script_evidence_alignment(script_text, contract)
+    result.script_vs_contract = script_alignment.passed
+    if not script_alignment.passed:
+        reasons.append(f"script_vs_contract failed: {script_alignment.failure_reasons}")
+
+    captions_alignment = check_script_evidence_alignment(captions_text, contract)
+    result.captions_vs_contract = captions_alignment.passed
+    if not captions_alignment.passed:
+        reasons.append(f"captions_vs_contract failed: {captions_alignment.failure_reasons}")
+
+    title_alignment = check_script_evidence_alignment(title_text, contract)
+    result.title_vs_contract = not title_alignment.unsupported_numbers and not title_alignment.unsupported_claims
+    if not result.title_vs_contract:
+        reasons.append(
+            f"title_vs_contract failed: unsupported_numbers={title_alignment.unsupported_numbers}, "
+            f"unsupported_claims={title_alignment.unsupported_claims}"
+        )
+
+    description_alignment = check_script_evidence_alignment(description_text, contract)
+    result.description_vs_contract = not description_alignment.unsupported_numbers and not description_alignment.unsupported_claims
+    if not result.description_vs_contract:
+        reasons.append(
+            f"description_vs_contract failed: unsupported_numbers={description_alignment.unsupported_numbers}, "
+            f"unsupported_claims={description_alignment.unsupported_claims}"
+        )
+
+    graphics_ok, graphics_reasons = check_graphics_match_contract(
+        contract, canonical_financial_spec, canonical_decision_comparison_spec,
+    )
+    result.graphics_vs_contract = graphics_ok
+    reasons.extend(f"graphics_vs_contract failed: {r}" for r in graphics_reasons)
+
+    result.script_vs_graphics = result.script_vs_contract and result.graphics_vs_contract
+    result.captions_vs_graphics = result.captions_vs_contract and result.graphics_vs_contract
+
+    result.failure_reasons = reasons
+    result.passed = not reasons
+    return result

@@ -60,8 +60,49 @@ class FakeScriptProvider:
     def generate_script(self, prompt):
         return ScriptResult(
             title_a=self._title, title_b="Alt title", description="A real generated description.",
-            script="This is the real generated narration script for the video.",
+            # "based on these assumptions" satisfies check_script_evidence_
+            # alignment()'s required-qualifier-language heuristic (Canonical
+            # Evidence Contract mission) — without it, any test using a
+            # real-contract topic_id (compound_100mo_20yr,
+            # dc_rent_vs_buy_breakeven) would have this fixed, number-free
+            # script legitimately blocked before voice/render, since it's
+            # missing the required qualifier. This fixture doesn't exercise
+            # evidence-alignment behavior itself (see
+            # test_canonical_evidence.py / TestEvidenceGroundingIntegration
+            # for that), so it should default to passing alignment.
+            script="This is the real generated narration script for the video, based on these assumptions and computed results.",
             tags=["finance", "money"], word_count=self._word_count,
+            log=GenerationLog(
+                provider="openai", model="gpt-4o", prompt_version="v2.0", temperature=0.7,
+                retry_count=0, latency_seconds=1.2, cost_usd=0.015, succeeded=True,
+            ),
+        )
+
+
+REAL_TOPIC_WITH_CONTRACT = {
+    "topic_id": "compound_100mo_20yr", "cluster": "finance.compound_interest",
+    "text": "what $100/month becomes after 20 years at 7%", "format_id": "finance.math_behind",
+    "hook": "Most people think $100/month is too small to matter.",
+}
+
+
+class SequencedScriptProvider:
+    """Returns a different ScriptResult script text on each successive
+    call — used to test the Canonical Evidence Contract mission's
+    generate-then-check-then-regenerate retry loop without a real LLM.
+    The final entry repeats if more calls happen than entries provided."""
+
+    def __init__(self, scripts, title="A complete real title"):
+        self._scripts = list(scripts)
+        self.call_count = 0
+        self._title = title
+
+    def generate_script(self, prompt):
+        text = self._scripts[min(self.call_count, len(self._scripts) - 1)]
+        self.call_count += 1
+        return ScriptResult(
+            title_a=self._title, title_b="Alt title", description="A real generated description.",
+            script=text, tags=["finance", "money"], word_count=len(text.split()),
             log=GenerationLog(
                 provider="openai", model="gpt-4o", prompt_version="v2.0", temperature=0.7,
                 retry_count=0, latency_seconds=1.2, cost_usd=0.015, succeeded=True,
@@ -420,6 +461,126 @@ class TestGenerateLiveVideoFullFlow:
         )
         assert result.video.monetization_mode == "growth_priority"
         assert result.video.upload_status != "uploaded"  # never auto-uploads
+
+
+class TestCanonicalEvidenceContractGrounding:
+    """NDCH Finance V2 Canonical Evidence Contract mission — script
+    generation grounded in real computed evidence, with bounded retries
+    that regenerate on alignment failure, and a refusal to silently
+    proceed to voice/render if evidence alignment never passes."""
+
+    _BAD_SCRIPT = "It takes 7 to 10 years for this to work out."
+    _GOOD_SCRIPT = (
+        "You contributed $24,000. Compounding added $28,093. The final balance is $52,093. "
+        "Results depend on the stated 7% annual return assumption."
+    )
+
+    def test_contract_built_for_a_topic_with_real_evidence(self, tmp_path):
+        result = generate_live_video(
+            channel="finance", topic=REAL_TOPIC_WITH_CONTRACT, output_dir=str(tmp_path),
+            script_provider=SequencedScriptProvider([self._GOOD_SCRIPT]), voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        assert result.canonical_evidence_contract is not None
+        assert result.canonical_evidence_contract["topic_id"] == "compound_100mo_20yr"
+
+    def test_no_contract_for_a_topic_without_real_evidence(self, tmp_path):
+        result = generate_live_video(
+            channel="finance", topic=FAKE_TOPIC, output_dir=str(tmp_path),
+            script_provider=FakeScriptProvider(), voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        assert result.canonical_evidence_contract is None
+        assert result.script_evidence_alignment is None
+
+    def test_grounded_script_passes_on_first_attempt(self, tmp_path):
+        provider = SequencedScriptProvider([self._GOOD_SCRIPT])
+        result = generate_live_video(
+            channel="finance", topic=REAL_TOPIC_WITH_CONTRACT, output_dir=str(tmp_path),
+            script_provider=provider, voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        assert provider.call_count == 1
+        assert result.script_evidence_alignment_attempts == 1
+        assert result.script_evidence_alignment["passed"] is True
+        assert result.blocked_reason is None
+
+    def test_retries_and_recovers_after_a_correction(self, tmp_path):
+        """A bad first attempt followed by a good second attempt (as if
+        the correction prompt worked) must succeed, not block."""
+        provider = SequencedScriptProvider([self._BAD_SCRIPT, self._GOOD_SCRIPT])
+        result = generate_live_video(
+            channel="finance", topic=REAL_TOPIC_WITH_CONTRACT, output_dir=str(tmp_path),
+            script_provider=provider, voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        assert provider.call_count == 2
+        assert result.script_evidence_alignment_attempts == 2
+        assert result.script_evidence_alignment["passed"] is True
+        assert result.blocked_reason is None
+
+    def test_retry_exhaustion_blocks_generation_before_voice(self, tmp_path):
+        """'Do not silently accept unsupported output after retry
+        exhaustion' — a script provider that ALWAYS returns a bad script
+        must block, and voice synthesis must never be attempted."""
+        class TrackingVoiceProvider:
+            def __init__(self):
+                self.called = False
+
+            def synthesize(self, script, config, output_path):
+                self.called = True
+                raise AssertionError("voice synthesis must never be called after evidence alignment fails")
+
+        provider = SequencedScriptProvider([self._BAD_SCRIPT, self._BAD_SCRIPT, self._BAD_SCRIPT])
+        voice_provider = TrackingVoiceProvider()
+        result = generate_live_video(
+            channel="finance", topic=REAL_TOPIC_WITH_CONTRACT, output_dir=str(tmp_path),
+            script_provider=provider, voice_provider=voice_provider,
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        assert voice_provider.called is False
+        assert result.output_path is None
+        assert result.blocked_reason is not None
+        assert "evidence alignment" in result.blocked_reason
+        assert result.quality_gate_result.passed is False
+        assert result.script_evidence_alignment["passed"] is False
+
+    def test_retry_is_bounded_not_infinite(self, tmp_path):
+        provider = SequencedScriptProvider([self._BAD_SCRIPT] * 10)
+        generate_live_video(
+            channel="finance", topic=REAL_TOPIC_WITH_CONTRACT, output_dir=str(tmp_path),
+            script_provider=provider, voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        assert provider.call_count == 3  # 1 initial attempt + 2 retries, never more
+
+    def test_cross_modal_alignment_present_for_a_real_topic(self, tmp_path):
+        result = generate_live_video(
+            channel="finance", topic=REAL_TOPIC_WITH_CONTRACT, output_dir=str(tmp_path),
+            script_provider=SequencedScriptProvider([self._GOOD_SCRIPT]), voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        assert result.cross_modal_alignment is not None
+        assert "passed" in result.cross_modal_alignment
+
+    def test_never_uploads_and_affiliate_stays_disabled_even_when_blocked(self, tmp_path):
+        provider = SequencedScriptProvider([self._BAD_SCRIPT, self._BAD_SCRIPT, self._BAD_SCRIPT])
+        result = generate_live_video(
+            channel="finance", topic=REAL_TOPIC_WITH_CONTRACT, output_dir=str(tmp_path),
+            script_provider=provider, voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        assert result.video.monetization_mode == "growth_priority"
+        assert result.video.upload_status != "uploaded"
+        assert result.video.upload_status != "approved"
 
 
 class TestCostBreakdown:

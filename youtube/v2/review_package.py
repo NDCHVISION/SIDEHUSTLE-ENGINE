@@ -168,6 +168,20 @@ def build_review_package(result: LiveGenerationResult, output_dir: str) -> dict[
         "caption_layout_report": (
             (result.compositor_report or {}).get("caption_layout_report")
         ),
+        # Canonical Evidence Contract mission — the actual generated
+        # script/title/description text (previously discarded after use;
+        # only video.title and word_count ever reached the review
+        # package), plus the real alignment reports so a human reviewer
+        # can see exactly what was checked and why it passed or failed.
+        "script": redact_known_secrets(result.script_result.script) if result.script_result else None,
+        "title_a": redact_known_secrets(result.script_result.title_a) if result.script_result else None,
+        "title_b": redact_known_secrets(result.script_result.title_b) if result.script_result else None,
+        "description": redact_known_secrets(result.script_result.description) if result.script_result else None,
+        "tags": list(result.script_result.tags) if result.script_result else [],
+        "canonical_evidence_contract": result.canonical_evidence_contract,
+        "script_evidence_alignment": result.script_evidence_alignment,
+        "script_evidence_alignment_attempts": result.script_evidence_alignment_attempts,
+        "cross_modal_alignment": result.cross_modal_alignment,
     }
 
     manifest = _redact_json_strings(manifest)
@@ -181,8 +195,26 @@ def build_review_package(result: LiveGenerationResult, output_dir: str) -> dict[
 
     (package_dir / "manifest.json").write_text(manifest_json)
     (package_dir / "title_and_description.txt").write_text(
-        f"TITLE: {manifest['title']}\n\nWORD COUNT: {video.word_count}\n"
+        f"TITLE (A): {manifest['title_a'] or manifest['title']}\n"
+        f"TITLE (B): {manifest['title_b'] or ''}\n\n"
+        f"DESCRIPTION:\n{manifest['description'] or ''}\n\n"
+        f"TAGS: {', '.join(manifest['tags'])}\n\n"
+        f"WORD COUNT: {video.word_count}\n"
     )
+    if manifest["script"] is not None:
+        (package_dir / "script.txt").write_text(manifest["script"])
+    if manifest["canonical_evidence_contract"] is not None:
+        (package_dir / "canonical_evidence_contract.json").write_text(
+            json.dumps(manifest["canonical_evidence_contract"], indent=2)
+        )
+    if manifest["script_evidence_alignment"] is not None:
+        (package_dir / "script_evidence_alignment_report.json").write_text(
+            json.dumps(manifest["script_evidence_alignment"], indent=2)
+        )
+    if manifest["cross_modal_alignment"] is not None:
+        (package_dir / "cross_modal_alignment_report.json").write_text(
+            json.dumps(manifest["cross_modal_alignment"], indent=2)
+        )
     (package_dir / "visual_sourcing_report.json").write_text(
         json.dumps(manifest["visual_sourcing_report"], indent=2)
     )

@@ -545,3 +545,144 @@ class TestDecisionComparisonHardening:
         result = run_quality_gate(make_passing_inputs(canonical_decision_comparison_spec=spec))
         breakeven_check = next(c for c in result.passed_checks if c.name == "breakeven_marker_matches_canonical_source")
         assert breakeven_check.passed is True
+
+
+class TestCanonicalEvidenceContractHardening:
+    """NDCH Finance V2 Canonical Evidence Contract mission — the 7
+    'blocking checks' Phase 5 explicitly asks for, plus the text-agnostic
+    visual check. All reject severity except footage_text_agnostic_visual
+    (three-tier, matching _check_hook_score's pattern)."""
+
+    _PASSING_ALIGNMENT = {
+        "supported_numbers": ["year 12"], "unsupported_numbers": [], "supported_claims": [],
+        "unsupported_claims": [], "missing_required_qualifiers": [], "rounding_violations": [],
+        "passed": True, "failure_reasons": [],
+    }
+    _FAILING_ALIGNMENT = {
+        "supported_numbers": [], "unsupported_numbers": ["$50,000"], "supported_claims": [],
+        "unsupported_claims": ["year range '7 to 10 years'"], "missing_required_qualifiers": ["results depend on the stated assumptions"],
+        "rounding_violations": [], "passed": False,
+        "failure_reasons": ["1 unsupported number(s)", "1 unsupported claim(s)", "missing required qualifier(s)"],
+    }
+    _PASSING_CROSS_MODAL = {
+        "script_vs_contract": True, "captions_vs_contract": True, "graphics_vs_contract": True,
+        "title_vs_contract": True, "description_vs_contract": True, "script_vs_graphics": True,
+        "captions_vs_graphics": True, "passed": True, "failure_reasons": [],
+    }
+    _FAILING_CROSS_MODAL = {
+        "script_vs_contract": False, "captions_vs_contract": True, "graphics_vs_contract": True,
+        "title_vs_contract": True, "description_vs_contract": True, "script_vs_graphics": False,
+        "captions_vs_graphics": True, "passed": False, "failure_reasons": ["script_vs_contract failed"],
+    }
+
+    def test_all_na_when_nothing_supplied(self):
+        result = run_quality_gate(make_passing_inputs())
+        names = {
+            "canonical_evidence_contract_present", "script_evidence_alignment_passed",
+            "cross_modal_numerical_consistency", "required_assumption_qualifier_present",
+            "no_unsupported_financial_claims", "no_unapproved_rounding",
+            "no_conflicting_break_even_result", "footage_text_agnostic_visual",
+        }
+        passed_names = {c.name for c in result.passed_checks}
+        assert names <= passed_names
+
+    def test_contract_present_and_alignment_passed_passes_everything(self):
+        result = run_quality_gate(make_passing_inputs(
+            canonical_evidence_contract_present=True,
+            script_evidence_alignment=self._PASSING_ALIGNMENT,
+            cross_modal_alignment_result=self._PASSING_CROSS_MODAL,
+        ))
+        assert result.passed is True
+
+    def test_contract_absent_rejects(self):
+        result = run_quality_gate(make_passing_inputs(canonical_evidence_contract_present=False))
+        assert result.passed is False
+        failed = next(c for c in result.failed_checks if c.name == "canonical_evidence_contract_present")
+        assert not failed.passed
+
+    def test_script_alignment_failed_rejects(self):
+        result = run_quality_gate(make_passing_inputs(
+            canonical_evidence_contract_present=True,
+            script_evidence_alignment=self._FAILING_ALIGNMENT,
+        ))
+        assert result.passed is False
+        failed = next(c for c in result.failed_checks if c.name == "script_evidence_alignment_passed")
+        assert not failed.passed
+
+    def test_cross_modal_contradiction_rejects(self):
+        result = run_quality_gate(make_passing_inputs(
+            canonical_evidence_contract_present=True,
+            script_evidence_alignment=self._PASSING_ALIGNMENT,
+            cross_modal_alignment_result=self._FAILING_CROSS_MODAL,
+        ))
+        assert result.passed is False
+        failed = next(c for c in result.failed_checks if c.name == "cross_modal_numerical_consistency")
+        assert not failed.passed
+
+    def test_missing_required_qualifier_rejects(self):
+        result = run_quality_gate(make_passing_inputs(
+            canonical_evidence_contract_present=True,
+            script_evidence_alignment=self._FAILING_ALIGNMENT,
+        ))
+        failed = next(c for c in result.failed_checks if c.name == "required_assumption_qualifier_present")
+        assert not failed.passed
+
+    def test_unsupported_financial_claims_rejects(self):
+        result = run_quality_gate(make_passing_inputs(
+            canonical_evidence_contract_present=True,
+            script_evidence_alignment=self._FAILING_ALIGNMENT,
+        ))
+        failed = next(c for c in result.failed_checks if c.name == "no_unsupported_financial_claims")
+        assert not failed.passed
+
+    def test_unapproved_rounding_rejects(self):
+        spec = {**self._PASSING_ALIGNMENT, "rounding_violations": ["$54,800"], "passed": False, "failure_reasons": ["1 rounding violation(s)"]}
+        result = run_quality_gate(make_passing_inputs(
+            canonical_evidence_contract_present=True, script_evidence_alignment=spec,
+        ))
+        failed = next(c for c in result.failed_checks if c.name == "no_unapproved_rounding")
+        assert not failed.passed
+
+    def test_conflicting_break_even_result_rejects(self):
+        """Direct answer to the confirmed pilot defect: script/captions
+        disagreeing with the rendered graphic about the break-even year."""
+        result = run_quality_gate(make_passing_inputs(
+            canonical_evidence_contract_present=True,
+            script_evidence_alignment=self._PASSING_ALIGNMENT,
+            cross_modal_alignment_result=self._FAILING_CROSS_MODAL,
+        ))
+        failed = next(c for c in result.failed_checks if c.name == "no_conflicting_break_even_result")
+        assert not failed.passed
+
+    def test_footage_text_presence_low_confidence_passes(self):
+        result = run_quality_gate(make_passing_inputs(
+            footage_text_presence_estimates=[{"scene_id": "s1", "confidence": 0.05, "requires_human_review": False}],
+        ))
+        check = next(c for c in result.passed_checks if c.name == "footage_text_agnostic_visual")
+        assert check.passed is True
+
+    def test_footage_text_presence_moderate_confidence_warns(self):
+        result = run_quality_gate(make_passing_inputs(
+            footage_text_presence_estimates=[{"scene_id": "s1", "confidence": 0.5, "requires_human_review": True}],
+        ))
+        assert result.passed is True  # warn, not reject
+        warned = next(c for c in result.warned_checks if c.name == "footage_text_agnostic_visual")
+        assert not warned.passed
+
+    def test_footage_text_presence_strong_confidence_rejects(self):
+        """Regression test for the real, confirmed defect: a calendar
+        scene with visible multi-language day labels should be strong
+        enough evidence to reject outright, not merely warn."""
+        result = run_quality_gate(make_passing_inputs(
+            footage_text_presence_estimates=[{"scene_id": "s1", "confidence": 0.85, "requires_human_review": True}],
+        ))
+        assert result.passed is False
+        failed = next(c for c in result.failed_checks if c.name == "footage_text_agnostic_visual")
+        assert not failed.passed
+
+    def test_footage_text_presence_no_scenes_flagged_passes_cleanly(self):
+        result = run_quality_gate(make_passing_inputs(
+            footage_text_presence_estimates=[{"scene_id": "s1", "confidence": 0.0, "requires_human_review": False}],
+        ))
+        check = next(c for c in result.passed_checks if c.name == "footage_text_agnostic_visual")
+        assert check.passed is True

@@ -74,6 +74,17 @@ FINANCE_GROWTH_EXCLUDED_TERMS: list[str] = [
     "handwriting", "handwritten text", "written text", "calligraphy",
     "newspaper", "newspaper headline", "tax form", "brokerage interface",
     "financial influencer", "bank branding",
+    # Canonical Evidence Contract mission (Phase 6, text-agnostic visual
+    # enforcement) — confirmed defect: a "calendar pages turning close up"
+    # query surfaced real footage with visible multi-language day-of-week
+    # labels ("Donnerstag / Jeudi / Jueves / Giovedì / Donderdag"), a
+    # violation of the Text-Agnostic Supporting Visuals rule the earlier
+    # Arabic-writing defect already established. Broadened defense-in-depth
+    # beyond that one confirmed case to the general category it belongs to.
+    "calendar with visible dates", "day of week labels", "multilingual calendar",
+    "labeled calendar", "date labels", "readable calendar text",
+    "institution name", "baked-in captions", "subtitle text", "title card",
+    "text overlay", "foreign language text", "readable text on screen",
 ]
 
 
@@ -222,13 +233,24 @@ def family_for_topic(topic_id: str) -> Optional[str]:
 # fallback (live_generation.py) ever has to do the work; reset/
 # explanation get an entirely different visual category.
 
-# HOOK_HYBRID's atmospheric background — literal calendar time-passage
+# HOOK_HYBRID's atmospheric background — literal calendar/time-passage
 # imagery, kept beneath the opening $100/MONTH -> 20 YEARS -> $52,093
 # stack per editorial direction (preserve it — it communicates recurring
 # action, monthly repetition, passage of time, long-term accumulation).
+#
+# TEXT-AGNOSTIC VISUAL ENFORCEMENT (Canonical Evidence Contract mission,
+# Phase 6): "calendar pages turning close up" is a confirmed, real defect
+# — real Pexels footage returned for it showed visible multi-language
+# day-of-week labels ("Donnerstag / Jeudi / Jueves / Giovedì / Donderdag"),
+# the same defect class as the earlier Arabic-writing notebook footage.
+# Removed outright rather than merely relying on the exclusion-term list,
+# since the offending content wasn't a tag the query itself surfaced — it
+# was baked into the video frame. Replaced with "blank"/"empty"-qualified
+# calendar-adjacent queries, matching the same "abstract, no readable
+# text" discipline _RESET_EXPLANATION_QUERIES already uses.
 _HOOK_ATMOSPHERIC_QUERIES = [
-    "calendar pages turning close up",
-    "flipping desk calendar time lapse",
+    "blank monthly planner pages flipping",
+    "empty calendar grid close up",
     "hourglass sand falling close up",
 ]
 
