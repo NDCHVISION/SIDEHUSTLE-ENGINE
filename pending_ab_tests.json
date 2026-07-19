@@ -3756,5 +3756,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-18T14:33:23.864814+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "01MUj8njziE",
+    "title_a": "Free AI Tools for a $10k Side Hustle",
+    "title_b": "How AI Tools Are Boosting Side Hustles",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-19T14:38:05.380334+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "ov8Jv8BIF3A",
+    "title_a": "The Money Habit Only the Rich Know",
+    "title_b": "Secret Investment Trick for Young Adults",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-19T14:39:36.209070+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "TRbLZh79HCo",
+    "title_a": "The Subtle Difference: Rich vs Wealthy",
+    "title_b": "Daily Habits for True Wealth",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-19T14:36:40.389442+00:00",
+    "evaluated": false
   }
 ]
