@@ -183,6 +183,27 @@ def build_live_evidence_brief(channel: str, topic: dict[str, Any], video_id: str
             core_claim=core_claim, calculation_checks=checks,
             uncertainty=[spec["assumptions"]],
         )
+    elif channel == "finance" and topic.get("topic_id") == "se_how_banks_make_money":
+        # System Explanation family (NDCH Proof Engine V1 mission) — same
+        # "claim IS the computed value" discipline as the branches above,
+        # generalized to the illustrative fractional-reserve banking
+        # example's real computed figures.
+        from v2.finance_graphics import flow_diagram_spec_for_topic
+        spec = flow_diagram_spec_for_topic(topic["topic_id"])
+        checks = [
+            check_calculation(
+                "amount lent to borrowers", claimed_value=round(spec["amount_lent"], -2), computed_value=spec["amount_lent"],
+            ),
+            check_calculation(
+                "bank revenue from the spread", claimed_value=round(spec["bank_revenue"], -1), computed_value=spec["bank_revenue"],
+            ),
+        ]
+        brief = EvidenceBrief(
+            video_id=video_id, channel=channel, central_question=topic["text"],
+            core_claim=f"On a ${spec['deposit_amount']:,.0f} deposit, the bank keeps about ${spec['bank_revenue']:,.0f} as revenue, under stated illustrative rates.",
+            calculation_checks=checks,
+            uncertainty=[spec["assumptions"]],
+        )
     elif channel == "finance":
         computed = compound_growth(monthly_contribution=100, annual_rate=0.07, years=20)
         check = check_calculation("compound growth claim", claimed_value=round(computed, -2), computed_value=computed)
@@ -410,12 +431,13 @@ def build_live_scene_plan(
     defect a real validation render caught (payoff scene never appeared).
     Ignored for non-pilot topics/channels.
     """
-    from v2.finance_graphics import comparison_spec_for_topic, counter_spec_for_topic
+    from v2.finance_graphics import comparison_spec_for_topic, counter_spec_for_topic, flow_diagram_spec_for_topic
     from v2.visual import build_scene_search_query
     from v2.visual_director import direct_scene_visual_source, family_for_topic
 
     has_real_finance_graphic = channel == "finance" and (
         counter_spec_for_topic(topic_id) is not None or comparison_spec_for_topic(topic_id) is not None
+        or flow_diagram_spec_for_topic(topic_id) is not None
     )
     is_pilot_topic = channel == "finance" and family_for_topic(topic_id) is not None
     if is_pilot_topic:
@@ -870,6 +892,9 @@ def generate_live_video(
             comparison_payoff_stages_for_topic,
             comparison_spec_for_topic,
             counter_spec_for_topic,
+            flow_diagram_hook_stages_for_topic,
+            flow_diagram_payoff_stages_for_topic,
+            flow_diagram_proof_stages_for_topic,
             hook_reveal_spec_for_topic,
             payoff_reveal_spec_for_topic,
             render_brand_close_clip,
@@ -883,14 +908,16 @@ def generate_live_video(
         family = scene.purpose_family or scene.purpose
 
         if family == "hook":
-            stages = comparison_hook_stages_for_topic(topic["topic_id"])
+            stages = flow_diagram_hook_stages_for_topic(topic["topic_id"])
+            if stages is None:
+                stages = comparison_hook_stages_for_topic(topic["topic_id"])
             if stages is None:
                 stages = hook_reveal_spec_for_topic(topic["topic_id"])
             if stages is None:
                 return None, (
                     f"scene {scene.scene_id} needs a hook reveal graphic but neither "
-                    f"comparison_hook_stages_for_topic nor hook_reveal_spec_for_topic "
-                    f"({topic['topic_id']!r}) returned a spec — "
+                    f"flow_diagram_hook_stages_for_topic, comparison_hook_stages_for_topic, nor "
+                    f"hook_reveal_spec_for_topic ({topic['topic_id']!r}) returned a spec — "
                     "refusing to silently fall back to stock footage."
                 )
             try:
@@ -916,18 +943,32 @@ def generate_live_video(
             # — same mechanism, a different real spec — so FINAL BALANCE
             # (or, for Decision Comparison, the breakeven conclusion) is
             # the last thing on screen, not the first.
-            stages = comparison_payoff_stages_for_topic(topic["topic_id"])
+            stages = flow_diagram_payoff_stages_for_topic(topic["topic_id"])
+            if stages is None:
+                stages = comparison_payoff_stages_for_topic(topic["topic_id"])
             if stages is None:
                 stages = payoff_reveal_spec_for_topic(topic["topic_id"])
             if stages is None:
                 return None, (
                     f"scene {scene.scene_id} needs a payoff reveal graphic but neither "
-                    f"comparison_payoff_stages_for_topic nor payoff_reveal_spec_for_topic "
-                    f"({topic['topic_id']!r}) returned a spec — "
+                    f"flow_diagram_payoff_stages_for_topic, comparison_payoff_stages_for_topic, nor "
+                    f"payoff_reveal_spec_for_topic ({topic['topic_id']!r}) returned a spec — "
                     "refusing to silently fall back to stock footage."
                 )
             try:
                 render_hook_reveal_clip(graphic_path, stages=stages, duration=duration)
+            except FinanceGraphicsError as exc:
+                return None, redact_known_secrets(str(exc))
+            return graphic_path, None
+
+        flow_diagram_stages = flow_diagram_proof_stages_for_topic(topic["topic_id"])
+        if flow_diagram_stages is not None:
+            # System Explanation's own proof beat (and any non-hook/payoff/
+            # brand_close fallback) — the FULL linear flow chain, reusing
+            # render_hook_reveal_clip unchanged per NDCH_PROOF_ENGINE_V1.md
+            # section 3's scoping (no new rendering technique required).
+            try:
+                render_hook_reveal_clip(graphic_path, stages=flow_diagram_stages, duration=duration)
             except FinanceGraphicsError as exc:
                 return None, redact_known_secrets(str(exc))
             return graphic_path, None
@@ -1328,6 +1369,23 @@ def generate_live_video(
             "asserted_breakeven_year": _cmp_spec["breakeven_year"],
         }
 
+    # System Explanation family hardening (NDCH Proof Engine V1 mission) —
+    # same pattern as canonical_decision_comparison_spec above.
+    # asserted_stage_count is derived from the SAME stage list the render
+    # function itself draws from, matching the established precedent: a
+    # structural safety net against future drift, not a check against
+    # independently-parsed script text.
+    canonical_system_explanation_spec = None
+    from v2.finance_graphics import flow_diagram_proof_stages_for_topic as _flow_diagram_proof_stages_for_topic
+    from v2.finance_graphics import flow_diagram_spec_for_topic as _flow_diagram_spec_for_topic
+    _flow_spec = _flow_diagram_spec_for_topic(topic["topic_id"])
+    if _flow_spec is not None:
+        _proof_stages = _flow_diagram_proof_stages_for_topic(topic["topic_id"])
+        canonical_system_explanation_spec = {
+            "stage_count": _flow_spec["stage_count"],
+            "asserted_stage_count": len(_proof_stages) if _proof_stages is not None else None,
+        }
+
     # Cross-modal evidence alignment (NDCH Finance V2 Canonical Evidence
     # Contract mission) — script/captions/graphics/title/description must
     # all agree with the contract AND with each other. Captions text is
@@ -1346,6 +1404,7 @@ def generate_live_video(
             description_text=script_result.description,
             canonical_financial_spec=canonical_financial_spec,
             canonical_decision_comparison_spec=canonical_decision_comparison_spec,
+            canonical_system_explanation_spec=canonical_system_explanation_spec,
         )
 
     gate_inputs = QualityGateInputs(
@@ -1371,6 +1430,7 @@ def generate_live_video(
         caption_chunks=caption_chunks_for_gate,
         canonical_financial_spec=canonical_financial_spec,
         canonical_decision_comparison_spec=canonical_decision_comparison_spec,
+        canonical_system_explanation_spec=canonical_system_explanation_spec,
         canonical_evidence_contract_present=(canonical_contract is not None) if channel == "finance" else None,
         script_evidence_alignment=(asdict(script_alignment_result) if script_alignment_result is not None else None),
         cross_modal_alignment_result=(asdict(cross_modal_alignment) if cross_modal_alignment is not None else None),

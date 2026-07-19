@@ -686,3 +686,29 @@ class TestCanonicalEvidenceContractHardening:
         ))
         check = next(c for c in result.passed_checks if c.name == "footage_text_agnostic_visual")
         assert check.passed is True
+
+
+class TestSystemExplanationHardening:
+    """NDCH Proof Engine V1 mission — the Flow Diagram module's stage
+    count must never disagree with the canonical contract."""
+
+    def test_no_spec_supplied_is_na_and_passes(self):
+        result = run_quality_gate(make_passing_inputs(canonical_system_explanation_spec=None))
+        check = next(c for c in result.passed_checks if c.name == "flow_chain_stage_count_matches_canonical_source")
+        assert check.passed is True
+        assert "n/a" in check.message
+
+    def test_matching_stage_count_passes(self):
+        spec = {"stage_count": 4, "asserted_stage_count": 4}
+        result = run_quality_gate(make_passing_inputs(canonical_system_explanation_spec=spec))
+        check = next(c for c in result.passed_checks if c.name == "flow_chain_stage_count_matches_canonical_source")
+        assert check.passed is True
+
+    def test_mismatched_stage_count_rejects_the_whole_video(self):
+        """Regression guard: an invented intermediate step (or a dropped
+        stage) is exactly the defect class this check exists to prevent."""
+        spec = {"stage_count": 4, "asserted_stage_count": 3}
+        result = run_quality_gate(make_passing_inputs(canonical_system_explanation_spec=spec))
+        assert result.passed is False
+        failed = next(c for c in result.failed_checks if c.name == "flow_chain_stage_count_matches_canonical_source")
+        assert not failed.passed

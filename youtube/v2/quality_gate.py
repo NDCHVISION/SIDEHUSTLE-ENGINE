@@ -178,6 +178,13 @@ class QualityGateInputs:
     # {"option_a_final": float, "option_b_final": float, "asserted_winner": "a"|"b",
     #  "breakeven_year": Optional[float], "asserted_breakeven_year": Optional[float]}
 
+    # ── System Explanation family hardening (NDCH Proof Engine V1
+    # mission) ── None = not supplied (n/a, matches every other optional
+    # field's pattern) — Calculation/Decision Comparison/non-pilot topics
+    # don't build this spec.
+    canonical_system_explanation_spec: Optional[dict[str, Any]] = None
+    # {"stage_count": int, "asserted_stage_count": int}
+
     # ── Canonical Evidence Contract mission additions ── None = not
     # supplied (n/a, matches every other optional field's pattern).
     # canonical_evidence_contract_present is explicitly True/False (never
@@ -781,6 +788,29 @@ def _check_breakeven_marker_matches_canonical_source(inputs: QualityGateInputs) 
     )
 
 
+def _check_flow_chain_stage_count_matches_canonical_source(inputs: QualityGateInputs) -> CheckResult:
+    """
+    System Explanation family (NDCH Proof Engine V1 mission) — the number
+    of stages actually rendered in the Flow Diagram must equal the number
+    of real, cited stages in the canonical contract. No invented
+    intermediate steps, no dropped stages. n/a (passes) when no
+    canonical_system_explanation_spec was supplied (non-System-Explanation
+    topics)."""
+    spec = inputs.canonical_system_explanation_spec
+    if spec is None:
+        return CheckResult(
+            "flow_chain_stage_count_matches_canonical_source", "reject", True,
+            "no canonical_system_explanation_spec supplied — n/a",
+        )
+    expected = spec.get("stage_count")
+    actual = spec.get("asserted_stage_count")
+    passed = expected == actual
+    return CheckResult(
+        "flow_chain_stage_count_matches_canonical_source", "reject", passed,
+        f"canonical stage_count={expected}, asserted stage_count={actual}",
+    )
+
+
 # ---------------------------------------------------------------------------
 # Canonical Evidence Contract mission hardening — the structural
 # enforcement Phase 5 explicitly asks for: "A Finance video must not
@@ -957,6 +987,7 @@ ALL_CHECKS = [
     _check_final_equation_matches_canonical_source,
     _check_comparison_winner_matches_canonical_source,
     _check_breakeven_marker_matches_canonical_source,
+    _check_flow_chain_stage_count_matches_canonical_source,
     _check_canonical_evidence_contract_present,
     _check_script_evidence_alignment_passed,
     _check_cross_modal_numerical_consistency,

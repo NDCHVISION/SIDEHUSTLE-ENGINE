@@ -236,6 +236,57 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
         contract.evidence_hash = compute_evidence_hash(contract)
         return contract
 
+    if topic_id == "se_how_banks_make_money":
+        from v2.finance_graphics import flow_diagram_spec_for_topic
+        spec = flow_diagram_spec_for_topic(topic_id)
+        if spec is None:
+            return None
+
+        contract = CanonicalEvidenceContract(
+            schema_version=SCHEMA_VERSION, topic_id=topic_id, channel=channel,
+            proof_family="system_explanation", evidence_type="factual_claim",
+            assumptions={
+                "deposit_amount_usd": spec["deposit_amount"], "reserve_ratio_percent": 10,
+                "deposit_rate_percent": 0.5, "loan_rate_percent": 6,
+            },
+            canonical_values={"deposit_amount_usd": float(spec["deposit_amount"])},
+            computed_results={
+                "amount_lent_usd": round(spec["amount_lent"], 2),
+                "interest_paid_to_depositor_usd": round(spec["interest_paid_to_depositor"], 2),
+                "interest_earned_on_loan_usd": round(spec["interest_earned_on_loan"], 2),
+                "bank_revenue_usd": round(spec["bank_revenue"], 2),
+                "spread_percent": spec["spread_pct"],
+                "stage_count": spec["stage_count"],
+            },
+            exact_claims=[
+                f"On a ${spec['deposit_amount']:,.0f} deposit, the bank lends ${spec['amount_lent']:,.0f} to borrowers.",
+                f"The bank pays about ${spec['interest_paid_to_depositor']:,.0f} in interest to the depositor "
+                f"and earns about ${spec['interest_earned_on_loan']:,.0f} on the loan.",
+                f"The bank keeps the ${spec['bank_revenue']:,.0f} spread as revenue.",
+            ],
+            allowed_rounded_claims=[
+                f"about ${round(spec['amount_lent'], -3):,.0f} lent",
+                f"about ${round(spec['bank_revenue'], -1):,.0f} kept",
+            ],
+            allowed_language=["under these assumptions", "in this illustrative example"],
+            prohibited_claims=[
+                "this applies to every bank the same way", "your money is always fully available",
+                "guaranteed", "risk-free", "always",
+            ],
+            required_qualifiers=["actual rates vary by bank and account type"],
+            uncertainty_notes=[spec["assumptions"]],
+            source_references=["youtube/v2/evidence.py:bank_lending_spread_example"],
+            calculation_trace=[
+                "amount_lent = deposit_amount * (1 - reserve_ratio)",
+                "interest_paid_to_depositor = deposit_amount * deposit_rate",
+                "interest_earned_on_loan = amount_lent * loan_rate",
+                "bank_revenue = interest_earned_on_loan - interest_paid_to_depositor",
+            ],
+            generated_at=datetime.now(timezone.utc).isoformat(),
+        )
+        contract.evidence_hash = compute_evidence_hash(contract)
+        return contract
+
     return None
 
 
@@ -258,6 +309,13 @@ _GUARANTEE_RE = re.compile(
 _QUALIFIER_KEYWORDS = (
     "assum", "depend", "based on these", "under these", "given these", "if these",
     "in this scenario", "this scenario", "these numbers", "these figures",
+    # System Explanation family (NDCH Proof Engine V1 mission) — real gap
+    # caught by the pilot's own test suite: "actual rates vary by bank and
+    # account type" is a genuine, real qualifier, but didn't match any
+    # existing keyword, since the original list was tuned to Decision
+    # Comparison/Calculation's own phrasing style. A qualifier's exact
+    # wording legitimately varies by proof family and topic.
+    "vary by", "varies by", "vary depending", "varies depending", "illustrative example",
 )
 
 
@@ -546,16 +604,17 @@ def check_graphics_match_contract(
     contract: CanonicalEvidenceContract,
     canonical_financial_spec: Optional[dict] = None,
     canonical_decision_comparison_spec: Optional[dict] = None,
+    canonical_system_explanation_spec: Optional[dict] = None,
 ) -> tuple[bool, list[str]]:
     """
     Asserts the ACTUAL rendered graphic's canonical spec (built directly
     from evidence.py at render time — see live_generation.py's
-    canonical_financial_spec/canonical_decision_comparison_spec, already
-    threaded into the Quality Gate) matches this contract's
-    computed_results exactly. Both are already derived from the same
-    evidence.py functions, so this is a safety net against future drift
-    between the graphic-rendering path and the contract-building path,
-    not a re-derivation of either.
+    canonical_financial_spec/canonical_decision_comparison_spec/
+    canonical_system_explanation_spec, already threaded into the Quality
+    Gate) matches this contract's computed_results exactly. All three are
+    already derived from the same evidence.py functions, so this is a
+    safety net against future drift between the graphic-rendering path
+    and the contract-building path, not a re-derivation of either.
     """
     reasons: list[str] = []
     if canonical_decision_comparison_spec is not None:
@@ -572,6 +631,12 @@ def check_graphics_match_contract(
         actual_balance = canonical_financial_spec.get("balance")
         if expected_balance is not None and actual_balance is not None and abs(expected_balance - actual_balance) > 1.0:
             reasons.append(f"graphic balance={actual_balance} != contract final_balance_usd={expected_balance}")
+
+    if canonical_system_explanation_spec is not None:
+        expected_stage_count = contract.computed_results.get("stage_count")
+        actual_stage_count = canonical_system_explanation_spec.get("asserted_stage_count")
+        if expected_stage_count is not None and actual_stage_count is not None and expected_stage_count != actual_stage_count:
+            reasons.append(f"graphic asserts {actual_stage_count} stage(s) != contract stage_count={expected_stage_count}")
 
     return (not reasons, reasons)
 
@@ -597,6 +662,7 @@ def check_cross_modal_evidence_alignment(
     description_text: str,
     canonical_financial_spec: Optional[dict] = None,
     canonical_decision_comparison_spec: Optional[dict] = None,
+    canonical_system_explanation_spec: Optional[dict] = None,
 ) -> CrossModalEvidenceAlignmentResult:
     """
     Title/description are held to a lighter bar than script/captions: no
@@ -635,6 +701,7 @@ def check_cross_modal_evidence_alignment(
 
     graphics_ok, graphics_reasons = check_graphics_match_contract(
         contract, canonical_financial_spec, canonical_decision_comparison_spec,
+        canonical_system_explanation_spec,
     )
     result.graphics_vs_contract = graphics_ok
     reasons.extend(f"graphics_vs_contract failed: {r}" for r in graphics_reasons)

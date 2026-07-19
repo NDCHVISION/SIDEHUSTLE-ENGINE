@@ -59,6 +59,15 @@ class TestBuildCanonicalEvidenceContract:
         assert "guaranteed" in contract.prohibited_claims
         assert any("always" in c for c in contract.prohibited_claims)
 
+    def test_system_explanation_topic_returns_real_contract(self):
+        """NDCH Proof Engine V1 mission pilot."""
+        contract = build_canonical_evidence_contract("se_how_banks_make_money")
+        assert contract is not None
+        assert contract.proof_family == "system_explanation"
+        assert contract.evidence_type == "factual_claim"
+        assert contract.computed_results["bank_revenue_usd"] == 490.0
+        assert contract.computed_results["stage_count"] == 4
+
 
 class TestEvidenceHashingAndVersioning:
     def test_hash_is_deterministic_for_identical_content(self):
@@ -378,4 +387,52 @@ class TestCrossModalEvidenceAlignment:
             canonical_decision_comparison_spec={"breakeven_year": 12.0},
         )
         assert result.title_vs_contract is False
+        assert result.passed is False
+
+
+class TestSystemExplanationGraphicsMatchContract:
+    """NDCH Proof Engine V1 mission — the Flow Diagram module's stage
+    count must never disagree with the canonical contract."""
+
+    @pytest.fixture
+    def contract(self):
+        return build_canonical_evidence_contract("se_how_banks_make_money")
+
+    def test_matching_stage_count_passes(self, contract):
+        ok, reasons = check_graphics_match_contract(
+            contract, canonical_system_explanation_spec={"asserted_stage_count": 4},
+        )
+        assert ok is True
+        assert reasons == []
+
+    def test_mismatched_stage_count_fails(self, contract):
+        """Regression guard: an invented intermediate step (or a dropped
+        stage) must be caught."""
+        ok, reasons = check_graphics_match_contract(
+            contract, canonical_system_explanation_spec={"asserted_stage_count": 5},
+        )
+        assert ok is False
+        assert any("5" in r and "4" in r for r in reasons)
+
+    def test_no_spec_supplied_passes_trivially(self, contract):
+        ok, reasons = check_graphics_match_contract(contract)
+        assert ok is True
+
+    def test_cross_modal_alignment_includes_stage_count_check(self, contract):
+        text = "The bank lends nine thousand dollars and keeps a $490 spread. Actual rates vary by bank and account type."
+        result = check_cross_modal_evidence_alignment(
+            contract, script_text=text, captions_text=text,
+            title_text="How Banks Make Money", description_text="See the video.",
+            canonical_system_explanation_spec={"asserted_stage_count": 4},
+        )
+        assert result.graphics_vs_contract is True
+
+    def test_cross_modal_alignment_fails_on_wrong_stage_count(self, contract):
+        text = "The bank lends nine thousand dollars and keeps a $490 spread. Actual rates vary by bank and account type."
+        result = check_cross_modal_evidence_alignment(
+            contract, script_text=text, captions_text=text,
+            title_text="How Banks Make Money", description_text="See the video.",
+            canonical_system_explanation_spec={"asserted_stage_count": 6},
+        )
+        assert result.graphics_vs_contract is False
         assert result.passed is False

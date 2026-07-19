@@ -1241,3 +1241,101 @@ def comparison_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": conclusion},
         ]
     return None
+
+
+# ---------------------------------------------------------------------------
+# System Explanation family (NDCH Proof Engine V1 mission) — the Flow
+# Diagram module. Deliberately reuses render_hook_reveal_clip() unchanged
+# for all three beats (hook/proof/payoff) rather than building a new
+# renderer: a linear N-stage chain with a connector between stages and a
+# final-stage emphasis IS exactly what render_hook_reveal_clip already
+# does. The only new work is the per-topic stage content, matching
+# UNIVERSAL_VISUAL_MODULES.md's "Flow Diagram reuses the Comparison
+# module's layout pattern" note — in practice it reuses the hook-reveal
+# renderer instead, which turned out to be the closer fit once the
+# family's visual grammar was scoped to a linear chain.
+# ---------------------------------------------------------------------------
+
+def flow_diagram_spec_for_topic(topic_id: str) -> Optional[dict]:
+    """
+    Returns the real computed economics behind a System Explanation
+    topic's flow chain, or None for topics without a real spec — same
+    "never fabricate" contract as counter_spec_for_topic()/
+    comparison_spec_for_topic().
+    """
+    from v2.evidence import bank_lending_spread_example
+
+    if topic_id == "se_how_banks_make_money":
+        example = bank_lending_spread_example(
+            deposit_amount=10_000, reserve_ratio=0.10, deposit_rate=0.005, loan_rate=0.06,
+        )
+        return {
+            "deposit_amount": example.deposit_amount, "amount_lent": example.amount_lent,
+            "interest_paid_to_depositor": example.interest_paid_to_depositor,
+            "interest_earned_on_loan": example.interest_earned_on_loan,
+            "bank_revenue": example.bank_revenue, "spread_pct": example.spread_pct,
+            "stage_count": 4,
+            "assumptions": (
+                "Illustrative example: a $10,000 deposit, a 10% reserve ratio, a 0.5% rate paid to "
+                "the depositor, and a 6% rate charged to borrowers. Actual rates vary by bank and account type."
+            ),
+        }
+    return None
+
+
+def flow_diagram_hook_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """Hook-beat reveal stages via render_hook_reveal_clip() — a short
+    teaser building to the real payoff number, reusing
+    flow_diagram_spec_for_topic()'s own numbers so hook and proof can
+    never disagree."""
+    spec = flow_diagram_spec_for_topic(topic_id)
+    if spec is None:
+        return None
+
+    if topic_id == "se_how_banks_make_money":
+        return [
+            {"text": f"YOU DEPOSIT {_format_value(spec['deposit_amount'], '$', '', 0)}"},
+            {"text": f"BANK LENDS {_format_value(spec['amount_lent'], '$', '', 0)}"},
+            {"text": f"BANK KEEPS {_format_value(spec['bank_revenue'], '$', '', 0)}"},
+        ]
+    return None
+
+
+def flow_diagram_proof_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """
+    Proof-beat reveal stages via render_hook_reveal_clip() — the FULL
+    linear flow chain (all 4 real stages), the family's actual teaching
+    content. stage_count here must always equal
+    flow_diagram_spec_for_topic()'s own "stage_count" field — enforced by
+    quality_gate.py's flow_chain_stage_count_matches_canonical_source.
+    """
+    spec = flow_diagram_spec_for_topic(topic_id)
+    if spec is None:
+        return None
+
+    if topic_id == "se_how_banks_make_money":
+        return [
+            {"text": f"{_format_value(spec['deposit_amount'], '$', '', 0)} DEPOSITED"},
+            {"text": f"BANK LENDS {_format_value(spec['amount_lent'], '$', '', 0)}"},
+            {"text": "CHARGES 6%, PAYS 0.5%"},
+            {"text": f"BANK KEEPS {_format_value(spec['bank_revenue'], '$', '', 0)}"},
+        ]
+    return None
+
+
+def flow_diagram_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """Payoff-beat escalating reveal stages via render_hook_reveal_clip()
+    — restates the conclusion (the spread IS the bank's revenue) as the
+    last thing the viewer sees, matching every other family's payoff
+    discipline."""
+    spec = flow_diagram_spec_for_topic(topic_id)
+    if spec is None:
+        return None
+
+    if topic_id == "se_how_banks_make_money":
+        return [
+            {"text": f"YOU EARNED {_format_value(spec['interest_paid_to_depositor'], '$', '', 0)} IN INTEREST"},
+            {"text": f"THE BANK EARNED {_format_value(spec['interest_earned_on_loan'], '$', '', 0)} ON YOUR MONEY"},
+            {"text": f"THE BANK KEEPS THE {_format_value(spec['bank_revenue'], '$', '', 0)} DIFFERENCE"},
+        ]
+    return None

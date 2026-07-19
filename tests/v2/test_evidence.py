@@ -10,6 +10,7 @@ import pytest
 from v2.evidence import (
     EvidenceBrief,
     EvidenceItem,
+    bank_lending_spread_example,
     check_calculation,
     compound_growth,
     loan_payment,
@@ -150,6 +151,36 @@ class TestRentVsBuyBreakeven:
             rent_growth_rate=0.01, renter_investment_return_rate=0.10, max_years=15,
         )
         assert series.breakeven_year is None
+
+
+class TestBankLendingSpreadExample:
+    """NDCH Proof Engine V1 mission, System Explanation family pilot
+    (se_how_banks_make_money)."""
+
+    def test_default_example_matches_hand_computed_values(self):
+        result = bank_lending_spread_example()
+        assert result.deposit_amount == 10_000
+        assert result.amount_lent == pytest.approx(9_000)
+        assert result.interest_paid_to_depositor == pytest.approx(50)
+        assert result.interest_earned_on_loan == pytest.approx(540)
+        assert result.bank_revenue == pytest.approx(490)
+        assert result.spread_pct == pytest.approx(5.5)
+
+    def test_revenue_equals_earned_minus_paid(self):
+        """The one real invariant this whole pilot depends on: bank
+        revenue must always equal interest earned minus interest paid,
+        never independently asserted."""
+        result = bank_lending_spread_example(deposit_amount=25_000, reserve_ratio=0.15, deposit_rate=0.01, loan_rate=0.07)
+        assert result.bank_revenue == pytest.approx(result.interest_earned_on_loan - result.interest_paid_to_depositor)
+
+    def test_higher_reserve_ratio_lends_less(self):
+        low_reserve = bank_lending_spread_example(reserve_ratio=0.05)
+        high_reserve = bank_lending_spread_example(reserve_ratio=0.30)
+        assert high_reserve.amount_lent < low_reserve.amount_lent
+
+    def test_zero_reserve_ratio_lends_the_full_deposit(self):
+        result = bank_lending_spread_example(deposit_amount=1000, reserve_ratio=0.0, deposit_rate=0.0, loan_rate=0.05)
+        assert result.amount_lent == pytest.approx(1000)
 
 
 class TestCheckCalculation:
