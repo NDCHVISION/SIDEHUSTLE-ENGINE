@@ -178,6 +178,30 @@ class QualityGateInputs:
     # {"option_a_final": float, "option_b_final": float, "asserted_winner": "a"|"b",
     #  "breakeven_year": Optional[float], "asserted_breakeven_year": Optional[float]}
 
+    # ── Canonical Evidence Contract mission additions ── None = not
+    # supplied (n/a, matches every other optional field's pattern).
+    # canonical_evidence_contract_present is explicitly True/False (never
+    # left None) for every finance-channel call in live_generation.py —
+    # once a channel starts reporting ground truth here, the gate holds it
+    # to that truth for every future topic, not just the ones already built.
+    canonical_evidence_contract_present: Optional[bool] = None
+    script_evidence_alignment: Optional[dict[str, Any]] = None
+    # {"supported_numbers", "unsupported_numbers", "supported_claims",
+    #  "unsupported_claims", "missing_required_qualifiers",
+    #  "rounding_violations", "passed", "failure_reasons"}
+    cross_modal_alignment_result: Optional[dict[str, Any]] = None
+    # {"script_vs_contract", "captions_vs_contract", "graphics_vs_contract",
+    #  "title_vs_contract", "description_vs_contract", "script_vs_graphics",
+    #  "captions_vs_graphics", "passed", "failure_reasons"}
+
+    # Text-agnostic visual enforcement (Canonical Evidence Contract
+    # mission, Phase 6) — one entry per licensed_stock scene:
+    # {"scene_id": str, "confidence": float, "requires_human_review": bool}.
+    # None = not supplied (n/a, matches every other optional field's
+    # pattern) — non-finance channels/callers that don't run the
+    # visual_text_screening heuristic are unaffected.
+    footage_text_presence_estimates: Optional[list[dict[str, Any]]] = None
+
 
 def _check_topic_score(inputs: QualityGateInputs) -> CheckResult:
     passed = inputs.topic_score >= DEFAULT_TOPIC_SCORE_THRESHOLD
@@ -757,6 +781,151 @@ def _check_breakeven_marker_matches_canonical_source(inputs: QualityGateInputs) 
     )
 
 
+# ---------------------------------------------------------------------------
+# Canonical Evidence Contract mission hardening — the structural
+# enforcement Phase 5 explicitly asks for: "A Finance video must not
+# proceed to voice or render if the script fails evidence alignment. A
+# rendered video must not receive approved or publishable status if any
+# cross-modal contradiction exists." All 7 checks below are reject
+# severity, per that explicit "blocking checks" framing — none of these
+# are style notes. n/a (passes) whenever the corresponding input wasn't
+# supplied, matching every other optional field's pattern in this file;
+# see live_generation.py for how canonical_evidence_contract_present is
+# the one field of this group that's always explicitly True/False (never
+# left as None) for every finance-channel call, so the gate holds finance
+# to this standard going forward, not just for topics already built.
+# ---------------------------------------------------------------------------
+
+def _check_canonical_evidence_contract_present(inputs: QualityGateInputs) -> CheckResult:
+    if inputs.canonical_evidence_contract_present is None:
+        return CheckResult("canonical_evidence_contract_present", "reject", True, "not evaluated for this channel — n/a")
+    if inputs.canonical_evidence_contract_present:
+        return CheckResult("canonical_evidence_contract_present", "reject", True, "a canonical evidence contract was built for this topic")
+    return CheckResult(
+        "canonical_evidence_contract_present", "reject", False,
+        "no canonical evidence contract exists for this topic — script generation has no grounded facts to use",
+    )
+
+
+def _check_script_evidence_alignment_passed(inputs: QualityGateInputs) -> CheckResult:
+    if inputs.script_evidence_alignment is None:
+        return CheckResult("script_evidence_alignment_passed", "reject", True, "no script_evidence_alignment supplied — n/a")
+    passed = bool(inputs.script_evidence_alignment.get("passed"))
+    reasons = inputs.script_evidence_alignment.get("failure_reasons", [])
+    return CheckResult(
+        "script_evidence_alignment_passed", "reject", passed,
+        "script matches the canonical evidence contract" if passed else f"script evidence alignment failed: {reasons}",
+    )
+
+
+def _check_cross_modal_numerical_consistency(inputs: QualityGateInputs) -> CheckResult:
+    if inputs.cross_modal_alignment_result is None:
+        return CheckResult("cross_modal_numerical_consistency", "reject", True, "no cross_modal_alignment_result supplied — n/a")
+    passed = bool(inputs.cross_modal_alignment_result.get("passed"))
+    reasons = inputs.cross_modal_alignment_result.get("failure_reasons", [])
+    return CheckResult(
+        "cross_modal_numerical_consistency", "reject", passed,
+        "script, captions, graphics, title, and description all agree" if passed else f"cross-modal contradiction(s): {reasons}",
+    )
+
+
+def _check_required_assumption_qualifier_present(inputs: QualityGateInputs) -> CheckResult:
+    if inputs.script_evidence_alignment is None:
+        return CheckResult("required_assumption_qualifier_present", "reject", True, "no script_evidence_alignment supplied — n/a")
+    missing = inputs.script_evidence_alignment.get("missing_required_qualifiers", [])
+    if not missing:
+        return CheckResult("required_assumption_qualifier_present", "reject", True, "required qualifier language is present")
+    return CheckResult(
+        "required_assumption_qualifier_present", "reject", False,
+        f"script is missing required qualifier(s): {missing}",
+    )
+
+
+def _check_no_unsupported_financial_claims(inputs: QualityGateInputs) -> CheckResult:
+    if inputs.script_evidence_alignment is None:
+        return CheckResult("no_unsupported_financial_claims", "reject", True, "no script_evidence_alignment supplied — n/a")
+    unsupported_numbers = inputs.script_evidence_alignment.get("unsupported_numbers", [])
+    unsupported_claims = inputs.script_evidence_alignment.get("unsupported_claims", [])
+    if not unsupported_numbers and not unsupported_claims:
+        return CheckResult("no_unsupported_financial_claims", "reject", True, "no unsupported numbers or claims detected")
+    return CheckResult(
+        "no_unsupported_financial_claims", "reject", False,
+        f"unsupported_numbers={unsupported_numbers}, unsupported_claims={unsupported_claims}",
+    )
+
+
+def _check_no_unapproved_rounding(inputs: QualityGateInputs) -> CheckResult:
+    if inputs.script_evidence_alignment is None:
+        return CheckResult("no_unapproved_rounding", "reject", True, "no script_evidence_alignment supplied — n/a")
+    violations = inputs.script_evidence_alignment.get("rounding_violations", [])
+    if not violations:
+        return CheckResult("no_unapproved_rounding", "reject", True, "no unapproved-rounding numbers detected")
+    return CheckResult(
+        "no_unapproved_rounding", "reject", False,
+        f"{len(violations)} number(s) rounded outside the approved rounded phrasings: {violations}",
+    )
+
+
+def _check_no_conflicting_break_even_result(inputs: QualityGateInputs) -> CheckResult:
+    """
+    Direct answer to the confirmed pilot defect: the graphic said
+    "BREAK-EVEN: YEAR 12" while the narration said "7 to 10 years" — a
+    conflict cross_modal_numerical_consistency also catches in aggregate,
+    but this check names the specific script-vs-graphics /
+    captions-vs-graphics agreement explicitly, so a failure here always
+    points straight at a break-even-style narration/graphic mismatch
+    rather than requiring someone to dig through the general failure list.
+    """
+    if inputs.cross_modal_alignment_result is None:
+        return CheckResult("no_conflicting_break_even_result", "reject", True, "no cross_modal_alignment_result supplied — n/a")
+    script_ok = bool(inputs.cross_modal_alignment_result.get("script_vs_graphics"))
+    captions_ok = bool(inputs.cross_modal_alignment_result.get("captions_vs_graphics"))
+    if script_ok and captions_ok:
+        return CheckResult("no_conflicting_break_even_result", "reject", True, "script and captions agree with the rendered graphic")
+    return CheckResult(
+        "no_conflicting_break_even_result", "reject", False,
+        f"script_vs_graphics={script_ok}, captions_vs_graphics={captions_ok} — narration and graphic disagree",
+    )
+
+
+_TEXT_PRESENCE_REJECT_THRESHOLD = 0.70  # strong enough evidence of visible text to reject outright
+_TEXT_PRESENCE_REVIEW_THRESHOLD = 0.35  # matches visual_text_screening.DEFAULT_REVIEW_THRESHOLD
+
+
+def _check_footage_text_agnostic_visual(inputs: QualityGateInputs) -> CheckResult:
+    """
+    Text-agnostic visual enforcement (Canonical Evidence Contract mission,
+    Phase 6). Three-tier, same pattern as _check_hook_score: strong
+    evidence of visible text -> reject outright; moderate evidence ->
+    warn (routes to human review, per the mission's explicit "if
+    confidence is low, require human review"); no meaningful evidence ->
+    clean pass. n/a (passes) when no estimates were supplied.
+    """
+    if inputs.footage_text_presence_estimates is None:
+        return CheckResult("footage_text_agnostic_visual", "reject", True, "no footage_text_presence_estimates supplied — n/a")
+
+    strong = [e for e in inputs.footage_text_presence_estimates if e.get("confidence", 0.0) >= _TEXT_PRESENCE_REJECT_THRESHOLD]
+    if strong:
+        return CheckResult(
+            "footage_text_agnostic_visual", "reject", False,
+            f"{len(strong)} scene(s) show strong evidence of visible text/branding in supporting "
+            f"footage: {[s['scene_id'] for s in strong]}",
+        )
+
+    borderline = [e for e in inputs.footage_text_presence_estimates if e.get("confidence", 0.0) >= _TEXT_PRESENCE_REVIEW_THRESHOLD]
+    if borderline:
+        return CheckResult(
+            "footage_text_agnostic_visual", "warn", False,
+            f"{len(borderline)} scene(s) show possible visible text in supporting footage — "
+            f"routed to human review: {[b['scene_id'] for b in borderline]}",
+        )
+
+    return CheckResult(
+        "footage_text_agnostic_visual", "reject", True,
+        f"no scene shows meaningful evidence of visible text ({len(inputs.footage_text_presence_estimates)} scene(s) checked)",
+    )
+
+
 ALL_CHECKS = [
     _check_topic_score,
     _check_evidence_sufficient,
@@ -788,6 +957,14 @@ ALL_CHECKS = [
     _check_final_equation_matches_canonical_source,
     _check_comparison_winner_matches_canonical_source,
     _check_breakeven_marker_matches_canonical_source,
+    _check_canonical_evidence_contract_present,
+    _check_script_evidence_alignment_passed,
+    _check_cross_modal_numerical_consistency,
+    _check_required_assumption_qualifier_present,
+    _check_no_unsupported_financial_claims,
+    _check_no_unapproved_rounding,
+    _check_no_conflicting_break_even_result,
+    _check_footage_text_agnostic_visual,
 ]
 
 

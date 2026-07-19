@@ -29,11 +29,20 @@ import os
 import re
 import subprocess
 import time
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+from v2.canonical_evidence import (
+    CanonicalEvidenceContract,
+    CrossModalEvidenceAlignmentResult,
+    ScriptEvidenceAlignmentResult,
+    build_canonical_evidence_contract,
+    build_correction_prompt,
+    check_cross_modal_evidence_alignment,
+    check_script_evidence_alignment,
+)
 from v2.evidence import EvidenceBrief, EvidenceItem, check_calculation, compound_growth, scan_for_overclaims, validate_brief
 from v2.providers import (
     AudioResult,
@@ -226,6 +235,25 @@ FINANCE_EDITORIAL_STYLE_GUIDANCE = (
     "The final call-to-action must be exactly one short, identity-driven line in this style: "
     "\"Follow NDCH Finance for the systems behind money and wealth.\" No exclamation points in "
     "the CTA, no overselling, no urgency language, no affiliate or referral mention."
+)
+
+# NDCH Finance V2 Canonical Evidence Contract mission — confirmed defect:
+# the dc_rent_vs_buy_breakeven pilot's script said "7 to 10 years" and
+# invented a "$50,000/$60,000" example while the graphic correctly showed
+# "BREAK-EVEN: YEAR 12" — because nothing ever told the model it could ONLY
+# use the numbers in the research brief. This is appended to whatever
+# style_guidance a topic already has (additive, like every other guidance
+# constant in this module) whenever a CanonicalEvidenceContract exists for
+# the topic.
+FINANCE_EVIDENCE_GROUNDING_GUIDANCE = (
+    "CRITICAL — EVIDENCE GROUNDING: You have been given a CANONICAL FACTS research brief above. "
+    "You may ONLY use numbers, years, percentages, and dollar amounts that appear in that brief "
+    "(or its allowed rounded phrasings). Do NOT invent any other number, timeframe, range, "
+    "example, or outcome — not even a 'for example' illustration with different numbers. If the "
+    "brief states a break-even year, state that exact year — never a range, never a different "
+    "estimate. Include, in your own words, the required qualifier that the result depends on the "
+    "stated assumptions. If you cannot write a compelling script using only these facts, write a "
+    "plainer script that still uses only these facts — never fabricate to make it more compelling."
 )
 
 # ---------------------------------------------------------------------------
@@ -507,6 +535,16 @@ class LiveGenerationResult:
     compositor_report: Optional[dict[str, Any]] = None  # duration_adjustments + caption_layout_report — only when use_scene_aware_compositor=True
     background_asset_provenance: dict[str, dict] = field(default_factory=dict)  # scene_id -> {"reused", "use_count", "last_used_at"} — hybrid scenes only, empty for every non-hybrid run
 
+    # ── Canonical Evidence Contract mission additions ── all None/empty
+    # for topics without a real CanonicalEvidenceContract (build_canonical_
+    # evidence_contract() returns None) — every existing caller/test is
+    # unaffected, matching every other optional field's pattern in this class.
+    script_result: Optional[ScriptResult] = None  # the full ScriptResult (title_a/b, description, script, tags) — was previously discarded after use
+    canonical_evidence_contract: Optional[dict[str, Any]] = None  # asdict(CanonicalEvidenceContract)
+    script_evidence_alignment: Optional[dict[str, Any]] = None  # asdict(ScriptEvidenceAlignmentResult), the FINAL attempt's result
+    script_evidence_alignment_attempts: int = 0  # how many generate+check cycles this took (1 = passed on first try)
+    cross_modal_alignment: Optional[dict[str, Any]] = None  # asdict(CrossModalEvidenceAlignmentResult)
+
 
 def _build_render_scenes(scenes: list[SceneRecord]) -> list[Any]:
     """
@@ -647,16 +685,82 @@ def generate_live_video(
     provider_logs: list[GenerationLog] = []
     cost = CostBreakdown()
 
-    # 1. Real script generation
-    prompt = ScriptPrompt(
-        channel=channel, topic=topic["text"], hook=topic["hook"],
-        evidence_summary=topic.get("evidence_summary", topic["text"]),
-        target_duration_seconds=32.0,
-        style_guidance=FINANCE_EDITORIAL_STYLE_GUIDANCE if channel == "finance" else "",
+    # 1. Real script generation — grounded in a CanonicalEvidenceContract
+    # when one exists for this topic (NDCH Finance V2 Canonical Evidence
+    # Contract mission). Confirmed defect this prevents: the
+    # dc_rent_vs_buy_breakeven pilot's script said "7 to 10 years" and
+    # invented an unrelated "$50,000/$60,000" example while the graphic
+    # correctly showed "BREAK-EVEN: YEAR 12" — because evidence_summary had
+    # never been set for ANY Finance topic (it silently fell back to the
+    # topic's plain description), leaving the model to invent numbers.
+    canonical_contract: Optional[CanonicalEvidenceContract] = (
+        build_canonical_evidence_contract(topic["topic_id"], channel=channel) if channel == "finance" else None
     )
-    script_result = script_provider.generate_script(prompt)
+
+    base_style_guidance = FINANCE_EDITORIAL_STYLE_GUIDANCE if channel == "finance" else ""
+    if canonical_contract is not None:
+        evidence_summary = canonical_contract.research_brief_text()
+        style_guidance = f"{base_style_guidance}\n\n{FINANCE_EVIDENCE_GROUNDING_GUIDANCE}" if base_style_guidance else FINANCE_EVIDENCE_GROUNDING_GUIDANCE
+    else:
+        evidence_summary = topic.get("evidence_summary", topic["text"])
+        style_guidance = base_style_guidance
+
+    # Bounded retries — "do not silently accept unsupported output after
+    # retry exhaustion" (mission Phase 2). 1 initial attempt + 2 corrected
+    # regenerations, matching the existing OpenAIScriptProvider's own
+    # max_retries=3 default order of magnitude for a single call.
+    MAX_EVIDENCE_ALIGNMENT_RETRIES = 2
+    script_alignment_result: Optional[ScriptEvidenceAlignmentResult] = None
+    script_result: Optional[ScriptResult] = None
+
+    for attempt in range(MAX_EVIDENCE_ALIGNMENT_RETRIES + 1):
+        prompt = ScriptPrompt(
+            channel=channel, topic=topic["text"], hook=topic["hook"],
+            evidence_summary=evidence_summary, target_duration_seconds=32.0,
+            style_guidance=style_guidance,
+        )
+        script_result = script_provider.generate_script(prompt)
+
+        if canonical_contract is None:
+            break
+
+        script_alignment_result = check_script_evidence_alignment(script_result.script, canonical_contract)
+        if script_alignment_result.passed:
+            break
+        if attempt < MAX_EVIDENCE_ALIGNMENT_RETRIES:
+            style_guidance = f"{style_guidance}\n\n{build_correction_prompt(script_alignment_result, canonical_contract)}"
+
     provider_logs.append(script_result.log)
     cost.script_usd = script_result.log.cost_usd
+    script_alignment_attempts = attempt + 1  # attempt is the loop var's final value either way
+
+    if canonical_contract is not None and script_alignment_result is not None and not script_alignment_result.passed:
+        # Must fail BEFORE voice generation (mission Phase 5) — never spend
+        # real ElevenLabs cost on a script already known to contradict the
+        # evidence, exactly the same "fail fast, don't spend real API cost
+        # on a broken build" discipline the CI workflow already applies to
+        # the test suite.
+        return LiveGenerationResult(
+            video=video_id_holder, scenes=[], output_path=None, cost=cost,
+            render_time_seconds=time.monotonic() - start_time,
+            quality_gate_result=QualityGateResult(
+                video_id=video_id, passed=False, requires_human_review=True,
+                failed_checks=[CheckResult(
+                    "script_evidence_alignment_passed", "reject", False,
+                    f"script failed evidence alignment after {script_alignment_attempts} attempt(s): "
+                    f"{script_alignment_result.failure_reasons}",
+                )],
+            ),
+            provider_logs=provider_logs,
+            blocked_reason=(
+                f"script failed evidence alignment after {script_alignment_attempts} attempt(s) "
+                f"and retries were exhausted: {script_alignment_result.failure_reasons}"
+            ),
+            script_result=script_result,
+            canonical_evidence_contract=asdict(canonical_contract),
+            script_evidence_alignment=asdict(script_alignment_result),
+            script_evidence_alignment_attempts=script_alignment_attempts,
+        )
 
     # 2. Voice synthesis, EARLY, but only for pilot topics — a real defect
     # a validation render caught (GitHub Actions run 29385382509)
@@ -1153,6 +1257,36 @@ def generate_live_video(
     else:
         scene_asset_files_valid = output_file_valid
 
+    # Text-agnostic visual enforcement (Canonical Evidence Contract
+    # mission, Phase 6) — lightweight, non-OCR heuristic sampling real
+    # rendered frames from every footage-backed (licensed_stock) scene's
+    # own time window. Confirmed defect this catches: a "calendar pages
+    # turning close up" query surfaced footage with visible multi-language
+    # day-of-week labels, which no prior check ever inspected pixels for.
+    footage_text_presence_estimates: Optional[list[dict[str, Any]]] = None
+    # Gated on real_duration is not None (a successful ffprobe read), not
+    # just output_file_valid (file exists) — a real performance regression
+    # was caught here: test fixtures that write placeholder bytes instead
+    # of a real mp4 (e.g. b"fake mp4 bytes") caused ffmpeg to spend its
+    # full subprocess timeout failing to extract a frame from every
+    # licensed_stock scene, turning a 15s test file into a 9-MINUTE one.
+    # A file ffprobe can't even read a duration from has nothing for this
+    # heuristic to meaningfully sample anyway.
+    if output_file_valid and real_duration is not None and channel == "finance":
+        from v2.visual_text_screening import estimate_text_presence_in_video
+
+        estimates = []
+        for s in scenes:
+            if s.media_type != "licensed_stock":
+                continue
+            mid_point = (s.narration_start + s.narration_end) / 2
+            estimate = estimate_text_presence_in_video(video_output_path, [s.narration_start + 0.1, mid_point])
+            estimates.append({
+                "scene_id": s.scene_id, "confidence": estimate.confidence,
+                "requires_human_review": estimate.requires_human_review,
+            })
+        footage_text_presence_estimates = estimates
+
     # Master-template lock hardening (2026-07-17 pass): thread the real
     # caption chunks (from the scene-aware compositor's own layout
     # report) and the topic's canonical financial spec into the gate —
@@ -1194,6 +1328,26 @@ def generate_live_video(
             "asserted_breakeven_year": _cmp_spec["breakeven_year"],
         }
 
+    # Cross-modal evidence alignment (NDCH Finance V2 Canonical Evidence
+    # Contract mission) — script/captions/graphics/title/description must
+    # all agree with the contract AND with each other. Captions text is
+    # reconstructed from the real caption chunks (what the viewer actually
+    # reads), not re-taken from script_result.script, so a caption-specific
+    # truncation/rewording defect would be caught even if the underlying
+    # script passed. None for topics without a real contract.
+    cross_modal_alignment: Optional[CrossModalEvidenceAlignmentResult] = None
+    if canonical_contract is not None:
+        captions_reconstructed = " ".join(c["text"] for c in (caption_chunks_for_gate or []))
+        cross_modal_alignment = check_cross_modal_evidence_alignment(
+            canonical_contract,
+            script_text=script_result.script,
+            captions_text=captions_reconstructed or script_result.script,
+            title_text=title_text,
+            description_text=script_result.description,
+            canonical_financial_spec=canonical_financial_spec,
+            canonical_decision_comparison_spec=canonical_decision_comparison_spec,
+        )
+
     gate_inputs = QualityGateInputs(
         video_id=video.video_id, channel=channel, topic_score=8.0,  # topics already passed a >=6.0 curation bar upstream
         evidence_brief=brief, scenes=scenes, format_id=topic["format_id"],
@@ -1217,6 +1371,10 @@ def generate_live_video(
         caption_chunks=caption_chunks_for_gate,
         canonical_financial_spec=canonical_financial_spec,
         canonical_decision_comparison_spec=canonical_decision_comparison_spec,
+        canonical_evidence_contract_present=(canonical_contract is not None) if channel == "finance" else None,
+        script_evidence_alignment=(asdict(script_alignment_result) if script_alignment_result is not None else None),
+        cross_modal_alignment_result=(asdict(cross_modal_alignment) if cross_modal_alignment is not None else None),
+        footage_text_presence_estimates=footage_text_presence_estimates,
     )
     gate_result = run_quality_gate(gate_inputs)
 
@@ -1238,4 +1396,9 @@ def generate_live_video(
         scene_fulfillment_results=scene_fulfillment_results or [],
         compositor_report=compositor_report,
         background_asset_provenance=_background_provenance,
+        script_result=script_result,
+        canonical_evidence_contract=(asdict(canonical_contract) if canonical_contract is not None else None),
+        script_evidence_alignment=(asdict(script_alignment_result) if script_alignment_result is not None else None),
+        script_evidence_alignment_attempts=script_alignment_attempts,
+        cross_modal_alignment=(asdict(cross_modal_alignment) if cross_modal_alignment is not None else None),
     )

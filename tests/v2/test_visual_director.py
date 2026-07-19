@@ -134,6 +134,26 @@ class TestSearchQueriesAndExclusions:
         for must_have in ["trader", "crypto", "cash rain", "luxury car", "candlestick", "motivational", "meme", "debtor", "money stack"]:
             assert must_have in combined
 
+    def test_hook_query_pool_no_longer_contains_the_confirmed_offending_query(self):
+        """Regression test for the real, confirmed defect: 'calendar
+        pages turning close up' surfaced real Pexels footage with visible
+        multi-language day-of-week labels. Removed outright, not just
+        added to the exclusion list, since the offending content was
+        baked into the video frame, not a tag the query itself surfaced."""
+        strategy = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert "calendar pages turning close up" not in strategy.search_queries
+
+    def test_exclusions_cover_text_agnostic_visual_enforcement_categories(self):
+        """NDCH Finance V2 Canonical Evidence Contract mission, Phase 6 —
+        the confirmed defect (a calendar with visible multi-language day
+        labels) plus the general category it belongs to."""
+        combined = " ".join(FINANCE_GROWTH_EXCLUDED_TERMS).lower()
+        for must_have in [
+            "calendar with visible dates", "day of week labels", "multilingual calendar",
+            "institution name", "baked-in captions", "title card", "foreign language text",
+        ]:
+            assert must_have in combined
+
     def test_proof_scene_has_exclusions_for_its_hybrid_background_search(self):
         """Proof's PRIMARY content (the counter) never searches — its
         secondary_source/fallback_source stay None, unchanged. exclusions
