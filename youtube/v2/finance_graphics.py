@@ -698,6 +698,43 @@ def render_hook_reveal_clip(
     stage_font = _get_font(int(height * 0.05))
     final_font = _get_font(int(height * 0.075))
 
+    # Real defect found by inspecting an actual rendered frame (System
+    # Explanation pilot, 2026-07-20): with 4+ stages, the fully-accumulated
+    # stack at these fixed font sizes (tuned for 2-3 short Calculation/
+    # Decision Comparison stages) grew tall enough to visually collide with
+    # captions.py's "lower" safe zone, which documents its own assumption
+    # that graphic text "ends well before 40% of frame height." Rather than
+    # shrink unconditionally (softening the already-validated 2-3-stage
+    # clips for no reason), measure the worst case — every stage revealed
+    # at once, which is the frame every clip ends on — and only shrink
+    # enough to keep that worst case within the safe region.
+    SAFE_STACK_HEIGHT_FRACTION = 0.55
+    MIN_FONT_SHRINK = 0.55  # never shrink below this — stay legible
+
+    def _measure_stack_height(sf: ImageFont.FreeTypeFont, ff: ImageFont.FreeTypeFont) -> int:
+        measuring_draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+        max_w = int(width * 0.85)
+        line_gap = int(height * 0.02)
+        block_heights = []
+        for idx, stage in enumerate(stages):
+            font = ff if idx == len(stages) - 1 else sf
+            lines = _wrap_text_to_width(measuring_draw, stage["text"], font, max_w)
+            block_heights.append(len(lines) * (font.size + int(font.size * 0.15)))
+        connector_bbox = measuring_draw.textbbox((0, 0), "↓", font=sf)
+        connector_h = connector_bbox[3] - connector_bbox[1]
+        return (
+            sum(block_heights)
+            + line_gap * 2 * max(0, len(stages) - 1)
+            + connector_h * max(0, len(stages) - 1)
+        )
+
+    worst_case_total_h = _measure_stack_height(stage_font, final_font)
+    safe_height = height * SAFE_STACK_HEIGHT_FRACTION
+    if worst_case_total_h > safe_height > 0:
+        shrink = max(MIN_FONT_SHRINK, safe_height / worst_case_total_h)
+        stage_font = _get_font(max(1, int(height * 0.05 * shrink)))
+        final_font = _get_font(max(1, int(height * 0.075 * shrink)))
+
     n_frames = max(2, int(duration * fps))
     n_stages = len(stages)
 
