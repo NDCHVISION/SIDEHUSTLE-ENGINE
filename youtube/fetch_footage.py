@@ -4,6 +4,7 @@ Downloads royalty-free stock footage from Pexels and Pixabay.
 Improved keyword extraction for better footage relevance.
 """
 import os
+import random
 import re
 import uuid
 from collections import Counter
@@ -451,6 +452,21 @@ def search_footage_with_provenance(
     search_terms.extend([kw for kw in keywords if kw.lower() not in topic.lower()])
     if not search_terms:
         search_terms = keywords or []
+
+    # NDCH Proof Engine bank-interest pilot correction mission
+    # (2026-07-20), director feedback: consecutive renders of the same
+    # scene purpose looked visually identical. Root cause — this loop
+    # tries search_terms IN ORDER and stops once `count` results are
+    # selected, so with the common count=1 call site (one candidate per
+    # scene), the FIRST keyword's top hit is used almost every time,
+    # regardless of how many queries the caller's pool actually contains.
+    # Shuffling here (not by expanding the pool alone, which does nothing
+    # at count=1) is what actually varies which clip gets picked across
+    # renders. Only shuffles the ORDER search terms are tried in — every
+    # term is still tried if earlier ones don't yield `count` results, so
+    # existing single-keyword callers/tests (order is a no-op on a
+    # 1-element list) are unaffected.
+    random.shuffle(search_terms)
 
     per_keyword = max(1, (count + len(search_terms) - 1) // len(search_terms)) if search_terms else count
 

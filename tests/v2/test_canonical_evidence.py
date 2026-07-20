@@ -21,6 +21,7 @@ from v2.canonical_evidence import (
     extract_dollar_amounts,
     extract_guarantee_language,
     extract_percentages,
+    extract_prohibited_claim_hits,
     extract_word_dollar_amounts,
     extract_year_mentions,
     extract_year_ranges,
@@ -436,3 +437,86 @@ class TestSystemExplanationGraphicsMatchContract:
         )
         assert result.graphics_vs_contract is False
         assert result.passed is False
+
+
+class TestBankInterestPilotCorrection:
+    """NDCH Proof Engine bank-interest pilot CORRECTION mission
+    (2026-07-20): the original se_how_banks_make_money contract described
+    a literal one-deposit-to-one-loan transfer and labeled the result as
+    something the bank "keeps" — read as final profit. These tests lock
+    in the corrected contract: gross-spread labeling, the explicit
+    rejection of the direct-transfer claim, and real enforcement of
+    prohibited_claims against generated script text (a genuine gap this
+    mission also fixed — prohibited_claims was previously only ever shown
+    to the script-writing LLM, never independently verified)."""
+
+    @pytest.fixture
+    def contract(self):
+        return build_canonical_evidence_contract("se_how_banks_make_money")
+
+    def test_computed_results_labels_gross_interest_spread(self, contract):
+        assert contract.computed_results["gross_interest_spread_usd"] == 490.0
+        # bank_revenue_usd kept for backward compatibility with existing
+        # "_usd"-keyed consumers, same value.
+        assert contract.computed_results["bank_revenue_usd"] == 490.0
+
+    def test_prohibited_claims_reject_the_one_deposit_one_loan_narrative(self, contract):
+        assert "every $10,000 deposit directly becomes a $9,000 loan" in contract.prohibited_claims
+        assert "the bank takes your exact deposit and lends 90% of it" in contract.prohibited_claims
+
+    def test_prohibited_claims_reject_profit_framings(self, contract):
+        assert any("keeps $490" in c for c in contract.prohibited_claims)
+        assert any("free money" in c for c in contract.prohibited_claims)
+
+    def test_required_qualifiers_include_the_not_pure_profit_qualification(self, contract):
+        assert any("not pure profit" in q for q in contract.required_qualifiers)
+
+    def test_exact_claims_never_state_a_direct_transfer(self, contract):
+        joined = " ".join(contract.exact_claims).lower()
+        assert "the bank lends $" not in joined  # the exact old phrasing this mission removed
+
+    def test_exact_claims_state_the_gross_vs_net_distinction(self, contract):
+        joined = " ".join(contract.exact_claims).lower()
+        assert "not the bank's final profit" in joined or "gross interest spread" in joined
+
+
+class TestExtractProhibitedClaimHits:
+    """extract_prohibited_claim_hits() — the fix for a real gap:
+    contract.prohibited_claims was only ever an instruction to the
+    script-writing LLM, never independently verified against the script
+    that actually came back."""
+
+    @pytest.fixture
+    def contract(self):
+        return build_canonical_evidence_contract("se_how_banks_make_money")
+
+    def test_no_hits_on_a_clean_script(self, contract):
+        clean = (
+            "Your deposit helps fund the bank. The gross interest spread is about $490. "
+            "That spread is not pure profit — banks still absorb operating costs, regulation, "
+            "and loan losses. Actual rates vary by bank and account type."
+        )
+        assert extract_prohibited_claim_hits(clean, contract) == []
+
+    def test_hits_on_the_exact_defect_this_mission_corrects(self, contract):
+        bad = "Every $10,000 deposit directly becomes a $9,000 loan the bank keeps $490 from."
+        hits = extract_prohibited_claim_hits(bad, contract)
+        assert "every $10,000 deposit directly becomes a $9,000 loan" in hits
+
+    def test_negated_qualifier_phrasing_is_not_a_false_positive(self, contract):
+        """Real bug caught during implementation: a bare 'pure profit'
+        prohibited phrase would have flagged the CORRECT, required
+        qualifier text itself ('...is not pure profit...') as a
+        violation. prohibited_claims must only list the affirmative
+        framings, never a substring the negated qualifier also matches."""
+        qualifier_text = "The spread is not pure profit — banks still absorb operating costs."
+        assert extract_prohibited_claim_hits(qualifier_text, contract) == []
+
+    def test_script_evidence_alignment_rejects_prohibited_language(self, contract):
+        bad_script = (
+            "You deposit $10,000. The bank keeps $490 as pure profit. "
+            "Actual rates vary by bank and account type."
+        )
+        result = check_script_evidence_alignment(bad_script, contract)
+        assert result.passed is False
+        assert any("prohibited claim" in c for c in result.unsupported_claims)

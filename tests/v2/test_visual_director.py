@@ -227,6 +227,20 @@ class TestTemplateFamilies:
         finance_graphics.flow_diagram_spec_for_topic()."""
         assert family_for_topic("se_how_banks_make_money") == "SYSTEM_EXPLANATION"
 
+    def test_system_explanation_has_machine_readable_family_rules(self):
+        """NDCH Proof Engine bank-interest pilot correction mission
+        (2026-07-20) — docs/v2/proof_engine/SYSTEM_EXPLANATION_FAMILY_RULES.md's
+        required-stage-category and simplification-classification rules
+        must exist as structured config, not only prose."""
+        rules = TEMPLATE_FAMILIES["SYSTEM_EXPLANATION"]["family_rules"]
+        assert set(rules["required_stage_categories"]) == {
+            "inputs", "mechanism", "constraints_or_transformation", "outputs", "implication",
+        }
+        assert set(rules["simplification_classes"]) == {
+            "harmless_abstraction", "qualified_approximation", "prohibited_distortion",
+        }
+        assert "gross_vs_net" in rules["required_distinctions"]
+
     def test_only_three_families_have_implemented_topics(self):
         implemented = {name: fam["topics_implemented"] for name, fam in TEMPLATE_FAMILIES.items()}
         assert implemented["TIME_AND_COMPOUNDING"] == ["compound_100mo_20yr"]
