@@ -3795,5 +3795,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-19T14:36:40.389442+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "9bLwf5J368Y",
+    "title_a": "AI Tools for Profitable Side Hustles",
+    "title_b": "Boost Income with AI: Start Today",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-20T14:55:54.696649+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "FG-NU8AHMao",
+    "title_a": "The Salary That Won't Make You Rich",
+    "title_b": "Why High Incomes Aren't the Key to Wealth",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-20T14:55:00.664020+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "M56SLfRbV3A",
+    "title_a": "How Billionaires Spend Their Weekends",
+    "title_b": "Weekend Secrets of the Ultra-Wealthy",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-07-20T14:53:08.674056+00:00",
+    "evaluated": false
   }
 ]
