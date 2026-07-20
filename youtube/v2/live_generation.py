@@ -188,19 +188,31 @@ def build_live_evidence_brief(channel: str, topic: dict[str, Any], video_id: str
         # "claim IS the computed value" discipline as the branches above,
         # generalized to the illustrative fractional-reserve banking
         # example's real computed figures.
+        #
+        # NDCH Proof Engine bank-interest pilot CORRECTION mission
+        # (2026-07-20): core_claim previously read "the bank keeps about
+        # $X as revenue" — reads as final profit, and paired with
+        # "amount lent to borrowers" implied a direct one-deposit-to-one-
+        # loan transfer. Corrected to name the gross interest spread
+        # explicitly and note it isn't final profit, matching the
+        # corrected canonical evidence contract (canonical_evidence.py).
         from v2.finance_graphics import flow_diagram_spec_for_topic
         spec = flow_diagram_spec_for_topic(topic["topic_id"])
         checks = [
             check_calculation(
-                "amount lent to borrowers", claimed_value=round(spec["amount_lent"], -2), computed_value=spec["amount_lent"],
+                "loan balance under the illustrative funding example", claimed_value=round(spec["amount_lent"], -2), computed_value=spec["amount_lent"],
             ),
             check_calculation(
-                "bank revenue from the spread", claimed_value=round(spec["bank_revenue"], -1), computed_value=spec["bank_revenue"],
+                "gross interest spread from lending", claimed_value=round(spec["bank_revenue"], -1), computed_value=spec["bank_revenue"],
             ),
         ]
         brief = EvidenceBrief(
             video_id=video_id, channel=channel, central_question=topic["text"],
-            core_claim=f"On a ${spec['deposit_amount']:,.0f} deposit, the bank keeps about ${spec['bank_revenue']:,.0f} as revenue, under stated illustrative rates.",
+            core_claim=(
+                f"Under a simplified illustrative example (${spec['deposit_amount']:,.0f} in funding), "
+                f"the gross interest spread between what a bank pays depositors and what it charges "
+                f"borrowers is about ${spec['bank_revenue']:,.0f} — not the bank's final profit."
+            ),
             calculation_checks=checks,
             uncertainty=[spec["assumptions"]],
         )

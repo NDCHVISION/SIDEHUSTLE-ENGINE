@@ -1313,38 +1313,59 @@ def flow_diagram_spec_for_topic(topic_id: str) -> Optional[dict]:
             "bank_revenue": example.bank_revenue, "spread_pct": example.spread_pct,
             "stage_count": 4,
             "assumptions": (
-                "Illustrative example: a $10,000 deposit, a 10% reserve ratio, a 0.5% rate paid to "
-                "the depositor, and a 6% rate charged to borrowers. Actual rates vary by bank and account type."
+                "Illustrative example: $10,000 in deposits/funding, a 10% reserve ratio, a 0.5% "
+                "rate paid to depositors, and a 6% rate charged to borrowers. Deposits are one "
+                "funding source among several. Actual rates and funding structures vary by bank "
+                "and account type."
             ),
         }
     return None
 
 
 def flow_diagram_hook_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
-    """Hook-beat reveal stages via render_hook_reveal_clip() — a short
-    teaser building to the real payoff number, reusing
-    flow_diagram_spec_for_topic()'s own numbers so hook and proof can
-    never disagree."""
+    """Hook-beat reveal stages via render_hook_reveal_clip() — the rate
+    contrast itself (what a bank pays depositors vs. what it charges
+    borrowers), reusing flow_diagram_spec_for_topic()'s own numbers so
+    hook and proof can never disagree.
+
+    NDCH Proof Engine bank-interest pilot CORRECTION mission
+    (2026-07-20): the prior hook ("YOU DEPOSIT $10,000" -> "BANK LENDS
+    $9,000" -> "BANK KEEPS $490") led with a literal one-deposit-to-one-
+    loan narrative before the viewer had any framing for it. The rate
+    contrast is both the more defensible fact (a bank paying X% while
+    charging Y% is directly true, no funding-mechanism claim required)
+    and the sharper hook — it appears in the first stage, matching "the
+    rate contrast should appear within the first 1 to 2 seconds."
+    """
     spec = flow_diagram_spec_for_topic(topic_id)
     if spec is None:
         return None
 
     if topic_id == "se_how_banks_make_money":
         return [
-            {"text": f"YOU DEPOSIT {_format_value(spec['deposit_amount'], '$', '', 0)}"},
-            {"text": f"BANK LENDS {_format_value(spec['amount_lent'], '$', '', 0)}"},
-            {"text": f"BANK KEEPS {_format_value(spec['bank_revenue'], '$', '', 0)}"},
+            {"text": "0.5% PAID TO DEPOSITORS"},
+            {"text": "6% CHARGED ON LOANS"},
         ]
     return None
 
 
 def flow_diagram_proof_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
     """
-    Proof-beat reveal stages via render_hook_reveal_clip() — the FULL
-    linear flow chain (all 4 real stages), the family's actual teaching
-    content. stage_count here must always equal
+    Proof-beat reveal stages via render_hook_reveal_clip() — the funding
+    and lending MECHANISM (not the arithmetic result, which belongs to
+    the payoff beat). stage_count here must always equal
     flow_diagram_spec_for_topic()'s own "stage_count" field — enforced by
     quality_gate.py's flow_chain_stage_count_matches_canonical_source.
+
+    NDCH Proof Engine bank-interest pilot CORRECTION mission
+    (2026-07-20): replaces "$10,000 DEPOSITED -> BANK LENDS $9,000 ->
+    CHARGES 6%, PAYS 0.5% -> BANK KEEPS $490" (a literal one-deposit-to-
+    one-loan chain) with the corrected mechanism — deposits are one
+    funding source feeding a pooled, constrained system, not a direct
+    transfer. "UNDER RISK + REGULATORY LIMITS" is the one phrase doing
+    the real conceptual work: it signals a constrained system rather than
+    a 1:1 mapping, without turning the Short into a banking-regulation
+    lecture.
     """
     spec = flow_diagram_spec_for_topic(topic_id)
     if spec is None:
@@ -1352,27 +1373,43 @@ def flow_diagram_proof_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
 
     if topic_id == "se_how_banks_make_money":
         return [
-            {"text": f"{_format_value(spec['deposit_amount'], '$', '', 0)} DEPOSITED"},
-            {"text": f"BANK LENDS {_format_value(spec['amount_lent'], '$', '', 0)}"},
-            {"text": "CHARGES 6%, PAYS 0.5%"},
-            {"text": f"BANK KEEPS {_format_value(spec['bank_revenue'], '$', '', 0)}"},
+            {"text": "DEPOSITS + OTHER FUNDING"},
+            {"text": "BANK FUNDING POOL"},
+            {"text": "LOANS, UNDER RISK + REGULATORY LIMITS"},
+            {"text": "PAYS 0.5% / CHARGES 6%"},
         ]
     return None
 
 
 def flow_diagram_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
     """Payoff-beat escalating reveal stages via render_hook_reveal_clip()
-    — restates the conclusion (the spread IS the bank's revenue) as the
-    last thing the viewer sees, matching every other family's payoff
-    discipline."""
+    — the illustrative arithmetic and its correctly-labeled result, as
+    the last graphic the viewer sees.
+
+    NDCH Proof Engine bank-interest pilot CORRECTION mission
+    (2026-07-20): replaces "YOU EARNED $50 IN INTEREST -> THE BANK EARNED
+    $540 ON YOUR MONEY -> THE BANK KEEPS THE $490 DIFFERENCE" (labels the
+    result as something the bank keeps, reading as final profit) with the
+    required "GROSS INTEREST SPREAD" label — the mission's canonical
+    example arithmetic, unchanged, only the final label corrected. The
+    required "not pure profit" qualification and "illustrative example"
+    framing live in narration/captions (see live_generation.py's
+    FINANCE_EVIDENCE_GROUNDING_GUIDANCE and the canonical evidence
+    contract's required_qualifiers) rather than as on-screen subtext —
+    render_hook_reveal_clip() has no per-stage subtext concept, and
+    adding one would be a renderer change this correction mission is
+    explicitly scoped to avoid.
+    """
     spec = flow_diagram_spec_for_topic(topic_id)
     if spec is None:
         return None
 
     if topic_id == "se_how_banks_make_money":
         return [
-            {"text": f"YOU EARNED {_format_value(spec['interest_paid_to_depositor'], '$', '', 0)} IN INTEREST"},
-            {"text": f"THE BANK EARNED {_format_value(spec['interest_earned_on_loan'], '$', '', 0)} ON YOUR MONEY"},
-            {"text": f"THE BANK KEEPS THE {_format_value(spec['bank_revenue'], '$', '', 0)} DIFFERENCE"},
+            {"text": f"{_format_value(spec['deposit_amount'], '$', '', 0)} × 0.5% = "
+                     f"{_format_value(spec['interest_paid_to_depositor'], '$', '', 0)} PAID"},
+            {"text": f"{_format_value(spec['amount_lent'], '$', '', 0)} × 6% = "
+                     f"{_format_value(spec['interest_earned_on_loan'], '$', '', 0)} RECEIVED"},
+            {"text": f"GROSS INTEREST SPREAD ABOUT {_format_value(spec['bank_revenue'], '$', '', 0)}"},
         ]
     return None

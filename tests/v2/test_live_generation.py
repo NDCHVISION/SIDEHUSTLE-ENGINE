@@ -596,10 +596,21 @@ class TestSystemExplanationPilot:
     confirming it generalizes to a family whose canonical spec is
     structural (stage_count) rather than purely numeric."""
 
+    # NDCH Proof Engine bank-interest pilot correction mission
+    # (2026-07-20): the original fixture ("You deposit ten thousand
+    # dollars... the bank lends nine thousand dollars to borrowers...")
+    # modeled the exact one-deposit-to-one-loan narrative this mission
+    # corrects. Rewritten to the corrected framing — funding pool, gross
+    # interest spread (never "the bank keeps"), and the required
+    # not-pure-profit qualification.
     _GOOD_SYSTEM_EXPLANATION_SCRIPT = (
-        "You deposit ten thousand dollars into savings. The bank lends nine thousand dollars to "
-        "borrowers. It charges them six percent while paying you half a percent. The bank keeps "
-        "the four hundred ninety dollar spread as revenue. Actual rates vary by bank and account type."
+        "Your deposit helps fund the bank, combined with other funding and capital. Under a "
+        "simplified illustrative example, the bank might pay you half a percent while lending at "
+        "six percent. On ten thousand dollars in funding, that is about fifty dollars paid to you "
+        "and five hundred forty dollars earned on nine thousand dollars lent — a gross interest "
+        "spread of about four hundred ninety dollars. But that spread is not pure profit — banks "
+        "still absorb operating costs, regulation, and loan losses. Actual rates vary by bank and "
+        "account type."
     )
 
     def test_contract_built_for_the_system_explanation_topic(self, tmp_path):

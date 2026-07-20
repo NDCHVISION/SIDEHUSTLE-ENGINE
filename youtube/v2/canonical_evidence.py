@@ -242,6 +242,19 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
         if spec is None:
             return None
 
+        # NDCH Proof Engine bank-interest pilot CORRECTION mission
+        # (2026-07-20): the first version of this contract's exact_claims
+        # ("the bank lends $X to borrowers", "the bank keeps the $X spread
+        # as revenue") described the traditional one-deposit-to-one-loan
+        # multiplier story as if it were a literal description of modern
+        # bank lending, and labeled the result as something the bank
+        # "keeps" — which reads as final profit. Neither survives real
+        # editorial review: deposits are ONE funding source among several,
+        # lending happens inside a capital/liquidity/risk/regulatory-
+        # constrained system, and the gross interest spread is explicitly
+        # NOT the bank's final profit (operating costs, regulation, and
+        # loan losses all still apply, none of which this illustrative
+        # example computes — so no net-profit number is fabricated here).
         contract = CanonicalEvidenceContract(
             schema_version=SCHEMA_VERSION, topic_id=topic_id, channel=channel,
             proof_family="system_explanation", evidence_type="factual_claim",
@@ -254,33 +267,69 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
                 "amount_lent_usd": round(spec["amount_lent"], 2),
                 "interest_paid_to_depositor_usd": round(spec["interest_paid_to_depositor"], 2),
                 "interest_earned_on_loan_usd": round(spec["interest_earned_on_loan"], 2),
+                # Kept for backward compatibility with existing checks that
+                # key off "_usd" fields — but gross_interest_spread_usd is
+                # now the canonical, correctly-labeled name for this value.
                 "bank_revenue_usd": round(spec["bank_revenue"], 2),
+                "gross_interest_spread_usd": round(spec["bank_revenue"], 2),
                 "spread_percent": spec["spread_pct"],
                 "stage_count": spec["stage_count"],
             },
             exact_claims=[
-                f"On a ${spec['deposit_amount']:,.0f} deposit, the bank lends ${spec['amount_lent']:,.0f} to borrowers.",
-                f"The bank pays about ${spec['interest_paid_to_depositor']:,.0f} in interest to the depositor "
-                f"and earns about ${spec['interest_earned_on_loan']:,.0f} on the loan.",
-                f"The bank keeps the ${spec['bank_revenue']:,.0f} spread as revenue.",
+                "Customer deposits are one source of a bank's funding, combined with other "
+                "funding and capital.",
+                "Banks generally charge borrowers more interest than they pay depositors.",
+                f"Under a simplified illustrative example (${spec['deposit_amount']:,.0f} in "
+                f"funding, a 0.5% depositor rate, a 6% loan rate on ${spec['amount_lent']:,.0f} "
+                f"lent), the gross interest spread is about ${spec['bank_revenue']:,.0f}.",
+                "The gross interest spread is not the bank's final profit — operating costs, "
+                "regulation, and loan losses still apply.",
             ],
             allowed_rounded_claims=[
                 f"about ${round(spec['amount_lent'], -3):,.0f} lent",
-                f"about ${round(spec['bank_revenue'], -1):,.0f} kept",
+                f"about ${round(spec['bank_revenue'], -1):,.0f} gross interest spread",
             ],
-            allowed_language=["under these assumptions", "in this illustrative example"],
+            allowed_language=[
+                "under these assumptions", "in this illustrative example", "one source of funding",
+                "one major way banks generate revenue", "not the same as final profit",
+            ],
             prohibited_claims=[
                 "this applies to every bank the same way", "your money is always fully available",
                 "guaranteed", "risk-free", "always",
+                # The exact distortion this correction mission exists to
+                # remove — a bank does not lend one depositor's literal
+                # dollars to one borrower.
+                "every $10,000 deposit directly becomes a $9,000 loan",
+                "the bank takes your exact deposit and lends 90% of it",
+                "the bank takes your exact deposit and lends it directly",
+                "bank keeps $490", "bank pockets $490", "bank keeps the spread",
+                # Deliberately NOT bare "pure profit" — the required
+                # qualifier itself correctly says "is not pure profit",
+                # and a bare substring match can't tell that negation
+                # apart from an affirmative claim. Only the affirmative
+                # framings are actually prohibited.
+                "is pure profit", "as pure profit", "pure profit for the bank",
+                "free money", "guaranteed profit", "the bank makes $490 guaranteed",
             ],
-            required_qualifiers=["actual rates vary by bank and account type"],
-            uncertainty_notes=[spec["assumptions"]],
+            required_qualifiers=[
+                "actual rates vary by bank and account type",
+                "the spread is not pure profit — banks still absorb operating costs, "
+                "regulation, and loan losses",
+            ],
+            uncertainty_notes=[
+                spec["assumptions"],
+                "Deposits are one funding source among several (other funding and capital also "
+                "fund lending) — not every deposited dollar maps directly to a specific loan.",
+                "Gross interest spread is not equivalent to net profit: operating costs, loan "
+                "losses, and regulatory/capital requirements all reduce the final amount, and "
+                "none of those are computed or claimed by this illustrative example.",
+            ],
             source_references=["youtube/v2/evidence.py:bank_lending_spread_example"],
             calculation_trace=[
                 "amount_lent = deposit_amount * (1 - reserve_ratio)",
                 "interest_paid_to_depositor = deposit_amount * deposit_rate",
                 "interest_earned_on_loan = amount_lent * loan_rate",
-                "bank_revenue = interest_earned_on_loan - interest_paid_to_depositor",
+                "gross_interest_spread = interest_earned_on_loan - interest_paid_to_depositor",
             ],
             generated_at=datetime.now(timezone.utc).isoformat(),
         )
@@ -316,6 +365,11 @@ _QUALIFIER_KEYWORDS = (
     # Comparison/Calculation's own phrasing style. A qualifier's exact
     # wording legitimately varies by proof family and topic.
     "vary by", "varies by", "vary depending", "varies depending", "illustrative example",
+    # NDCH Proof Engine bank-interest pilot correction mission — the
+    # required gross-vs-net qualification ("the spread is not pure
+    # profit... operating costs... loan losses...") uses none of the
+    # phrasing above, so it would otherwise be invisible to this check.
+    "not pure profit", "pure profit", "operating costs", "loan losses",
 )
 
 
@@ -429,6 +483,22 @@ def extract_year_mentions(text: str) -> list[int]:
 
 def extract_guarantee_language(text: str) -> list[str]:
     return [m.group(0) for m in _GUARANTEE_RE.finditer(text)]
+
+
+def extract_prohibited_claim_hits(text: str, contract: "CanonicalEvidenceContract") -> list[str]:
+    """
+    NDCH Proof Engine bank-interest pilot correction mission (2026-07-20)
+    — a real gap found in this exact module: contract.prohibited_claims
+    was only ever surfaced to the script-writing LLM as an instruction
+    (via research_brief_text()) and never independently verified against
+    the script that actually came back. extract_guarantee_language()'s
+    fixed regex catches generic guarantee language but has no knowledge
+    of a given topic's OWN prohibited phrasings (e.g. "bank keeps $490",
+    "pure profit"). Case-insensitive substring match — these are meant as
+    exact, named phrasings a script must never use, not fuzzy claims.
+    """
+    lowered = text.lower()
+    return [phrase for phrase in contract.prohibited_claims if phrase.lower() in lowered]
 
 
 def has_required_qualifier_language(text: str) -> bool:
@@ -559,6 +629,10 @@ def check_script_evidence_alignment(
     guarantee_hits = extract_guarantee_language(script_text)
     for hit in guarantee_hits:
         result.unsupported_claims.append(f"guarantee/absolute language: {hit!r}")
+
+    prohibited_hits = extract_prohibited_claim_hits(script_text, contract)
+    for hit in prohibited_hits:
+        result.unsupported_claims.append(f"prohibited claim from the evidence contract: {hit!r}")
 
     if not has_required_qualifier_language(script_text):
         result.missing_required_qualifiers.extend(contract.required_qualifiers)

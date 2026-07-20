@@ -995,21 +995,42 @@ class TestFlowDiagramSpecForTopic:
         assert spec["bank_revenue"] == example.bank_revenue
 
 
+_PROHIBITED_STAGE_PHRASES = ["BANK KEEPS", "BANK LENDS $9,000", "BANK POCKETS", "PURE PROFIT", "FREE MONEY", "GUARANTEED"]
+
+
 class TestFlowDiagramHookStagesForTopic:
-    def test_known_topic_returns_three_stages(self):
+    """NDCH Proof Engine bank-interest pilot correction mission
+    (2026-07-20): the hook now leads with the rate contrast itself
+    ("0.5% PAID TO DEPOSITORS" -> "6% CHARGED ON LOANS") rather than a
+    literal deposit/lend/keep chain — 2 stages, not 3."""
+
+    def test_known_topic_returns_two_stages(self):
         stages = flow_diagram_hook_stages_for_topic("se_how_banks_make_money")
         assert stages is not None
-        assert len(stages) == 3
+        assert len(stages) == 2
 
     def test_unknown_topic_returns_none(self):
         assert flow_diagram_hook_stages_for_topic("some_topic_this_module_has_no_template_for") is None
 
-    def test_final_stage_states_the_real_bank_revenue(self):
+    def test_states_the_rate_contrast_not_a_dollar_amount(self):
         stages = flow_diagram_hook_stages_for_topic("se_how_banks_make_money")
-        assert "$490" in stages[-1]["text"]
+        assert "0.5%" in stages[0]["text"]
+        assert "6%" in stages[-1]["text"]
+
+    def test_no_prohibited_phrasing_in_any_stage(self):
+        stages = flow_diagram_hook_stages_for_topic("se_how_banks_make_money")
+        joined = " ".join(s["text"].upper() for s in stages)
+        for phrase in _PROHIBITED_STAGE_PHRASES:
+            assert phrase not in joined, f"{phrase!r} must not appear in hook stages"
 
 
 class TestFlowDiagramProofStagesForTopic:
+    """NDCH Proof Engine bank-interest pilot correction mission
+    (2026-07-20): the proof beat now carries the FUNDING/LENDING
+    MECHANISM (deposits are one funding source feeding a pooled,
+    constrained system) — never a literal one-deposit-to-one-loan dollar
+    chain. The arithmetic itself moved to the payoff beat."""
+
     def test_known_topic_returns_four_stages(self):
         """The full chain — all 4 real stages, the family's actual
         teaching content, per NDCH_PROOF_ENGINE_V1.md section 3's
@@ -1021,11 +1042,23 @@ class TestFlowDiagramProofStagesForTopic:
     def test_unknown_topic_returns_none(self):
         assert flow_diagram_proof_stages_for_topic("some_topic_this_module_has_no_template_for") is None
 
-    def test_stages_state_the_real_numbers_not_placeholders(self):
+    def test_never_implies_direct_one_deposit_to_one_loan_transfer(self):
+        """Regression guard for the exact factual defect this mission
+        corrects: no stage may combine a specific dollar deposit figure
+        with a direct 'lends $X' framing — the mechanism must read as
+        funding a pool, not a literal transfer."""
         stages = flow_diagram_proof_stages_for_topic("se_how_banks_make_money")
-        assert "$10,000" in stages[0]["text"]
-        assert "$9,000" in stages[1]["text"]
-        assert "$490" in stages[3]["text"]
+        joined = " ".join(s["text"].upper() for s in stages)
+        assert "$10,000" not in joined
+        assert "$9,000" not in joined
+        assert "FUNDING POOL" in joined
+        assert "RISK" in joined or "REGULATORY" in joined
+
+    def test_no_prohibited_phrasing_in_any_stage(self):
+        stages = flow_diagram_proof_stages_for_topic("se_how_banks_make_money")
+        joined = " ".join(s["text"].upper() for s in stages)
+        for phrase in _PROHIBITED_STAGE_PHRASES:
+            assert phrase not in joined, f"{phrase!r} must not appear in proof stages"
 
     def test_stage_count_matches_the_canonical_spec_exactly(self):
         stages = flow_diagram_proof_stages_for_topic("se_how_banks_make_money")
@@ -1034,6 +1067,11 @@ class TestFlowDiagramProofStagesForTopic:
 
 
 class TestFlowDiagramPayoffStagesForTopic:
+    """NDCH Proof Engine bank-interest pilot correction mission
+    (2026-07-20): the payoff beat now carries the illustrative arithmetic
+    and its correctly-labeled result — "GROSS INTEREST SPREAD", never
+    "the bank keeps"."""
+
     def test_known_topic_returns_three_stages(self):
         stages = flow_diagram_payoff_stages_for_topic("se_how_banks_make_money")
         assert stages is not None
@@ -1042,9 +1080,21 @@ class TestFlowDiagramPayoffStagesForTopic:
     def test_unknown_topic_returns_none(self):
         assert flow_diagram_payoff_stages_for_topic("some_topic_this_module_has_no_template_for") is None
 
-    def test_conclusion_states_the_real_bank_revenue(self):
+    def test_final_stage_uses_the_required_gross_spread_label(self):
         stages = flow_diagram_payoff_stages_for_topic("se_how_banks_make_money")
+        assert "GROSS INTEREST SPREAD" in stages[-1]["text"]
         assert "$490" in stages[-1]["text"]
+
+    def test_arithmetic_stages_show_the_real_computed_numbers(self):
+        stages = flow_diagram_payoff_stages_for_topic("se_how_banks_make_money")
+        assert "$10,000" in stages[0]["text"] and "$50" in stages[0]["text"]
+        assert "$9,000" in stages[1]["text"] and "$540" in stages[1]["text"]
+
+    def test_no_prohibited_phrasing_in_any_stage(self):
+        stages = flow_diagram_payoff_stages_for_topic("se_how_banks_make_money")
+        joined = " ".join(s["text"].upper() for s in stages)
+        for phrase in _PROHIBITED_STAGE_PHRASES:
+            assert phrase not in joined, f"{phrase!r} must not appear in payoff stages"
 
 
 @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")

@@ -217,6 +217,27 @@ TEMPLATE_FAMILIES: dict[str, dict] = {
         # unchanged, per NDCH_PROOF_ENGINE_V1.md section 3's linear-flow-
         # chain scoping (no new rendering technique required).
         "topics_implemented": ["se_how_banks_make_money"],
+        # NDCH Proof Engine bank-interest pilot CORRECTION mission
+        # (2026-07-20) — machine-readable form of
+        # docs/v2/proof_engine/SYSTEM_EXPLANATION_FAMILY_RULES.md, that
+        # doc's human-readable rationale. Not itself enforced by new
+        # runtime code (a full automated classifier for "is this a
+        # harmless abstraction or a prohibited distortion" is an
+        # editorial judgment, not a computable check) — this is the
+        # durable, structured record of the rule set every future System
+        # Explanation topic (Finance, Tech, or Luxury) must be authored
+        # against, kept next to the family's own config rather than only
+        # in prose.
+        "family_rules": {
+            "required_stage_categories": [
+                "inputs", "mechanism", "constraints_or_transformation", "outputs", "implication",
+            ],
+            "simplification_classes": ["harmless_abstraction", "qualified_approximation", "prohibited_distortion"],
+            "required_distinctions": [
+                "revenue_vs_profit", "correlation_vs_causation", "input_vs_funding",
+                "gross_vs_net", "example_vs_guarantee",
+            ],
+        },
     },
 }
 
@@ -265,20 +286,59 @@ def family_for_topic(topic_id: str) -> Optional[str]:
 # was baked into the video frame. Replaced with "blank"/"empty"-qualified
 # calendar-adjacent queries, matching the same "abstract, no readable
 # text" discipline _RESET_EXPLANATION_QUERIES already uses.
+# Pool size (2026-07-20 director note, NDCH Proof Engine bank-interest
+# pilot correction mission): with count=1 fetches, fetch_footage.py's
+# search_footage_with_provenance() almost always resolves to the FIRST
+# keyword's top hit — a real, confirmed mechanism, not a hypothesis (see
+# fetch_footage.py's own "for kw in search_terms: ... break once count is
+# reached" loop). A 3-query pool meant every render of the same scene
+# purpose searched the identical query first and got a near-identical
+# top result — "looks like literally the last one," per direct
+# director feedback watching two consecutive renders. Expanded to ~16-18
+# queries per pool AND paired with search_footage_with_provenance()
+# shuffling its search-term order per call (fetch_footage.py) — pool size
+# alone does nothing at count=1 without that shuffle; the two changes
+# only fix the repetition problem together.
 _HOOK_ATMOSPHERIC_QUERIES = [
     "blank monthly planner pages flipping",
     "empty calendar grid close up",
     "hourglass sand falling close up",
+    "sand timer close up macro",
+    "blank desk calendar pages turning",
+    "empty appointment book close up",
+    "light through window blinds time lapse",
+    "morning light sweeping across room",
+    "digital clock numbers changing macro",
+    "pendulum clock swinging close up",
+    "sunrise time lapse through window",
+    "shadow lengthening on wall time lapse",
+    "blank ledger pages flipping close up",
+    "empty grid paper close up macro",
+    "raindrops on window glass close up",
+    "candle burning down time lapse",
 ]
 
 # PROOF_GRAPHIC's atmospheric background — same conceptual archetype
-# (time passage) as hook's, deliberately different literal subjects so
-# the two hybrid scenes are visually distinct at the FILE level, not
-# only via a differing overlay treatment.
+# (time passage / structure) as hook's, deliberately different literal
+# subjects so the two hybrid scenes are visually distinct at the FILE
+# level, not only via a differing overlay treatment.
 _PROOF_ATMOSPHERIC_QUERIES = [
     "clock hands moving time lapse",
     "sunlight moving across room time lapse",
     "shadow moving across desk time lapse",
+    "geometric grid lines animation abstract",
+    "architectural glass facade close up",
+    "abstract light trails motion blur",
+    "flowing water abstract close up",
+    "office building windows grid pattern",
+    "concentric circles ripple close up",
+    "abstract particle flow animation",
+    "city skyline time lapse day",
+    "blank whiteboard grid close up",
+    "steel structure geometric pattern close up",
+    "light beams through glass building",
+    "abstract network lines glowing animation",
+    "empty office desk overhead minimal",
 ]
 
 # ATTENTION_RESET / EXPLANATION_FOOTAGE's pool — a genuinely different
@@ -310,6 +370,18 @@ _RESET_EXPLANATION_QUERIES = [
     "organized desk workspace overhead",
     "changing seasons time lapse landscape",
     "time lapse city skyline day to night",
+    "blank grid paper notebook overhead",
+    "empty filing cabinet drawer close up",
+    "abstract building blocks stacking",
+    "minimalist office shelf organized",
+    "geometric wooden blocks arranged overhead",
+    "empty ledger book flat lay",
+    "modern office interior wide shot empty",
+    "glass building reflection abstract",
+    "abstract geometric shapes balanced overhead",
+    "clean architectural staircase overhead",
+    "minimalist bookshelf organized close up",
+    "blank index cards flat lay overhead",
 ]
 
 _RANKING_CRITERIA_FREE_FOOTAGE = [
