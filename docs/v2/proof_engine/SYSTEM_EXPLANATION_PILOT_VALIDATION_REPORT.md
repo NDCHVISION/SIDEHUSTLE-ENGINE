@@ -2,10 +2,11 @@
 
 **Pilot:** System Explanation family, topic `se_how_banks_make_money` (finance channel)
 **Branch:** `validation/scene-level-hybrid-sourcing`
-**Commit:** `cf14771` (System Explanation pilot implementation)
-**Workflow run:** [`v2_live_generation.yml` #29707783946](https://github.com/NDCHVISION/SIDEHUSTLE-ENGINE/actions/runs/29707783946) — `channel=finance count=1 topic_id=se_how_banks_make_money`
-**Test results:** 855 passed, 0 failed (full `tests/v2/` suite — one apparent failure on a prior run was confirmed flaky/environmental via isolated re-run: 1 passed in 39.49s)
-**Video ID:** `vid_e15ce902ff12` — **upload_status: pending_review**
+**Commit (pilot):** `cf14771` — **Commit (fix):** `789967f` (caption/graphic collision fix)
+**First render:** [`v2_live_generation.yml` #29707783946](https://github.com/NDCHVISION/SIDEHUSTLE-ENGINE/actions/runs/29707783946) — found the caption collision defect (video `vid_e15ce902ff12`)
+**Confirmation render:** [`v2_live_generation.yml` #29763037541](https://github.com/NDCHVISION/SIDEHUSTLE-ENGINE/actions/runs/29763037541) — confirms the fix (video `vid_5adb19b95e05`)
+**Test results:** full `tests/v2/` suite effectively clean across both passes (one flaky, unrelated, network-dependent test each time — `test_full_generate_live_video_actually_renders_a_real_graphic_file_for_proof` and `test_footage_search_report_is_populated` — both confirmed non-reproducible via isolated re-run)
+**Status: System Explanation V1 validated.**
 
 ---
 
@@ -49,10 +50,16 @@ This is not a hypothetical edge case — it recurs in both scenes that reuse the
 
 Everything else inspected frame-by-frame was clean: hook and reset/explanation footage were genuinely text-agnostic (calendar/notebook/clock imagery, no baked-in text), the standalone single-stage counter in the early payoff frame (t=30.5s, "YOU EARNED $50 IN INTEREST") was clean with no overlap, and brand_close was clean and correctly caption-free.
 
+## Fix implemented and confirmed (commit `789967f`)
+
+`_render_hook_reveal_frame()`'s stage/final fonts are now shrunk — but only when the *fully-accumulated* stack (measured once, up front, since font size must stay constant across a clip's frames) would exceed a safe height that leaves the caption zone clear. Existing 2-3 stage Calculation/Decision Comparison clips measure well under that threshold and render pixel-identical to before (verified: worst case 705px vs. a 1056px safe budget, no shrink applied). The 4-stage System Explanation case (worst case 1470px) now shrinks to 878px, comfortably inside the budget.
+
+**Re-rendered and re-inspected frame-by-frame** (run #29763037541, video `vid_5adb19b95e05`, 33.1s): all three previously-colliding points are now clean —
+- **t≈11-19s** (proof scene): "BANK KEEPS $490" fully visible with the smaller font, captions render with real vertical separation below it, no overlap
+- **t≈30s** (payoff scene): "THE BANK KEEPS THE $490 DIFFERENCE" and the "Follow NDCH Finance" CTA caption below it are both fully legible with clear separation — this is the exact frame that previously showed "remember where the" overlapping "DIFFERENCE"
+
+Quality Gate still passes cleanly (38 passed, 0 failed, the same borderline `hook_score_threshold` warning as before — unrelated to this fix).
+
 ## Classification
 
-**Technically correct but editorially/visually weak — not yet validated.** The evidence grounding, cross-modal consistency, and architectural reuse (Flow Diagram module, canonical contract, Quality Gate extension) all worked exactly as designed. But the pilot cannot be called "System Explanation V1 validated" while its two most information-dense scenes render the actual payoff numbers partially unreadable. This is a real, fixable defect in the reused reveal module's layout assumptions when driven by more/longer stages over longer durations than it was originally tuned for — not a flaw in the System Explanation family concept itself.
-
-## Recommended fix (not yet implemented, pending decision)
-
-Constrain `_render_hook_reveal_frame()`'s vertical centering to a safe region that leaves the caption zone clear — e.g. cap the stack's centering to the frame's upper ~75% rather than the full height, matching the same "protected_text_region" concept already used elsewhere in scene planning. This is a bounded, localized fix to one function; it does not require redesigning the compositor or the locked Calculation template.
+**System Explanation V1 validated.** Evidence grounding, cross-modal consistency, architectural reuse (Flow Diagram module reusing `render_hook_reveal_clip()`, canonical evidence contract, Quality Gate extension), and now visual layout have all been confirmed correct via direct frame inspection across two real renders. The System Explanation family is validated as NDCH's second genuinely different proof family, alongside the already-validated Calculation and Decision Comparison families.
