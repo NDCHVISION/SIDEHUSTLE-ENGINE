@@ -1087,3 +1087,25 @@ class TestFlowDiagramRealFfmpeg:
         frame = _extract_frame_rgb(path, duration * 0.95, tmp_path)
         final_gold = (255, 214, 120)
         assert _count_pixels_near(frame, final_gold) > 0, "final stage should be visible within frame bounds"
+
+    def test_fully_revealed_stack_clears_the_caption_safe_zone(self, tmp_path):
+        """Regression test for a real defect found by inspecting an actual
+        rendered frame from the System Explanation pilot (2026-07-20): the
+        4-stage stack, fully accumulated, extended down far enough to
+        visually collide with captions.py's "lower" safe zone (anchored at
+        the bottom 12% of frame, growing upward) — captions rendered
+        literally on top of the final "$490" stage text. Confirmed here by
+        checking that once the last stage has fully revealed, no
+        final-stage (gold) pixels appear in the bottom 15% of the frame,
+        which is the region captions.py's lower zone occupies."""
+        stages = flow_diagram_proof_stages_for_topic("se_how_banks_make_money")
+        duration = 8.0
+        width, height = 1080, 1920
+        path = str(tmp_path / "flow_proof_caption_zone.mp4")
+        render_hook_reveal_clip(path, stages=stages, duration=duration, fps=12, width=width, height=height)
+        frame = _extract_frame_rgb(path, duration * 0.95, tmp_path)
+        lower_zone = frame.crop((0, int(height * 0.85), width, height))
+        final_gold = (255, 214, 120)
+        assert _count_pixels_near(lower_zone, final_gold) == 0, (
+            "final-stage text must not extend into the caption lower safe zone"
+        )
