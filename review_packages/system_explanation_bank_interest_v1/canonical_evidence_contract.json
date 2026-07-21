@@ -23,9 +23,9 @@
     "stage_count": 4
   },
   "exact_claims": [
-    "Customer deposits are one source of a bank's funding, combined with other funding and capital.",
+    "Your deposits help fund the bank, but banks do not simply take one person's deposit and hand it to one borrower \u2014 deposits are one source of funding, combined with other funding and capital, and banks lend under capital, liquidity, regulatory, and risk constraints.",
     "Banks generally charge borrowers more interest than they pay depositors.",
-    "Under a simplified illustrative example ($10,000 in funding, a 0.5% depositor rate, a 6% loan rate on $9,000 lent), the gross interest spread is about $490.",
+    "In this simplified example, $10,000 at a 0.5% depositor rate costs the bank about $50 in interest, while a $9,000 loan at 6% earns about $540 \u2014 a gross interest spread of about $490.",
     "The gross interest spread is not the bank's final profit \u2014 operating costs, regulation, and loan losses still apply."
   ],
   "allowed_rounded_claims": [
@@ -56,7 +56,10 @@
     "pure profit for the bank",
     "free money",
     "guaranteed profit",
-    "the bank makes $490 guaranteed"
+    "the bank makes $490 guaranteed",
+    "lends out your deposit",
+    "lends 90% of your deposit",
+    "takes your money and loans it out"
   ],
   "required_qualifiers": [
     "actual rates vary by bank and account type",
@@ -76,7 +79,7 @@
     "interest_earned_on_loan = amount_lent * loan_rate",
     "gross_interest_spread = interest_earned_on_loan - interest_paid_to_depositor"
   ],
-  "generated_at": "2026-07-21T00:28:39.469368+00:00",
+  "generated_at": "2026-07-21T18:10:41.934945+00:00",
   "evidence_version": 1,
-  "evidence_hash": "c38ccad51ef0b5260a026a5b4180150652babb7a7546d20f68f8b1384ca45534"
+  "evidence_hash": "97f4048b09b20c485951a263f1743a9c648e5804b789e79a4406c447d0e0b242"
 }
