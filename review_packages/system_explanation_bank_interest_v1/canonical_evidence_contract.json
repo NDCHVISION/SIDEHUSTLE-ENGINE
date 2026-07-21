@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "topic_id": "se_how_banks_make_money",
+  "channel": "finance",
+  "proof_family": "system_explanation",
+  "evidence_type": "factual_claim",
+  "assumptions": {
+    "deposit_amount_usd": 10000,
+    "reserve_ratio_percent": 10,
+    "deposit_rate_percent": 0.5,
+    "loan_rate_percent": 6
+  },
+  "canonical_values": {
+    "deposit_amount_usd": 10000.0
+  },
+  "computed_results": {
+    "amount_lent_usd": 9000.0,
+    "interest_paid_to_depositor_usd": 50.0,
+    "interest_earned_on_loan_usd": 540.0,
+    "bank_revenue_usd": 490.0,
+    "gross_interest_spread_usd": 490.0,
+    "spread_percent": 5.5,
+    "stage_count": 4
+  },
+  "exact_claims": [
+    "Customer deposits are one source of a bank's funding, combined with other funding and capital.",
+    "Banks generally charge borrowers more interest than they pay depositors.",
+    "Under a simplified illustrative example ($10,000 in funding, a 0.5% depositor rate, a 6% loan rate on $9,000 lent), the gross interest spread is about $490.",
+    "The gross interest spread is not the bank's final profit \u2014 operating costs, regulation, and loan losses still apply."
+  ],
+  "allowed_rounded_claims": [
+    "about $9,000 lent",
+    "about $490 gross interest spread"
+  ],
+  "allowed_language": [
+    "under these assumptions",
+    "in this illustrative example",
+    "one source of funding",
+    "one major way banks generate revenue",
+    "not the same as final profit"
+  ],
+  "prohibited_claims": [
+    "this applies to every bank the same way",
+    "your money is always fully available",
+    "guaranteed",
+    "risk-free",
+    "always",
+    "every $10,000 deposit directly becomes a $9,000 loan",
+    "the bank takes your exact deposit and lends 90% of it",
+    "the bank takes your exact deposit and lends it directly",
+    "bank keeps $490",
+    "bank pockets $490",
+    "bank keeps the spread",
+    "is pure profit",
+    "as pure profit",
+    "pure profit for the bank",
+    "free money",
+    "guaranteed profit",
+    "the bank makes $490 guaranteed"
+  ],
+  "required_qualifiers": [
+    "actual rates vary by bank and account type",
+    "the spread is not pure profit \u2014 banks still absorb operating costs, regulation, and loan losses"
+  ],
+  "uncertainty_notes": [
+    "Illustrative example: $10,000 in deposits/funding, a 10% reserve ratio, a 0.5% rate paid to depositors, and a 6% rate charged to borrowers. Deposits are one funding source among several. Actual rates and funding structures vary by bank and account type.",
+    "Deposits are one funding source among several (other funding and capital also fund lending) \u2014 not every deposited dollar maps directly to a specific loan.",
+    "Gross interest spread is not equivalent to net profit: operating costs, loan losses, and regulatory/capital requirements all reduce the final amount, and none of those are computed or claimed by this illustrative example."
+  ],
+  "source_references": [
+    "youtube/v2/evidence.py:bank_lending_spread_example"
+  ],
+  "calculation_trace": [
+    "amount_lent = deposit_amount * (1 - reserve_ratio)",
+    "interest_paid_to_depositor = deposit_amount * deposit_rate",
+    "interest_earned_on_loan = amount_lent * loan_rate",
+    "gross_interest_spread = interest_earned_on_loan - interest_paid_to_depositor"
+  ],
+  "generated_at": "2026-07-21T00:28:39.469368+00:00",
+  "evidence_version": 1,
+  "evidence_hash": "c38ccad51ef0b5260a026a5b4180150652babb7a7546d20f68f8b1384ca45534"
+}
