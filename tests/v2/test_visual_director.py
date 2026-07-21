@@ -52,6 +52,24 @@ class TestDirectorDoesNotForceEverySceneToOneSource:
         explanation = direct_scene_visual_source("finance", "explanation", "compound_100mo_20yr", has_real_graphic_template=True)
         assert proof.primary_source != explanation.primary_source
 
+    def test_bank_interest_explanation_scene_uses_motion_graphic_not_footage(self):
+        """NDCH Proof Engine System Explanation final defect correction
+        mission (2026-07-21): se_how_banks_make_money's explanation beat
+        previously used the same free_footage default as every other
+        topic, which surfaced a real, confirmed defect — visible
+        handwritten text in the returned stock clip. Topic-specific
+        override eliminates footage sourcing for this beat entirely."""
+        strategy = direct_scene_visual_source("finance", "explanation", "se_how_banks_make_money", has_real_graphic_template=True)
+        assert strategy.primary_source == "motion_graphics"
+
+    def test_other_topics_explanation_scene_is_unaffected(self):
+        """The override is topic-specific — every other topic's
+        explanation beat keeps its existing free_footage behavior."""
+        strategy = direct_scene_visual_source("finance", "explanation", "compound_100mo_20yr", has_real_graphic_template=True)
+        assert strategy.primary_source == "free_footage"
+        strategy2 = direct_scene_visual_source("finance", "explanation", "dc_rent_vs_buy_breakeven", has_real_graphic_template=True)
+        assert strategy2.primary_source == "free_footage"
+
     def test_hook_and_proof_are_both_motion_graphics_but_never_disagree_with_footage_scene(self):
         hook = direct_scene_visual_source("finance", "hook", "compound_100mo_20yr", has_real_graphic_template=True)
         proof = direct_scene_visual_source("finance", "proof", "compound_100mo_20yr", has_real_graphic_template=True)

@@ -276,12 +276,16 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
                 "stage_count": spec["stage_count"],
             },
             exact_claims=[
-                "Customer deposits are one source of a bank's funding, combined with other "
-                "funding and capital.",
+                "Your deposits help fund the bank, but banks do not simply take one person's "
+                "deposit and hand it to one borrower — deposits are one source of funding, "
+                "combined with other funding and capital, and banks lend under capital, "
+                "liquidity, regulatory, and risk constraints.",
                 "Banks generally charge borrowers more interest than they pay depositors.",
-                f"Under a simplified illustrative example (${spec['deposit_amount']:,.0f} in "
-                f"funding, a 0.5% depositor rate, a 6% loan rate on ${spec['amount_lent']:,.0f} "
-                f"lent), the gross interest spread is about ${spec['bank_revenue']:,.0f}.",
+                f"In this simplified example, ${spec['deposit_amount']:,.0f} at a 0.5% "
+                f"depositor rate costs the bank about ${spec['interest_paid_to_depositor']:,.0f} "
+                f"in interest, while a ${spec['amount_lent']:,.0f} loan at 6% earns about "
+                f"${spec['interest_earned_on_loan']:,.0f} — a gross interest spread of about "
+                f"${spec['bank_revenue']:,.0f}.",
                 "The gross interest spread is not the bank's final profit — operating costs, "
                 "regulation, and loan losses still apply.",
             ],
@@ -310,6 +314,15 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
                 # framings are actually prohibited.
                 "is pure profit", "as pure profit", "pure profit for the bank",
                 "free money", "guaranteed profit", "the bank makes $490 guaranteed",
+                # NDCH Proof Engine System Explanation final defect
+                # correction mission (2026-07-21) — named literally in
+                # this mission's own prohibited-terms list. Defense in
+                # depth alongside extract_direct_transfer_claim_hits()'s
+                # structural pattern matching, which catches this whole
+                # claim FAMILY (including paraphrases neither list
+                # anticipated) rather than only these exact strings.
+                "lends out your deposit", "lends 90% of your deposit",
+                "takes your money and loans it out",
             ],
             required_qualifiers=[
                 "actual rates vary by bank and account type",
@@ -501,6 +514,66 @@ def extract_prohibited_claim_hits(text: str, contract: "CanonicalEvidenceContrac
     return [phrase for phrase in contract.prohibited_claims if phrase.lower() in lowered]
 
 
+# NDCH Proof Engine System Explanation final defect correction mission
+# (2026-07-21) — a real defect found in the bank-interest pilot's actual
+# generated narration: "When you deposit $10,000, the bank typically
+# lends out about $9,000." extract_prohibited_claim_hits() only matches
+# exact phrasings enumerated in advance (e.g. "the bank takes your exact
+# deposit and lends 90% of it") and could never catch an LLM's own
+# paraphrase of the same underlying claim shape. Each pattern below
+# targets one STRUCTURAL way of expressing "one depositor's exact funds
+# are directly transferred into one loan" — deposit/lend co-occurrence
+# with amounts, "becomes a loan," "lends out ... % of ... deposit," "lends
+# most of your deposit," "takes ... deposit and loans it out," and "your
+# money is lent to another [borrower/customer]." Deliberately regex/
+# structural rather than an LLM judge call — this codebase's evidence
+# checks are all real, deterministic, offline-testable computations; a
+# judge call would add cost, latency, and non-determinism to every single
+# script generated, not just this one topic.
+_DIRECT_TRANSFER_CLAIM_PATTERNS = [
+    # "you deposit $10,000, the bank lends $9,000" (either order, within
+    # one sentence-ish window — a specific deposit amount and a specific
+    # lend/loan amount both anchored to "deposit"/"lend" verbs nearby).
+    re.compile(
+        r"deposit[s]?\s+(?:about\s+)?\$?[\d,]+.{0,60}?\b(?:lend|lends|lent|loan|loans)\b",
+        re.IGNORECASE | re.DOTALL,
+    ),
+    re.compile(
+        r"\b(?:lend|lends|lent|loan|loans)\b.{0,60}?\$?[\d,]+.{0,40}?\bdeposit",
+        re.IGNORECASE | re.DOTALL,
+    ),
+    # "your $10,000 deposit becomes a $9,000 loan"
+    re.compile(r"deposit.{0,20}\bbecomes?\b.{0,20}\bloan", re.IGNORECASE | re.DOTALL),
+    # "lends out 90% of what you deposit" / "lends out X% of your deposit"
+    re.compile(r"\blend[s]?\s+out\b.{0,40}%.{0,30}\bdeposit", re.IGNORECASE | re.DOTALL),
+    # "the bank typically/usually/generally lends (out) most of your deposit"
+    re.compile(r"\blend[s]?\b(?:\s+out)?.{0,30}\bmost of\b.{0,20}\bdeposit", re.IGNORECASE | re.DOTALL),
+    # "the bank takes your deposit and loans it out" / "...and lends it out"
+    re.compile(r"\btakes?\b.{0,30}\bdeposit\b.{0,30}\b(?:loan|lend)s?\s+it\s+out", re.IGNORECASE | re.DOTALL),
+    # "your money is (then) lent to another customer/borrower/person"
+    re.compile(
+        r"\b(?:your|the)\s+money\b.{0,20}\b(?:is|gets)\b.{0,20}\blent\s+to\s+(?:another|a)\s+"
+        r"(?:customer|borrower|person)",
+        re.IGNORECASE | re.DOTALL,
+    ),
+]
+
+
+def extract_direct_transfer_claim_hits(text: str) -> list[str]:
+    """
+    Returns the matched substrings for any structural direct-deposit-to-
+    loan claim pattern found in `text` — see _DIRECT_TRANSFER_CLAIM_PATTERNS
+    above. Deliberately independent of any per-topic contract (this claim
+    shape is never acceptable for a System Explanation banking topic,
+    regardless of which specific numbers are involved).
+    """
+    hits = []
+    for pattern in _DIRECT_TRANSFER_CLAIM_PATTERNS:
+        for m in pattern.finditer(text):
+            hits.append(m.group(0))
+    return hits
+
+
 def has_required_qualifier_language(text: str) -> bool:
     lowered = text.lower()
     return any(kw in lowered for kw in _QUALIFIER_KEYWORDS)
@@ -633,6 +706,10 @@ def check_script_evidence_alignment(
     prohibited_hits = extract_prohibited_claim_hits(script_text, contract)
     for hit in prohibited_hits:
         result.unsupported_claims.append(f"prohibited claim from the evidence contract: {hit!r}")
+
+    direct_transfer_hits = extract_direct_transfer_claim_hits(script_text)
+    for hit in direct_transfer_hits:
+        result.unsupported_claims.append(f"direct deposit-to-loan transfer claim: {hit!r}")
 
     if not has_required_qualifier_language(script_text):
         result.missing_required_qualifiers.extend(contract.required_qualifiers)

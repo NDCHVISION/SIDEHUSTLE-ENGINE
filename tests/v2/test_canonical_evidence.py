@@ -18,6 +18,7 @@ from v2.canonical_evidence import (
     check_graphics_match_contract,
     check_script_evidence_alignment,
     compute_evidence_hash,
+    extract_direct_transfer_claim_hits,
     extract_dollar_amounts,
     extract_guarantee_language,
     extract_percentages,
@@ -520,3 +521,56 @@ class TestExtractProhibitedClaimHits:
         result = check_script_evidence_alignment(bad_script, contract)
         assert result.passed is False
         assert any("prohibited claim" in c for c in result.unsupported_claims)
+
+
+class TestExtractDirectTransferClaimHits:
+    """NDCH Proof Engine System Explanation final defect correction
+    mission (2026-07-21) — the real render's actual generated narration
+    said 'When you deposit $10,000, the bank typically lends out about
+    $9,000,' a paraphrase extract_prohibited_claim_hits() could never
+    catch since it only matches exact phrasings enumerated in advance.
+    extract_direct_transfer_claim_hits() targets the underlying claim
+    SHAPE structurally, so paraphrases are caught too. Test set is the
+    mission's own required must-fail/must-pass examples verbatim."""
+
+    @pytest.mark.parametrize("script", [
+        "When you deposit $10,000, the bank lends $9,000.",
+        "The bank takes most of your deposit and loans it out.",
+        "Your $10,000 deposit becomes a $9,000 loan.",
+        "Banks lend out 90% of what you deposit.",
+        "The bank typically lends most of your deposit.",
+        "Your money is then lent to another customer.",
+        # The exact real defect confirmed in the actual rendered pilot.
+        "When you deposit $10,000, the bank typically lends out about $9,000.",
+    ])
+    def test_direct_transfer_paraphrases_are_caught(self, script):
+        assert extract_direct_transfer_claim_hits(script) != []
+
+    @pytest.mark.parametrize("script", [
+        "Deposits help fund the bank.",
+        "Banks lend under capital and liquidity constraints.",
+        "Banks may charge borrowers more than they pay depositors.",
+        "The difference is gross interest spread, not final profit.",
+    ])
+    def test_safe_framings_are_not_false_positives(self, script):
+        assert extract_direct_transfer_claim_hits(script) == []
+
+    def test_script_evidence_alignment_rejects_the_paraphrase(self):
+        contract = build_canonical_evidence_contract("se_how_banks_make_money")
+        bad_script = (
+            "Your bank pays you almost nothing on your savings. When you deposit $10,000, "
+            "the bank typically lends out about $9,000. That's a gross interest spread of "
+            "about $490, but it's not pure profit — banks still absorb operating costs, "
+            "regulation, and loan losses. Actual rates vary by bank and account type."
+        )
+        result = check_script_evidence_alignment(bad_script, contract)
+        assert result.passed is False
+        assert any("direct deposit-to-loan transfer claim" in c for c in result.unsupported_claims)
+
+    def test_the_contracts_own_exact_claims_are_never_false_positives(self):
+        """The contract's own safe-framing exact_claims text must never
+        trip its own detector — a real bug caught earlier this mission
+        with the bare 'pure profit' prohibited-phrase case."""
+        contract = build_canonical_evidence_contract("se_how_banks_make_money")
+        for claim in contract.exact_claims:
+            assert extract_direct_transfer_claim_hits(claim) == [], f"false positive on: {claim!r}"

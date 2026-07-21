@@ -568,6 +568,36 @@ def direct_scene_visual_source(
             transition_out=None,
         )
 
+    if channel == "finance" and has_real_graphic_template and purpose == "explanation" and topic_id == "se_how_banks_make_money":
+        # NDCH Proof Engine System Explanation final defect correction
+        # mission (2026-07-21): this topic's explanation beat previously
+        # fell through to the generic free_footage branch below, which
+        # surfaced a real, confirmed defect — a flat-lay of notebooks with
+        # visible handwritten text ("WORK WORK WORK," "Sleep!!! Eat Relax
+        # SPA Sleep") that both the "blank"/"minimalist" query framing and
+        # the non-OCR text-presence heuristic failed to catch. Rather than
+        # try to perfectly filter arbitrary third-party stock footage,
+        # this eliminates the risk at its root for this specific topic:
+        # no footage search happens for this beat at all — a designed
+        # graphic (finance_graphics.flow_diagram_explanation_stages_for_topic)
+        # carries the cost/loss qualification content instead. Every other
+        # topic's explanation beat is untouched (falls through to the
+        # generic free_footage branch immediately below, unchanged).
+        return VisualSourceStrategy(
+            scene_purpose=purpose,
+            primary_source="motion_graphics",
+            secondary_source=None,
+            fallback_source=None,
+            search_intent=(
+                "n/a — a designed graphic (gross spread minus operating costs and loan "
+                "losses) replaces stock footage for this beat, eliminating text-bearing-"
+                "footage risk at its root rather than filtering arbitrary third-party clips"
+            ),
+            ranking_criteria=["no fabricated net-profit number", "no external footage required"],
+            cache_policy="not applicable — rendered fresh each time, no real data to cache",
+            caption_density="LOW",
+        )
+
     if channel == "finance" and has_real_graphic_template:
         # explanation beat: real free footage for human/temporal context,
         # falling back to reusing the real counter graphic (never a

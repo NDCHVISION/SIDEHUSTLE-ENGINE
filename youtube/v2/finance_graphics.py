@@ -1413,3 +1413,40 @@ def flow_diagram_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": f"GROSS INTEREST SPREAD ABOUT {_format_value(spec['bank_revenue'], '$', '', 0)}"},
         ]
     return None
+
+
+def flow_diagram_explanation_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """
+    Explanation-beat reveal stages via render_hook_reveal_clip() — the
+    cost/loss qualification content (the payoff's gross interest spread is
+    NOT final profit).
+
+    NDCH Proof Engine System Explanation final defect correction mission
+    (2026-07-21): the explanation beat previously relied on stock footage
+    for this content, which surfaced a real, confirmed defect (a flat-lay
+    of notebooks with visible handwritten text — "WORK WORK WORK,"
+    "Sleep!!! Eat Relax SPA Sleep" — that both the query pool and the
+    non-OCR text-presence heuristic failed to prevent). Rather than try to
+    perfectly filter arbitrary third-party footage, this eliminates the
+    risk at its root for this specific beat/topic: a designed graphic,
+    reusing render_hook_reveal_clip() unchanged (same "reuse before
+    build" discipline as every other beat in this family), needs no
+    external footage at all. The final stage is deliberately a WORD
+    ("NET PROFIT (LOWER)"), never a fabricated number — this pilot's
+    evidence contract has no canonical source for an actual net-profit
+    figure, and computing one here would violate the same "never
+    fabricate a number without a source" rule the rest of this module
+    already follows.
+    """
+    spec = flow_diagram_spec_for_topic(topic_id)
+    if spec is None:
+        return None
+
+    if topic_id == "se_how_banks_make_money":
+        return [
+            {"text": f"GROSS SPREAD ABOUT {_format_value(spec['bank_revenue'], '$', '', 0)}"},
+            {"text": "MINUS OPERATING COSTS"},
+            {"text": "MINUS LOAN LOSSES"},
+            {"text": "NET PROFIT (LOWER)"},
+        ]
+    return None
