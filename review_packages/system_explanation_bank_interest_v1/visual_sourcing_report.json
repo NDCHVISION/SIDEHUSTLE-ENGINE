@@ -4,10 +4,10 @@
     {
       "provider": "pexels",
       "selected": true,
-      "download_url": "https://videos.pexels.com/video-files/8055999/8055999-uhd_2160_3840_30fps.mp4",
-      "page_url": "https://www.pexels.com/video/close-up-video-of-a-shoulder-8055999/",
+      "download_url": "https://videos.pexels.com/video-files/8322053/8322053-uhd_2160_4096_25fps.mp4",
+      "page_url": "https://www.pexels.com/video/a-close-up-view-of-a-pendulum-clock-8322053/",
       "license": "Pexels License \u2014 free for commercial use, no attribution required (https://www.pexels.com/license/)",
-      "query": "light through window blinds time lapse",
+      "query": "pendulum clock swinging close up",
       "tags": [],
       "rejection_reason": null,
       "needs_human_review": false,
@@ -16,10 +16,10 @@
     {
       "provider": "pexels",
       "selected": true,
-      "download_url": "https://videos.pexels.com/video-files/7464102/7464102-hd_1080_1920_30fps.mp4",
-      "page_url": "https://www.pexels.com/video/a-woman-carrying-boxes-7464102/",
+      "download_url": "https://videos.pexels.com/video-files/6185256/6185256-uhd_2160_4096_30fps.mp4",
+      "page_url": "https://www.pexels.com/video/note-board-with-mock-up-white-sheet-6185256/",
       "license": "Pexels License \u2014 free for commercial use, no attribution required (https://www.pexels.com/license/)",
-      "query": "sunlight moving across room time lapse",
+      "query": "empty office desk overhead minimal",
       "tags": [],
       "rejection_reason": null,
       "needs_human_review": false,
@@ -28,34 +28,10 @@
     {
       "provider": "pexels",
       "selected": true,
-      "download_url": "https://videos.pexels.com/video-files/29458701/12681169_2160_3840_30fps.mp4",
-      "page_url": "https://www.pexels.com/video/modern-urban-architecture-and-interior-design-29458701/",
+      "download_url": "https://videos.pexels.com/video-files/7652114/7652114-uhd_2160_3840_30fps.mp4",
+      "page_url": "https://www.pexels.com/video/female-walking-inside-the-conference-room-to-work-7652114/",
       "license": "Pexels License \u2014 free for commercial use, no attribution required (https://www.pexels.com/license/)",
-      "query": "clean architectural staircase overhead",
-      "tags": [],
-      "rejection_reason": null,
-      "needs_human_review": false,
-      "review_reason": null
-    },
-    {
-      "provider": "pexels",
-      "selected": true,
-      "download_url": "https://videos.pexels.com/video-files/8580918/8580918-hd_1080_1920_30fps.mp4",
-      "page_url": "https://www.pexels.com/video/green-plant-on-the-metal-rack-8580918/",
-      "license": "Pexels License \u2014 free for commercial use, no attribution required (https://www.pexels.com/license/)",
-      "query": "minimalist office shelf organized",
-      "tags": [],
-      "rejection_reason": null,
-      "needs_human_review": false,
-      "review_reason": null
-    },
-    {
-      "provider": "pexels",
-      "selected": true,
-      "download_url": "https://videos.pexels.com/video-files/5191393/5191393-uhd_2160_4096_25fps.mp4",
-      "page_url": "https://www.pexels.com/video/person-writing-on-the-notebook-5191393/",
-      "license": "Pexels License \u2014 free for commercial use, no attribution required (https://www.pexels.com/license/)",
-      "query": "blank grid paper notebook overhead",
+      "query": "modern office interior wide shot empty",
       "tags": [],
       "rejection_reason": null,
       "needs_human_review": false,
@@ -76,10 +52,10 @@
     {
       "provider": "pexels",
       "selected": true,
-      "download_url": "https://videos.pexels.com/video-files/6185256/6185256-uhd_2160_4096_30fps.mp4",
-      "page_url": "https://www.pexels.com/video/note-board-with-mock-up-white-sheet-6185256/",
+      "download_url": "https://videos.pexels.com/video-files/7066746/7066746-uhd_2160_3840_24fps.mp4",
+      "page_url": "https://www.pexels.com/video/low-angle-shot-of-a-tall-building-7066746/",
       "license": "Pexels License \u2014 free for commercial use, no attribution required (https://www.pexels.com/license/)",
-      "query": "empty office desk overhead minimal",
+      "query": "architectural glass facade close up",
       "tags": [],
       "rejection_reason": null,
       "needs_human_review": false,
@@ -87,20 +63,20 @@
     }
   ],
   "background_asset_provenance": {
-    "scn_131e6cf63d98": {
+    "scn_3b8b3da730d4": {
       "reused": false,
       "use_count": 1,
-      "last_used_at": "2026-07-21T00:28:53.995721+00:00"
+      "last_used_at": "2026-07-21T18:11:01.047680+00:00"
     },
-    "scn_9b42e247ade0": {
+    "scn_4581be14e513": {
       "reused": false,
       "use_count": 1,
-      "last_used_at": "2026-07-21T00:29:16.936881+00:00"
+      "last_used_at": "2026-07-21T18:11:27.065326+00:00"
     },
-    "scn_4430c2113440": {
+    "scn_33652c7b71fe": {
       "reused": false,
       "use_count": 1,
-      "last_used_at": "2026-07-21T00:29:29.943247+00:00"
+      "last_used_at": "2026-07-21T18:11:51.220349+00:00"
     }
   }
 }

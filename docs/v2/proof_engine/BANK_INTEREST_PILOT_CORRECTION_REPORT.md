@@ -33,3 +33,32 @@
 
 1. **Narration:** add a regex/pattern-based detector (not just exact-phrase matching) for "deposit $X ... bank lend[s] ... $Y" co-occurrence patterns, and/or add an explicit negative example to the script-generation guidance showing the LLM the exact wrong shape to avoid, not just the exact wrong words.
 2. **Footage:** either add OCR-based text detection (the existing heuristic is deliberately non-OCR and edge-density-based, which this case shows is insufficient for filled-in planner content) as a stricter gate for the "explanation" beat specifically, or maintain a manually-vetted footage allowlist for queries in this pool given how often "blank"/"minimalist" query framing still returns filled-in results in practice.
+
+---
+
+## Round 2: final defect correction (2026-07-21)
+
+**Commits:** `a71675e` (narration semantic-pattern detector + explanation-beat motion-graphic fallback), `1b8a52e` (anaphoric-pattern fix, see below)
+**Confirmation workflow run:** [`v2_live_generation.yml` #29853047088](https://github.com/NDCHVISION/SIDEHUSTLE-ENGINE/actions/runs/29853047088)
+**Test results:** 894 passed, 0 failed (full `tests/v2/` suite, twice — once before, once after the anaphoric-pattern addition)
+**Video ID:** `vid_02d8b9945693` — **upload_status: pending_review**
+
+### Defect 2 (text-bearing footage): CONFIRMED FIXED
+
+Direct frame inspection of the confirmation render shows the explanation beat now renders the designed graphic exactly as built — "GROSS SPREAD ABOUT $490" → "MINUS OPERATING COSTS" → "MINUS LOAN LOSSES" → "NET PROFIT (LOWER)" — solid dark background, no external footage, no fabricated net-profit number. The prior visible-handwriting defect cannot recur for this beat/topic because no footage search happens for it at all anymore (`direct_scene_visual_source`'s topic-gated `motion_graphics` override in `visual_director.py`).
+
+### Defect 1 (narration): substantially improved, not fully eliminated
+
+The mechanism/rate-contrast graphics and the qualification language are all present and correct. But the confirmation render's actual generated script still contained a claim of the targeted shape: *"When you deposit $10,000, you're getting about $50 in interest at a 0.5% rate. But here's the twist: the bank lends out roughly $9,000 **of that** at a 6% loan rate, earning about $540."* — "of that" is an anaphoric backreference to the $10,000 deposit mentioned two sentences earlier, which is semantically equivalent to "lends out $9,000 of your deposit" but uses none of the words any prior pattern searched for within its bounded window (`script_evidence_alignment_attempts: 2` — the first generation attempt WAS correctly rejected and regenerated; this second attempt slipped through on a different paraphrase).
+
+This was caught during manual review, and a new pattern was added to `extract_direct_transfer_claim_hits()` (`canonical_evidence.py`) specifically for "lend[s] out $X of that/it/this," verified against the full must-fail/must-pass test set plus this exact real case, with no false positives against the contract's own safe-framing text (commit `1b8a52e`). **This fix has NOT been validated by a further render** — this pass's scope was exactly one confirmation render, and a third render to re-test this specific patch would exceed that scope. The underlying limitation remains real: deterministic pattern matching against a generative model's paraphrase space can reduce recurrence but cannot guarantee it never resurfaces in some other phrasing.
+
+### Minor observation (out of scope this pass)
+
+Around t≈21s, stock footage used for an atmospheric background scene (not the explanation beat, which is now graphic-only) shows a partially-reflected, mirrored office wall sign in the background of the frame. Not one of the two defects this pass was scoped to fix — flagged for a future footage-quality pass, not blocking.
+
+### Updated classification
+
+**Still NOT READY.** Defect 2 is confirmed resolved with high confidence (footage risk eliminated at its root, not just filtered). Defect 1 is meaningfully reduced — two independent paraphrase shapes have now been caught and blocked in code — but not resolved with the same confidence, since the render that would validate the newest fix hasn't been run (by design, per this pass's "generate exactly one confirmation render" scope) and the fundamental gap (an LLM can, in principle, find yet another paraphrase) hasn't been closed by anything stronger than an expanding pattern list. Per the mission's own criterion, SYSTEM_EXPLANATION_V1_LOCK_CANDIDATE requires "no misleading deposit-to-loan language remains" — this cannot be claimed with confidence yet.
+
+**Recommended before lock:** either (a) run one more confirmation render specifically to validate the anaphoric-pattern fix holds, or (b) adopt one of the mission's own "Preferred protection model" options that doesn't depend on anticipating every paraphrase — a constrained script template for this specific high-risk sentence (the mechanism/spread relationship), or an LLM-based classification pass — rather than continuing to extend a pattern list reactively.
