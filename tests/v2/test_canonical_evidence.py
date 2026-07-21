@@ -542,6 +542,16 @@ class TestExtractDirectTransferClaimHits:
         "Your money is then lent to another customer.",
         # The exact real defect confirmed in the actual rendered pilot.
         "When you deposit $10,000, the bank typically lends out about $9,000.",
+        # NDCH Proof Engine System Explanation final defect correction
+        # mission, ROUND 2 (2026-07-21): the confirmation render's actual
+        # SECOND generation attempt (after the first was correctly
+        # rejected) used this anaphoric paraphrase, which survived the
+        # original pattern set entirely — "deposit" and "$9,000 ... lend"
+        # are more than one sentence apart, outside the ~60-char window
+        # every other pattern here checks.
+        "When you deposit $10,000, you're getting about $50 in interest at a 0.5% rate. "
+        "But here's the twist: the bank lends out roughly $9,000 of that at a 6% loan rate, "
+        "earning about $540.",
     ])
     def test_direct_transfer_paraphrases_are_caught(self, script):
         assert extract_direct_transfer_claim_hits(script) != []
@@ -551,6 +561,7 @@ class TestExtractDirectTransferClaimHits:
         "Banks lend under capital and liquidity constraints.",
         "Banks may charge borrowers more than they pay depositors.",
         "The difference is gross interest spread, not final profit.",
+        "The bank lends money out to businesses that need it for growth.",
     ])
     def test_safe_framings_are_not_false_positives(self, script):
         assert extract_direct_transfer_claim_hits(script) == []
