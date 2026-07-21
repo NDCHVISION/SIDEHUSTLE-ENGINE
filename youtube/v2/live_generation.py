@@ -904,6 +904,7 @@ def generate_live_video(
             comparison_payoff_stages_for_topic,
             comparison_spec_for_topic,
             counter_spec_for_topic,
+            flow_diagram_explanation_stages_for_topic,
             flow_diagram_hook_stages_for_topic,
             flow_diagram_payoff_stages_for_topic,
             flow_diagram_proof_stages_for_topic,
@@ -972,6 +973,24 @@ def generate_live_video(
             except FinanceGraphicsError as exc:
                 return None, redact_known_secrets(str(exc))
             return graphic_path, None
+
+        if family == "explanation":
+            # NDCH Proof Engine System Explanation final defect correction
+            # mission (2026-07-21): checked FIRST, before the generic
+            # proof-stages fallback below — a topic-specific graphic
+            # (cost/loss qualification) replaces stock footage entirely
+            # for this beat, eliminating the text-bearing-footage risk at
+            # its root rather than trying to filter arbitrary third-party
+            # clips. Falls through to the unchanged generic behavior for
+            # every other topic (compound_100mo_20yr, dc_rent_vs_buy_breakeven),
+            # whose explanation beat still uses stock footage as before.
+            explanation_stages = flow_diagram_explanation_stages_for_topic(topic["topic_id"])
+            if explanation_stages is not None:
+                try:
+                    render_hook_reveal_clip(graphic_path, stages=explanation_stages, duration=duration)
+                except FinanceGraphicsError as exc:
+                    return None, redact_known_secrets(str(exc))
+                return graphic_path, None
 
         flow_diagram_stages = flow_diagram_proof_stages_for_topic(topic["topic_id"])
         if flow_diagram_stages is not None:

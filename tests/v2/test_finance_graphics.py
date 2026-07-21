@@ -32,6 +32,7 @@ from v2.finance_graphics import (
     comparison_payoff_stages_for_topic,
     comparison_spec_for_topic,
     counter_spec_for_topic,
+    flow_diagram_explanation_stages_for_topic,
     flow_diagram_hook_stages_for_topic,
     flow_diagram_payoff_stages_for_topic,
     flow_diagram_proof_stages_for_topic,
@@ -1095,6 +1096,45 @@ class TestFlowDiagramPayoffStagesForTopic:
         joined = " ".join(s["text"].upper() for s in stages)
         for phrase in _PROHIBITED_STAGE_PHRASES:
             assert phrase not in joined, f"{phrase!r} must not appear in payoff stages"
+
+
+class TestFlowDiagramExplanationStagesForTopic:
+    """NDCH Proof Engine System Explanation final defect correction
+    mission (2026-07-21): replaces the explanation beat's stock footage
+    (which showed real, confirmed visible handwritten text) with a
+    designed graphic — the cost/loss qualification content, reusing
+    render_hook_reveal_clip unchanged."""
+
+    def test_known_topic_returns_four_stages(self):
+        stages = flow_diagram_explanation_stages_for_topic("se_how_banks_make_money")
+        assert stages is not None
+        assert len(stages) == 4
+
+    def test_unknown_topic_returns_none(self):
+        assert flow_diagram_explanation_stages_for_topic("some_topic_this_module_has_no_template_for") is None
+
+    def test_states_the_real_gross_spread_then_qualifies_it(self):
+        stages = flow_diagram_explanation_stages_for_topic("se_how_banks_make_money")
+        assert "$490" in stages[0]["text"]
+        joined = " ".join(s["text"].upper() for s in stages)
+        assert "OPERATING COSTS" in joined
+        assert "LOAN LOSSES" in joined
+
+    def test_final_stage_never_fabricates_a_net_profit_number(self):
+        """Real constraint this pilot's evidence contract enforces
+        elsewhere: no canonical source computes an actual net-profit
+        figure, so the graphic must never display one — only the
+        qualitative direction (lower)."""
+        stages = flow_diagram_explanation_stages_for_topic("se_how_banks_make_money")
+        final_text = stages[-1]["text"]
+        assert "NET PROFIT" in final_text.upper()
+        assert not any(ch.isdigit() for ch in final_text)
+
+    def test_no_prohibited_phrasing_in_any_stage(self):
+        stages = flow_diagram_explanation_stages_for_topic("se_how_banks_make_money")
+        joined = " ".join(s["text"].upper() for s in stages)
+        for phrase in _PROHIBITED_STAGE_PHRASES:
+            assert phrase not in joined, f"{phrase!r} must not appear in explanation stages"
 
 
 @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")

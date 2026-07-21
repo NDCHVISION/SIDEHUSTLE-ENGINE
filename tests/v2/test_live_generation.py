@@ -639,6 +639,25 @@ class TestSystemExplanationPilot:
         assert graphic_scenes
         assert all(s.media_type == "motion_graphic" for s in graphic_scenes)
 
+    def test_explanation_beat_also_uses_motion_graphic_not_stock_footage(self, tmp_path):
+        """NDCH Proof Engine System Explanation final defect correction
+        mission (2026-07-21): a real, confirmed defect — the explanation
+        beat's stock footage showed visible handwritten planner text
+        ("WORK WORK WORK," "Sleep!!! Eat Relax SPA Sleep") that both the
+        query pool and the non-OCR text-presence heuristic missed. Fixed
+        by eliminating footage sourcing entirely for this beat/topic — a
+        designed graphic (no fabricated net-profit number) replaces it."""
+        result = generate_live_video(
+            channel="finance", topic=REAL_SYSTEM_EXPLANATION_TOPIC, output_dir=str(tmp_path),
+            script_provider=SequencedScriptProvider([self._GOOD_SYSTEM_EXPLANATION_SCRIPT]),
+            voice_provider=FakeVoiceProvider(),
+            fetch_footage_fn=fake_fetch_footage, search_footage_fn=fake_search_footage_selected(),
+            render_fn=make_fake_render_fn(),
+        )
+        explanation_scenes = [s for s in result.scenes if s.purpose_family == "explanation"]
+        assert explanation_scenes
+        assert all(s.media_type == "motion_graphic" for s in explanation_scenes)
+
     def test_never_uploads_and_affiliate_stays_disabled(self, tmp_path):
         result = generate_live_video(
             channel="finance", topic=REAL_SYSTEM_EXPLANATION_TOPIC, output_dir=str(tmp_path),
