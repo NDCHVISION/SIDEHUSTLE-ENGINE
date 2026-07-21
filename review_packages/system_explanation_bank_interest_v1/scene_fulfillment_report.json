@@ -1,0 +1,83 @@
+{
+  "results": [
+    {
+      "scene_id": "scn_131e6cf63d98",
+      "purpose": "HOOK_HYBRID",
+      "expected_asset": "live_output/raw/vid_2405a4cb840c_graphic_scn_131e6cf63d98.mp4",
+      "expected_start": 0.0,
+      "expected_end": 4.19858993939394,
+      "detected": true,
+      "similarity_score": 0.7157998979091644,
+      "variance_score": 0.023148370906710625,
+      "fallback_used": false,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "scene_id": "scn_9b42e247ade0",
+      "purpose": "PROOF_GRAPHIC",
+      "expected_asset": "live_output/raw/vid_2405a4cb840c_graphic_scn_9b42e247ade0.mp4",
+      "expected_start": 4.19858993939394,
+      "expected_end": 17.844007242424244,
+      "detected": true,
+      "similarity_score": 0.8758322969079018,
+      "variance_score": 0.029804835096001625,
+      "fallback_used": false,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "scene_id": "scn_6ef87784f5f0",
+      "purpose": "ATTENTION_RESET",
+      "expected_asset": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_3ca1b2c556f5_pexels.mp4",
+      "expected_start": 17.844007242424244,
+      "expected_end": 20.9929496969697,
+      "detected": true,
+      "similarity_score": 0.9175155684351921,
+      "variance_score": 0.014652968384325504,
+      "fallback_used": false,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "scene_id": "scn_f97579b5d881",
+      "purpose": "EXPLANATION_FOOTAGE",
+      "expected_asset": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_8121b47781dc_pexels.mp4",
+      "expected_start": 20.9929496969697,
+      "expected_end": 28.34048209090909,
+      "detected": true,
+      "similarity_score": 0.9469592534005642,
+      "variance_score": 0.025605589151382446,
+      "fallback_used": false,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "scene_id": "scn_4430c2113440",
+      "purpose": "PAYOFF_GRAPHIC",
+      "expected_asset": "live_output/raw/vid_2405a4cb840c_graphic_scn_4430c2113440.mp4",
+      "expected_start": 28.34048209090909,
+      "expected_end": 32.53907203030303,
+      "detected": true,
+      "similarity_score": 0.948090273886919,
+      "variance_score": 0.02450953982770443,
+      "fallback_used": false,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "scene_id": "scn_6fa260280823",
+      "purpose": "BRAND_CLOSE",
+      "expected_asset": "live_output/raw/vid_2405a4cb840c_graphic_scn_6fa260280823.mp4",
+      "expected_start": 32.53907203030303,
+      "expected_end": 34.638367,
+      "detected": true,
+      "similarity_score": 0.9960580067709088,
+      "variance_score": 0.007245080079883337,
+      "fallback_used": false,
+      "passed": true,
+      "failure_reason": null
+    }
+  ],
+  "all_required_scenes_passed": true
+}
