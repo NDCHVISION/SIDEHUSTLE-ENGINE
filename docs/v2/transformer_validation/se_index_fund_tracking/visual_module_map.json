@@ -1,0 +1,51 @@
+{
+  "topic_id": "se_index_fund_tracking",
+  "modules": {
+    "Hook Contrast Module": {
+      "purpose": "Open on a contrast that reframes the viewer's assumption.",
+      "supported_proof_families": ["system_explanation", "decision_comparison"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false,
+      "reused_from": "identical module used by se_credit_card_payment_flow and the banking pilot"
+    },
+    "Input Module": {
+      "purpose": "Show what feeds into a system as its starting input.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false
+    },
+    "Basket Composition Module": {
+      "purpose": "Show a set of discrete constituents being assembled into a whole.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false
+    },
+    "Weighting Module": {
+      "purpose": "Show that constituents are not treated equally, but sized by a rule.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false
+    },
+    "Rebalancing Module": {
+      "purpose": "Show a periodic correction loop responding to an upstream change.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false
+    },
+    "Tracking Error Qualification": {
+      "purpose": "State the necessary caveat/qualifier as a designed graphic, no external footage.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false,
+      "reused_from": "same qualification-graphic pattern as banking pilot and se_credit_card_payment_flow"
+    },
+    "Brand Close": {
+      "purpose": "Restrained CTA end card.",
+      "supported_proof_families": ["calculation", "decision_comparison", "system_explanation"],
+      "underlying_renderer": "render_brand_close_clip",
+      "new_code_required": false
+    }
+  },
+  "new_shared_visual_module_proposed": null,
+  "new_module_acceptance_law_check": "No new module requested. Input/Basket Composition/Weighting/Rebalancing modules are all new NAMES for this topic's design, but not new CODE — every one of them is the same render_hook_reveal_clip primitive, configured with different stage text. This is the exact distinction the mission's transformer rule draws: naming a module for clarity in the topic contract is not the same as adding a renderer branch."
+}

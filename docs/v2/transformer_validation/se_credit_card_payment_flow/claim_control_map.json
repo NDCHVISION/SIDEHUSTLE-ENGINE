@@ -1,0 +1,22 @@
+{
+  "topic_id": "se_credit_card_payment_flow",
+  "note": "Design-time classification for this transformer-validation pass. Not wired into youtube/v2/claim_control.py's live structured_fields_for_topic() dispatch table in this pass — per the mission's 'No Final Video Rule' this topic produces a topic contract + storyboard only, no real script generation or render. Wiring it into the live dispatch table (a data-only addition, not a renderer/compositor change) is the natural next step before any real render of this topic is attempted.",
+  "fields": {
+    "hook": { "level": "free", "reason": "General attention-grab framing; no factual claim to distort." },
+    "transition_to_mechanism": { "level": "free", "reason": "Pure pacing language." },
+    "mechanism_description": { "level": "free", "reason": "General description that a payment passes through multiple intermediaries — low paraphrase risk, no numbers, no guarantee language." },
+    "transition_to_settlement": { "level": "free", "reason": "Pure pacing language." },
+    "locked_settlement_timing": { "level": "locked", "reason": "A paraphrase could easily collapse 'authorization is instant, settlement is not' into 'the whole payment is instant' — materially misleading about a specific timing fact." },
+    "locked_fee_statement": { "level": "locked", "reason": "Who pays the interchange fee (merchant, not cardholder directly) and its rough magnitude are specific, checkable facts a paraphrase could invert or fabricate a number for." },
+    "locked_qualification": { "level": "locked", "reason": "The required qualifier (rate varies by network/category/processor) is exactly the kind of qualifying statement Mission C's architecture doc requires locking — dropping it in a paraphrase would leave an overgeneralized, factually incomplete claim." },
+    "implication": { "level": "free", "reason": "Broad, non-factual closing thought." },
+    "brand_close": { "level": "free", "reason": "Fixed brand language, already effectively constant in practice." }
+  },
+  "constrained_fields": [],
+  "constrained_note": "No field uses the reserved CONSTRAINED level for this topic — every claim here is either safely paraphrasable (FREE) or specific enough to require exact wording (LOCKED); nothing falls in between where meaning-preserving-but-worded-differently generation would add value over one of those two.",
+  "prohibited_claims": [
+    "the cardholder is charged the interchange fee directly",
+    "payment settles instantly for the merchant",
+    "the fee is a fixed, universal rate"
+  ]
+}

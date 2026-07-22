@@ -1,0 +1,72 @@
+# Transformer validation topic contract — consumed directly by
+# scripts/run_transformer_storyboard.py. No topic-specific code exists
+# anywhere in youtube/v2/ for this topic_id; every scene below renders
+# through the existing, unmodified render_hook_reveal_clip /
+# render_brand_close_clip primitives.
+
+topic_id: se_credit_card_payment_flow
+family: system_explanation
+channel: finance
+cluster: finance.payment_systems
+core_question: "How does money actually move when you tap your card?"
+
+actors:
+  - cardholder
+  - merchant
+  - acquiring_bank
+  - card_network
+  - issuing_bank
+
+modules_used:
+  hook: Hook Contrast Module
+  mechanism: Actor Flow Module
+  payoff: Fee Path Module + Settlement Module
+  qualification: Qualification Module
+  brand_close: Brand Close
+
+scenes:
+  hook:
+    stages:
+      - "PAYMENT FEELS INSTANT"
+      - "FIVE PARTIES ARE INVOLVED"
+  mechanism:
+    stages:
+      - "MERCHANT -> ACQUIRING BANK"
+      - "ACQUIRING BANK -> CARD NETWORK"
+      - "CARD NETWORK -> ISSUING BANK"
+      - "APPROVAL OR DECLINE SENT BACK"
+  payoff:
+    stages:
+      - "AUTHORIZATION IN SECONDS"
+      - "SETTLEMENT IN 1-3 BUSINESS DAYS"
+      - "INTERCHANGE FEE ABOUT 1-3%"
+  qualification:
+    stages:
+      - "FEE PAID BY THE MERCHANT"
+      - "SPLIT AMONG BANKS + NETWORK"
+      - "EXACT RATE VARIES BY CARD + PROCESSOR"
+
+brand_close:
+  text: "NDCH Finance"
+  subtext: "the systems behind money and wealth"
+
+evidence:
+  computed_results: {}
+  prohibited_claims:
+    - "the cardholder is charged the interchange fee directly"
+    - "payment settles instantly for the merchant"
+    - "the fee is a fixed, universal rate"
+  required_qualifiers:
+    - "rate varies by card network, merchant category, and processor agreement"
+    - "settlement is not instant even though authorization is"
+
+claim_control_summary:
+  hook: free
+  transition_to_mechanism: free
+  mechanism_description: free
+  transition_to_settlement: free
+  locked_settlement_timing: locked
+  locked_fee_statement: locked
+  locked_qualification: locked
+  implication: free
+  brand_close: free

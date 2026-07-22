@@ -1,0 +1,69 @@
+# Transformer validation topic contract — consumed directly by
+# scripts/run_transformer_storyboard.py. No topic-specific code exists
+# anywhere in youtube/v2/ for this topic_id; every scene below renders
+# through the existing, unmodified render_hook_reveal_clip /
+# render_brand_close_clip primitives.
+
+topic_id: se_insurance_risk_pooling
+family: system_explanation
+channel: finance
+cluster: finance.risk_and_protection
+core_question: "How does insurance turn one person's disaster into something affordable?"
+
+actors:
+  - policyholders
+  - insurer
+  - claimants
+  - reinsurer
+
+modules_used:
+  hook: Hook Contrast Module
+  mechanism: Many Inputs Module + Shared Pool Module
+  payoff: Claims Outflow Module + Risk Distribution Module
+  qualification: Premium Qualification
+  brand_close: Brand Close
+
+scenes:
+  hook:
+    stages:
+      - "ONE HOUSE FIRE COSTS A FORTUNE"
+      - "ONE PREMIUM DOESN'T"
+  mechanism:
+    stages:
+      - "MANY POLICYHOLDERS PAY IN"
+      - "PREMIUMS FORM A SHARED POOL"
+      - "FEW FILE CLAIMS IN A GIVEN YEAR"
+  payoff:
+    stages:
+      - "CLAIMS PAID OUT OF THE POOL"
+      - "LARGEST RISKS OFTEN REINSURED"
+      - "RISK SPREAD ACROSS MANY, NOT ONE"
+  qualification:
+    stages:
+      - "PREMIUM REFLECTS ASSESSED RISK"
+      - "POLICY EXCLUSIONS LIMIT PAYOUT"
+      - "COVERAGE IS NOT AN UNLIMITED GUARANTEE"
+
+brand_close:
+  text: "NDCH Finance"
+  subtext: "the systems behind money and wealth"
+
+evidence:
+  computed_results: {}
+  prohibited_claims:
+    - "every claim is guaranteed to be paid in full"
+    - "insurance eliminates risk rather than distributing it"
+    - "premiums are the same for everyone regardless of risk"
+  required_qualifiers:
+    - "payout is subject to policy terms, limits, and exclusions"
+    - "premium pricing reflects individual assessed risk, not a flat rate"
+
+claim_control_summary:
+  hook: free
+  transition_to_mechanism: free
+  mechanism_description: free
+  transition_to_claims: free
+  locked_no_guaranteed_payout_statement: locked
+  locked_exclusions_qualification: locked
+  implication: free
+  brand_close: free
