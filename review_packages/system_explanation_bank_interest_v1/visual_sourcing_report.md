@@ -1,7 +1,7 @@
-# Visual Sourcing Report — vid_02d8b9945693
+# Visual Sourcing Report — vid_7e505492c31b
 
 ## Per-scene strategy
-### HOOK_HYBRID (0.0s–4.3790723636363635s)
+### HOOK_HYBRID (0.0s–4.489894909090909s)
 - **Actual media type used**: `motion_graphic`
 - Primary source: `motion_graphics`
 - Secondary source: `None`
@@ -12,7 +12,7 @@
 - Ranking criteria: states the premise's real numbers, no fabricated/rounded values
 - Cache policy: atmospheric background cached by visual_archetype, capped at 2 reuses / 30 days — see live_generation.py
 
-### PROOF_GRAPHIC (4.3790723636363635s–18.611057545454546s)
+### PROOF_GRAPHIC (4.489894909090909s–19.082053363636362s)
 - **Actual media type used**: `motion_graphic`
 - Primary source: `motion_graphics`
 - Secondary source: `None`
@@ -23,7 +23,7 @@
 - Ranking criteria: mathematical correctness, text-safe layout (caption-zone clearance)
 - Cache policy: atmospheric background cached by visual_archetype, capped at 2 reuses / 30 days — see live_generation.py
 
-### ATTENTION_RESET (18.611057545454546s–21.89536181818182s)
+### ATTENTION_RESET (19.082053363636362s–22.449474545454542s)
 - **Actual media type used**: `licensed_stock`
 - Primary source: `free_footage`
 - Secondary source: `motion_graphics`
@@ -34,7 +34,7 @@
 - Ranking criteria: adds human or temporal context (not decoration), vertical or crop-safe framing for 9:16 output, not repeated elsewhere in this same video, not generic filler unrelated to the specific claim, no financial-market or lifestyle-cliché imagery
 - Cache policy: not cached — fetched fresh per generation; no cross-video reuse tracking implemented yet
 
-### EXPLANATION_FOOTAGE (21.89536181818182s–29.558738454545455s)
+### EXPLANATION_FOOTAGE (22.449474545454542s–30.306790636363633s)
 - **Actual media type used**: `motion_graphic`
 - Primary source: `motion_graphics`
 - Secondary source: `None`
@@ -43,7 +43,7 @@
 - Ranking criteria: no fabricated net-profit number, no external footage required
 - Cache policy: not applicable — rendered fresh each time, no real data to cache
 
-### PAYOFF_GRAPHIC (29.558738454545455s–33.937810818181816s)
+### PAYOFF_GRAPHIC (30.306790636363633s–34.796685545454544s)
 - **Actual media type used**: `motion_graphic`
 - Primary source: `motion_graphics`
 - Secondary source: `None`
@@ -54,7 +54,7 @@
 - Ranking criteria: largest/highest-contrast presentation of the final value, no competing visual elements
 - Cache policy: atmospheric background cached by visual_archetype, capped at 2 reuses / 30 days — see live_generation.py
 
-### BRAND_CLOSE (33.937810818181816s–36.127347s)
+### BRAND_CLOSE (34.796685545454544s–37.041633s)
 - **Actual media type used**: `motion_graphic`
 - Primary source: `motion_graphics`
 - Secondary source: `None`
@@ -64,25 +64,25 @@
 - Cache policy: not applicable — rendered fresh each time, no real data to cache
 
 ## Hybrid background assets
-- **HOOK_HYBRID** (scene `scn_3b8b3da730d4`): freshly sourced — use_count=1, last_used_at=2026-07-21T18:11:01.047680+00:00, asset=`/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_672801595f2f_pexels.mp4`
-- **PROOF_GRAPHIC** (scene `scn_4581be14e513`): freshly sourced — use_count=1, last_used_at=2026-07-21T18:11:27.065326+00:00, asset=`/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_4ef6ab3c50c8_pexels.mp4`
-- **PAYOFF_GRAPHIC** (scene `scn_33652c7b71fe`): freshly sourced — use_count=1, last_used_at=2026-07-21T18:11:51.220349+00:00, asset=`/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_eda1e7685d14_pexels.mp4`
+- **HOOK_HYBRID** (scene `scn_b535228c1bff`): freshly sourced — use_count=1, last_used_at=2026-07-22T05:44:00.315212+00:00, asset=`/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_b8a25411abb2_pexels.mp4`
+- **PROOF_GRAPHIC** (scene `scn_93f0cd07b4e5`): freshly sourced — use_count=1, last_used_at=2026-07-22T05:44:24.811711+00:00, asset=`/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_3d35041896a2_pexels.mp4`
+- **PAYOFF_GRAPHIC** (scene `scn_ab551b6281bd`): freshly sourced — use_count=1, last_used_at=2026-07-22T05:44:46.988369+00:00, asset=`/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_75577dffb0e4_pexels.mp4`
 
 ## Selected assets (5)
-- **pexels** — query: 'pendulum clock swinging close up'
-  - Page: https://www.pexels.com/video/a-close-up-view-of-a-pendulum-clock-8322053/
+- **pexels** — query: 'digital clock numbers changing macro'
+  - Page: https://www.pexels.com/video/close-up-video-of-a-digital-timer-5973871/
   - License: Pexels License — free for commercial use, no attribution required (https://www.pexels.com/license/)
-- **pexels** — query: 'empty office desk overhead minimal'
-  - Page: https://www.pexels.com/video/note-board-with-mock-up-white-sheet-6185256/
+- **pexels** — query: 'light beams through glass building'
+  - Page: https://www.pexels.com/video/window-sunlight-on-wall-5712539/
   - License: Pexels License — free for commercial use, no attribution required (https://www.pexels.com/license/)
-- **pexels** — query: 'modern office interior wide shot empty'
-  - Page: https://www.pexels.com/video/female-walking-inside-the-conference-room-to-work-7652114/
+- **pexels** — query: 'glass building reflection abstract'
+  - Page: https://www.pexels.com/video/modern-glass-facade-reflecting-sunset-clouds-34881654/
   - License: Pexels License — free for commercial use, no attribution required (https://www.pexels.com/license/)
-- **pexels** — query: 'empty ledger book flat lay'
-  - Page: https://www.pexels.com/video/turning-the-page-of-an-empty-book-6376767/
+- **pexels** — query: 'blank notebook planner flat lay'
+  - Page: https://www.pexels.com/video/open-notebook-6185247/
   - License: Pexels License — free for commercial use, no attribution required (https://www.pexels.com/license/)
-- **pexels** — query: 'architectural glass facade close up'
-  - Page: https://www.pexels.com/video/low-angle-shot-of-a-tall-building-7066746/
+- **pexels** — query: 'clock hands moving time lapse'
+  - Page: https://www.pexels.com/video/close-up-on-clock-hands-moving-11267667/
   - License: Pexels License — free for commercial use, no attribution required (https://www.pexels.com/license/)
 
 ## Rejected assets (0)

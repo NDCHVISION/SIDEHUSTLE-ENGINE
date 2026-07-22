@@ -1,11 +1,11 @@
 [
   {
-    "scene_id": "scn_3b8b3da730d4",
+    "scene_id": "scn_b535228c1bff",
     "purpose": "HOOK_HYBRID",
     "purpose_family": "hook",
     "media_type": "motion_graphic",
     "narration_start": 0.0,
-    "narration_end": 4.3790723636363635,
+    "narration_end": 4.489894909090909,
     "search_query": "blank monthly planner pages flipping",
     "visual_source_strategy": {
       "scene_purpose": "hook",
@@ -111,15 +111,15 @@
       "transition_in": "HARD_CUT",
       "transition_out": "HARD_CUT"
     },
-    "background_asset_id": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_672801595f2f_pexels.mp4"
+    "background_asset_id": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_b8a25411abb2_pexels.mp4"
   },
   {
-    "scene_id": "scn_4581be14e513",
+    "scene_id": "scn_93f0cd07b4e5",
     "purpose": "PROOF_GRAPHIC",
     "purpose_family": "proof",
     "media_type": "motion_graphic",
-    "narration_start": 4.3790723636363635,
-    "narration_end": 18.611057545454546,
+    "narration_start": 4.489894909090909,
+    "narration_end": 19.082053363636362,
     "search_query": "clock hands moving time lapse",
     "visual_source_strategy": {
       "scene_purpose": "proof",
@@ -225,15 +225,15 @@
       "transition_in": "HARD_CUT",
       "transition_out": "VISUAL_RESET"
     },
-    "background_asset_id": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_4ef6ab3c50c8_pexels.mp4"
+    "background_asset_id": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_3d35041896a2_pexels.mp4"
   },
   {
-    "scene_id": "scn_999f2511e717",
+    "scene_id": "scn_f0d73724e1c1",
     "purpose": "ATTENTION_RESET",
     "purpose_family": "reset",
     "media_type": "licensed_stock",
-    "narration_start": 18.611057545454546,
-    "narration_end": 21.89536181818182,
+    "narration_start": 19.082053363636362,
+    "narration_end": 22.449474545454542,
     "search_query": "blank notebook planner flat lay",
     "visual_source_strategy": {
       "scene_purpose": "reset",
@@ -348,12 +348,12 @@
     "background_asset_id": null
   },
   {
-    "scene_id": "scn_6f14efd8800a",
+    "scene_id": "scn_c123116de1dd",
     "purpose": "EXPLANATION_FOOTAGE",
     "purpose_family": "explanation",
     "media_type": "motion_graphic",
-    "narration_start": 21.89536181818182,
-    "narration_end": 29.558738454545455,
+    "narration_start": 22.449474545454542,
+    "narration_end": 30.306790636363633,
     "search_query": null,
     "visual_source_strategy": {
       "scene_purpose": "explanation",
@@ -381,12 +381,12 @@
     "background_asset_id": null
   },
   {
-    "scene_id": "scn_33652c7b71fe",
+    "scene_id": "scn_ab551b6281bd",
     "purpose": "PAYOFF_GRAPHIC",
     "purpose_family": "payoff",
     "media_type": "motion_graphic",
-    "narration_start": 29.558738454545455,
-    "narration_end": 33.937810818181816,
+    "narration_start": 30.306790636363633,
+    "narration_end": 34.796685545454544,
     "search_query": "clock hands moving time lapse",
     "visual_source_strategy": {
       "scene_purpose": "payoff",
@@ -492,15 +492,15 @@
       "transition_in": "HARD_CUT",
       "transition_out": null
     },
-    "background_asset_id": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_eda1e7685d14_pexels.mp4"
+    "background_asset_id": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_75577dffb0e4_pexels.mp4"
   },
   {
-    "scene_id": "scn_8f38bace9dea",
+    "scene_id": "scn_7bbdda13d7b9",
     "purpose": "BRAND_CLOSE",
     "purpose_family": "brand_close",
     "media_type": "motion_graphic",
-    "narration_start": 33.937810818181816,
-    "narration_end": 36.127347,
+    "narration_start": 34.796685545454544,
+    "narration_end": 37.041633,
     "search_query": null,
     "visual_source_strategy": {
       "scene_purpose": "brand_close",

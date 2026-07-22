@@ -1,12 +1,6 @@
 {
   "supported_numbers": [
-    "$10,000",
-    "$50",
-    "$9,000",
-    "$540",
-    "$490",
-    "0.5%",
-    "6.0%"
+    "$490"
   ],
   "unsupported_numbers": [],
   "supported_claims": [],
