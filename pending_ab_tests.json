@@ -3873,5 +3873,32 @@
     "title_used": "a",
     "uploaded_at": "2026-07-21T14:51:59.674165+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "4Fs5Fu20rdI",
+    "title_a": "The AI That Outperformed Google Employees",
+    "title_b": "How AI is Replacing Teams at Google",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-22T14:51:17.101135+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "BQgqOSX5mhQ",
+    "title_a": "The Hidden Tax Draining Your Savings",
+    "title_b": "Stop Losing Money to This Secret Tax",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-07-22T14:48:59.634292+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "omTEcSnIA_U",
+    "title_a": "The Private Aviation Secret First-Class Misses",
+    "title_b": "Why Private Jets Beat First-Class Every Time",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-07-22T14:53:24.503045+00:00",
+    "evaluated": false
   }
 ]
