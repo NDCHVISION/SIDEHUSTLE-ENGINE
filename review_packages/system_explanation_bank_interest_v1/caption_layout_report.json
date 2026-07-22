@@ -1,17 +1,17 @@
 {
-  "total_chunks": 34,
-  "rendered_chunks": 34,
+  "total_chunks": 35,
+  "rendered_chunks": 35,
   "any_overflow": false,
   "max_safe_width_px": 928,
   "chunks": [
     {
-      "text": "Your bank pays",
+      "text": "Your bank may",
       "start": 0.0,
-      "end": 0.99,
+      "end": 0.96,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "Your bank pays"
+        "Your bank may"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -19,55 +19,27 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "you almost",
-      "start": 0.99,
-      "end": 1.66,
+      "text": "pay you",
+      "start": 0.96,
+      "end": 1.6,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "you almost"
+        "pay you"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
-      "block_top_px": 1607,
+      "block_top_px": 1615,
       "block_bottom_px": 1690
     },
     {
-      "text": "nothing on your savings.",
-      "start": 1.66,
-      "end": 2.98,
+      "text": "one rate while",
+      "start": 1.6,
+      "end": 2.55,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "nothing on your savings."
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1607,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "Here's exactly where",
-      "start": 2.98,
-      "end": 3.98,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "Here's exactly where"
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1607,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "the rest",
-      "start": 3.98,
-      "end": 4.64,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "the rest"
+        "one rate while"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -75,13 +47,13 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "of the money goes.",
-      "start": 4.64,
-      "end": 5.97,
+      "text": "charging someone",
+      "start": 2.55,
+      "end": 3.19,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "of the money goes."
+        "charging someone"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -89,27 +61,27 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "When you deposit $10,000,",
-      "start": 5.97,
-      "end": 7.29,
+      "text": "else a much",
+      "start": 3.19,
+      "end": 4.15,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "When you deposit $10,000,"
+        "else a much"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
-      "block_top_px": 1606,
+      "block_top_px": 1617,
       "block_bottom_px": 1690
     },
     {
-      "text": "you're getting about",
-      "start": 7.29,
-      "end": 8.29,
+      "text": "higher one.",
+      "start": 4.15,
+      "end": 4.79,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "you're getting about"
+        "higher one."
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -117,27 +89,13 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "$50 in",
-      "start": 8.29,
-      "end": 8.95,
+      "text": "Here's how that",
+      "start": 4.79,
+      "end": 5.75,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "$50 in"
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1610,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "interest at a",
-      "start": 8.95,
-      "end": 9.94,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "interest at a"
+        "Here's how that"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -145,55 +103,13 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "0.5% rate.",
-      "start": 9.94,
-      "end": 10.61,
+      "text": "actually works.",
+      "start": 5.75,
+      "end": 6.39,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "0.5% rate."
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1617,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "But here\u2019s the",
-      "start": 10.61,
-      "end": 11.6,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "But here\u2019s the"
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1617,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "twist: the bank",
-      "start": 11.6,
-      "end": 12.59,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "twist: the bank"
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1617,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "lends out roughly",
-      "start": 12.59,
-      "end": 13.59,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "lends out roughly"
+        "actually works."
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -201,27 +117,97 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "$9,000 of that",
-      "start": 13.59,
-      "end": 14.58,
+      "text": "Deposits are one source",
+      "start": 6.39,
+      "end": 7.66,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "$9,000 of that"
+        "Deposits are one source"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
-      "block_top_px": 1609,
+      "block_top_px": 1608,
       "block_bottom_px": 1690
     },
     {
-      "text": "at a 6%",
-      "start": 14.58,
-      "end": 15.58,
+      "text": "of bank funding.",
+      "start": 7.66,
+      "end": 8.62,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "at a 6%"
+        "of bank funding."
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1607,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "Banks also rely on",
+      "start": 8.62,
+      "end": 9.9,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "Banks also rely on"
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1607,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "capital and other funding,",
+      "start": 9.9,
+      "end": 11.18,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "capital and other funding,"
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1607,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "and lending occurs",
+      "start": 11.18,
+      "end": 12.13,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "and lending occurs"
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1607,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "under liquidity, regulatory,",
+      "start": 12.13,
+      "end": 13.09,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "under liquidity, regulatory,"
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1607,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "and risk constraints.",
+      "start": 13.09,
+      "end": 14.05,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "and risk constraints."
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -229,41 +215,27 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "loan rate,",
-      "start": 15.58,
-      "end": 16.24,
+      "text": "The rates tell",
+      "start": 14.05,
+      "end": 15.01,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "loan rate,"
+        "The rates tell"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
-      "block_top_px": 1610,
+      "block_top_px": 1617,
       "block_bottom_px": 1690
     },
     {
-      "text": "earning about $540.",
-      "start": 16.24,
-      "end": 17.24,
+      "text": "the real story.",
+      "start": 15.01,
+      "end": 15.97,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "earning about $540."
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1606,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "That\u2019s a gross interest",
-      "start": 17.24,
-      "end": 18.56,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "That\u2019s a gross interest"
+        "the real story."
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -271,13 +243,13 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "spread of about $490.",
-      "start": 18.56,
-      "end": 19.89,
+      "text": "Banks may pay",
+      "start": 15.97,
+      "end": 16.92,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "spread of about $490."
+        "Banks may pay"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -285,13 +257,55 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "But it's not pure",
-      "start": 19.89,
-      "end": 21.21,
+      "text": "depositors one",
+      "start": 16.92,
+      "end": 17.56,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "depositors one"
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1608,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "interest rate while charging",
+      "start": 17.56,
+      "end": 18.84,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "interest rate while charging"
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1607,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "borrowers a higher rate.",
+      "start": 18.84,
+      "end": 20.12,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "borrowers a higher rate."
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1607,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "Here's a simplified example.",
+      "start": 20.12,
+      "end": 21.39,
       "safe_zone": "center",
       "line_count": 1,
       "lines": [
-        "But it's not pure"
+        "Here's a simplified example."
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -299,41 +313,13 @@
       "block_bottom_px": 930
     },
     {
-      "text": "profit\u2014banks face operating",
-      "start": 21.21,
-      "end": 22.21,
+      "text": "In this simplified example,",
+      "start": 21.39,
+      "end": 22.67,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "profit\u2014banks face operating"
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1607,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "costs, regulation,",
-      "start": 22.21,
-      "end": 22.87,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "costs, regulation,"
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1607,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "and potential loan",
-      "start": 22.87,
-      "end": 23.86,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "and potential loan"
+        "In this simplified example,"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -341,27 +327,13 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "losses. Remember,",
-      "start": 23.86,
-      "end": 24.53,
+      "text": "the difference is",
+      "start": 22.67,
+      "end": 23.63,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "losses. Remember,"
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1610,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "these numbers are",
-      "start": 24.53,
-      "end": 25.52,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "these numbers are"
+        "the difference is"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -369,13 +341,55 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "simplified and",
-      "start": 25.52,
-      "end": 26.18,
+      "text": "about four hundred",
+      "start": 23.63,
+      "end": 24.59,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "simplified and"
+        "about four hundred"
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1617,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "ninety dollars in",
+      "start": 24.59,
+      "end": 25.55,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "ninety dollars in"
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1607,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "gross interest spread.",
+      "start": 25.55,
+      "end": 26.5,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "gross interest spread."
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1607,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "That spread is",
+      "start": 26.5,
+      "end": 27.46,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "That spread is"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -383,13 +397,27 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "actual rates vary by",
-      "start": 26.18,
-      "end": 27.51,
+      "text": "not pure profit.",
+      "start": 27.46,
+      "end": 28.42,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "actual rates vary by"
+        "not pure profit."
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1608,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "Operating costs and loan",
+      "start": 28.42,
+      "end": 29.7,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "Operating costs and loan"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -397,13 +425,27 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "bank and account type.",
-      "start": 27.51,
-      "end": 28.84,
+      "text": "losses still reduce it.",
+      "start": 29.7,
+      "end": 30.97,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "bank and account type."
+        "losses still reduce it."
+      ],
+      "overflowed_safe_width": false,
+      "vertically_clamped": false,
+      "block_top_px": 1617,
+      "block_bottom_px": 1690
+    },
+    {
+      "text": "That gap is",
+      "start": 30.97,
+      "end": 31.93,
+      "safe_zone": "lower",
+      "line_count": 1,
+      "lines": [
+        "That gap is"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -411,41 +453,27 @@
       "block_bottom_px": 1690
     },
     {
-      "text": "So next time you",
-      "start": 28.84,
-      "end": 30.16,
+      "text": "one of",
+      "start": 31.93,
+      "end": 32.57,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "So next time you"
+        "one of"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
-      "block_top_px": 1607,
+      "block_top_px": 1617,
       "block_bottom_px": 1690
     },
     {
-      "text": "see your savings interest,",
-      "start": 30.16,
-      "end": 31.49,
+      "text": "the systems behind banking.",
+      "start": 32.57,
+      "end": 33.85,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
-        "see your savings interest,"
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1607,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "understand the bigger picture.",
-      "start": 31.49,
-      "end": 32.81,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "understand the bigger picture."
+        "the systems behind banking."
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,
@@ -454,26 +482,12 @@
     },
     {
       "text": "Follow NDCH Finance",
-      "start": 32.81,
-      "end": 33.81,
+      "start": 33.85,
+      "end": 34.8,
       "safe_zone": "lower",
       "line_count": 1,
       "lines": [
         "Follow NDCH Finance"
-      ],
-      "overflowed_safe_width": false,
-      "vertically_clamped": false,
-      "block_top_px": 1617,
-      "block_bottom_px": 1690
-    },
-    {
-      "text": "for the",
-      "start": 33.81,
-      "end": 33.94,
-      "safe_zone": "lower",
-      "line_count": 1,
-      "lines": [
-        "for the"
       ],
       "overflowed_safe_width": false,
       "vertically_clamped": false,

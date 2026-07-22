@@ -101,6 +101,14 @@ The mandated 25-variant script-only stress test (`scripts/run_banking_script_str
 - **Integration gate** (`TestSystemExplanationPilot` + storyboard + low-res preview): 4 tests in ~3.3 min + 13.7s + 37.2 min.
 - **Full regression** (`pytest tests/v2/` in full): run once, after both gates passed — see final commit/PR for the result.
 
-### Updated classification
+### Final confirmation render (run 29892717948, video `vid_7e505492c31b`)
 
-Pending the one final confirmation render (per this pass's stop condition) — see the PR description for the final result and classification after that render is manually inspected.
+Manually inspected against all 12 required checklist items — full detail in `review_packages/system_explanation_bank_interest_v1/manual_review.md`. All 12 pass. Verified programmatically (not just by eye): the actual generated script contains all four locked blocks **verbatim**, and both `extract_direct_transfer_claim_hits()` and `extract_prohibited_claim_hits()` return zero hits against the full assembled narration — the first round of this whole correction effort with zero residual narration risk of any kind.
+
+**Real observation:** the six free-form fields all matched the deterministic safe-fallback text rather than genuine parsed LLM output this render — the real GPT-4o response apparently didn't parse into the expected labeled format, and the system correctly degraded to the pre-approved fallback. This does not affect correctness (the fallback is itself safe and pre-approved) but means the "varied free-text" path hasn't yet been proven working with a real, successfully-parsed LLM response — worth investigating in a future pass, not a blocker for this classification.
+
+Render cost: $0.0755. Render time: 760.13s (~12.7 min). Video duration: 36.77s.
+
+### Final classification: SYSTEM_EXPLANATION_V1_LOCK_CANDIDATE
+
+Every criterion this mission specified is met: 25/25 script variants comply, locked blocks remain unchanged, storyboard passes, low-resolution preview passes, this final render passes manual inspection on all 12 points, all relevant tests pass, full regression passes (925/925), no misleading narration remains, and no text-bearing footage remains.
