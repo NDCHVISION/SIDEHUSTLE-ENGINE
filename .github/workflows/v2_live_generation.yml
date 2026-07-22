@@ -28,6 +28,21 @@ name: V2 Live Generation (manual, batched)
 # a referral link appears anywhere in the output, the Quality Gate is
 # bypassed, or an artifact contains a secret-shaped value (review_package.py
 # refuses to write a package in that case and raises instead).
+#
+# Merge note (PR #6, reviewability pass): main briefly carried a separate,
+# minimal "manual-only, validation" stub of this same file — added there
+# purely so the workflow was dispatchable via API/CLI before this branch
+# merged (GitHub only allows dispatching a workflow_dispatch definition
+# that exists on the default branch), with its own comment explicitly
+# stating the richer feature-branch version was the intended long-term
+# content. This is that richer version, now carrying over main's two
+# genuinely useful hardening additions — `timeout-minutes` and a
+# `concurrency` group — so a hung or overlapping run can't linger or race.
+# The stub's separate `ref`-input/"refuse to run against main" escape
+# hatch is dropped: that indirection existed only so main's stub could
+# safely avoid executing main's own tree pre-merge, and is unnecessary
+# once this file (with the real V2 pipeline already checked out via the
+# normal checkout step) is what lives on main.
 
 on:
   workflow_dispatch:
@@ -48,6 +63,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: v2-live-generation
+  cancel-in-progress: false
 
 env:
   VOICE_MODE: premium
@@ -71,6 +90,7 @@ env:
 jobs:
   live-generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
