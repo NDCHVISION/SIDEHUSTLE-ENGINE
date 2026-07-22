@@ -1,0 +1,21 @@
+{
+  "topic_id": "se_insurance_risk_pooling",
+  "note": "Design-time classification for this transformer-validation pass. Not wired into youtube/v2/claim_control.py's live structured_fields_for_topic() dispatch table in this pass — see se_credit_card_payment_flow/claim_control_map.json for the same rationale.",
+  "fields": {
+    "hook": { "level": "free", "reason": "General framing contrast (one disaster's cost vs. one premium); no factual claim to distort." },
+    "transition_to_mechanism": { "level": "free", "reason": "Pure pacing language." },
+    "mechanism_description": { "level": "free", "reason": "General pooling description — low paraphrase risk, no numbers, no guarantee language." },
+    "transition_to_claims": { "level": "free", "reason": "Pure pacing language." },
+    "locked_no_guaranteed_payout_statement": { "level": "locked", "reason": "The highest-risk claim in this topic: implying unconditional/unlimited payout is a serious, prohibited claim about a real financial product's terms." },
+    "locked_exclusions_qualification": { "level": "locked", "reason": "Policy exclusions and risk-based pricing are specific, checkable facts about how coverage and premiums actually work — a paraphrase risks implying flat-rate pricing or unconditional coverage." },
+    "implication": { "level": "free", "reason": "Broad, non-factual closing thought." },
+    "brand_close": { "level": "free", "reason": "Fixed brand language." }
+  },
+  "constrained_fields": [],
+  "constrained_note": "Same pattern as the other two transformer topics — mechanism description is safely paraphrasable, and the two highest-risk claims (guaranteed payout, exclusions/pricing) are specific enough to warrant full locking.",
+  "prohibited_claims": [
+    "every claim is guaranteed to be paid in full",
+    "insurance eliminates risk rather than distributing it",
+    "premiums are the same for everyone regardless of risk"
+  ]
+}
