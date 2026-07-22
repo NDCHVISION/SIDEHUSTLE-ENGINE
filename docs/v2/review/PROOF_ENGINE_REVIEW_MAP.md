@@ -81,6 +81,12 @@ Every high-risk file above has a corresponding test file under `tests/v2/` (e.g.
 - The whole PR reverts as one unit with no effect on V1 (`daily_upload.yml`, `upload_youtube.py`'s existing call sites) — V2 code is additive and namespaced under `youtube/v2/`.
 - Within V2, Stage 8 (System Explanation + claim control) is the newest and least battle-tested layer; if a problem surfaces post-merge, reverting Stage 8's commits alone (claim_control.py, its live_generation.py wiring, the System Explanation finance_graphics.py additions) is safe without touching Stages 1–7, since Calculation and Decision Comparison don't depend on claim control.
 
+## Known technical debt (newly discovered this pass)
+
+**`web/package-lock.json` is stale relative to `web/package.json` — `web-ci` fails on `npm ci`.** Confirmed pre-existing and unrelated to this pass: `git log` shows `web/package.json` was last changed in commit `265d8a8` (part of the PR's original 67-commit history, long before this pass), and `git diff` confirms zero changes to anything under `web/` in this pass. The `web-ci` check only started actually running against this exact state because this pass's commits touched `.github/workflows/web_v2_ci.yml` itself (matching that workflow's own `pull_request: paths:` filter) — surfacing a pre-existing problem, not causing one.
+
+**Not fixed in this pass, deliberately:** `web_v2_ci.yml`'s own file comment explains why it exists — this development machine's global npm installation is broken (confirmed directly: `npm ci --dry-run` fails with `MODULE_NOT_FOUND ... @npmcli/installed-package-contents`, a corrupted global npm install, not a project issue). Regenerating a 200+ KB lockfile by hand, blind, without a working local npm to verify the result, risks producing something worse than the current stale-but-at-least-known state. This needs a working Node/npm environment (any real one — GitHub Actions itself, a different machine, a container) running `npm install` inside `web/` and committing the resulting `package-lock.json`. Flagged here and in PR #6's description rather than silently left for the next person to rediscover.
+
 ## Known technical debt
 
 - The free-form narration fields (hook, transitions, implication, brand_close) have not yet been proven working with a genuinely parsed real-LLM response in production — every render to date has hit the deterministic fallback path. Not a correctness risk (fallback text is pre-approved) but an unverified code path. See `docs/v2/proof_engine/BANK_INTEREST_PILOT_CORRECTION_REPORT.md`.
