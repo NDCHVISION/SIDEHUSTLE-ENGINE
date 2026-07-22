@@ -1,0 +1,19 @@
+{
+  "topic_id": "se_how_banks_make_money",
+  "output_path": null,
+  "downscaled_preview_path": "review_packages/system_explanation_bank_interest_v1/lowres_preview/lowres_preview_360x640.mp4",
+  "duration_seconds": null,
+  "scene_count": 6,
+  "quality_gate_passed": true,
+  "voice_provider_used": null,
+  "execution_time_seconds": 2231.56,
+  "target_execution_time_seconds_min": 300,
+  "target_execution_time_seconds_max": 600,
+  "within_target": false,
+  "provider_cost_usd": 0.0,
+  "note": "Local low-res preview \u2014 fake script/footage providers (zero cost), real gTTS voice (free), real compositor and graphics rendering. Not uploaded, not published. Only the final downscaled preview and inspection frames are committed \u2014 intermediate full-res video, raw audio, and per-scene graphic clips were deliberately removed as redundant intermediate renders.",
+  "generated_at": "2026-07-22T04:01:08.420162+00:00",
+  "downscaled_preview_sha256": "8a3460565829045f69b97109399151f67decb6a351a77132771ab915a390e0ae",
+  "downscaled_preview_committed": false,
+  "downscaled_preview_note": "Not committed per repo .gitignore (*.mp4, no LFS configured) \u2014 same convention as the full-resolution renders. Present in the local working tree at the path above; checksum recorded here for provenance."
+}
