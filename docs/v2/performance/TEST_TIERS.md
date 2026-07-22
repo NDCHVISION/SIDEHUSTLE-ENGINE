@@ -56,6 +56,6 @@ No decision was forced in this pass — flagging both options for whoever next t
 PYTHONPATH=youtube python -m pytest tests/v2/ -q
 ```
 
-Run for this pass specifically because `youtube/v2/live_generation.py` (a shared-engine file) was modified (the `render_width`/`render_height`/`render_fps` passthrough). Result: see the final mission report for this pass's number; prior pass measured 925 passed, 0 failed, ~46 min.
+Run for this pass specifically because `youtube/v2/live_generation.py` (a shared-engine file) was modified (the `render_width`/`render_height`/`render_fps` passthrough). **Result this pass: 925 passed, 0 failed, 8749.81s (2h25m49s).** Same 925-test count as the prior mission's baseline (46 min) — confirms zero regressions from this pass's changes; the longer wall-clock time is consistent with this whole engagement's documented run-to-run variance (35min-2h06m previously, now extending to ~2h26m) attributed to local ffmpeg/moviepy throughput, not a new problem.
 
 Do not run this before every topic preview or small script change — that is what the fast and integration gates exist to avoid.
