@@ -13,6 +13,16 @@ name: Web V2 CI (TypeScript)
 # Runs npm ci / lint / test / build for web/ in a clean GitHub-hosted
 # environment, unaffected by whatever is broken locally. Triggers on
 # pushes/PRs that touch web/, plus manual dispatch.
+#
+# Merge note (PR #6, reviewability pass): main briefly carried a separate,
+# minimal "manual-only" stub of this same file for the same reason as
+# v2_live_generation.yml's stub (dispatchability from the default branch
+# pre-merge) — its own comment says the richer feature-branch version,
+# this one, was the intended long-term content. Carried over from that
+# stub: `concurrency` and `timeout-minutes`, both genuinely useful
+# regardless of trigger surface. Not carried over: the separate `ref`
+# input / "refuse to run against main" guard, which existed only so the
+# stub could avoid executing main's own tree pre-merge.
 
 on:
   workflow_dispatch: {}
@@ -29,9 +39,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: web-v2-ci
+  cancel-in-progress: true
+
 jobs:
   web-ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: web
