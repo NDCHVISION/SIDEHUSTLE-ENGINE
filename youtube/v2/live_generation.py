@@ -663,6 +663,9 @@ def generate_live_video(
     compositor_fn=None,
     scene_fulfillment_fn=None,
     storage=None,
+    render_width: Optional[int] = None,
+    render_height: Optional[int] = None,
+    render_fps: Optional[int] = None,
 ) -> LiveGenerationResult:
     """
     Full real pipeline for one video: script -> evidence -> scenes ->
@@ -691,6 +694,18 @@ def generate_live_video(
     output_dir/asset_cache so this never depends on Redis credentials the
     live-generation workflow doesn't provision; explicitly injectable for
     tests and for a real shared cache across CI runs later.
+
+    render_width/render_height/render_fps (optional, use_scene_aware_
+    compositor only): forwarded to compositor.py's render_scene_aware_
+    video, which has always accepted these (default 1080/1920/30) — this
+    function just didn't expose them at its one call site. None (the
+    default) omits the kwarg entirely, so every existing caller/test
+    keeps rendering at the compositor's own defaults, unchanged. Exists
+    for the lightweight preview path (docs/v2/performance/
+    FAST_PREVIEW_PROFILE.md): rendering natively at a small canvas is
+    far cheaper than rendering at full resolution and downscaling the
+    output file afterward, since MoviePy's per-frame compositing and
+    ffmpeg's encode both scale with pixel count and fps directly.
     """
     start_time = time.monotonic()
     script_provider = script_provider or OpenAIScriptProvider()
@@ -1310,10 +1325,18 @@ def generate_live_video(
         from v2.compositor import CompositorError
 
         render_scenes_used = _build_render_scenes(scenes)
+        _compositor_kwargs: dict[str, Any] = {}
+        if render_width is not None:
+            _compositor_kwargs["width"] = render_width
+        if render_height is not None:
+            _compositor_kwargs["height"] = render_height
+        if render_fps is not None:
+            _compositor_kwargs["fps"] = render_fps
         try:
             compositor_result = compositor_fn(
                 scenes=render_scenes_used, voice_path=audio_result.output_path,
                 script_text=script_result.script, output_path=video_output_path,
+                **_compositor_kwargs,
             )
             render_succeeded = True
             render_error = None
