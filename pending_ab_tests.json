@@ -3854,7 +3854,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-07-21T14:53:34.523618+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-22T18:51:45.150384+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Tech Skill Outpacing College Degrees"
   },
   {
     "video_id": "9uxO0By88mc",
@@ -3863,7 +3867,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-21T14:52:01.090241+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-22T18:51:45.567746+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Saving 10% Keeps You Broke"
   },
   {
     "video_id": "iBaFMTAcaBg",
@@ -3872,7 +3880,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-07-21T14:51:59.674165+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-22T18:51:45.806898+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Billionaire Morning Habits Unveiled"
   },
   {
     "video_id": "4Fs5Fu20rdI",
