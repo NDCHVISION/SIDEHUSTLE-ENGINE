@@ -78,6 +78,8 @@ Running the full ~900-test suite before every small script or preview change is 
 
 **Honest note on the low-res preview's timing:** it missed its own target by roughly 4-7x. This is a real, reportable finding, not something to quietly round away. The target assumed local hardware fast enough to composite 6 scenes plus synthesize speech in under 10 minutes; this development machine's ffmpeg/moviepy throughput is evidently slower than that assumption (consistent with this session's full-suite runs also taking far longer than a typical CI runner). The preview still fulfilled its actual PURPOSE — catching pacing/caption/sync issues before spending real render cost — it just took longer than hoped to get there.
 
+**Update (reviewability/fast-preview/transformer-validation mission, 2026-07-22):** root-caused and fixed. The 37.2-minute runtime was never a hardware-speed problem — it was rendering at native full 1080x1920@30fps and downscaling the *output file* afterward, the most expensive possible way to get a small preview. `compositor.py`'s `render_scene_aware_video()` always accepted `width`/`height`/`fps`; the fix was threading them through `generate_live_video()`'s one call site (`youtube/v2/live_generation.py`) and rendering natively small. Result: **318.5s (5.3 min)**, a ~7x speedup, within target. Full stage-level profiling, the fix, and the new `scripts/run_fast_lowres_preview.py` are documented in `docs/v2/performance/FAST_PREVIEW_PROFILE.md`; the formal three-tier test commands live in `docs/v2/performance/TEST_TIERS.md`.
+
 Full regression is run **once** per mission pass, after fast and integration gates both pass — not before every iteration.
 
 ## Preview-first workflow
