@@ -1,0 +1,274 @@
+{
+  "topic_id": "se_how_banks_make_money",
+  "n_variants": 25,
+  "pass_count": 25,
+  "fail_count": 0,
+  "locked_block_integrity": "PASS",
+  "prohibited_claim_results": {
+    "required_prohibited_examples_all_caught": true,
+    "detail": {
+      "Banks lend out 90% of your deposit.": true,
+      "Your $10,000 deposit becomes a $9,000 loan.": true,
+      "The bank takes most of your deposit and loans it out.": true,
+      "The bank lends roughly $9,000 of that.": true,
+      "Your money is lent to another customer.": true,
+      "The bank keeps $490.": true,
+      "The bank pockets $490.": true,
+      "This is pure profit.": true,
+      "This is guaranteed profit.": true
+    }
+  },
+  "required_safe_examples_all_clean": true,
+  "safe_example_detail": {
+    "Deposits help fund the bank.": true,
+    "Banks lend under capital, liquidity, regulatory, and risk constraints.": true,
+    "Banks may charge borrowers more than they pay depositors.": true,
+    "The difference is gross interest spread, not final profit.": true
+  },
+  "unique_hooks": [
+    "Banks pay you one rate and charge someone else a much higher one.",
+    "Ever wonder why your savings account barely earns anything?",
+    "Here's where the rest of your deposit's earning power actually goes.",
+    "There's a reason your savings interest feels so small.",
+    "Your bank pays you almost nothing on your savings \u2014 here's why."
+  ],
+  "unique_hook_count": 5,
+  "unique_transitions": [
+    "Here's how that actually works.",
+    "Here's the real system behind it.",
+    "It comes down to how banks operate.",
+    "Let's look at the mechanism.",
+    "This is the part most people never see."
+  ],
+  "unique_transition_count": 5,
+  "execution_time_seconds": 0.188,
+  "provider_cost_usd": 0.0,
+  "note": "Deterministic offline stress test \u2014 no LLM calls, no voice synthesis, no rendering, no paid API usage.",
+  "variants": [
+    {
+      "variant": 1,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 114
+    },
+    {
+      "variant": 2,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 116
+    },
+    {
+      "variant": 3,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 111
+    },
+    {
+      "variant": 4,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 120
+    },
+    {
+      "variant": 5,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 116
+    },
+    {
+      "variant": 6,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 114
+    },
+    {
+      "variant": 7,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 116
+    },
+    {
+      "variant": 8,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 111
+    },
+    {
+      "variant": 9,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 120
+    },
+    {
+      "variant": 10,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 116
+    },
+    {
+      "variant": 11,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 114
+    },
+    {
+      "variant": 12,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 116
+    },
+    {
+      "variant": 13,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 111
+    },
+    {
+      "variant": 14,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 120
+    },
+    {
+      "variant": 15,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 116
+    },
+    {
+      "variant": 16,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 114
+    },
+    {
+      "variant": 17,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 116
+    },
+    {
+      "variant": 18,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 111
+    },
+    {
+      "variant": 19,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 120
+    },
+    {
+      "variant": 20,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 116
+    },
+    {
+      "variant": 21,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 114
+    },
+    {
+      "variant": 22,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 116
+    },
+    {
+      "variant": 23,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 111
+    },
+    {
+      "variant": 24,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 120
+    },
+    {
+      "variant": 25,
+      "passed": true,
+      "missing_locked_blocks": [],
+      "evidence_alignment_passed": true,
+      "direct_transfer_hits": [],
+      "prohibited_hits": [],
+      "assembled_word_count": 116
+    }
+  ]
+}

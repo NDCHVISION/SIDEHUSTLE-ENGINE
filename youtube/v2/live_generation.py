@@ -29,7 +29,7 @@ import os
 import re
 import subprocess
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace as dataclasses_replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -42,6 +42,15 @@ from v2.canonical_evidence import (
     build_correction_prompt,
     check_cross_modal_evidence_alignment,
     check_script_evidence_alignment,
+)
+from v2.claim_control import (
+    assemble_structured_script,
+    build_structured_generation_prompt,
+    fill_missing_free_fields_with_fallback,
+    free_field_ids_for_topic,
+    parse_structured_free_fields,
+    structured_fields_for_topic,
+    validate_locked_blocks_intact,
 )
 from v2.evidence import EvidenceBrief, EvidenceItem, check_calculation, compound_growth, scan_for_overclaims, validate_brief
 from v2.providers import (
@@ -747,13 +756,50 @@ def generate_live_video(
     script_alignment_result: Optional[ScriptEvidenceAlignmentResult] = None
     script_result: Optional[ScriptResult] = None
 
+    # NDCH Proof Engine locked-claim-control mission (2026-07-21): for
+    # topics with structured claim-control fields (currently just
+    # se_how_banks_make_money), the LLM is never asked to write the whole
+    # script — only the low-risk "free" fields (hook, transitions,
+    # implication, brand close). The high-risk sentences (mechanism, rate
+    # statement, illustrative arithmetic, profit qualification) are fixed
+    # text, assembled in, never rewritten. Two prior correction passes each
+    # found a new LLM paraphrase evading an expanding prohibited-phrase
+    # pattern list; this replaces "catch every bad paraphrase after the
+    # fact" with "never let the model write that sentence in the first
+    # place" for the specific claims where paraphrasing itself is the risk.
+    # extract_prohibited_claim_hits/extract_direct_transfer_claim_hits
+    # still run below as defense in depth against the free fields, not as
+    # the primary control.
+    structured_fields = structured_fields_for_topic(topic["topic_id"]) if channel == "finance" else None
+
     for attempt in range(MAX_EVIDENCE_ALIGNMENT_RETRIES + 1):
-        prompt = ScriptPrompt(
-            channel=channel, topic=topic["text"], hook=topic["hook"],
-            evidence_summary=evidence_summary, target_duration_seconds=32.0,
-            style_guidance=style_guidance,
-        )
-        script_result = script_provider.generate_script(prompt)
+        if structured_fields is not None:
+            structured_instructions = build_structured_generation_prompt(topic["topic_id"])
+            combined_guidance = f"{style_guidance}\n\n{structured_instructions}" if style_guidance else structured_instructions
+            prompt = ScriptPrompt(
+                channel=channel, topic=topic["text"], hook=topic["hook"],
+                evidence_summary=evidence_summary, target_duration_seconds=32.0,
+                style_guidance=combined_guidance,
+            )
+            raw_result = script_provider.generate_script(prompt)
+            free_ids = free_field_ids_for_topic(topic["topic_id"])
+            parsed_fields = parse_structured_free_fields(raw_result.script, free_ids)
+            filled_fields = fill_missing_free_fields_with_fallback(parsed_fields, free_ids)
+            assembled = assemble_structured_script(topic["topic_id"], filled_fields)
+            # Structural guarantee, not a fuzzy check — should never fire
+            # if assembly ran correctly; a defensive assertion against a
+            # future refactor bug, not a runtime content check.
+            assert not validate_locked_blocks_intact(topic["topic_id"], assembled), (
+                "locked claim blocks missing from assembled script — assembly bug, not a content issue"
+            )
+            script_result = dataclasses_replace(raw_result, script=assembled)
+        else:
+            prompt = ScriptPrompt(
+                channel=channel, topic=topic["text"], hook=topic["hook"],
+                evidence_summary=evidence_summary, target_duration_seconds=32.0,
+                style_guidance=style_guidance,
+            )
+            script_result = script_provider.generate_script(prompt)
 
         if canonical_contract is None:
             break

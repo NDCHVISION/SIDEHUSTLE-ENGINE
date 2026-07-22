@@ -556,7 +556,7 @@ _DIRECT_TRANSFER_CLAIM_PATTERNS = [
         r"(?:customer|borrower|person)",
         re.IGNORECASE | re.DOTALL,
     ),
-    # "the bank lends out $9,000 of that/it/this" — an anaphoric
+    # "the bank lends (out) $9,000 of that/it/this" — an anaphoric
     # backreference to a deposit amount mentioned in an EARLIER sentence.
     # Added after a real confirmed miss: the confirmation render's second
     # generation attempt used exactly this phrasing ("the bank lends out
@@ -564,9 +564,12 @@ _DIRECT_TRANSFER_CLAIM_PATTERNS = [
     # deposit $10,000" two sentences earlier) — every prior pattern here
     # requires "deposit" within a bounded character window of the
     # lend/loan verb, so a same-topic reference more than one sentence
-    # away slipped through undetected.
+    # away slipped through undetected. "out" made optional (NDCH Proof
+    # Engine locked-claim-control mission's own 25-variant stress test
+    # caught a second real miss: "the bank lends roughly $9,000 of that,"
+    # the identical claim shape without the word "out").
     re.compile(
-        r"\blend[s]?\s+out\b.{0,40}?\$?[\d,]+.{0,20}?\bof\s+(?:that|it|this)\b",
+        r"\blend[s]?\b(?:\s+out)?.{0,40}?\$?[\d,]+.{0,20}?\bof\s+(?:that|it|this)\b",
         re.IGNORECASE | re.DOTALL,
     ),
 ]

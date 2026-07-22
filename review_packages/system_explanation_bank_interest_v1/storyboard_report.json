@@ -1,0 +1,22 @@
+{
+  "topic_id": "se_how_banks_make_money",
+  "scenes_rendered": [
+    "1_hook",
+    "2_mechanism",
+    "3_arithmetic",
+    "4_qualification",
+    "5_brand_close"
+  ],
+  "frames_written": [
+    "review_packages\\system_explanation_bank_interest_v1\\storyboard\\1_hook.png",
+    "review_packages\\system_explanation_bank_interest_v1\\storyboard\\2_mechanism.png",
+    "review_packages\\system_explanation_bank_interest_v1\\storyboard\\3_arithmetic.png",
+    "review_packages\\system_explanation_bank_interest_v1\\storyboard\\4_qualification.png",
+    "review_packages\\system_explanation_bank_interest_v1\\storyboard\\5_brand_close.png"
+  ],
+  "execution_time_seconds": 13.7,
+  "target_execution_time_seconds": 120,
+  "within_target": true,
+  "provider_cost_usd": 0.0,
+  "note": "Static storyboard \u2014 no premium voice, no footage retrieval, no full video render."
+}
