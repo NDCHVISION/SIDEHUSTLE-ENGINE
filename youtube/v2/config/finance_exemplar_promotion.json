@@ -132,6 +132,12 @@
     "real_integration_bugs_found_and_fixed_this_mission": 5,
     "spec_doc": "docs/v2/finance_production/FINANCE_PRODUCTION_READINESS.md",
     "first_attempt_failure_rate": "2/6 (33%)",
-    "accepted_preview_count": "6/6"
+    "accepted_preview_count": "8/8",
+    "total_fast_previews_generated": 8,
+    "fast_preview_breakdown": {
+      "calculation": 3,
+      "decision_comparison": 3,
+      "system_explanation": 2
+    }
   }
 }
