@@ -1,0 +1,18 @@
+topic_id: calc_emergency_fund_runway
+family: calculation
+scenes:
+  hook:
+    stages:
+    - $18,000 SAVED
+    - $3,600/MONTH ESSENTIALS
+  counter:
+    label: MONTHS OF RUNWAY
+    end_value: 5.0
+    decimals: 1
+  payoff:
+    stages:
+    - MONTHS OF RUNWAY
+    - '5.0'
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

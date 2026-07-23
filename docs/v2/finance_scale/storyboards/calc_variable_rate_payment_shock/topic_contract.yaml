@@ -1,0 +1,20 @@
+topic_id: calc_variable_rate_payment_shock
+family: calculation
+scenes:
+  hook:
+    stages:
+    - $300,000 AT 5.5%
+    - WHAT IF IT BECOMES 7.5%
+  counter:
+    label: NEW MONTHLY PAYMENT
+    end_value: 2098
+    contributions_end_value: 1703
+    contributions_label: Original payment
+    growth_label: Extra if rate rises
+  payoff:
+    stages:
+    - EXTRA PER MONTH
+    - $394
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

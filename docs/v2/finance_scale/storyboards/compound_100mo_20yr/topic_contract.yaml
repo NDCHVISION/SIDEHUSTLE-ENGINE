@@ -1,0 +1,18 @@
+topic_id: compound_100mo_20yr
+family: calculation
+scenes:
+  hook:
+    stages:
+    - $100/MONTH
+    - 20 YEARS
+  counter:
+    label: FINAL BALANCE
+    end_value: 52093
+    contributions_end_value: 24000
+  payoff:
+    stages:
+    - FINAL BALANCE
+    - $52,093
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

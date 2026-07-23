@@ -1,0 +1,23 @@
+topic_id: se_ach_transfer_mechanism
+family: system_explanation
+scenes:
+  hook:
+    stages:
+    - 'A CARD SWIPE: INSTANT'
+    - 'AN ACH TRANSFER: DAYS'
+  mechanism:
+    stages:
+    - BANKS BATCH TRANSFERS TOGETHER
+    - BATCHES CLEAR THROUGH A CENTRAL NETWORK
+    - FUNDS POST ON THE NEXT PROCESSING WINDOW
+  payoff:
+    stages:
+    - BATCH PROCESSING
+    - TRADES SPEED FOR LOWER COST
+  qualification:
+    stages:
+    - SAME-DAY ACH EXISTS
+    - BUT ISN'T THE DEFAULT EVERYWHERE
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

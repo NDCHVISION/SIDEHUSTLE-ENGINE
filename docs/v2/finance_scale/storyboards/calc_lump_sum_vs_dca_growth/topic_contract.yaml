@@ -1,0 +1,19 @@
+topic_id: calc_lump_sum_vs_dca_growth
+family: calculation
+scenes:
+  hook:
+    stages:
+    - ONE $10,000 DEPOSIT
+    - 20 YEARS, UNTOUCHED
+  counter:
+    label: FINAL BALANCE
+    end_value: 40387
+    contributions_end_value: 10000
+    contributions_label: You deposited
+  payoff:
+    stages:
+    - FINAL BALANCE
+    - $40,387
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

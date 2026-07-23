@@ -1,0 +1,36 @@
+topic_id: dc_pay_debt_vs_invest
+family: decision_comparison
+scenes:
+  hook:
+    stages:
+    - 7% CARD APR
+    - AN ASSUMED 7% MARKET RETURN
+  comparison:
+    option_a_label: PAY DEBT FIRST
+    option_a_series:
+    - 700
+    - 1449
+    - 2251
+    - 3111
+    - 4033
+    option_b_label: INVEST INSTEAD
+    option_b_series:
+    - 700
+    - 1449
+    - 2251
+    - 3111
+    - 4033
+    years:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    breakeven_year: null
+  payoff:
+    stages:
+    - AT EQUAL RATES
+    - THE OUTCOME IS A WASH
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

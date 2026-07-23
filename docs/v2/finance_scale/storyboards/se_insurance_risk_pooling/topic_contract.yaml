@@ -1,0 +1,23 @@
+topic_id: se_insurance_risk_pooling
+family: system_explanation
+scenes:
+  hook:
+    stages:
+    - ONE HOUSE FIRE COSTS A FORTUNE
+    - ONE PREMIUM DOESN'T
+  mechanism:
+    stages:
+    - MANY POLICYHOLDERS PAY IN
+    - PREMIUMS FORM A SHARED POOL
+    - FEW FILE CLAIMS IN A GIVEN YEAR
+  payoff:
+    stages:
+    - CLAIMS PAID OUT OF THE POOL
+    - RISK SPREAD ACROSS MANY, NOT ONE
+  qualification:
+    stages:
+    - PREMIUM REFLECTS ASSESSED RISK
+    - COVERAGE IS NOT AN UNLIMITED GUARANTEE
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

@@ -1,0 +1,23 @@
+topic_id: se_credit_card_payment_flow
+family: system_explanation
+scenes:
+  hook:
+    stages:
+    - PAYMENT FEELS INSTANT
+    - FIVE PARTIES ARE INVOLVED
+  mechanism:
+    stages:
+    - MERCHANT -> ACQUIRING BANK
+    - ACQUIRING BANK -> CARD NETWORK
+    - CARD NETWORK -> ISSUING BANK
+  payoff:
+    stages:
+    - AUTHORIZATION IN SECONDS
+    - SETTLEMENT IN 1-3 BUSINESS DAYS
+  qualification:
+    stages:
+    - FEE PAID BY THE MERCHANT
+    - RATE VARIES BY CARD + PROCESSOR
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth
