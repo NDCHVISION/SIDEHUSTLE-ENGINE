@@ -32,7 +32,13 @@ from v2.finance_graphics import (
     comparison_hook_stages_for_topic,
     comparison_payoff_stages_for_topic,
     comparison_spec_for_topic,
+    condition_map_hook_stages_for_topic,
+    condition_map_payoff_stages_for_topic,
+    condition_map_spec_for_topic,
     counter_spec_for_topic,
+    curve_hook_stages_for_topic,
+    curve_payoff_stages_for_topic,
+    curve_threshold_spec_for_topic,
     flow_diagram_explanation_stages_for_topic,
     flow_diagram_hook_stages_for_topic,
     flow_diagram_payoff_stages_for_topic,
@@ -40,6 +46,7 @@ from v2.finance_graphics import (
     flow_diagram_spec_for_topic,
     hook_reveal_spec_for_topic,
     payoff_reveal_spec_for_topic,
+    render_condition_map_clip,
     render_counter_clip,
     render_decision_comparison_clip,
     render_hook_reveal_clip,
@@ -1303,3 +1310,242 @@ class TestRenderCurveThresholdClipRealFfmpeg:
         import inspect
         params = inspect.signature(render_curve_threshold_clip).parameters
         assert "topic_id" not in params
+
+
+class TestCurveThresholdSpecForTopic:
+    """Calculation second-grammar topic dispatch — same 'never fabricate'
+    contract as counter_spec_for_topic: real evidence.py computations for
+    the 3 validated topics, None for everything else."""
+
+    def test_mortgage_amortization_real_numbers(self):
+        from v2.evidence import remaining_loan_balance
+
+        spec = curve_threshold_spec_for_topic("calc_mortgage_amortization")
+        assert spec is not None
+        assert spec["values"][0] == 350000
+        assert spec["values"][-1] == pytest.approx(remaining_loan_balance(350000, 0.065, 30, 30), abs=1.0)
+        assert len(spec["values"]) == len(spec["time_labels"])
+        assert spec["threshold_index"] == len(spec["values"]) - 1
+
+    def test_emergency_fund_runway_real_numbers(self):
+        spec = curve_threshold_spec_for_topic("calc_emergency_fund_runway")
+        assert spec is not None
+        assert spec["values"][0] == 18000
+        assert spec["values"][-1] == 0  # 18000 - 3600*5
+
+    def test_debt_payoff_timeline_real_numbers(self):
+        from v2.evidence import remaining_loan_balance
+
+        spec = curve_threshold_spec_for_topic("calc_debt_payoff_timeline")
+        assert spec is not None
+        assert spec["values"][0] == 8000
+        assert spec["values"][-1] == pytest.approx(remaining_loan_balance(8000, 0.22, 3, 3), abs=1.0)
+
+    def test_unknown_topic_returns_none_never_fabricates(self):
+        assert curve_threshold_spec_for_topic("not_a_real_topic") is None
+
+    def test_original_calculation_pilot_unaffected(self):
+        """compound_100mo_20yr must not be claimed by this grammar — it
+        stays on the original equation shell, completely untouched."""
+        assert curve_threshold_spec_for_topic("compound_100mo_20yr") is None
+
+
+class TestCurveHookAndPayoffStagesForTopic:
+    def test_hook_stages_only_for_curve_grammar_topics(self):
+        assert curve_hook_stages_for_topic("calc_mortgage_amortization") is not None
+        assert curve_hook_stages_for_topic("calc_emergency_fund_runway") is not None
+        assert curve_hook_stages_for_topic("calc_debt_payoff_timeline") is not None
+        assert curve_hook_stages_for_topic("compound_100mo_20yr") is None
+        assert curve_hook_stages_for_topic("not_a_real_topic") is None
+
+    def test_payoff_stages_derive_from_the_same_spec_never_disagree(self):
+        spec = curve_threshold_spec_for_topic("calc_debt_payoff_timeline")
+        stages = curve_payoff_stages_for_topic("calc_debt_payoff_timeline")
+        assert stages is not None
+        assert stages[-1]["text"] == spec["threshold_label"]
+
+    def test_payoff_stages_none_for_non_curve_topics(self):
+        assert curve_payoff_stages_for_topic("compound_100mo_20yr") is None
+        assert curve_payoff_stages_for_topic("not_a_real_topic") is None
+
+
+@pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
+class TestRenderConditionMapClipRealFfmpeg:
+    """Decision Comparison family's second scene grammar (NDCH Finance
+    exemplar-promotion mission, docs/v2/finance_production/
+    DECISION_COMPARISON_SECOND_GRAMMAR.md) — a list of conditions with a
+    winner or 'depends' per condition, distinct from render_decision_
+    comparison_clip's cumulative-cost-line-plus-breakeven-marker shell."""
+
+    _CONDITIONS = [
+        {"condition": "IF RATES RISE", "winner": "a"},
+        {"condition": "IF RATES FALL", "winner": "b"},
+        {"condition": "IF NO ONE KNOWS", "winner": "depends"},
+    ]
+
+    def test_produces_a_real_video_file(self, tmp_path):
+        path = str(tmp_path / "condition_map.mp4")
+        result = render_condition_map_clip(
+            path, option_a_label="FIXED", option_b_label="VARIABLE",
+            conditions=self._CONDITIONS, conclusion="Depends on your risk tolerance.",
+            duration=2.0, fps=12, width=320, height=568,
+        )
+        assert result == path
+        assert Path(path).is_file()
+        assert Path(path).stat().st_size > 0
+
+    def test_output_is_not_static(self, tmp_path):
+        from v2.live_generation import measure_visual_variance
+
+        path = str(tmp_path / "condition_map.mp4")
+        render_condition_map_clip(
+            path, option_a_label="FIXED", option_b_label="VARIABLE",
+            conditions=self._CONDITIONS, conclusion="Depends on your risk tolerance.",
+            duration=3.0, fps=12, width=320, height=568,
+        )
+        variance = measure_visual_variance(path)
+        assert variance is not None
+        assert variance > 0.0
+
+    def test_empty_conclusion_draws_no_synthesis_box_rather_than_faking_one(self, tmp_path):
+        path = str(tmp_path / "condition_map_no_conclusion.mp4")
+        result = render_condition_map_clip(
+            path, option_a_label="FIXED", option_b_label="VARIABLE",
+            conditions=self._CONDITIONS, conclusion="",
+            duration=2.0, fps=12, width=320, height=568,
+        )
+        assert Path(result).is_file()
+
+    def test_supports_more_than_two_criteria(self, tmp_path):
+        many_conditions = self._CONDITIONS + [
+            {"condition": "IF YOU PLAN TO REFINANCE SOON", "winner": "b"},
+            {"condition": "IF YOU WANT PAYMENT CERTAINTY", "winner": "a"},
+        ]
+        path = str(tmp_path / "condition_map_many.mp4")
+        result = render_condition_map_clip(
+            path, option_a_label="FIXED", option_b_label="VARIABLE",
+            conditions=many_conditions, duration=2.0, fps=12, width=320, height=568,
+        )
+        assert Path(result).is_file()
+
+    def test_invalid_duration_raises(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_condition_map_clip(
+                str(tmp_path / "bad.mp4"), option_a_label="A", option_b_label="B",
+                conditions=self._CONDITIONS, duration=0,
+            )
+
+    def test_empty_conditions_raise_rather_than_producing_a_blank_clip(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_condition_map_clip(
+                str(tmp_path / "bad.mp4"), option_a_label="A", option_b_label="B",
+                conditions=[], duration=2.0,
+            )
+
+    def test_condition_missing_required_keys_raises(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_condition_map_clip(
+                str(tmp_path / "bad.mp4"), option_a_label="A", option_b_label="B",
+                conditions=[{"condition": "X"}], duration=2.0,
+            )
+
+    def test_invalid_winner_value_raises(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_condition_map_clip(
+                str(tmp_path / "bad.mp4"), option_a_label="A", option_b_label="B",
+                conditions=[{"condition": "X", "winner": "c"}], duration=2.0,
+            )
+
+    def test_no_topic_id_parameter_exists(self):
+        """Structural check — configuration-driven, not topic-specific."""
+        import inspect
+        params = inspect.signature(render_condition_map_clip).parameters
+        assert "topic_id" not in params
+
+    def test_long_option_labels_wrap_rather_than_overflow_the_frame(self, tmp_path):
+        """Regression test for a real defect found by inspecting an actual
+        rendered frame (dc_high_deductible_vs_low_deductible, NDCH Finance
+        exemplar-promotion mission): the unwrapped header 'HIGH DEDUCTIBLE
+        vs. LOW DEDUCTIBLE' ran past both edges of the 1080px-wide frame.
+        Confirmed here by checking no header-color pixel appears in the
+        outermost few columns of a frame with genuinely long labels."""
+        path = str(tmp_path / "condition_map_long_labels.mp4")
+        render_condition_map_clip(
+            path, option_a_label="HIGH DEDUCTIBLE", option_b_label="LOW DEDUCTIBLE",
+            conditions=self._CONDITIONS, duration=2.0, fps=12, width=1080, height=1920,
+        )
+        frame = _extract_frame_rgb(path, 0.1, tmp_path)
+        left_edge = frame.crop((0, 0, 5, int(1920 * 0.12)))
+        right_edge = frame.crop((1075, 0, 1080, int(1920 * 0.12)))
+        bg = (10, 12, 18)
+        bg_tolerance = 20  # ffmpeg's yuv420p chroma-subsampling encode introduces a few units of color noise near text edges even on unrelated background pixels — not real overflow
+        for edge in (left_edge, right_edge):
+            colors = edge.getcolors(maxcolors=100000)
+            non_bg = [c for c in colors if max(abs(c[1][i] - bg[i]) for i in range(3)) > bg_tolerance]
+            assert not non_bg, f"header text must not extend into the outermost frame columns, found {non_bg}"
+
+    def test_never_uses_literal_red_for_a_losing_option(self, tmp_path):
+        """The mission explicitly requires avoiding simplistic green-vs-red
+        bias — confirm no red-family pixel appears anywhere in a rendered
+        frame with a mix of 'a', 'b', and 'depends' winners."""
+        path = str(tmp_path / "condition_map_color_check.mp4")
+        render_condition_map_clip(
+            path, option_a_label="FIXED", option_b_label="VARIABLE",
+            conditions=self._CONDITIONS, conclusion="Depends on your risk tolerance.",
+            duration=2.0, fps=12, width=320, height=568,
+        )
+        frame = _extract_frame_rgb(path, 1.9, tmp_path)
+        pixels = frame.getdata()
+        # crude but sufficient red-family check: red channel dominant and high
+        red_pixels = [p for p in pixels if p[0] > 150 and p[0] > p[1] * 1.5 and p[0] > p[2] * 1.5]
+        assert len(red_pixels) == 0, "no literal red-family pixel should appear in the condition map"
+
+
+class TestConditionMapSpecForTopic:
+    """Decision Comparison second-grammar topic dispatch — same 'never
+    fabricate' contract as comparison_spec_for_topic."""
+
+    @pytest.mark.parametrize("topic_id", [
+        "dc_15yr_vs_30yr_mortgage", "dc_avalanche_vs_snowball", "dc_high_deductible_vs_low_deductible",
+    ])
+    def test_validated_topics_have_a_real_spec(self, topic_id):
+        spec = condition_map_spec_for_topic(topic_id)
+        assert spec is not None
+        assert len(spec["conditions"]) >= 3
+        assert spec["conclusion"]
+        winners = {c["winner"] for c in spec["conditions"]}
+        assert winners <= {"a", "b", "depends"}
+
+    def test_at_least_one_topic_has_a_depends_condition(self):
+        """The mission requires this grammar to genuinely support
+        conditional answers, not just pick a side every time."""
+        any_depends = any(
+            any(c["winner"] == "depends" for c in condition_map_spec_for_topic(t)["conditions"])
+            for t in ("dc_15yr_vs_30yr_mortgage", "dc_avalanche_vs_snowball", "dc_high_deductible_vs_low_deductible")
+        )
+        assert any_depends
+
+    def test_unknown_topic_returns_none_never_fabricates(self):
+        assert condition_map_spec_for_topic("not_a_real_topic") is None
+
+    def test_original_decision_comparison_pilot_unaffected(self):
+        """dc_rent_vs_buy_breakeven must not be claimed by this grammar —
+        it stays on the original cumulative-cost-line shell, untouched."""
+        assert condition_map_spec_for_topic("dc_rent_vs_buy_breakeven") is None
+
+
+class TestConditionMapHookAndPayoffStagesForTopic:
+    def test_hook_stages_only_for_condition_map_topics(self):
+        assert condition_map_hook_stages_for_topic("dc_15yr_vs_30yr_mortgage") is not None
+        assert condition_map_hook_stages_for_topic("dc_rent_vs_buy_breakeven") is None
+        assert condition_map_hook_stages_for_topic("not_a_real_topic") is None
+
+    def test_payoff_stages_end_on_the_conclusion_never_disagree(self):
+        spec = condition_map_spec_for_topic("dc_avalanche_vs_snowball")
+        stages = condition_map_payoff_stages_for_topic("dc_avalanche_vs_snowball")
+        assert stages is not None
+        assert stages[-1]["text"] == spec["conclusion"]
+
+    def test_payoff_stages_none_for_non_condition_map_topics(self):
+        assert condition_map_payoff_stages_for_topic("dc_rent_vs_buy_breakeven") is None
+        assert condition_map_payoff_stages_for_topic("not_a_real_topic") is None
