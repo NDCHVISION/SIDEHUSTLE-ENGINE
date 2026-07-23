@@ -1,0 +1,29 @@
+topic_id: dc_avalanche_vs_snowball
+family: decision_comparison
+grammar: decision_comparison_condition_map_v1
+scenes:
+  hook:
+    stages:
+    - AVALANCHE OR SNOWBALL
+    - THE ANSWER DEPENDS ON YOUR SITUATION
+  condition_map:
+    option_a_label: AVALANCHE
+    option_b_label: SNOWBALL
+    conditions:
+    - condition: IF YOU WANT THE MATHEMATICALLY OPTIMAL PATH
+      winner: a
+    - condition: IF YOU NEED EARLY WINS TO STAY MOTIVATED
+      winner: b
+    - condition: IF YOUR BALANCES ARE SIMILAR SIZES
+      winner: depends
+    conclusion: AVALANCHE SAVES MORE INTEREST; SNOWBALL IS A BEHAVIORAL STRATEGY,
+      NOT A MATH ONE
+  payoff:
+    stages:
+    - AVALANCHE
+    - SNOWBALL
+    - AVALANCHE SAVES MORE INTEREST; SNOWBALL IS A BEHAVIORAL STRATEGY, NOT A MATH
+      ONE
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

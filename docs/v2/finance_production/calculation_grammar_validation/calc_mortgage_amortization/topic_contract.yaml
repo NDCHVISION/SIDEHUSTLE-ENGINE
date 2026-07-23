@@ -1,0 +1,43 @@
+topic_id: calc_mortgage_amortization
+family: calculation
+grammar: calculation_curve_v1
+scenes:
+  hook:
+    stages:
+    - $350,000 MORTGAGE
+    - WHAT'S LEFT OVER 30 YEARS
+  curve:
+    label: MORTGAGE BALANCE
+    values:
+    - 350000
+    - 337460
+    - 322229
+    - 303727
+    - 281254
+    - 253957
+    - 220800
+    - 180524
+    - 131603
+    - 72180
+    - 0
+    time_labels:
+    - 0
+    - 3
+    - 6
+    - 9
+    - 12
+    - 15
+    - 18
+    - 21
+    - 24
+    - 27
+    - 30
+    threshold_index: 10
+    threshold_label: PAID OFF
+  payoff:
+    stages:
+    - 30 YEARS TO ZERO
+    - MOST INTEREST PAID EARLY
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth
