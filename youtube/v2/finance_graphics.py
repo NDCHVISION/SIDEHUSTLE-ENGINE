@@ -1815,6 +1815,32 @@ def flow_diagram_spec_for_topic(topic_id: str) -> Optional[dict]:
                 "and account type."
             ),
         }
+    if topic_id == "se_credit_card_payment_flow":
+        # NDCH Finance exemplar-promotion mission: a mechanism/sequence
+        # topic with no illustrative arithmetic (unlike banking's rate-
+        # spread example) — no computed_results in the design-time
+        # evidence brief this promotes (docs/v2/transformer_validation/
+        # se_credit_card_payment_flow/topic_contract.yaml), so this spec
+        # exists only to gate "this topic has a real template," not to
+        # carry numbers. stage_count matches the 4-stage mechanism chain.
+        return {"stage_count": 4, "assumptions": (
+            "General card-network mechanics: merchant -> acquiring bank -> card network -> "
+            "issuing bank, with an approval/decline response. Authorization is near-instant; "
+            "settlement (funds reaching the merchant) typically takes 1-3 business days. "
+            "Interchange fee is paid by the merchant, not the cardholder, and its exact rate "
+            "varies by card network, merchant category, and processor agreement."
+        )}
+    if topic_id == "se_index_fund_tracking":
+        # Same rationale as se_credit_card_payment_flow — a compositional-
+        # replication mechanism with no illustrative arithmetic payoff.
+        return {"stage_count": 3, "assumptions": (
+            "General index-fund mechanics: an index provider defines constituent companies "
+            "and weights; the fund buys the same companies at the same relative weights and "
+            "rebalances when the index's own list changes. Small tracking error versus the "
+            "index is normal and expected, driven by fund fees and rebalancing timing lag — "
+            "not a sign of mismanagement. Past tracking performance does not guarantee future "
+            "results."
+        )}
     return None
 
 
@@ -1842,6 +1868,10 @@ def flow_diagram_hook_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": "0.5% PAID TO DEPOSITORS"},
             {"text": "6% CHARGED ON LOANS"},
         ]
+    if topic_id == "se_credit_card_payment_flow":
+        return [{"text": "PAYMENT FEELS INSTANT"}, {"text": "FIVE PARTIES ARE INVOLVED"}]
+    if topic_id == "se_index_fund_tracking":
+        return [{"text": "THE FUND DOESN'T PREDICT"}, {"text": "IT COPIES"}]
     return None
 
 
@@ -1873,6 +1903,19 @@ def flow_diagram_proof_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": "BANK FUNDING POOL"},
             {"text": "LOANS, UNDER RISK + REGULATORY LIMITS"},
             {"text": "PAYS 0.5% / CHARGES 6%"},
+        ]
+    if topic_id == "se_credit_card_payment_flow":
+        return [
+            {"text": "MERCHANT -> ACQUIRING BANK"},
+            {"text": "ACQUIRING BANK -> CARD NETWORK"},
+            {"text": "CARD NETWORK -> ISSUING BANK"},
+            {"text": "APPROVAL OR DECLINE SENT BACK"},
+        ]
+    if topic_id == "se_index_fund_tracking":
+        return [
+            {"text": "INDEX PROVIDER SETS THE LIST"},
+            {"text": "FUND BUYS THE SAME COMPANIES"},
+            {"text": "WEIGHTED BY COMPANY SIZE"},
         ]
     return None
 
@@ -1907,6 +1950,18 @@ def flow_diagram_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": f"{_format_value(spec['amount_lent'], '$', '', 0)} × 6% = "
                      f"{_format_value(spec['interest_earned_on_loan'], '$', '', 0)} RECEIVED"},
             {"text": f"GROSS INTEREST SPREAD ABOUT {_format_value(spec['bank_revenue'], '$', '', 0)}"},
+        ]
+    if topic_id == "se_credit_card_payment_flow":
+        return [
+            {"text": "AUTHORIZATION IN SECONDS"},
+            {"text": "SETTLEMENT IN 1-3 BUSINESS DAYS"},
+            {"text": "INTERCHANGE FEE ABOUT 1-3%"},
+        ]
+    if topic_id == "se_index_fund_tracking":
+        return [
+            {"text": "INDEX CHANGES ITS LIST"},
+            {"text": "FUND REBALANCES TO MATCH"},
+            {"text": "TRACKING IS ONGOING, NOT ONE-TIME"},
         ]
     return None
 
@@ -1944,5 +1999,17 @@ def flow_diagram_explanation_stages_for_topic(topic_id: str) -> Optional[list[di
             {"text": "MINUS OPERATING COSTS"},
             {"text": "MINUS LOAN LOSSES"},
             {"text": "NET PROFIT (LOWER)"},
+        ]
+    if topic_id == "se_credit_card_payment_flow":
+        return [
+            {"text": "FEE PAID BY THE MERCHANT"},
+            {"text": "SPLIT AMONG BANKS + NETWORK"},
+            {"text": "EXACT RATE VARIES BY CARD + PROCESSOR"},
+        ]
+    if topic_id == "se_index_fund_tracking":
+        return [
+            {"text": "SMALL TRACKING ERROR IS NORMAL"},
+            {"text": "FEES + TIMING CAUSE THE GAP"},
+            {"text": "PAST TRACKING DOES NOT GUARANTEE FUTURE RESULTS"},
         ]
     return None

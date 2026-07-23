@@ -452,13 +452,29 @@ def build_live_scene_plan(
     defect a real validation render caught (payoff scene never appeared).
     Ignored for non-pilot topics/channels.
     """
-    from v2.finance_graphics import comparison_spec_for_topic, counter_spec_for_topic, flow_diagram_spec_for_topic
+    from v2.finance_graphics import (
+        comparison_spec_for_topic,
+        condition_map_spec_for_topic,
+        counter_spec_for_topic,
+        curve_threshold_spec_for_topic,
+        flow_diagram_spec_for_topic,
+    )
     from v2.visual import build_scene_search_query
     from v2.visual_director import direct_scene_visual_source, family_for_topic
 
+    # NDCH Finance exemplar-promotion mission: condition_map_spec_for_topic/
+    # curve_threshold_spec_for_topic added alongside the three original
+    # checks — without them, a topic using only the second Calculation/
+    # Decision Comparison grammar was invisible to has_real_finance_graphic,
+    # so the Director routed its scenes toward stock-footage search instead
+    # of the real motion graphic that actually exists for it. Every
+    # existing topic's has_real_finance_graphic value is unchanged (the
+    # three original checks still run first, unmodified).
     has_real_finance_graphic = channel == "finance" and (
         counter_spec_for_topic(topic_id) is not None or comparison_spec_for_topic(topic_id) is not None
         or flow_diagram_spec_for_topic(topic_id) is not None
+        or curve_threshold_spec_for_topic(topic_id) is not None
+        or condition_map_spec_for_topic(topic_id) is not None
     )
     is_pilot_topic = channel == "finance" and family_for_topic(topic_id) is not None
     if is_pilot_topic:
@@ -799,7 +815,7 @@ def generate_live_video(
             raw_result = script_provider.generate_script(prompt)
             free_ids = free_field_ids_for_topic(topic["topic_id"])
             parsed_fields = parse_structured_free_fields(raw_result.script, free_ids)
-            filled_fields = fill_missing_free_fields_with_fallback(parsed_fields, free_ids)
+            filled_fields = fill_missing_free_fields_with_fallback(parsed_fields, free_ids, topic["topic_id"])
             assembled = assemble_structured_script(topic["topic_id"], filled_fields)
             # Structural guarantee, not a fuzzy check — should never fire
             # if assembly ran correctly; a defensive assertion against a
