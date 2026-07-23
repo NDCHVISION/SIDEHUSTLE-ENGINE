@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "requires_human_review": true,
+  "failed_checks": [],
+  "warned_checks": [
+    {
+      "name": "hook_score_threshold",
+      "message": "hook_score=4.0 is below channel='finance''s minimum (6.0) but above the reject threshold \u2014 borderline, routing to human review."
+    }
+  ],
+  "passed_checks": [
+    "topic_passed_scoring",
+    "evidence_sufficient",
+    "no_unsupported_claims",
+    "visual_semantic_relevance",
+    "visual_novelty",
+    "duplicate_threshold",
+    "minimum_scene_changes",
+    "no_accidental_static_video",
+    "no_duplicate_opening_in_catalog",
+    "no_forced_affiliate_mismatch",
+    "channel_identity_match",
+    "audio_present_and_intelligible",
+    "duration_valid",
+    "no_blank_or_corrupted_clips",
+    "output_file_valid",
+    "upload_metadata_valid",
+    "title_quality",
+    "captions_non_empty",
+    "tech_demonstration_has_screen_recording",
+    "live_render_has_real_visual_variance",
+    "scene_fulfillment",
+    "background_asset_repetition",
+    "proof_scene_shows_relationship",
+    "captions_stop_before_brand_card",
+    "no_duplicated_end_card_messaging",
+    "no_orphaned_caption_fragments",
+    "final_equation_matches_canonical_source",
+    "comparison_winner_matches_canonical_source",
+    "breakeven_marker_matches_canonical_source",
+    "flow_chain_stage_count_matches_canonical_source",
+    "canonical_evidence_contract_present",
+    "script_evidence_alignment_passed",
+    "cross_modal_numerical_consistency",
+    "required_assumption_qualifier_present",
+    "no_unsupported_financial_claims",
+    "no_unapproved_rounding",
+    "no_conflicting_break_even_result",
+    "footage_text_agnostic_visual"
+  ]
+}

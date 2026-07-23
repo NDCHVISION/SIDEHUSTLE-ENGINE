@@ -1,0 +1,52 @@
+{
+  "topic_id": "se_insurance_risk_pooling",
+  "modules": {
+    "Hook Contrast Module": {
+      "purpose": "Open on a contrast that reframes the viewer's assumption.",
+      "supported_proof_families": ["system_explanation", "decision_comparison"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false,
+      "reused_from": "identical module used by all three transformer topics and the banking pilot"
+    },
+    "Many Inputs Module": {
+      "purpose": "Show many discrete contributors feeding a single structure.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false
+    },
+    "Shared Pool Module": {
+      "purpose": "Show inputs converging into one shared resource.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false,
+      "reused_from": "conceptually the same shape as banking's funding-pool stage, reused as a named module rather than reimplemented"
+    },
+    "Claims Outflow Module": {
+      "purpose": "Show resources leaving a shared structure toward specific claimants.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false
+    },
+    "Risk Distribution Module": {
+      "purpose": "Show risk spread across many rather than concentrated on one.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false
+    },
+    "Premium Qualification": {
+      "purpose": "State the necessary caveat/qualifier as a designed graphic, no external footage.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false,
+      "reused_from": "same qualification-graphic pattern as every other topic in this family"
+    },
+    "Brand Close": {
+      "purpose": "Restrained CTA end card.",
+      "supported_proof_families": ["calculation", "decision_comparison", "system_explanation"],
+      "underlying_renderer": "render_brand_close_clip",
+      "new_code_required": false
+    }
+  },
+  "new_shared_visual_module_proposed": null,
+  "new_module_acceptance_law_check": "No new module requested. 'Shared Pool Module' is the module closest to reusing banking's own concept (a funding pool) — deliberately included to prove that even a topic conceptually adjacent to the validated pilot doesn't need new code, only new configuration."
+}

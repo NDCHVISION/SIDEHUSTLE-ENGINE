@@ -1,0 +1,11 @@
+{
+  "script_vs_contract": true,
+  "captions_vs_contract": true,
+  "graphics_vs_contract": true,
+  "title_vs_contract": true,
+  "description_vs_contract": true,
+  "script_vs_graphics": true,
+  "captions_vs_graphics": true,
+  "passed": true,
+  "failure_reasons": []
+}

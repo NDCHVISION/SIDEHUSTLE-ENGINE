@@ -4,10 +4,13 @@ Downloads royalty-free stock footage from Pexels and Pixabay.
 Improved keyword extraction for better footage relevance.
 """
 import os
+import random
 import re
+import uuid
 from collections import Counter
+from dataclasses import dataclass, field as dataclass_field
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 import requests
 
@@ -226,15 +229,303 @@ def fetch_footage(
             break
 
     paths: list[str] = []
-    for i, clip in enumerate(candidates[:count]):
+    for clip in candidates[:count]:
         ext = ".mp4"
-        dest = FOOTAGE_DIR / f"clip_{i:03d}_{clip['source']}{ext}"
+        # Confirmed real defect (2026-07-15 validation render, GitHub
+        # Actions run 29459845835): this filename used to be built from
+        # `enumerate()`'s index, scoped to THIS call's own candidate
+        # list — every SEPARATE call to fetch_footage() (one per scene,
+        # for any multi-scene video) restarted that index at 0, so each
+        # scene's downloaded clip silently overwrote the PREVIOUS scene's
+        # file on disk at the identical path. A scene's own recorded
+        # provenance (query, page_url) could correctly describe a real,
+        # distinct download that had already been overwritten by the
+        # time the compositor actually read the file — confirmed via a
+        # real extracted frame showing a later scene's footage where an
+        # earlier scene's was expected. uuid4 guarantees a unique
+        # filename regardless of call count or order.
+        dest = FOOTAGE_DIR / f"clip_{uuid.uuid4().hex[:12]}_{clip['source']}{ext}"
         result = _download_clip(clip["url"], dest)
         if result:
             paths.append(result)
 
     print(f"[fetch_footage] Fetched {len(paths)}/{count} clips.")
     return paths
+
+
+# ---------------------------------------------------------------------------
+# Provenance-tracking search — additive, for youtube/v2/visual_director.py's
+# Director path only. fetch_footage()/​_search_pexels()/​_search_pixabay()
+# above are completely unchanged and remain what production
+# (youtube/pipeline.py) calls. This section exists to answer questions the
+# production path never needed to: which provider actually supplied each
+# asset, what page/license applies, what query found it, and why a
+# candidate was rejected — the real data behind a visual sourcing report
+# (docs/v2/VISUAL_SOURCING_POLICY.md).
+# ---------------------------------------------------------------------------
+
+PEXELS_LICENSE = "Pexels License — free for commercial use, no attribution required (https://www.pexels.com/license/)"
+PIXABAY_LICENSE = "Pixabay Content License — free for commercial use, no attribution required (https://pixabay.com/service/license-summary/)"
+
+# Stock quality control (youtube/v2/compositor.py mission — the confirmed
+# "DEBTOR" meme-clip finding from the compound_100mo_20yr validation
+# render): a minimum acceptable resolution floor, below which a clip is
+# hard-rejected rather than silently accepted at low quality.
+MIN_ACCEPTABLE_HEIGHT = 1080
+
+# Lightweight heuristic only — per the mission's own instruction not to
+# attempt a perfect computer-vision moderation system in this pass. Pexels'
+# free API exposes no per-clip tags or caption text, but its page_url slug
+# IS real, provider-supplied descriptive text (e.g. ".../vertical-cutout-
+# video-of-a-dollar-bill-5849606/" — the exact confirmed case). Checked
+# against both providers' query/tags/page_url for words strongly
+# correlated with baked-in-text banners, meme-compilation edits, or
+# generic financial-cliché close-ups — never a hard rejection (we can't be
+# certain without actually viewing the frame), always a soft flag routed
+# to human review.
+GENERIC_CONTENT_REVIEW_TERMS: list[str] = [
+    "debtor", "debt-", "-debt", "meme", "quote-card", "infographic",
+    "dollar-bill", "banknote-closeup", "cash-closeup", "money-closeup",
+    "banner", "tug-of-war",
+]
+
+
+@dataclass
+class FootageCandidate:
+    provider: str          # "pexels" | "pixabay"
+    download_url: str
+    page_url: str          # public page for the asset — attribution/license reference
+    license: str
+    query: str              # the search query that surfaced this candidate
+    tags: list[str] = dataclass_field(default_factory=list)  # Pixabay only — Pexels' free API doesn't expose per-clip tags
+    width: Optional[int] = None
+    height: Optional[int] = None
+    selected: bool = False
+    local_path: Optional[str] = None
+    rejection_reason: Optional[str] = None
+    needs_human_review: bool = False
+    review_reason: Optional[str] = None
+
+
+def _search_pexels_with_metadata(keyword: str, count: int, orientation: str) -> list[FootageCandidate]:
+    api_key = os.environ.get("PEXELS_API_KEY", "").strip()
+    if not api_key:
+        return []
+    try:
+        resp = requests.get(
+            PEXELS_SEARCH_URL,
+            headers={"Authorization": api_key},
+            params={"query": keyword, "orientation": orientation, "per_page": count},
+            timeout=REQUEST_TIMEOUT,
+        )
+        resp.raise_for_status()
+        videos = resp.json().get("videos", [])
+        results = []
+        for v in videos:
+            files = sorted(
+                v.get("video_files", []),
+                key=lambda f: f.get("width", 0) * f.get("height", 0),
+                reverse=True,
+            )
+            if files:
+                results.append(FootageCandidate(
+                    provider="pexels", download_url=files[0]["link"],
+                    page_url=v.get("url", ""), license=PEXELS_LICENSE, query=keyword,
+                    width=files[0].get("width"), height=files[0].get("height"),
+                ))
+        return results
+    except Exception as exc:  # noqa: BLE001
+        print(f"[fetch_footage] Pexels error for '{keyword}': {exc}")
+        return []
+
+
+def _search_pixabay_with_metadata(keyword: str, count: int) -> list[FootageCandidate]:
+    api_key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not api_key:
+        return []
+    try:
+        resp = requests.get(
+            PIXABAY_SEARCH_URL,
+            params={
+                "key": api_key, "q": keyword, "video_type": "film",
+                "orientation": "vertical", "per_page": count,
+            },
+            timeout=REQUEST_TIMEOUT,
+        )
+        resp.raise_for_status()
+        hits = resp.json().get("hits", [])
+        results = []
+        for h in hits:
+            videos = h.get("videos", {})
+            chosen = videos.get("medium") or videos.get("small") or videos.get("large") or {}
+            url = chosen.get("url")
+            if url:
+                tags = [t.strip() for t in h.get("tags", "").split(",") if t.strip()]
+                results.append(FootageCandidate(
+                    provider="pixabay", download_url=url,
+                    page_url=h.get("pageURL", ""), license=PIXABAY_LICENSE,
+                    query=keyword, tags=tags,
+                    width=chosen.get("width"), height=chosen.get("height"),
+                ))
+        return results
+    except Exception as exc:  # noqa: BLE001
+        print(f"[fetch_footage] Pixabay error for '{keyword}': {exc}")
+        return []
+
+
+def _candidate_is_excluded(candidate: FootageCandidate, exclusions: list[str]) -> Optional[str]:
+    """
+    Returns a rejection reason if this candidate matches an excluded term,
+    else None. Checked against the query that found it and (Pixabay only)
+    the provider's own tags — Pexels' free API gives no per-clip tag data,
+    so Pexels candidates can only be excluded by query-level filtering
+    (never issuing an excluded query in the first place), a real,
+    documented limitation rather than a false guarantee.
+    """
+    haystack = (candidate.query + " " + " ".join(candidate.tags)).lower()
+    for term in exclusions:
+        if term.lower() in haystack:
+            return f"matched excluded term {term!r}"
+    return None
+
+
+def _candidate_is_low_resolution(candidate: FootageCandidate) -> Optional[str]:
+    """Hard rejection — a clip below MIN_ACCEPTABLE_HEIGHT is a real,
+    measurable quality floor, not a heuristic guess. None (not rejected)
+    when the provider didn't report a height at all, since that's a
+    missing-data case, not a confirmed low-resolution one."""
+    if candidate.height is not None and candidate.height < MIN_ACCEPTABLE_HEIGHT:
+        return f"resolution {candidate.width}x{candidate.height} is below the {MIN_ACCEPTABLE_HEIGHT}p floor"
+    return None
+
+
+def _candidate_needs_review(candidate: FootageCandidate) -> Optional[str]:
+    """
+    Soft flag, never a rejection — real content moderation would require
+    actually decoding and inspecting the frame, which this pass explicitly
+    does not attempt. Checked against the query, tags, and (uniquely
+    useful for Pexels, which exposes no tags) the page_url's own slug text
+    — real provider-supplied words, not fabricated. A match here means
+    "route to human review," matching this candidate against
+    GENERIC_CONTENT_REVIEW_TERMS (baked-in-text banners, meme-compilation
+    edits, generic financial-cliché close-ups — the confirmed "DEBTOR"
+    tug-of-war clip from the compound_100mo_20yr validation render is
+    exactly this pattern).
+    """
+    haystack = (candidate.query + " " + " ".join(candidate.tags) + " " + candidate.page_url).lower()
+    for term in GENERIC_CONTENT_REVIEW_TERMS:
+        if term in haystack:
+            return f"matched generic-content review term {term!r}"
+    return None
+
+
+def search_footage_with_provenance(
+    keywords: list[str],
+    count: int,
+    orientation: str = "portrait",
+    topic: str = "",
+    exclusions: Optional[list[str]] = None,
+    include_topic_as_query: bool = True,
+) -> list[FootageCandidate]:
+    """
+    Pexels-first, Pixabay-fallback — same provider order as fetch_footage()
+    above, unchanged. Returns EVERY candidate considered (selected and
+    rejected), each carrying real provenance (provider, page URL, license,
+    query, tags where available) and, for rejected ones, why. This is the
+    data a visual sourcing report is built from — never fabricated
+    after the fact.
+
+    include_topic_as_query=False (V2 Director-driven calls only —
+    youtube/v2/live_generation.py) skips prepending the raw topic text as
+    a search term, using ONLY the Director-curated `keywords` list. This
+    is the direct fix for the confirmed defect: the raw topic string
+    "what $100/month becomes after 20 years at 7%" returned a generic,
+    low-quality "dollar bill" clip (containing a baked-in "DEBTOR" meme
+    graphic) that the Director's curated growth-context queries would
+    never have searched for. Defaults to True — legacy callers and
+    existing tests of this function are unaffected.
+    """
+    exclusions = exclusions or []
+    search_terms: list[str] = []
+    if topic and include_topic_as_query:
+        search_terms.append(topic)
+    search_terms.extend([kw for kw in keywords if kw.lower() not in topic.lower()])
+    if not search_terms:
+        search_terms = keywords or []
+
+    # NDCH Proof Engine bank-interest pilot correction mission
+    # (2026-07-20), director feedback: consecutive renders of the same
+    # scene purpose looked visually identical. Root cause — this loop
+    # tries search_terms IN ORDER and stops once `count` results are
+    # selected, so with the common count=1 call site (one candidate per
+    # scene), the FIRST keyword's top hit is used almost every time,
+    # regardless of how many queries the caller's pool actually contains.
+    # Shuffling here (not by expanding the pool alone, which does nothing
+    # at count=1) is what actually varies which clip gets picked across
+    # renders. Only shuffles the ORDER search terms are tried in — every
+    # term is still tried if earlier ones don't yield `count` results, so
+    # existing single-keyword callers/tests (order is a no-op on a
+    # 1-element list) are unaffected.
+    random.shuffle(search_terms)
+
+    per_keyword = max(1, (count + len(search_terms) - 1) // len(search_terms)) if search_terms else count
+
+    all_candidates: list[FootageCandidate] = []
+    seen_download_urls: set[str] = set()
+    selected_count = 0
+    for kw in search_terms:
+        if selected_count >= count:
+            break
+        pexels_results = _search_pexels_with_metadata(kw, per_keyword, orientation)
+        provider_results = pexels_results if pexels_results else _search_pixabay_with_metadata(kw, per_keyword)
+
+        for candidate in provider_results:
+            if candidate.download_url in seen_download_urls:
+                candidate.rejection_reason = "duplicate asset — already considered for this video"
+                all_candidates.append(candidate)
+                continue
+            seen_download_urls.add(candidate.download_url)
+
+            reason = _candidate_is_excluded(candidate, exclusions)
+            if reason:
+                candidate.rejection_reason = reason
+                all_candidates.append(candidate)
+                continue
+
+            low_res_reason = _candidate_is_low_resolution(candidate)
+            if low_res_reason:
+                candidate.rejection_reason = low_res_reason
+                all_candidates.append(candidate)
+                continue
+
+            if selected_count >= count:
+                candidate.rejection_reason = "count limit reached before this candidate was needed"
+                all_candidates.append(candidate)
+                continue
+
+            review_reason = _candidate_needs_review(candidate)
+            if review_reason:
+                candidate.needs_human_review = True
+                candidate.review_reason = review_reason
+
+            # uuid4, not len(all_candidates) — see fetch_footage()'s own
+            # comment above for the confirmed real defect this fixes:
+            # a per-call-local counter collides across the SEPARATE
+            # calls live_generation.py now makes per hybrid/footage
+            # scene, silently overwriting an earlier scene's downloaded
+            # file with a later scene's before the compositor ever reads
+            # it.
+            dest = FOOTAGE_DIR / f"clip_{uuid.uuid4().hex[:12]}_{candidate.provider}.mp4"
+            local_path = _download_clip(candidate.download_url, dest)
+            if local_path:
+                candidate.selected = True
+                candidate.local_path = local_path
+                selected_count += 1
+            else:
+                candidate.rejection_reason = "download failed"
+            all_candidates.append(candidate)
+
+    return all_candidates
 
 
 if __name__ == "__main__":

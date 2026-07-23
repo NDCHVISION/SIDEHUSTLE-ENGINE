@@ -1,38 +1,48 @@
-name: V2 Live Generation (manual-only, validation)
+name: V2 Live Generation (manual, batched)
 
-# MANUAL-TRIGGER ONLY. workflow_dispatch is the only trigger in this
-# file — no schedule, push, pull_request, or workflow_run trigger exists
-# anywhere below. This file lives on main *solely* because GitHub only
-# allows a workflow_dispatch workflow to be dispatched via API/CLI when
-# its definition exists on the repository's default branch — it does not
-# run any V2 application code from main. Dispatch this workflow itself
-# with `--ref main` (so GitHub uses THIS hardened definition) while the
-# `ref` input below (default: feat/ndch-media-engine-v2) controls what
-# code actually gets checked out and executed — never main.
+# Phase 9 (docs/v2/LIVE_GENERATION.md). New, separate workflow — does not
+# modify daily_upload.yml, v2_dry_run.yml, or any other existing workflow.
+# workflow_dispatch ONLY: never runs on a schedule, never fires
+# automatically from a push or PR. Generates real, fully rendered videos
+# using the same already-funded provider credentials daily_upload.yml
+# already uses (OpenAI, ElevenLabs/gTTS, Pexels/Pixabay) — this workflow
+# never sees a secret VALUE any differently than daily_upload.yml already
+# does; it is not a new credential exposure.
 #
-# Guarantees enforced by this file plus the code it checks out:
-#   - Never calls upload_youtube.py or any YouTube API — confirmed no
-#     step here does, and youtube/v2/live_run.py (the only script this
-#     workflow runs) has no import of upload_youtube anywhere.
-#   - Never uploads or publishes anything publicly — output is a rendered
-#     video file + review package, stored ONLY as a private GitHub
-#     Actions artifact (see the final step), never pushed anywhere else.
-#   - Never enables a production V2 flag or changes upload cadence — no
-#     V2_*/CANARY_MODE/TWO_UPLOADS_PER_DAY env var is set anywhere here.
-#   - Never includes an affiliate/referral link — enforced in the checked-
-#     out code (growth_priority monetization mode is the pipeline
-#     default; see docs/v2/AFFILIATE_AND_REFERRAL_POLICY.md on the
-#     feature branch), not something this workflow file could bypass.
-#   - Secrets are never echoed: GitHub Actions automatically masks any
-#     `secrets.*` value that appears in logs, and the checked-out code's
-#     own redact_known_secrets()/contains_secret_shaped_value() (see
-#     youtube/v2/live_generation.py, youtube/v2/review_package.py on the
-#     feature branch) additionally refuse to write an artifact containing
-#     a secret-shaped value at all.
+# NEVER uploads to YouTube. NEVER touches YOUTUBE_* upload credentials —
+# intentionally omitted from the env block below. Output (rendered videos +
+# full human review packages, see docs/v2/HUMAN_REVIEW_PACKAGE.md) is
+# uploaded as a private GitHub Actions artifact only.
 #
-# See docs/v2/LIVE_GENERATION.md (feature branch) for the full design and
-# docs/v2/TECH_SCREEN_RECORDING.md for why Tech videos require a real,
-# human-provided screen recording — no fallback to stock footage exists.
+# Run in the batches the mission agreed on: 2 Finance -> inspect the
+# artifact -> 2 Tech -> inspect -> 2 Luxury -> inspect -> remaining videos
+# to reach 5/channel, only if every prior batch was clean. Each batch is
+# its own manual `gh workflow run` / Actions UI dispatch with its own
+# --channel/--count inputs — this workflow does not loop through batches
+# on its own, by design, so a human decision point sits between each one.
+#
+# Stop immediately (per docs/v2/LIVE_GENERATION.md) if: a provider
+# credential fails, a title is truncated, captions are missing, a video
+# cannot render, a Tech video lacks a real screen recording (expected,
+# correct behavior per docs/v2/TECH_SCREEN_RECORDING.md — not a bug),
+# a referral link appears anywhere in the output, the Quality Gate is
+# bypassed, or an artifact contains a secret-shaped value (review_package.py
+# refuses to write a package in that case and raises instead).
+#
+# Merge note (PR #6, reviewability pass): main briefly carried a separate,
+# minimal "manual-only, validation" stub of this same file — added there
+# purely so the workflow was dispatchable via API/CLI before this branch
+# merged (GitHub only allows dispatching a workflow_dispatch definition
+# that exists on the default branch), with its own comment explicitly
+# stating the richer feature-branch version was the intended long-term
+# content. This is that richer version, now carrying over main's two
+# genuinely useful hardening additions — `timeout-minutes` and a
+# `concurrency` group — so a hung or overlapping run can't linger or race.
+# The stub's separate `ref`-input/"refuse to run against main" escape
+# hatch is dropped: that indirection existed only so main's stub could
+# safely avoid executing main's own tree pre-merge, and is unnecessary
+# once this file (with the real V2 pipeline already checked out via the
+# normal checkout step) is what lives on main.
 
 on:
   workflow_dispatch:
@@ -46,10 +56,10 @@ on:
         description: 'Number of videos to generate in this batch'
         required: false
         default: '2'
-      ref:
-        description: 'Branch to check out and run the actual pipeline code from (must not be main)'
-        required: true
-        default: 'feat/ndch-media-engine-v2'
+      topic_id:
+        description: 'Optional: render only this specific topic_id (overrides count-based selection)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -67,32 +77,22 @@ env:
   ELEVENLABS_VOICE_ID_LUXURY:  ${{ secrets.ELEVENLABS_VOICE_ID_LUXURY }}
   PEXELS_API_KEY:              ${{ secrets.PEXELS_API_KEY }}
   PIXABAY_API_KEY:             ${{ secrets.PIXABAY_API_KEY }}
-  # Human-curated screen-recording library for Tech (docs/v2/TECH_SCREEN_RECORDING.md,
-  # feature branch). If unset, Tech videos correctly get flagged for human
-  # review instead of falling back to stock — intended behavior, not a bug.
+  # Human-curated screen-recording library for Tech (docs/v2/TECH_SCREEN_RECORDING.md).
+  # If this repo variable isn't set, Tech videos in this run correctly get
+  # flagged for human review instead of falling back to stock — that is
+  # the intended, honest behavior, not a workflow bug.
   TECH_SCREEN_RECORDING_DIR:   ${{ vars.TECH_SCREEN_RECORDING_DIR }}
   # Intentionally NOT included: ANTHROPIC_API_KEY, PERPLEXITY_API_KEY,
   # PIAPI_KEY, YOUTUBE_*, TIKTOK_*, INSTAGRAM_*, AWS_*, UPSTASH_*,
   # DISCORD_WEBHOOK_URL — this workflow only needs script/voice/footage
-  # providers; it never uploads, publishes, or touches the dashboard.
+  # providers; it never uploads or touches the dashboard/notification path.
 
 jobs:
   live-generate:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Refuse to run against main
-        run: |
-          REF="${{ github.event.inputs.ref }}"
-          if [ "$REF" = "main" ] || [ "$REF" = "refs/heads/main" ] || [ -z "$REF" ]; then
-            echo "::error::Live generation must check out a non-main ref — refusing (got ref='$REF')."
-            exit 1
-          fi
-          echo "Checking out and running from ref: $REF"
-
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.ref }}
 
       - uses: actions/setup-python@v5
         with:
@@ -112,14 +112,15 @@ jobs:
       - name: Run v2 test suite first (fail fast — never spend real API cost on a broken build)
         run: PYTHONPATH=youtube python -m pytest tests/v2/ -v
 
-      - name: Live generation (real providers, never uploads) — exits non-zero on any stop-worthy result
+      - name: Live generation (real providers, no upload)
         run: |
           PYTHONPATH=youtube python youtube/v2/live_run.py \
             --channel "${{ github.event.inputs.channel }}" \
             --count "${{ github.event.inputs.count || '2' }}" \
-            --output-dir live_output
+            --output-dir live_output \
+            --topic-id "${{ github.event.inputs.topic_id }}"
 
-      - name: Upload review packages (private artifact only — never published elsewhere)
+      - name: Upload review packages (private artifact — rendered videos, scripts, Quality Gate results, cost)
         if: always()
         uses: actions/upload-artifact@v4
         with:

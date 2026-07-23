@@ -1,0 +1,54 @@
+{
+  "topic_id": "se_insurance_risk_pooling",
+  "family": "system_explanation",
+  "scene_order": ["hook", "mechanism", "payoff", "qualification", "brand_close"],
+  "scenes": [
+    {
+      "scene_id": "hook",
+      "purpose_family": "hook",
+      "visual_module": "Hook Contrast Module",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 2,
+      "hybrid_footage": false,
+      "notes": "One-disaster-cost vs. one-premium contrast."
+    },
+    {
+      "scene_id": "mechanism",
+      "purpose_family": "explanation",
+      "visual_module": "Many Inputs Module + Shared Pool Module",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 3,
+      "hybrid_footage": false,
+      "notes": "Many-pay-in pooling mechanism — closest in shape to banking's pooled-funding scene of the three new topics, but inverted flow direction and different qualification content (see evidence_brief.md)."
+    },
+    {
+      "scene_id": "payoff",
+      "purpose_family": "payoff",
+      "visual_module": "Claims Outflow Module + Risk Distribution Module",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 3,
+      "hybrid_footage": false,
+      "notes": "No arithmetic payoff — outflow/distribution description, not a computed number."
+    },
+    {
+      "scene_id": "qualification",
+      "purpose_family": "explanation",
+      "visual_module": "Premium Qualification",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 3,
+      "hybrid_footage": false,
+      "notes": "Designed graphic only; carries the required no-unlimited-coverage disclaimer as its final stage."
+    },
+    {
+      "scene_id": "brand_close",
+      "purpose_family": "brand_close",
+      "visual_module": "Brand Close",
+      "renderer_function": "render_brand_close_clip",
+      "stage_count": null,
+      "hybrid_footage": false,
+      "notes": "Identical brand-close card used by every Finance System Explanation topic."
+    }
+  ],
+  "new_renderer_functions_required": [],
+  "new_compositor_branches_required": []
+}

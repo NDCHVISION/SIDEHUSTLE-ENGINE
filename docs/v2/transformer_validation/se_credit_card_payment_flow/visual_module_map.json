@@ -1,0 +1,45 @@
+{
+  "topic_id": "se_credit_card_payment_flow",
+  "modules": {
+    "Hook Contrast Module": {
+      "purpose": "Open on a contrast that reframes the viewer's assumption.",
+      "supported_proof_families": ["system_explanation", "decision_comparison"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false
+    },
+    "Actor Flow Module": {
+      "purpose": "Show a sequence of discrete actors/steps a thing passes through.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false,
+      "reused_from": "same stacked-reveal primitive as banking pilot's mechanism scene (flow_diagram_proof_stages_for_topic's underlying render call) — this topic supplies different stage text, not a different renderer."
+    },
+    "Fee Path Module": {
+      "purpose": "Show where a fee/cost is introduced and who bears it.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false
+    },
+    "Settlement Module": {
+      "purpose": "Distinguish an immediate step from a delayed one.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false
+    },
+    "Qualification Module": {
+      "purpose": "State the necessary caveat/qualifier as a designed graphic, no external footage.",
+      "supported_proof_families": ["system_explanation"],
+      "underlying_renderer": "render_hook_reveal_clip",
+      "new_code_required": false,
+      "reused_from": "identical pattern to banking pilot's explanation-beat qualification graphic"
+    },
+    "Brand Close": {
+      "purpose": "Restrained CTA end card.",
+      "supported_proof_families": ["calculation", "decision_comparison", "system_explanation"],
+      "underlying_renderer": "render_brand_close_clip",
+      "new_code_required": false
+    }
+  },
+  "new_shared_visual_module_proposed": null,
+  "new_module_acceptance_law_check": "No new module requested for this topic — every module above already exists (built for the banking pilot or Decision Comparison) and is reused by supplying different configuration, not different code. The 'New Module Acceptance Law' (>=3 topics, >=2 channels, no existing combination works, no topic-specific branch) was not invoked because it did not need to be."
+}

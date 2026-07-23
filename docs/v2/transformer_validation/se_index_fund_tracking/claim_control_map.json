@@ -1,0 +1,21 @@
+{
+  "topic_id": "se_index_fund_tracking",
+  "note": "Design-time classification for this transformer-validation pass. Not wired into youtube/v2/claim_control.py's live structured_fields_for_topic() dispatch table in this pass — see se_credit_card_payment_flow/claim_control_map.json for the same rationale.",
+  "fields": {
+    "hook": { "level": "free", "reason": "General framing contrast (copies vs. predicts); no factual claim to distort." },
+    "transition_to_mechanism": { "level": "free", "reason": "Pure pacing language." },
+    "mechanism_description": { "level": "free", "reason": "General description of buy-the-list, weight-by-size mechanics — low paraphrase risk, no numbers, no guarantee language." },
+    "transition_to_rebalancing": { "level": "free", "reason": "Pure pacing language." },
+    "locked_no_guarantee_statement": { "level": "locked", "reason": "The single highest-risk claim in the whole topic: a paraphrase that drops 'does not guarantee' in favor of anything resembling a promise is a serious, prohibited investment-content violation." },
+    "locked_tracking_error_qualification": { "level": "locked", "reason": "Explaining tracking error as normal/fee-and-timing-driven (rather than a fund defect) is exactly the kind of qualifying claim Mission C's architecture locks — a paraphrase could accidentally imply mismanagement or, worse, imply zero tracking error is the norm." },
+    "implication": { "level": "free", "reason": "Broad, non-factual closing thought." },
+    "brand_close": { "level": "free", "reason": "Fixed brand language." }
+  },
+  "constrained_fields": [],
+  "constrained_note": "As with the other two transformer topics, no field needs the reserved CONSTRAINED level — the mechanism description is safe to paraphrase freely, and the guarantee/tracking-error claims are risky enough to warrant full locking rather than a bounded-but-flexible middle tier.",
+  "prohibited_claims": [
+    "the fund guarantees the index's return",
+    "the fund always matches the index exactly",
+    "tracking error means the fund is mismanaged"
+  ]
+}

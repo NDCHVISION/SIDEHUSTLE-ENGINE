@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# Testing (docs/v2/PRODUCTION_READINESS_CHECKLIST.md, docs/v2/V2_SYSTEM_DESIGN.md)
+pytest>=8.0.0
+pytest-mock>=3.12.0

@@ -1,0 +1,12 @@
+{
+  "supported_numbers": [
+    "$490"
+  ],
+  "unsupported_numbers": [],
+  "supported_claims": [],
+  "unsupported_claims": [],
+  "missing_required_qualifiers": [],
+  "rounding_violations": [],
+  "passed": true,
+  "failure_reasons": []
+}

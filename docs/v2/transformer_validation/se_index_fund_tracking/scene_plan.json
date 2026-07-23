@@ -1,0 +1,54 @@
+{
+  "topic_id": "se_index_fund_tracking",
+  "family": "system_explanation",
+  "scene_order": ["hook", "mechanism", "payoff", "qualification", "brand_close"],
+  "scenes": [
+    {
+      "scene_id": "hook",
+      "purpose_family": "hook",
+      "visual_module": "Hook Contrast Module",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 2,
+      "hybrid_footage": false,
+      "notes": "Copies-not-predicts contrast."
+    },
+    {
+      "scene_id": "mechanism",
+      "purpose_family": "explanation",
+      "visual_module": "Input Module + Basket Composition Module + Weighting Module",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 3,
+      "hybrid_footage": false,
+      "notes": "Compositional-replication mechanism, distinct from both banking's pooled-funding shape and credit-card's linear actor chain."
+    },
+    {
+      "scene_id": "payoff",
+      "purpose_family": "payoff",
+      "visual_module": "Rebalancing Module",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 3,
+      "hybrid_footage": false,
+      "notes": "No arithmetic payoff — the 'payoff' here is the feedback loop (index changes -> fund rebalances -> tracking is ongoing), proving System Explanation doesn't require a computed number in this beat."
+    },
+    {
+      "scene_id": "qualification",
+      "purpose_family": "explanation",
+      "visual_module": "Tracking Error Qualification",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 3,
+      "hybrid_footage": false,
+      "notes": "Designed graphic only; carries the required no-guarantee disclaimer as its final stage."
+    },
+    {
+      "scene_id": "brand_close",
+      "purpose_family": "brand_close",
+      "visual_module": "Brand Close",
+      "renderer_function": "render_brand_close_clip",
+      "stage_count": null,
+      "hybrid_footage": false,
+      "notes": "Identical brand-close card used by every Finance System Explanation topic."
+    }
+  ],
+  "new_renderer_functions_required": [],
+  "new_compositor_branches_required": []
+}
