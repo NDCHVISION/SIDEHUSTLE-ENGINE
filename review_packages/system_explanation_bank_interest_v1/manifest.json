@@ -1,0 +1,1422 @@
+{
+  "video_id": "vid_7e505492c31b",
+  "channel": "finance",
+  "title": "Where Your Bank Deposit Really Goes",
+  "topic_id": "se_how_banks_make_money",
+  "format_id": "finance.system_explanation",
+  "duration_seconds": 36.766667,
+  "word_count": 105,
+  "scene_count": 6,
+  "upload_status": "pending_review",
+  "monetization_mode": "growth_priority",
+  "affiliate_status": "disabled",
+  "referral_link_status": "absent",
+  "video_file_included": true,
+  "render_time_seconds": 760.13,
+  "blocked_reason": null,
+  "tech_screen_recording_used": false,
+  "voice": {
+    "preferred_provider": "elevenlabs",
+    "attempted_providers": [
+      "elevenlabs"
+    ],
+    "selected_provider": "elevenlabs",
+    "fallback_reason": null
+  },
+  "cost": {
+    "script_usd": 0.00506,
+    "voice_usd": 0.0704,
+    "footage_usd": 0.0,
+    "render_usd": 0.0,
+    "total_usd": 0.0755
+  },
+  "providers_used": [
+    {
+      "provider": "openai",
+      "model": "gpt-4o",
+      "succeeded": true,
+      "cost_usd": 0.00506,
+      "latency_seconds": 3.89,
+      "retry_count": 0,
+      "error": null
+    },
+    {
+      "provider": "elevenlabs",
+      "model": "eleven_turbo_v2_5",
+      "succeeded": true,
+      "cost_usd": 0.0704,
+      "latency_seconds": 1.2,
+      "retry_count": 0,
+      "error": null
+    }
+  ],
+  "quality_gate": {
+    "passed": true,
+    "requires_human_review": true,
+    "failed_checks": [],
+    "warned_checks": [
+      {
+        "name": "hook_score_threshold",
+        "message": "hook_score=4.0 is below channel='finance''s minimum (6.0) but above the reject threshold \u2014 borderline, routing to human review."
+      }
+    ],
+    "passed_checks": [
+      "topic_passed_scoring",
+      "evidence_sufficient",
+      "no_unsupported_claims",
+      "visual_semantic_relevance",
+      "visual_novelty",
+      "duplicate_threshold",
+      "minimum_scene_changes",
+      "no_accidental_static_video",
+      "no_duplicate_opening_in_catalog",
+      "no_forced_affiliate_mismatch",
+      "channel_identity_match",
+      "audio_present_and_intelligible",
+      "duration_valid",
+      "no_blank_or_corrupted_clips",
+      "output_file_valid",
+      "upload_metadata_valid",
+      "title_quality",
+      "captions_non_empty",
+      "tech_demonstration_has_screen_recording",
+      "live_render_has_real_visual_variance",
+      "scene_fulfillment",
+      "background_asset_repetition",
+      "proof_scene_shows_relationship",
+      "captions_stop_before_brand_card",
+      "no_duplicated_end_card_messaging",
+      "no_orphaned_caption_fragments",
+      "final_equation_matches_canonical_source",
+      "comparison_winner_matches_canonical_source",
+      "breakeven_marker_matches_canonical_source",
+      "flow_chain_stage_count_matches_canonical_source",
+      "canonical_evidence_contract_present",
+      "script_evidence_alignment_passed",
+      "cross_modal_numerical_consistency",
+      "required_assumption_qualifier_present",
+      "no_unsupported_financial_claims",
+      "no_unapproved_rounding",
+      "no_conflicting_break_even_result",
+      "footage_text_agnostic_visual"
+    ]
+  },
+  "scene_plan": [
+    {
+      "scene_id": "scn_b535228c1bff",
+      "purpose": "HOOK_HYBRID",
+      "purpose_family": "hook",
+      "media_type": "motion_graphic",
+      "narration_start": 0.0,
+      "narration_end": 4.489894909090909,
+      "search_query": "blank monthly planner pages flipping",
+      "visual_source_strategy": {
+        "scene_purpose": "hook",
+        "primary_source": "motion_graphics",
+        "secondary_source": null,
+        "fallback_source": null,
+        "search_intent": "primary content is the topic's own headline numbers (n/a to search); search_queries/exclusions below describe the atmospheric BACKGROUND layer search only, same quality bar as any other free-footage scene",
+        "search_queries": [
+          "blank monthly planner pages flipping",
+          "empty calendar grid close up",
+          "hourglass sand falling close up",
+          "sand timer close up macro",
+          "blank desk calendar pages turning",
+          "empty appointment book close up",
+          "light through window blinds time lapse",
+          "morning light sweeping across room",
+          "digital clock numbers changing macro",
+          "pendulum clock swinging close up",
+          "sunrise time lapse through window",
+          "shadow lengthening on wall time lapse",
+          "blank ledger pages flipping close up",
+          "empty grid paper close up macro",
+          "raindrops on window glass close up",
+          "candle burning down time lapse"
+        ],
+        "exclusions": [
+          "trader",
+          "traders",
+          "trading floor",
+          "stock exchange",
+          "crypto",
+          "cryptocurrency",
+          "bitcoin",
+          "crypto trading",
+          "cash rain",
+          "money rain",
+          "throwing cash",
+          "money falling",
+          "stack of cash",
+          "stacks of cash",
+          "money stack",
+          "pile of money",
+          "wad of cash",
+          "luxury car",
+          "sports car",
+          "supercar",
+          "luxury lifestyle",
+          "private jet",
+          "mansion",
+          "candlestick chart",
+          "stock chart",
+          "stock ticker",
+          "motivational",
+          "hustle",
+          "grind",
+          "success mindset",
+          "meme",
+          "debtor",
+          "loan shark",
+          "crying",
+          "stressed person",
+          "person staring at laptop",
+          "typing on laptop screen",
+          "logo close up",
+          "app interface screen",
+          "branded screen",
+          "handwriting",
+          "handwritten text",
+          "written text",
+          "calligraphy",
+          "newspaper",
+          "newspaper headline",
+          "tax form",
+          "brokerage interface",
+          "financial influencer",
+          "bank branding",
+          "calendar with visible dates",
+          "day of week labels",
+          "multilingual calendar",
+          "labeled calendar",
+          "date labels",
+          "readable calendar text",
+          "institution name",
+          "baked-in captions",
+          "subtitle text",
+          "title card",
+          "text overlay",
+          "foreign language text",
+          "readable text on screen"
+        ],
+        "ranking_criteria": [
+          "states the premise's real numbers",
+          "no fabricated/rounded values"
+        ],
+        "cache_policy": "atmospheric background cached by visual_archetype, capped at 2 reuses / 30 days \u2014 see live_generation.py",
+        "hybrid_enabled": true,
+        "secondary_visual_mode": "ATMOSPHERIC_FOOTAGE",
+        "conceptual_justification": "cloud motion conveys passage of time/gradual accumulation underneath the compounding numbers \u2014 never itself the evidence, the counter is",
+        "background_motion_requirement": "SUBTLE_CONTINUOUS",
+        "protected_text_region": "CENTER",
+        "caption_density": "LOW",
+        "maximum_duration_seconds": 4.0,
+        "transition_in": "HARD_CUT",
+        "transition_out": "HARD_CUT"
+      },
+      "background_asset_id": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_b8a25411abb2_pexels.mp4"
+    },
+    {
+      "scene_id": "scn_93f0cd07b4e5",
+      "purpose": "PROOF_GRAPHIC",
+      "purpose_family": "proof",
+      "media_type": "motion_graphic",
+      "narration_start": 4.489894909090909,
+      "narration_end": 19.082053363636362,
+      "search_query": "clock hands moving time lapse",
+      "visual_source_strategy": {
+        "scene_purpose": "proof",
+        "primary_source": "motion_graphics",
+        "secondary_source": null,
+        "fallback_source": null,
+        "search_intent": "primary content is the generated calculation itself (n/a to search); search_queries/exclusions below describe the atmospheric BACKGROUND layer search only, same quality bar as any other free-footage scene",
+        "search_queries": [
+          "clock hands moving time lapse",
+          "sunlight moving across room time lapse",
+          "shadow moving across desk time lapse",
+          "geometric grid lines animation abstract",
+          "architectural glass facade close up",
+          "abstract light trails motion blur",
+          "flowing water abstract close up",
+          "office building windows grid pattern",
+          "concentric circles ripple close up",
+          "abstract particle flow animation",
+          "city skyline time lapse day",
+          "blank whiteboard grid close up",
+          "steel structure geometric pattern close up",
+          "light beams through glass building",
+          "abstract network lines glowing animation",
+          "empty office desk overhead minimal"
+        ],
+        "exclusions": [
+          "trader",
+          "traders",
+          "trading floor",
+          "stock exchange",
+          "crypto",
+          "cryptocurrency",
+          "bitcoin",
+          "crypto trading",
+          "cash rain",
+          "money rain",
+          "throwing cash",
+          "money falling",
+          "stack of cash",
+          "stacks of cash",
+          "money stack",
+          "pile of money",
+          "wad of cash",
+          "luxury car",
+          "sports car",
+          "supercar",
+          "luxury lifestyle",
+          "private jet",
+          "mansion",
+          "candlestick chart",
+          "stock chart",
+          "stock ticker",
+          "motivational",
+          "hustle",
+          "grind",
+          "success mindset",
+          "meme",
+          "debtor",
+          "loan shark",
+          "crying",
+          "stressed person",
+          "person staring at laptop",
+          "typing on laptop screen",
+          "logo close up",
+          "app interface screen",
+          "branded screen",
+          "handwriting",
+          "handwritten text",
+          "written text",
+          "calligraphy",
+          "newspaper",
+          "newspaper headline",
+          "tax form",
+          "brokerage interface",
+          "financial influencer",
+          "bank branding",
+          "calendar with visible dates",
+          "day of week labels",
+          "multilingual calendar",
+          "labeled calendar",
+          "date labels",
+          "readable calendar text",
+          "institution name",
+          "baked-in captions",
+          "subtitle text",
+          "title card",
+          "text overlay",
+          "foreign language text",
+          "readable text on screen"
+        ],
+        "ranking_criteria": [
+          "mathematical correctness",
+          "text-safe layout (caption-zone clearance)"
+        ],
+        "cache_policy": "atmospheric background cached by visual_archetype, capped at 2 reuses / 30 days \u2014 see live_generation.py",
+        "hybrid_enabled": true,
+        "secondary_visual_mode": "ATMOSPHERIC_FOOTAGE",
+        "conceptual_justification": "cloud motion conveys passage of time/gradual accumulation underneath the compounding numbers \u2014 never itself the evidence, the counter is",
+        "background_motion_requirement": "SUBTLE_CONTINUOUS",
+        "protected_text_region": "CENTER",
+        "caption_density": "LOW",
+        "maximum_duration_seconds": 13.0,
+        "transition_in": "HARD_CUT",
+        "transition_out": "VISUAL_RESET"
+      },
+      "background_asset_id": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_3d35041896a2_pexels.mp4"
+    },
+    {
+      "scene_id": "scn_f0d73724e1c1",
+      "purpose": "ATTENTION_RESET",
+      "purpose_family": "reset",
+      "media_type": "licensed_stock",
+      "narration_start": 19.082053363636362,
+      "narration_end": 22.449474545454542,
+      "search_query": "blank notebook planner flat lay",
+      "visual_source_strategy": {
+        "scene_purpose": "reset",
+        "primary_source": "free_footage",
+        "secondary_source": "motion_graphics",
+        "fallback_source": null,
+        "search_intent": "a brief, text-free visual breath after a dense teaching scene \u2014 motion continuity, not new information",
+        "search_queries": [
+          "blank notebook planner flat lay",
+          "minimalist calendar planning overhead",
+          "architectural blueprint drafting close up",
+          "geometric sketch drawing close up",
+          "organized desk workspace overhead",
+          "changing seasons time lapse landscape",
+          "time lapse city skyline day to night",
+          "blank grid paper notebook overhead",
+          "empty filing cabinet drawer close up",
+          "abstract building blocks stacking",
+          "minimalist office shelf organized",
+          "geometric wooden blocks arranged overhead",
+          "empty ledger book flat lay",
+          "modern office interior wide shot empty",
+          "glass building reflection abstract",
+          "abstract geometric shapes balanced overhead",
+          "clean architectural staircase overhead",
+          "minimalist bookshelf organized close up",
+          "blank index cards flat lay overhead"
+        ],
+        "exclusions": [
+          "trader",
+          "traders",
+          "trading floor",
+          "stock exchange",
+          "crypto",
+          "cryptocurrency",
+          "bitcoin",
+          "crypto trading",
+          "cash rain",
+          "money rain",
+          "throwing cash",
+          "money falling",
+          "stack of cash",
+          "stacks of cash",
+          "money stack",
+          "pile of money",
+          "wad of cash",
+          "luxury car",
+          "sports car",
+          "supercar",
+          "luxury lifestyle",
+          "private jet",
+          "mansion",
+          "candlestick chart",
+          "stock chart",
+          "stock ticker",
+          "motivational",
+          "hustle",
+          "grind",
+          "success mindset",
+          "meme",
+          "debtor",
+          "loan shark",
+          "crying",
+          "stressed person",
+          "person staring at laptop",
+          "typing on laptop screen",
+          "logo close up",
+          "app interface screen",
+          "branded screen",
+          "handwriting",
+          "handwritten text",
+          "written text",
+          "calligraphy",
+          "newspaper",
+          "newspaper headline",
+          "tax form",
+          "brokerage interface",
+          "financial influencer",
+          "bank branding",
+          "calendar with visible dates",
+          "day of week labels",
+          "multilingual calendar",
+          "labeled calendar",
+          "date labels",
+          "readable calendar text",
+          "institution name",
+          "baked-in captions",
+          "subtitle text",
+          "title card",
+          "text overlay",
+          "foreign language text",
+          "readable text on screen"
+        ],
+        "ranking_criteria": [
+          "adds human or temporal context (not decoration)",
+          "vertical or crop-safe framing for 9:16 output",
+          "not repeated elsewhere in this same video",
+          "not generic filler unrelated to the specific claim",
+          "no financial-market or lifestyle-clich\u00e9 imagery"
+        ],
+        "cache_policy": "not cached \u2014 fetched fresh per generation; no cross-video reuse tracking implemented yet",
+        "hybrid_enabled": false,
+        "secondary_visual_mode": null,
+        "conceptual_justification": null,
+        "background_motion_requirement": null,
+        "protected_text_region": null,
+        "caption_density": "LOW",
+        "maximum_duration_seconds": 3.0,
+        "transition_in": "HARD_CUT",
+        "transition_out": "HARD_CUT"
+      },
+      "background_asset_id": null
+    },
+    {
+      "scene_id": "scn_c123116de1dd",
+      "purpose": "EXPLANATION_FOOTAGE",
+      "purpose_family": "explanation",
+      "media_type": "motion_graphic",
+      "narration_start": 22.449474545454542,
+      "narration_end": 30.306790636363633,
+      "search_query": null,
+      "visual_source_strategy": {
+        "scene_purpose": "explanation",
+        "primary_source": "motion_graphics",
+        "secondary_source": null,
+        "fallback_source": null,
+        "search_intent": "n/a \u2014 a designed graphic (gross spread minus operating costs and loan losses) replaces stock footage for this beat, eliminating text-bearing-footage risk at its root rather than filtering arbitrary third-party clips",
+        "search_queries": [],
+        "exclusions": [],
+        "ranking_criteria": [
+          "no fabricated net-profit number",
+          "no external footage required"
+        ],
+        "cache_policy": "not applicable \u2014 rendered fresh each time, no real data to cache",
+        "hybrid_enabled": false,
+        "secondary_visual_mode": null,
+        "conceptual_justification": null,
+        "background_motion_requirement": null,
+        "protected_text_region": null,
+        "caption_density": "LOW",
+        "maximum_duration_seconds": null,
+        "transition_in": null,
+        "transition_out": null
+      },
+      "background_asset_id": null
+    },
+    {
+      "scene_id": "scn_ab551b6281bd",
+      "purpose": "PAYOFF_GRAPHIC",
+      "purpose_family": "payoff",
+      "media_type": "motion_graphic",
+      "narration_start": 30.306790636363633,
+      "narration_end": 34.796685545454544,
+      "search_query": "clock hands moving time lapse",
+      "visual_source_strategy": {
+        "scene_purpose": "payoff",
+        "primary_source": "motion_graphics",
+        "secondary_source": null,
+        "fallback_source": null,
+        "search_intent": "primary content is the final computed value, presented with maximum hierarchy (n/a to search); search_queries/exclusions below describe the atmospheric BACKGROUND layer search only",
+        "search_queries": [
+          "clock hands moving time lapse",
+          "sunlight moving across room time lapse",
+          "shadow moving across desk time lapse",
+          "geometric grid lines animation abstract",
+          "architectural glass facade close up",
+          "abstract light trails motion blur",
+          "flowing water abstract close up",
+          "office building windows grid pattern",
+          "concentric circles ripple close up",
+          "abstract particle flow animation",
+          "city skyline time lapse day",
+          "blank whiteboard grid close up",
+          "steel structure geometric pattern close up",
+          "light beams through glass building",
+          "abstract network lines glowing animation",
+          "empty office desk overhead minimal"
+        ],
+        "exclusions": [
+          "trader",
+          "traders",
+          "trading floor",
+          "stock exchange",
+          "crypto",
+          "cryptocurrency",
+          "bitcoin",
+          "crypto trading",
+          "cash rain",
+          "money rain",
+          "throwing cash",
+          "money falling",
+          "stack of cash",
+          "stacks of cash",
+          "money stack",
+          "pile of money",
+          "wad of cash",
+          "luxury car",
+          "sports car",
+          "supercar",
+          "luxury lifestyle",
+          "private jet",
+          "mansion",
+          "candlestick chart",
+          "stock chart",
+          "stock ticker",
+          "motivational",
+          "hustle",
+          "grind",
+          "success mindset",
+          "meme",
+          "debtor",
+          "loan shark",
+          "crying",
+          "stressed person",
+          "person staring at laptop",
+          "typing on laptop screen",
+          "logo close up",
+          "app interface screen",
+          "branded screen",
+          "handwriting",
+          "handwritten text",
+          "written text",
+          "calligraphy",
+          "newspaper",
+          "newspaper headline",
+          "tax form",
+          "brokerage interface",
+          "financial influencer",
+          "bank branding",
+          "calendar with visible dates",
+          "day of week labels",
+          "multilingual calendar",
+          "labeled calendar",
+          "date labels",
+          "readable calendar text",
+          "institution name",
+          "baked-in captions",
+          "subtitle text",
+          "title card",
+          "text overlay",
+          "foreign language text",
+          "readable text on screen"
+        ],
+        "ranking_criteria": [
+          "largest/highest-contrast presentation of the final value",
+          "no competing visual elements"
+        ],
+        "cache_policy": "atmospheric background cached by visual_archetype, capped at 2 reuses / 30 days \u2014 see live_generation.py",
+        "hybrid_enabled": true,
+        "secondary_visual_mode": "ATMOSPHERIC_FOOTAGE",
+        "conceptual_justification": "a darkened continuation of the same time-passage footage proof used \u2014 the payoff is the culmination of the same idea, not a new visual, so the frame is never visually vacant even though the number stays dominant",
+        "background_motion_requirement": "SUBTLE_CONTINUOUS",
+        "protected_text_region": "CENTER",
+        "caption_density": "LOW",
+        "maximum_duration_seconds": 4.0,
+        "transition_in": "HARD_CUT",
+        "transition_out": null
+      },
+      "background_asset_id": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_75577dffb0e4_pexels.mp4"
+    },
+    {
+      "scene_id": "scn_7bbdda13d7b9",
+      "purpose": "BRAND_CLOSE",
+      "purpose_family": "brand_close",
+      "media_type": "motion_graphic",
+      "narration_start": 34.796685545454544,
+      "narration_end": 37.041633,
+      "search_query": null,
+      "visual_source_strategy": {
+        "scene_purpose": "brand_close",
+        "primary_source": "motion_graphics",
+        "secondary_source": null,
+        "fallback_source": null,
+        "search_intent": "n/a \u2014 a restrained, text-only branded close card, no footage search",
+        "search_queries": [],
+        "exclusions": [],
+        "ranking_criteria": [
+          "restrained, no overselling",
+          "natural continuation of the reel"
+        ],
+        "cache_policy": "not applicable \u2014 rendered fresh each time, no real data to cache",
+        "hybrid_enabled": false,
+        "secondary_visual_mode": null,
+        "conceptual_justification": null,
+        "background_motion_requirement": null,
+        "protected_text_region": null,
+        "caption_density": "LOW",
+        "maximum_duration_seconds": 2.5,
+        "transition_in": "HARD_CUT",
+        "transition_out": null
+      },
+      "background_asset_id": null
+    }
+  ],
+  "visual_sourcing_report": {
+    "fallback_events": [],
+    "footage_candidates": [
+      {
+        "provider": "pexels",
+        "selected": true,
+        "download_url": "https://videos.pexels.com/video-files/5973871/5973871-uhd_2160_3840_30fps.mp4",
+        "page_url": "https://www.pexels.com/video/close-up-video-of-a-digital-timer-5973871/",
+        "license": "Pexels License \u2014 free for commercial use, no attribution required (https://www.pexels.com/license/)",
+        "query": "digital clock numbers changing macro",
+        "tags": [],
+        "rejection_reason": null,
+        "needs_human_review": false,
+        "review_reason": null
+      },
+      {
+        "provider": "pexels",
+        "selected": true,
+        "download_url": "https://videos.pexels.com/video-files/5712539/5712539-hd_1080_1920_25fps.mp4",
+        "page_url": "https://www.pexels.com/video/window-sunlight-on-wall-5712539/",
+        "license": "Pexels License \u2014 free for commercial use, no attribution required (https://www.pexels.com/license/)",
+        "query": "light beams through glass building",
+        "tags": [],
+        "rejection_reason": null,
+        "needs_human_review": false,
+        "review_reason": null
+      },
+      {
+        "provider": "pexels",
+        "selected": true,
+        "download_url": "https://videos.pexels.com/video-files/34881654/14778950_2160_3840_50fps.mp4",
+        "page_url": "https://www.pexels.com/video/modern-glass-facade-reflecting-sunset-clouds-34881654/",
+        "license": "Pexels License \u2014 free for commercial use, no attribution required (https://www.pexels.com/license/)",
+        "query": "glass building reflection abstract",
+        "tags": [],
+        "rejection_reason": null,
+        "needs_human_review": false,
+        "review_reason": null
+      },
+      {
+        "provider": "pexels",
+        "selected": true,
+        "download_url": "https://videos.pexels.com/video-files/6185247/6185247-uhd_2160_4096_30fps.mp4",
+        "page_url": "https://www.pexels.com/video/open-notebook-6185247/",
+        "license": "Pexels License \u2014 free for commercial use, no attribution required (https://www.pexels.com/license/)",
+        "query": "blank notebook planner flat lay",
+        "tags": [],
+        "rejection_reason": null,
+        "needs_human_review": false,
+        "review_reason": null
+      },
+      {
+        "provider": "pexels",
+        "selected": true,
+        "download_url": "https://videos.pexels.com/video-files/11267667/11267667-hd_1080_1920_30fps.mp4",
+        "page_url": "https://www.pexels.com/video/close-up-on-clock-hands-moving-11267667/",
+        "license": "Pexels License \u2014 free for commercial use, no attribution required (https://www.pexels.com/license/)",
+        "query": "clock hands moving time lapse",
+        "tags": [],
+        "rejection_reason": null,
+        "needs_human_review": false,
+        "review_reason": null
+      }
+    ],
+    "background_asset_provenance": {
+      "scn_b535228c1bff": {
+        "reused": false,
+        "use_count": 1,
+        "last_used_at": "2026-07-22T05:44:00.315212+00:00"
+      },
+      "scn_93f0cd07b4e5": {
+        "reused": false,
+        "use_count": 1,
+        "last_used_at": "2026-07-22T05:44:24.811711+00:00"
+      },
+      "scn_ab551b6281bd": {
+        "reused": false,
+        "use_count": 1,
+        "last_used_at": "2026-07-22T05:44:46.988369+00:00"
+      }
+    }
+  },
+  "scene_fulfillment_report": {
+    "results": [
+      {
+        "scene_id": "scn_b535228c1bff",
+        "purpose": "HOOK_HYBRID",
+        "expected_asset": "live_output/raw/vid_afc7d39570c7_graphic_scn_b535228c1bff.mp4",
+        "expected_start": 0.0,
+        "expected_end": 4.489894909090909,
+        "detected": true,
+        "similarity_score": 0.8578010201454163,
+        "variance_score": 0.05951165407896042,
+        "fallback_used": false,
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "scene_id": "scn_93f0cd07b4e5",
+        "purpose": "PROOF_GRAPHIC",
+        "expected_asset": "live_output/raw/vid_afc7d39570c7_graphic_scn_93f0cd07b4e5.mp4",
+        "expected_start": 4.489894909090909,
+        "expected_end": 19.082053363636362,
+        "detected": true,
+        "similarity_score": 0.9596366919577122,
+        "variance_score": 0.028971146792173386,
+        "fallback_used": false,
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "scene_id": "scn_f0d73724e1c1",
+        "purpose": "ATTENTION_RESET",
+        "expected_asset": "/home/runner/work/SIDEHUSTLE-ENGINE/SIDEHUSTLE-ENGINE/temp/footage/clip_19b46a2c5fd6_pexels.mp4",
+        "expected_start": 19.082053363636362,
+        "expected_end": 22.449474545454542,
+        "detected": true,
+        "similarity_score": 0.962392769753933,
+        "variance_score": 0.01945285126566887,
+        "fallback_used": false,
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "scene_id": "scn_c123116de1dd",
+        "purpose": "EXPLANATION_FOOTAGE",
+        "expected_asset": "live_output/raw/vid_afc7d39570c7_graphic_scn_c123116de1dd.mp4",
+        "expected_start": 22.449474545454542,
+        "expected_end": 30.306790636363633,
+        "detected": true,
+        "similarity_score": 0.9928130111657083,
+        "variance_score": 0.02444426715373993,
+        "fallback_used": false,
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "scene_id": "scn_ab551b6281bd",
+        "purpose": "PAYOFF_GRAPHIC",
+        "expected_asset": "live_output/raw/vid_afc7d39570c7_graphic_scn_ab551b6281bd.mp4",
+        "expected_start": 30.306790636363633,
+        "expected_end": 34.796685545454544,
+        "detected": true,
+        "similarity_score": 0.9711856599897146,
+        "variance_score": 0.019265074282884598,
+        "fallback_used": false,
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "scene_id": "scn_7bbdda13d7b9",
+        "purpose": "BRAND_CLOSE",
+        "expected_asset": "live_output/raw/vid_afc7d39570c7_graphic_scn_7bbdda13d7b9.mp4",
+        "expected_start": 34.796685545454544,
+        "expected_end": 37.041633,
+        "detected": true,
+        "similarity_score": 0.996066942345351,
+        "variance_score": 0.007253400981426239,
+        "fallback_used": false,
+        "passed": true,
+        "failure_reason": null
+      }
+    ],
+    "all_required_scenes_passed": true
+  },
+  "caption_layout_report": {
+    "total_chunks": 35,
+    "rendered_chunks": 35,
+    "any_overflow": false,
+    "max_safe_width_px": 928,
+    "chunks": [
+      {
+        "text": "Your bank may",
+        "start": 0.0,
+        "end": 0.96,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "Your bank may"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "pay you",
+        "start": 0.96,
+        "end": 1.6,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "pay you"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1615,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "one rate while",
+        "start": 1.6,
+        "end": 2.55,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "one rate while"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1617,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "charging someone",
+        "start": 2.55,
+        "end": 3.19,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "charging someone"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "else a much",
+        "start": 3.19,
+        "end": 4.15,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "else a much"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1617,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "higher one.",
+        "start": 4.15,
+        "end": 4.79,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "higher one."
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "Here's how that",
+        "start": 4.79,
+        "end": 5.75,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "Here's how that"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1617,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "actually works.",
+        "start": 5.75,
+        "end": 6.39,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "actually works."
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "Deposits are one source",
+        "start": 6.39,
+        "end": 7.66,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "Deposits are one source"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1608,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "of bank funding.",
+        "start": 7.66,
+        "end": 8.62,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "of bank funding."
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "Banks also rely on",
+        "start": 8.62,
+        "end": 9.9,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "Banks also rely on"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "capital and other funding,",
+        "start": 9.9,
+        "end": 11.18,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "capital and other funding,"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "and lending occurs",
+        "start": 11.18,
+        "end": 12.13,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "and lending occurs"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "under liquidity, regulatory,",
+        "start": 12.13,
+        "end": 13.09,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "under liquidity, regulatory,"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "and risk constraints.",
+        "start": 13.09,
+        "end": 14.05,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "and risk constraints."
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1617,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "The rates tell",
+        "start": 14.05,
+        "end": 15.01,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "The rates tell"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1617,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "the real story.",
+        "start": 15.01,
+        "end": 15.97,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "the real story."
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "Banks may pay",
+        "start": 15.97,
+        "end": 16.92,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "Banks may pay"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "depositors one",
+        "start": 16.92,
+        "end": 17.56,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "depositors one"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1608,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "interest rate while charging",
+        "start": 17.56,
+        "end": 18.84,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "interest rate while charging"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "borrowers a higher rate.",
+        "start": 18.84,
+        "end": 20.12,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "borrowers a higher rate."
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "Here's a simplified example.",
+        "start": 20.12,
+        "end": 21.39,
+        "safe_zone": "center",
+        "line_count": 1,
+        "lines": [
+          "Here's a simplified example."
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 836,
+        "block_bottom_px": 930
+      },
+      {
+        "text": "In this simplified example,",
+        "start": 21.39,
+        "end": 22.67,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "In this simplified example,"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1608,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "the difference is",
+        "start": 22.67,
+        "end": 23.63,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "the difference is"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1617,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "about four hundred",
+        "start": 23.63,
+        "end": 24.59,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "about four hundred"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1617,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "ninety dollars in",
+        "start": 24.59,
+        "end": 25.55,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "ninety dollars in"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "gross interest spread.",
+        "start": 25.55,
+        "end": 26.5,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "gross interest spread."
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "That spread is",
+        "start": 26.5,
+        "end": 27.46,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "That spread is"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1608,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "not pure profit.",
+        "start": 27.46,
+        "end": 28.42,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "not pure profit."
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1608,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "Operating costs and loan",
+        "start": 28.42,
+        "end": 29.7,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "Operating costs and loan"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "losses still reduce it.",
+        "start": 29.7,
+        "end": 30.97,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "losses still reduce it."
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1617,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "That gap is",
+        "start": 30.97,
+        "end": 31.93,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "That gap is"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "one of",
+        "start": 31.93,
+        "end": 32.57,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "one of"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1617,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "the systems behind banking.",
+        "start": 32.57,
+        "end": 33.85,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "the systems behind banking."
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1607,
+        "block_bottom_px": 1690
+      },
+      {
+        "text": "Follow NDCH Finance",
+        "start": 33.85,
+        "end": 34.8,
+        "safe_zone": "lower",
+        "line_count": 1,
+        "lines": [
+          "Follow NDCH Finance"
+        ],
+        "overflowed_safe_width": false,
+        "vertically_clamped": false,
+        "block_top_px": 1617,
+        "block_bottom_px": 1690
+      }
+    ]
+  },
+  "script": "Your bank may pay you one rate while charging someone else a much higher one. Here's how that actually works. Deposits are one source of bank funding. Banks also rely on capital and other funding, and lending occurs under liquidity, regulatory, and risk constraints. The rates tell the real story. Banks may pay depositors one interest rate while charging borrowers a higher rate. Here's a simplified example. In this simplified example, the difference is about four hundred ninety dollars in gross interest spread. That spread is not pure profit. Operating costs and loan losses still reduce it. That gap is one of the systems behind banking. Follow NDCH Finance for the systems behind money and wealth.",
+  "title_a": "Where Your Bank Deposit Really Goes",
+  "title_b": "Bank Secrets: Your Deposit's Journey",
+  "description": "Your savings account pays you peanuts, but where does the rest go? Understand how banks actually use your deposit to generate income and why the spread isn't pure profit. #Finance #Banking #Savings #InterestRates #MoneyManagement",
+  "tags": [
+    "Finance",
+    "Banking",
+    "Savings",
+    "InterestRates",
+    "MoneyManagement",
+    "BankInvestments",
+    "FinancialLiteracy",
+    "Economics",
+    "WealthBuilding",
+    "Investing"
+  ],
+  "canonical_evidence_contract": {
+    "schema_version": "1.0",
+    "topic_id": "se_how_banks_make_money",
+    "channel": "finance",
+    "proof_family": "system_explanation",
+    "evidence_type": "factual_claim",
+    "assumptions": {
+      "deposit_amount_usd": 10000,
+      "reserve_ratio_percent": 10,
+      "deposit_rate_percent": 0.5,
+      "loan_rate_percent": 6
+    },
+    "canonical_values": {
+      "deposit_amount_usd": 10000.0
+    },
+    "computed_results": {
+      "amount_lent_usd": 9000.0,
+      "interest_paid_to_depositor_usd": 50.0,
+      "interest_earned_on_loan_usd": 540.0,
+      "bank_revenue_usd": 490.0,
+      "gross_interest_spread_usd": 490.0,
+      "spread_percent": 5.5,
+      "stage_count": 4
+    },
+    "exact_claims": [
+      "Your deposits help fund the bank, but banks do not simply take one person's deposit and hand it to one borrower \u2014 deposits are one source of funding, combined with other funding and capital, and banks lend under capital, liquidity, regulatory, and risk constraints.",
+      "Banks generally charge borrowers more interest than they pay depositors.",
+      "In this simplified example, $10,000 at a 0.5% depositor rate costs the bank about $50 in interest, while a $9,000 loan at 6% earns about $540 \u2014 a gross interest spread of about $490.",
+      "The gross interest spread is not the bank's final profit \u2014 operating costs, regulation, and loan losses still apply."
+    ],
+    "allowed_rounded_claims": [
+      "about $9,000 lent",
+      "about $490 gross interest spread"
+    ],
+    "allowed_language": [
+      "under these assumptions",
+      "in this illustrative example",
+      "one source of funding",
+      "one major way banks generate revenue",
+      "not the same as final profit"
+    ],
+    "prohibited_claims": [
+      "this applies to every bank the same way",
+      "your money is always fully available",
+      "guaranteed",
+      "risk-free",
+      "always",
+      "every $10,000 deposit directly becomes a $9,000 loan",
+      "the bank takes your exact deposit and lends 90% of it",
+      "the bank takes your exact deposit and lends it directly",
+      "bank keeps $490",
+      "bank pockets $490",
+      "bank keeps the spread",
+      "is pure profit",
+      "as pure profit",
+      "pure profit for the bank",
+      "free money",
+      "guaranteed profit",
+      "the bank makes $490 guaranteed",
+      "lends out your deposit",
+      "lends 90% of your deposit",
+      "takes your money and loans it out"
+    ],
+    "required_qualifiers": [
+      "actual rates vary by bank and account type",
+      "the spread is not pure profit \u2014 banks still absorb operating costs, regulation, and loan losses"
+    ],
+    "uncertainty_notes": [
+      "Illustrative example: $10,000 in deposits/funding, a 10% reserve ratio, a 0.5% rate paid to depositors, and a 6% rate charged to borrowers. Deposits are one funding source among several. Actual rates and funding structures vary by bank and account type.",
+      "Deposits are one funding source among several (other funding and capital also fund lending) \u2014 not every deposited dollar maps directly to a specific loan.",
+      "Gross interest spread is not equivalent to net profit: operating costs, loan losses, and regulatory/capital requirements all reduce the final amount, and none of those are computed or claimed by this illustrative example."
+    ],
+    "source_references": [
+      "youtube/v2/evidence.py:bank_lending_spread_example"
+    ],
+    "calculation_trace": [
+      "amount_lent = deposit_amount * (1 - reserve_ratio)",
+      "interest_paid_to_depositor = deposit_amount * deposit_rate",
+      "interest_earned_on_loan = amount_lent * loan_rate",
+      "gross_interest_spread = interest_earned_on_loan - interest_paid_to_depositor"
+    ],
+    "generated_at": "2026-07-22T05:43:46.298350+00:00",
+    "evidence_version": 1,
+    "evidence_hash": "97f4048b09b20c485951a263f1743a9c648e5804b789e79a4406c447d0e0b242"
+  },
+  "script_evidence_alignment": {
+    "supported_numbers": [
+      "$490"
+    ],
+    "unsupported_numbers": [],
+    "supported_claims": [],
+    "unsupported_claims": [],
+    "missing_required_qualifiers": [],
+    "rounding_violations": [],
+    "passed": true,
+    "failure_reasons": []
+  },
+  "script_evidence_alignment_attempts": 1,
+  "cross_modal_alignment": {
+    "script_vs_contract": true,
+    "captions_vs_contract": true,
+    "graphics_vs_contract": true,
+    "title_vs_contract": true,
+    "description_vs_contract": true,
+    "script_vs_graphics": true,
+    "captions_vs_graphics": true,
+    "passed": true,
+    "failure_reasons": []
+  }
+}

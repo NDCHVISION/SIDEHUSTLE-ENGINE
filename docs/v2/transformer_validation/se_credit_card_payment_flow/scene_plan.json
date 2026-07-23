@@ -1,0 +1,54 @@
+{
+  "topic_id": "se_credit_card_payment_flow",
+  "family": "system_explanation",
+  "scene_order": ["hook", "mechanism", "payoff", "qualification", "brand_close"],
+  "scenes": [
+    {
+      "scene_id": "hook",
+      "purpose_family": "hook",
+      "visual_module": "Hook Contrast Module",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 2,
+      "hybrid_footage": false,
+      "notes": "Same renderer function and same visual grammar as the banking pilot's hook — text-only stacked reveal, no topic-specific rendering code."
+    },
+    {
+      "scene_id": "mechanism",
+      "purpose_family": "explanation",
+      "visual_module": "Actor Flow Module",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 4,
+      "hybrid_footage": false,
+      "notes": "4-stage sequential actor flow (merchant -> acquirer -> network -> issuer -> approval). Structurally different from banking's funding-pool mechanism scene despite using the identical renderer."
+    },
+    {
+      "scene_id": "payoff",
+      "purpose_family": "payoff",
+      "visual_module": "Fee Path Module + Settlement Module",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 3,
+      "hybrid_footage": false,
+      "notes": "No illustrative arithmetic (unlike banking's $10,000 example) — this topic's payoff is timing + rate-range facts, not a computed number."
+    },
+    {
+      "scene_id": "qualification",
+      "purpose_family": "explanation",
+      "visual_module": "Qualification Module",
+      "renderer_function": "render_hook_reveal_clip",
+      "stage_count": 3,
+      "hybrid_footage": false,
+      "notes": "Designed graphic only, matching the banking pilot's text-agnostic-visuals rule — no external footage for this beat."
+    },
+    {
+      "scene_id": "brand_close",
+      "purpose_family": "brand_close",
+      "visual_module": "Brand Close",
+      "renderer_function": "render_brand_close_clip",
+      "stage_count": null,
+      "hybrid_footage": false,
+      "notes": "Identical brand-close card used by every Finance System Explanation topic."
+    }
+  ],
+  "new_renderer_functions_required": [],
+  "new_compositor_branches_required": []
+}

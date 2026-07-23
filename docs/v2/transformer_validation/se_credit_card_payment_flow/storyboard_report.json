@@ -1,0 +1,27 @@
+{
+  "topic_id": "se_credit_card_payment_flow",
+  "scenes_rendered": [
+    "hook",
+    "mechanism",
+    "payoff",
+    "qualification",
+    "brand_close"
+  ],
+  "frames_written": [
+    "1_hook.png",
+    "2_mechanism.png",
+    "3_payoff.png",
+    "4_qualification.png",
+    "5_brand_close.png"
+  ],
+  "execution_time_seconds": 9.91,
+  "target_execution_time_seconds": 120,
+  "within_target": true,
+  "provider_cost_usd": 0.0,
+  "renderer_functions_used": [
+    "render_hook_reveal_clip",
+    "render_brand_close_clip"
+  ],
+  "new_renderer_code_added": false,
+  "note": "Topic-agnostic storyboard: stage text sourced entirely from the topic_contract.yaml, not from a topic-specific finance_graphics.py function. No premium voice, no footage retrieval, no full video render."
+}

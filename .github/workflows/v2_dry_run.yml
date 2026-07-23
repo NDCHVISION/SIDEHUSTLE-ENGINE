@@ -1,0 +1,53 @@
+name: V2 Dry Run (manual)
+
+# New, separate workflow — does not modify daily_upload.yml or any other
+# existing workflow. Manual trigger only; never runs on a schedule, never
+# uploads anything, never touches production credentials. Safe to add
+# without affecting current production behavior in any way.
+#
+# Runs the youtube/v2 test suite and the DRY_RUN orchestrator
+# (youtube/v2/dry_run.py) against stub content — no live provider API
+# keys are required or used. See docs/v2/PRODUCTION_READINESS_CHECKLIST.md
+# for what still needs to happen before any V2_* flag is enabled in
+# daily_upload.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'Videos to dry-run per channel'
+        required: false
+        default: '3'
+
+permissions:
+  contents: read
+
+jobs:
+  v2-tests-and-dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run v2 test suite
+        run: python -m pytest tests/v2/ -v
+
+      - name: Run DRY_RUN generation (stub content, no live API calls)
+        run: |
+          PYTHONPATH=youtube python youtube/v2/dry_run.py --all \
+            --count "${{ github.event.inputs.count || '3' }}" \
+            --output dry_run_results.json
+
+      - name: Upload dry-run results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-dry-run-results
+          path: dry_run_results.json

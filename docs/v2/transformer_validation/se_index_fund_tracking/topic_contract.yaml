@@ -1,0 +1,69 @@
+# Transformer validation topic contract — consumed directly by
+# scripts/run_transformer_storyboard.py. No topic-specific code exists
+# anywhere in youtube/v2/ for this topic_id; every scene below renders
+# through the existing, unmodified render_hook_reveal_clip /
+# render_brand_close_clip primitives.
+
+topic_id: se_index_fund_tracking
+family: system_explanation
+channel: finance
+cluster: finance.investing_mechanics
+core_question: "How does an index fund actually track an index?"
+
+actors:
+  - fund_manager
+  - index_provider
+  - constituent_companies
+  - fund_shareholders
+
+modules_used:
+  hook: Hook Contrast Module
+  mechanism: Input Module + Basket Composition Module + Weighting Module
+  payoff: Rebalancing Module
+  qualification: Tracking Error Qualification
+  brand_close: Brand Close
+
+scenes:
+  hook:
+    stages:
+      - "THE FUND DOESN'T PREDICT"
+      - "IT COPIES"
+  mechanism:
+    stages:
+      - "INDEX PROVIDER SETS THE LIST"
+      - "FUND BUYS THE SAME COMPANIES"
+      - "WEIGHTED BY COMPANY SIZE"
+  payoff:
+    stages:
+      - "INDEX CHANGES ITS LIST"
+      - "FUND REBALANCES TO MATCH"
+      - "TRACKING IS ONGOING, NOT ONE-TIME"
+  qualification:
+    stages:
+      - "SMALL TRACKING ERROR IS NORMAL"
+      - "FEES + TIMING CAUSE THE GAP"
+      - "PAST TRACKING DOES NOT GUARANTEE FUTURE RESULTS"
+
+brand_close:
+  text: "NDCH Finance"
+  subtext: "the systems behind money and wealth"
+
+evidence:
+  computed_results: {}
+  prohibited_claims:
+    - "the fund guarantees the index's return"
+    - "the fund always matches the index exactly"
+    - "tracking error means the fund is mismanaged"
+  required_qualifiers:
+    - "tracking error is normal and expected, driven by fees and rebalancing timing"
+    - "past performance does not guarantee future results"
+
+claim_control_summary:
+  hook: free
+  transition_to_mechanism: free
+  mechanism_description: free
+  transition_to_rebalancing: free
+  locked_no_guarantee_statement: locked
+  locked_tracking_error_qualification: locked
+  implication: free
+  brand_close: free

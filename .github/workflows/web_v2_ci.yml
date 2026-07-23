@@ -1,25 +1,40 @@
-name: Web V2 CI (manual-only, TypeScript)
+name: Web V2 CI (TypeScript)
 
-# MANUAL-TRIGGER ONLY on main. workflow_dispatch is the only trigger in
-# this file — no schedule, push, pull_request, or workflow_run trigger.
-# This file lives on main solely so it is dispatchable via API/CLI (same
-# GitHub constraint as v2_live_generation.yml in this same commit). The
-# `ref` input (default: feat/ndch-media-engine-v2) controls what code is
-# actually checked out and tested/built — never main's own tree.
+# New, separate workflow — does not modify daily_upload.yml, v2_dry_run.yml,
+# or any other existing workflow, and does not deploy anything. Exists
+# because local `npm install`/`npm test` in this environment fails with a
+# corrupted global npm installation (confirmed: `npm error code
+# MODULE_NOT_FOUND ... @npmcli/installed-package-contents`, unrelated to
+# this repo's own package.json) — so `web/lib/pipeline/v2/schema.ts` and its
+# tests have only been reviewed manually, never actually executed, until
+# this workflow runs. See docs/v2/DATA_MODEL.md's "Verification status"
+# note and docs/v2/CODE_DOCUMENT_PARITY_REPORT.md.
 #
-# (The feature branch's own copy of this workflow additionally runs on
-# push/pull_request scoped to web/** — that richer version stays on the
-# feature branch and is not what's being added to main here.)
+# Runs npm ci / lint / test / build for web/ in a clean GitHub-hosted
+# environment, unaffected by whatever is broken locally. Triggers on
+# pushes/PRs that touch web/, plus manual dispatch.
 #
-# No deploy step. No secrets required — see the build step's comment.
+# Merge note (PR #6, reviewability pass): main briefly carried a separate,
+# minimal "manual-only" stub of this same file for the same reason as
+# v2_live_generation.yml's stub (dispatchability from the default branch
+# pre-merge) — its own comment says the richer feature-branch version,
+# this one, was the intended long-term content. Carried over from that
+# stub: `concurrency` and `timeout-minutes`, both genuinely useful
+# regardless of trigger surface. Not carried over: the separate `ref`
+# input / "refuse to run against main" guard, which existed only so the
+# stub could avoid executing main's own tree pre-merge.
 
 on:
-  workflow_dispatch:
-    inputs:
-      ref:
-        description: 'Branch to check out and run CI against (must not be main)'
-        required: true
-        default: 'feat/ndch-media-engine-v2'
+  workflow_dispatch: {}
+  push:
+    branches: [feat/ndch-media-engine-v2]
+    paths:
+      - 'web/**'
+      - '.github/workflows/web_v2_ci.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web_v2_ci.yml'
 
 permissions:
   contents: read
@@ -36,17 +51,7 @@ jobs:
       run:
         working-directory: web
     steps:
-      - name: Refuse to run against main
-        run: |
-          REF="${{ github.event.inputs.ref }}"
-          if [ "$REF" = "main" ] || [ "$REF" = "refs/heads/main" ] || [ -z "$REF" ]; then
-            echo "::error::This CI check is meant to validate the feature branch's TS code, not main — refusing (got ref='$REF')."
-            exit 1
-          fi
-
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.ref }}
 
       - uses: actions/setup-node@v4
         with:
@@ -65,8 +70,10 @@ jobs:
 
       - name: Build
         # No Upstash env vars set on purpose: web/lib/pipeline/kv.ts's
-        # getRedis() returns null immediately when unset, and every read
-        # helper short-circuits to an empty/null result in that case —
-        # build/static-generation succeeds without any credentials and
-        # without attempting a network call to a placeholder host.
+        # getRedis() returns null immediately when UPSTASH_REDIS_REST_URL/
+        # TOKEN are unset, and every read helper short-circuits to an
+        # empty/null result in that case — build/static-generation
+        # succeeds without any credentials and without attempting a
+        # network call to a placeholder host (which could hang/timeout
+        # instead of failing fast).
         run: npm run build
