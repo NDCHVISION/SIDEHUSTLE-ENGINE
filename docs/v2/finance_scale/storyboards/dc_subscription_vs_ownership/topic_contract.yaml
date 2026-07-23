@@ -1,0 +1,36 @@
+topic_id: dc_subscription_vs_ownership
+family: decision_comparison
+scenes:
+  hook:
+    stages:
+    - $15/MONTH FOREVER
+    - OR $180 ONCE
+  comparison:
+    option_a_label: SUBSCRIPTION
+    option_a_series:
+    - 180
+    - 360
+    - 540
+    - 720
+    - 900
+    option_b_label: ONE-TIME PURCHASE
+    option_b_series:
+    - 180
+    - 180
+    - 180
+    - 180
+    - 180
+    years:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    breakeven_year: 1.0
+  payoff:
+    stages:
+    - BREAKS EVEN AT
+    - YEAR ONE
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

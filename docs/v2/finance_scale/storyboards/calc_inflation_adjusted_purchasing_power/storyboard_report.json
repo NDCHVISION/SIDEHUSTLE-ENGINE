@@ -1,0 +1,27 @@
+{
+  "topic_id": "calc_inflation_adjusted_purchasing_power",
+  "family": "calculation",
+  "scenes_rendered": [
+    "hook",
+    "proof",
+    "payoff",
+    "brand_close"
+  ],
+  "frames_written": [
+    "1_hook.png",
+    "2_proof.png",
+    "3_payoff.png",
+    "4_brand_close.png"
+  ],
+  "renderer_functions_used": [
+    "render_brand_close_clip",
+    "render_counter_clip",
+    "render_hook_reveal_clip"
+  ],
+  "execution_time_seconds": 7.41,
+  "target_execution_time_seconds": 30,
+  "within_target": true,
+  "provider_cost_usd": 0.0,
+  "new_renderer_code_added": false,
+  "note": "Contract-driven storyboard across any of the three implemented proof families. No premium voice, no footage retrieval, no full video render."
+}

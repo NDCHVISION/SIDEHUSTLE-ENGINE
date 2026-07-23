@@ -1,0 +1,23 @@
+topic_id: se_dividend_flow_mechanism
+family: system_explanation
+scenes:
+  hook:
+    stages:
+    - A COMPANY DECLARES A DIVIDEND
+    - YOUR ACCOUNT DOESN'T GET IT INSTANTLY
+  mechanism:
+    stages:
+    - DECLARATION DATE SET
+    - RECORD DATE DETERMINES WHO QUALIFIES
+    - PAYMENT DATE SENDS THE CASH
+  payoff:
+    stages:
+    - THE STOCK PRICE TYPICALLY DROPS
+    - BY ABOUT THE DIVIDEND AMOUNT
+  qualification:
+    stages:
+    - TIMING RULES VARY BY MARKET
+    - DIVIDENDS ARE NEVER GUARANTEED
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

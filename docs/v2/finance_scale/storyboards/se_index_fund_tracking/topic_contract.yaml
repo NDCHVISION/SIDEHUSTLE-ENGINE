@@ -1,0 +1,23 @@
+topic_id: se_index_fund_tracking
+family: system_explanation
+scenes:
+  hook:
+    stages:
+    - THE FUND DOESN'T PREDICT
+    - IT COPIES
+  mechanism:
+    stages:
+    - INDEX PROVIDER SETS THE LIST
+    - FUND BUYS THE SAME COMPANIES
+    - WEIGHTED BY COMPANY SIZE
+  payoff:
+    stages:
+    - INDEX CHANGES ITS LIST
+    - FUND REBALANCES TO MATCH
+  qualification:
+    stages:
+    - SMALL TRACKING ERROR IS NORMAL
+    - PAST TRACKING DOES NOT GUARANTEE FUTURE RESULTS
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

@@ -1,0 +1,17 @@
+topic_id: calc_business_breakeven_point
+family: calculation
+scenes:
+  hook:
+    stages:
+    - $60,000 FIXED COSTS
+    - $25 PROFIT PER UNIT
+  counter:
+    label: UNITS TO BREAK EVEN
+    end_value: 2400
+  payoff:
+    stages:
+    - UNITS TO BREAK EVEN
+    - 2,400
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

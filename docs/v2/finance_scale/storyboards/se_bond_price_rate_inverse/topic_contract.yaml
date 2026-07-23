@@ -1,0 +1,23 @@
+topic_id: se_bond_price_rate_inverse
+family: system_explanation
+scenes:
+  hook:
+    stages:
+    - RATES UP
+    - BOND PRICES DOWN
+  mechanism:
+    stages:
+    - YOUR BOND PAYS A FIXED COUPON
+    - NEW BONDS PAY THE NEW, HIGHER RATE
+    - YOUR FIXED COUPON IS NOW LESS ATTRACTIVE
+  payoff:
+    stages:
+    - YOUR BOND'S PRICE FALLS
+    - TO MATCH THE NEW MARKET RATE
+  qualification:
+    stages:
+    - THIS ONLY MATTERS IF YOU SELL EARLY
+    - HOLDING TO MATURITY STILL PAYS FACE VALUE
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

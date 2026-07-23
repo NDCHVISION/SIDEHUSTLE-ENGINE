@@ -1,0 +1,23 @@
+topic_id: se_diversification_reduces_risk
+family: system_explanation
+scenes:
+  hook:
+    stages:
+    - ONE STOCK CAN GO TO ZERO
+    - A BASKET RARELY DOES
+  mechanism:
+    stages:
+    - ONE ASSET, ONE FAILURE POINT
+    - MANY ASSETS, INDEPENDENT OUTCOMES
+    - LOSSES IN ONE OFFSET BY OTHERS
+  payoff:
+    stages:
+    - CONCENTRATION RISK DROPS
+    - AS HOLDINGS SPREAD OUT
+  qualification:
+    stages:
+    - DIVERSIFICATION REDUCES RISK
+    - IT DOES NOT ELIMINATE IT OR GUARANTEE A RETURN
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth
