@@ -28,6 +28,7 @@ from v2.finance_graphics import (
     _render_hook_reveal_frame,
     _smoothstep,
     _wrap_text_to_width,
+    render_curve_threshold_clip,
     comparison_hook_stages_for_topic,
     comparison_payoff_stages_for_topic,
     comparison_spec_for_topic,
@@ -1199,3 +1200,106 @@ class TestFlowDiagramRealFfmpeg:
         assert _count_pixels_near(lower_zone, final_gold) == 0, (
             "final-stage text must not extend into the caption lower safe zone"
         )
+
+
+@pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
+class TestRenderCurveThresholdClipRealFfmpeg:
+    """Calculation family's second scene grammar (NDCH Finance exemplar-
+    promotion mission, docs/v2/finance_production/
+    CALCULATION_SECOND_GRAMMAR.md) — a single value-over-time series with
+    an optional threshold/payoff marker, distinct from render_counter_
+    clip's stacked-equation shell."""
+
+    def test_produces_a_real_video_file(self, tmp_path):
+        path = str(tmp_path / "curve.mp4")
+        result = render_curve_threshold_clip(
+            path, label="CARD BALANCE", values=[8000, 6000, 4000, 2000, 0],
+            time_labels=[0, 1, 2, 3, 4], threshold_index=4, threshold_label="PAID OFF",
+            duration=2.0, fps=12, width=320, height=568,
+        )
+        assert result == path
+        assert Path(path).is_file()
+        assert Path(path).stat().st_size > 0
+
+    def test_output_is_not_static(self, tmp_path):
+        from v2.live_generation import measure_visual_variance
+
+        path = str(tmp_path / "curve.mp4")
+        render_curve_threshold_clip(
+            path, label="CARD BALANCE", values=[8000, 6000, 4000, 2000, 0],
+            time_labels=[0, 1, 2, 3, 4], threshold_index=4, threshold_label="PAID OFF",
+            duration=3.0, fps=12, width=320, height=568,
+        )
+        variance = measure_visual_variance(path)
+        assert variance is not None
+        assert variance > 0.0
+
+    def test_increasing_series_supported_not_just_decreasing(self, tmp_path):
+        """The grammar must serve both directions (a savings target being
+        approached, not just a debt balance being paid down) — the axis
+        auto-scales from the real data, never assumes a decreasing series."""
+        path = str(tmp_path / "curve_increasing.mp4")
+        render_curve_threshold_clip(
+            path, label="EMERGENCY FUND", values=[0, 4500, 9000, 13500, 18000],
+            time_labels=[0, 1, 2, 3, 4], threshold_index=4, threshold_label="FULLY FUNDED",
+            duration=2.0, fps=12, width=320, height=568,
+        )
+        assert Path(path).is_file()
+
+    def test_negative_values_supported(self, tmp_path):
+        """Must support negative quantities (e.g. a net-worth or cash-flow
+        series that starts underwater) per the grammar's own requirements."""
+        path = str(tmp_path / "curve_negative.mp4")
+        render_curve_threshold_clip(
+            path, label="NET POSITION", values=[-2000, -500, 1000, 2500],
+            time_labels=[0, 1, 2, 3], threshold_index=2, threshold_label="BREAK-EVEN",
+            duration=2.0, fps=12, width=320, height=568,
+        )
+        assert Path(path).is_file()
+
+    def test_threshold_index_none_draws_no_marker_rather_than_faking_one(self, tmp_path):
+        """Matches render_decision_comparison_clip's breakeven_year=None
+        contract — never fakes a milestone that isn't real."""
+        path = str(tmp_path / "curve_no_threshold.mp4")
+        result = render_curve_threshold_clip(
+            path, label="RUNWAY", values=[18000, 12000, 6000, 0],
+            time_labels=[0, 1, 2, 3], threshold_index=None,
+            duration=2.0, fps=12, width=320, height=568,
+        )
+        assert Path(result).is_file()
+
+    def test_invalid_duration_raises(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_curve_threshold_clip(
+                str(tmp_path / "bad.mp4"), label="X", values=[1, 2], time_labels=[0, 1],
+                duration=0,
+            )
+
+    def test_mismatched_lengths_raise_rather_than_silently_truncating(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_curve_threshold_clip(
+                str(tmp_path / "bad.mp4"), label="X", values=[1, 2, 3], time_labels=[0, 1],
+                duration=2.0,
+            )
+
+    def test_empty_series_raise_rather_than_producing_a_blank_clip(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_curve_threshold_clip(
+                str(tmp_path / "bad.mp4"), label="X", values=[], time_labels=[],
+                duration=2.0,
+            )
+
+    def test_threshold_index_out_of_range_raises(self, tmp_path):
+        with pytest.raises(FinanceGraphicsError):
+            render_curve_threshold_clip(
+                str(tmp_path / "bad.mp4"), label="X", values=[1, 2, 3], time_labels=[0, 1, 2],
+                threshold_index=5, duration=2.0,
+            )
+
+    def test_no_topic_id_parameter_exists(self):
+        """Structural check that this is a configuration-driven renderer,
+        not a topic-specific one — matches every other render_* function's
+        signature contract (no topic_id parameter anywhere)."""
+        import inspect
+        params = inspect.signature(render_curve_threshold_clip).parameters
+        assert "topic_id" not in params

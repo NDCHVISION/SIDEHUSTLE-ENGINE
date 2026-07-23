@@ -1104,6 +1104,181 @@ def render_decision_comparison_clip(
 
 
 # ---------------------------------------------------------------------------
+# Calculation second scene grammar (NDCH Finance exemplar-promotion mission,
+# docs/v2/finance_production/CALCULATION_SECOND_GRAMMAR.md): a single value
+# over time, with an optional threshold/payoff marker, sweep-revealed left
+# to right — the Cumulative Curve + Threshold/Payoff Marker grammar. Not a
+# topic-specific renderer: takes plain data (values/time_labels/threshold_
+# index), the same "no topic_id parameter" contract every other render_*
+# function in this module already follows. Reuses the exact color language
+# (_COMPARISON_WINNER_COLOR/_COMPARISON_OTHER_COLOR/_COMPARISON_AXIS_COLOR)
+# and frame-sequence-then-ffmpeg-encode pattern render_decision_comparison_
+# clip already established, rather than inventing a second visual system.
+# ---------------------------------------------------------------------------
+
+def _draw_single_series_chart(
+    draw: ImageDraw.ImageDraw, chart_rect: tuple[int, int, int, int],
+    time_labels: list[float], values: list[float], sweep_fraction: float,
+    threshold_index: Optional[int], threshold_label: str,
+    label_font: ImageFont.FreeTypeFont,
+) -> None:
+    """
+    Draws one series as a sweep-revealed polyline within chart_rect — the
+    portion before threshold_index in Bone White, the portion from
+    threshold_index onward in Telemetry Gold (the milestone has been
+    reached), matching the existing Finance color language (gold = payoff/
+    positive milestone) rather than inventing a new rule. threshold_index
+    is a real, meaningful index into the series the caller found before
+    calling this function — never inferred here, never faked when None
+    (the same "never fake a crossover that isn't real" discipline
+    _draw_cost_line_chart already follows for breakeven_year=None).
+    """
+    x0, y0, x1, y1 = chart_rect
+    max_t = time_labels[-1] if time_labels[-1] != 0 else 1.0
+    max_value = max(max(values), 0.0)
+    min_value = min(min(values), 0.0)
+    value_range = max_value - min_value or 1.0
+
+    def to_px(t: float, value: float) -> tuple[float, float]:
+        x = x0 + (t / max_t) * (x1 - x0)
+        frac = (value - min_value) / value_range
+        y = y1 - frac * (y1 - y0)
+        return (x, y)
+
+    zero_left = to_px(0, 0)
+    zero_right = to_px(max_t, 0)
+    draw.line([zero_left, zero_right], fill=_COMPARISON_AXIS_COLOR, width=1)
+
+    visible_t_limit = max_t * sweep_fraction
+    visible_points = [
+        (t, v) for t, v in zip(time_labels, values) if t <= visible_t_limit + 1e-9
+    ]
+
+    def _segment_color(idx: int) -> tuple:
+        if threshold_index is not None and idx >= threshold_index:
+            return _COMPARISON_WINNER_COLOR
+        return _COMPARISON_OTHER_COLOR
+
+    for i in range(len(visible_points) - 1):
+        p0 = to_px(*visible_points[i])
+        p1 = to_px(*visible_points[i + 1])
+        draw.line([p0, p1], fill=_segment_color(i + 1), width=5, joint="curve")
+    if len(visible_points) == 1:
+        px, py = to_px(*visible_points[0])
+        draw.ellipse([px - 4, py - 4, px + 4, py + 4], fill=_segment_color(0))
+
+    if threshold_index is not None and threshold_index < len(time_labels):
+        threshold_t = time_labels[threshold_index]
+        if visible_t_limit >= threshold_t:
+            marker_x, marker_y = to_px(threshold_t, values[threshold_index])
+            draw.line([(marker_x, y0), (marker_x, y1)], fill=_COMPARISON_WINNER_COLOR, width=2)
+            draw.ellipse([marker_x - 6, marker_y - 6, marker_x + 6, marker_y + 6], fill=_COMPARISON_WINNER_COLOR)
+            label_bbox = draw.textbbox((0, 0), threshold_label, font=label_font)
+            label_w = label_bbox[2] - label_bbox[0]
+            label_x = min(max(x0, marker_x - label_w / 2), x1 - label_w)
+            draw.text((label_x, y0 - label_font.size - 12), threshold_label, font=label_font, fill=_COMPARISON_WINNER_COLOR)
+
+
+def _render_curve_threshold_frame(
+    width: int, height: int, label: str, current_value: float,
+    time_labels: list[float], values: list[float], sweep_fraction: float,
+    threshold_index: Optional[int], threshold_label: str,
+    prefix: str, suffix: str, decimals: int,
+    label_font: ImageFont.FreeTypeFont, value_font: ImageFont.FreeTypeFont, chart_label_font: ImageFont.FreeTypeFont,
+) -> Image.Image:
+    img = Image.new("RGB", (width, height), (10, 12, 18))
+    draw = ImageDraw.Draw(img)
+
+    label_bbox = draw.textbbox((0, 0), label, font=label_font)
+    draw.text(((width - (label_bbox[2] - label_bbox[0])) / 2, int(height * 0.06)), label, font=label_font, fill=_COMPARISON_OTHER_COLOR)
+
+    value_text = _format_value(current_value, prefix, suffix, decimals)
+    value_bbox = draw.textbbox((0, 0), value_text, font=value_font)
+    draw.text(((width - (value_bbox[2] - value_bbox[0])) / 2, int(height * 0.10)), value_text, font=value_font, fill=_COMPARISON_WINNER_COLOR)
+
+    chart_top = int(height * 0.22)
+    chart_rect = (int(width * 0.10), chart_top, int(width * 0.90), chart_top + int(height * 0.32))
+    _draw_single_series_chart(
+        draw, chart_rect, time_labels, values, sweep_fraction,
+        threshold_index, threshold_label, chart_label_font,
+    )
+
+    return img
+
+
+def render_curve_threshold_clip(
+    output_path: str,
+    label: str, values: list[float], time_labels: list[float],
+    threshold_index: Optional[int] = None, threshold_label: str = "",
+    prefix: str = "$", suffix: str = "", decimals: int = 0,
+    duration: float = 8.0, fps: int = 24, width: int = 1080, height: int = 1920,
+) -> str:
+    """
+    Renders a real MP4: a single value-over-time series (`values`, aligned
+    to `time_labels`) sweep-reveals left to right, with an optional
+    threshold/payoff marker at `threshold_index` — the Calculation family's
+    second scene grammar (docs/v2/finance_production/
+    CALCULATION_SECOND_GRAMMAR.md), distinct from render_counter_clip's
+    stacked-equation shell. `values` may be increasing (a savings target
+    being approached) or decreasing (a debt balance being paid down) —
+    the axis auto-scales around zero from the real data, never assumes
+    non-negative, matching _draw_cost_line_chart's existing behavior.
+
+    threshold_index=None (default) draws no marker at all — never fakes a
+    milestone that isn't real, the same discipline render_decision_
+    comparison_clip's breakeven_year=None already follows. Raises
+    FinanceGraphicsError on empty/mismatched-length series or non-positive
+    duration, matching every other renderer's no-silent-failure contract.
+    """
+    if duration <= 0:
+        raise FinanceGraphicsError(f"duration must be positive, got {duration!r}")
+    if not values or not time_labels or len(values) != len(time_labels):
+        raise FinanceGraphicsError("values and time_labels must be equal-length and non-empty")
+    if threshold_index is not None and not (0 <= threshold_index < len(values)):
+        raise FinanceGraphicsError(f"threshold_index {threshold_index!r} out of range for {len(values)} values")
+
+    label_font = _get_font(int(height * 0.024))
+    value_font = _get_font(int(height * 0.052))
+    chart_label_font = _get_font(int(height * 0.022))
+
+    n_frames = max(2, int(duration * fps))
+
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix="finance_graphics_curve_") as tmp:
+        for i in range(n_frames):
+            sweep_fraction = _smoothstep(min(1.0, i / max(1, n_frames - 1)))
+            visible_t_limit = time_labels[-1] * sweep_fraction
+            visible_idxs = [idx for idx, t in enumerate(time_labels) if t <= visible_t_limit + 1e-9]
+            current_value = values[visible_idxs[-1]] if visible_idxs else values[0]
+
+            frame = _render_curve_threshold_frame(
+                width, height, label, current_value,
+                time_labels, values, sweep_fraction,
+                threshold_index, threshold_label,
+                prefix, suffix, decimals,
+                label_font, value_font, chart_label_font,
+            )
+            frame.save(str(Path(tmp) / f"frame_{i:05d}.png"))
+
+        proc = subprocess.run(
+            [
+                "ffmpeg", "-y", "-framerate", str(fps),
+                "-i", str(Path(tmp) / "frame_%05d.png"),
+                "-pix_fmt", "yuv420p", str(out),
+            ],
+            capture_output=True, text=True, timeout=120,
+        )
+        if proc.returncode != 0 or not out.is_file():
+            raise FinanceGraphicsError(
+                f"ffmpeg failed to encode curve/threshold clip (exit {proc.returncode}): {proc.stderr[-500:]}"
+            )
+
+    return str(out)
+
+
+# ---------------------------------------------------------------------------
 # Topic-specific real values — real evidence.py computations, never a
 # fabricated placeholder number. Extend this map as more Finance topics
 # get their own real graphic instead of falling back to licensed_stock.
