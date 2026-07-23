@@ -81,13 +81,41 @@ _LOCKED_QUALIFICATION_TEXT = (
 # generation or validation fails after the retry budget is exhausted (see
 # live_generation.py's structured-assembly call site). Never used for
 # locked blocks, which have no failure mode to fall back from.
-_SAFE_FALLBACK_FREE_FIELDS = {
-    "hook": "Your bank may pay you one rate while charging someone else a much higher one.",
-    "transition_to_mechanism": "Here's how that actually works.",
-    "transition_to_rate": "The rates tell the real story.",
-    "transition_to_example": "Here's a simplified example.",
-    "implication": "That gap is one of the systems behind banking.",
-    "brand_close": "Follow NDCH Finance for the systems behind money and wealth.",
+#
+# Per-topic, not a single shared dict keyed only by field name — a real
+# defect caught before it shipped (NDCH Finance exemplar-promotion
+# mission): the original single flat dict's fallback TEXT was factually
+# specific to banking ("Your bank may pay you one rate...") despite being
+# structured as if any topic's "hook" field could safely reuse it. Once a
+# second topic existed, that fallback text would have been silently wrong
+# for it (a banking sentence standing in for a credit-card or index-fund
+# topic) rather than merely generic-but-safe. brand_close's fallback is
+# genuinely shared (identical, correct CTA for every Finance topic).
+_SAFE_FALLBACK_FREE_FIELDS_BY_TOPIC: dict[str, dict[str, str]] = {
+    "se_how_banks_make_money": {
+        "hook": "Your bank may pay you one rate while charging someone else a much higher one.",
+        "transition_to_mechanism": "Here's how that actually works.",
+        "transition_to_rate": "The rates tell the real story.",
+        "transition_to_example": "Here's a simplified example.",
+        "implication": "That gap is one of the systems behind banking.",
+        "brand_close": "Follow NDCH Finance for the systems behind money and wealth.",
+    },
+    "se_credit_card_payment_flow": {
+        "hook": "A card payment feels instant, but several parties are actually involved.",
+        "transition_to_mechanism": "Here's how that actually works.",
+        "mechanism_description": "Your payment moves through the merchant's bank, the card network, and your bank before it's approved.",
+        "transition_to_settlement": "The timing tells the real story.",
+        "implication": "That chain of steps is one of the systems behind everyday payments.",
+        "brand_close": "Follow NDCH Finance for the systems behind money and wealth.",
+    },
+    "se_index_fund_tracking": {
+        "hook": "An index fund doesn't try to predict the market — it copies it.",
+        "transition_to_mechanism": "Here's how that actually works.",
+        "mechanism_description": "The fund buys the same companies as its index, in the same proportions.",
+        "transition_to_rebalancing": "The tracking process tells the real story.",
+        "implication": "That process is one of the systems behind index investing.",
+        "brand_close": "Follow NDCH Finance for the systems behind money and wealth.",
+    },
 }
 
 
@@ -124,6 +152,85 @@ def structured_fields_for_topic(topic_id: str) -> Optional[dict]:
                 ),
                 "locked_qualification": ClaimBlock(
                     "locked_qualification", "locked", text=_LOCKED_QUALIFICATION_TEXT, validation_method="verbatim",
+                ),
+                "implication": ClaimBlock("implication", "free", validation_method="free"),
+                "brand_close": ClaimBlock("brand_close", "free", validation_method="free"),
+            },
+        }
+    if topic_id == "se_credit_card_payment_flow":
+        # NDCH Finance exemplar-promotion mission — promotes the design-
+        # time claim_control_map.json classification at docs/v2/
+        # transformer_validation/se_credit_card_payment_flow/ into the
+        # live dispatch table, unchanged from that review: 6 free fields,
+        # 3 locked (settlement timing, fee allocation, rate-variability
+        # qualifier) — the three claims where a paraphrase could most
+        # easily invert who pays or imply a false universal rate.
+        return {
+            "field_order": [
+                "hook", "transition_to_mechanism", "mechanism_description",
+                "transition_to_settlement", "locked_settlement_timing",
+                "locked_fee_statement", "locked_qualification",
+                "implication", "brand_close",
+            ],
+            "blocks": {
+                "hook": ClaimBlock("hook", "free", validation_method="free"),
+                "transition_to_mechanism": ClaimBlock("transition_to_mechanism", "free", validation_method="free"),
+                "mechanism_description": ClaimBlock("mechanism_description", "free", validation_method="free"),
+                "transition_to_settlement": ClaimBlock("transition_to_settlement", "free", validation_method="free"),
+                "locked_settlement_timing": ClaimBlock(
+                    "locked_settlement_timing", "locked",
+                    text=(
+                        "Authorization is near instant, but settlement, meaning the funds actually "
+                        "reaching the merchant, typically takes one to three business days."
+                    ),
+                    validation_method="verbatim",
+                ),
+                "locked_fee_statement": ClaimBlock(
+                    "locked_fee_statement", "locked",
+                    text="The interchange fee is paid by the merchant, not the cardholder, directly.",
+                    validation_method="verbatim",
+                ),
+                "locked_qualification": ClaimBlock(
+                    "locked_qualification", "locked",
+                    text="The exact fee rate varies by card network, merchant category, and processor agreement.",
+                    validation_method="verbatim",
+                ),
+                "implication": ClaimBlock("implication", "free", validation_method="free"),
+                "brand_close": ClaimBlock("brand_close", "free", validation_method="free"),
+            },
+        }
+    if topic_id == "se_index_fund_tracking":
+        # Same promotion rationale as se_credit_card_payment_flow — see
+        # docs/v2/transformer_validation/se_index_fund_tracking/
+        # claim_control_map.json for the original design-time review.
+        # 6 free fields, 2 locked (the no-guarantee statement and the
+        # tracking-error qualification) — the two claims where a
+        # paraphrase risks implying a promised return or masking that a
+        # small tracking gap is expected, not a defect.
+        return {
+            "field_order": [
+                "hook", "transition_to_mechanism", "mechanism_description",
+                "transition_to_rebalancing", "locked_no_guarantee_statement",
+                "locked_tracking_error_qualification", "implication", "brand_close",
+            ],
+            "blocks": {
+                "hook": ClaimBlock("hook", "free", validation_method="free"),
+                "transition_to_mechanism": ClaimBlock("transition_to_mechanism", "free", validation_method="free"),
+                "mechanism_description": ClaimBlock("mechanism_description", "free", validation_method="free"),
+                "transition_to_rebalancing": ClaimBlock("transition_to_rebalancing", "free", validation_method="free"),
+                "locked_no_guarantee_statement": ClaimBlock(
+                    "locked_no_guarantee_statement", "locked",
+                    text="An index fund does not guarantee it will match its index exactly.",
+                    validation_method="verbatim",
+                ),
+                "locked_tracking_error_qualification": ClaimBlock(
+                    "locked_tracking_error_qualification", "locked",
+                    text=(
+                        "Tracking error, a small gap between the fund's return and the index's "
+                        "return, is normal and expected, driven mainly by fees and rebalancing "
+                        "timing. Past tracking performance does not guarantee future results."
+                    ),
+                    validation_method="verbatim",
                 ),
                 "implication": ClaimBlock("implication", "free", validation_method="free"),
                 "brand_close": ClaimBlock("brand_close", "free", validation_method="free"),
@@ -202,15 +309,21 @@ def parse_structured_free_fields(raw_text: str, field_ids: list[str]) -> dict[st
     return result
 
 
-def fill_missing_free_fields_with_fallback(free_field_values: dict[str, str], field_ids: list[str]) -> dict[str, str]:
+def fill_missing_free_fields_with_fallback(
+    free_field_values: dict[str, str], field_ids: list[str], topic_id: str,
+) -> dict[str, str]:
     """Returns a copy of free_field_values with any missing/blank field_ids
     filled from the deterministic safe fallback — the mission's required
     'deterministic fallback behavior,' applied per-field rather than
-    aborting the whole script."""
+    aborting the whole script. topic_id is required (not optional/
+    defaulted) so a topic can never silently borrow another topic's
+    factually-specific fallback text — see _SAFE_FALLBACK_FREE_FIELDS_BY_
+    TOPIC's docstring for the real defect this prevents."""
     filled = dict(free_field_values)
+    topic_fallbacks = _SAFE_FALLBACK_FREE_FIELDS_BY_TOPIC.get(topic_id, {})
     for fid in field_ids:
         if not filled.get(fid, "").strip():
-            filled[fid] = _SAFE_FALLBACK_FREE_FIELDS.get(fid, "")
+            filled[fid] = topic_fallbacks.get(fid, "")
     return filled
 
 

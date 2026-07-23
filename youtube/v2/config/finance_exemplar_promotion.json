@@ -1,0 +1,137 @@
+{
+  "generated_by": "NDCH Finance exemplar-promotion mission",
+  "schema_version": "1.0",
+  "exemplars": [
+    {
+      "topic_id": "calc_mortgage_amortization",
+      "proof_family": "calculation",
+      "grammar": "calculation_curve_v1",
+      "has_canonical_evidence_contract": true,
+      "wired_into_claim_control": false,
+      "claim_control_rationale": "free \u00e2\u20ac\u201d pure amortization arithmetic, no paraphrase-risk sentence",
+      "storyboard_generated": true,
+      "fast_preview_status": "passed",
+      "production_readiness": "FINAL_RENDER_CANDIDATE",
+      "fast_preview_execution_time_seconds": 201.7,
+      "fast_preview_quality_gate_passed": true,
+      "fast_preview_cost_usd": 0.0
+    },
+    {
+      "topic_id": "calc_emergency_fund_runway",
+      "proof_family": "calculation",
+      "grammar": "calculation_curve_v1",
+      "has_canonical_evidence_contract": true,
+      "wired_into_claim_control": false,
+      "claim_control_rationale": "free \u00e2\u20ac\u201d pure division arithmetic",
+      "storyboard_generated": true,
+      "fast_preview_status": "passed",
+      "production_readiness": "FINAL_RENDER_CANDIDATE",
+      "fast_preview_execution_time_seconds": 167.22,
+      "fast_preview_quality_gate_passed": true,
+      "fast_preview_cost_usd": 0.0
+    },
+    {
+      "topic_id": "dc_15yr_vs_30yr_mortgage",
+      "proof_family": "decision_comparison",
+      "grammar": "decision_comparison_condition_map_v1",
+      "has_canonical_evidence_contract": true,
+      "wired_into_claim_control": false,
+      "claim_control_rationale": "free at condition level; conclusion line flagged as a future lock candidate, not locked this pass",
+      "storyboard_generated": true,
+      "fast_preview_status": "passed",
+      "production_readiness": "FINAL_RENDER_CANDIDATE",
+      "fast_preview_execution_time_seconds": 178.48,
+      "fast_preview_quality_gate_passed": true,
+      "fast_preview_cost_usd": 0.0
+    },
+    {
+      "topic_id": "dc_avalanche_vs_snowball",
+      "proof_family": "decision_comparison",
+      "grammar": "decision_comparison_condition_map_v1",
+      "has_canonical_evidence_contract": true,
+      "wired_into_claim_control": false,
+      "claim_control_rationale": "free \u00e2\u20ac\u201d lowest factual-risk exemplar, no rate/return prediction",
+      "storyboard_generated": true,
+      "fast_preview_status": "passed",
+      "production_readiness": "FINAL_RENDER_CANDIDATE",
+      "fast_preview_execution_time_seconds": 166.81,
+      "fast_preview_quality_gate_passed": true,
+      "fast_preview_cost_usd": 0.0
+    },
+    {
+      "topic_id": "se_credit_card_payment_flow",
+      "proof_family": "system_explanation",
+      "grammar": "system_explanation_flow_v1",
+      "has_canonical_evidence_contract": true,
+      "wired_into_claim_control": true,
+      "claim_control_rationale": "6 free fields, 3 locked (locked_settlement_timing, locked_fee_statement, locked_qualification) \u00e2\u20ac\u201d promoted verbatim from the design-time claim_control_map.json review",
+      "storyboard_generated": true,
+      "fast_preview_status": "passed",
+      "production_readiness": "FINAL_RENDER_CANDIDATE",
+      "fast_preview_execution_time_seconds": 333.11,
+      "fast_preview_quality_gate_passed": true,
+      "fast_preview_cost_usd": 0.0
+    },
+    {
+      "topic_id": "se_index_fund_tracking",
+      "proof_family": "system_explanation",
+      "grammar": "system_explanation_flow_v1",
+      "has_canonical_evidence_contract": true,
+      "wired_into_claim_control": true,
+      "claim_control_rationale": "6 free fields, 2 locked (locked_no_guarantee_statement, locked_tracking_error_qualification) \u00e2\u20ac\u201d promoted verbatim from the design-time claim_control_map.json review",
+      "storyboard_generated": true,
+      "fast_preview_status": "passed",
+      "production_readiness": "FINAL_RENDER_CANDIDATE",
+      "fast_preview_execution_time_seconds": 297.8,
+      "fast_preview_quality_gate_passed": true,
+      "fast_preview_cost_usd": 0.0
+    }
+  ],
+  "grammar_selection": {
+    "calculation": {
+      "original": "calculation_equation_v1",
+      "new": "calculation_curve_v1",
+      "new_grammar_config_module": "youtube/v2/scene_grammars/calculation_curve_v1.py",
+      "comparison_doc": "docs/v2/finance_production/CALCULATION_SECOND_GRAMMAR.md"
+    },
+    "decision_comparison": {
+      "original": "decision_comparison_cumulative_line_v1",
+      "new": "decision_comparison_condition_map_v1",
+      "new_grammar_config_module": "youtube/v2/scene_grammars/decision_comparison_condition_map_v1.py",
+      "comparison_doc": "docs/v2/finance_production/DECISION_COMPARISON_SECOND_GRAMMAR.md"
+    },
+    "system_explanation": {
+      "original": "system_explanation_flow_v1",
+      "new": null,
+      "note": "Not redesigned this mission, per explicit instruction \u00e2\u20ac\u201d remains at one grammar."
+    }
+  },
+  "grammar_eligibility_rules_ref": [
+    "youtube/v2/scene_grammars/calculation_curve_v1.py::ELIGIBILITY_RULES",
+    "youtube/v2/scene_grammars/decision_comparison_condition_map_v1.py::ELIGIBILITY_RULES"
+  ],
+  "cooldowns_ref": {
+    "topic_cooldown": "youtube/v2/topics.py::check_topic_cooldown",
+    "hook_cooldown_days": 14,
+    "asset_cooldown": "youtube/v2/storage.py AssetRecord.use_count/cooldown_until"
+  },
+  "queue_thresholds": {
+    "max_daily_volume": 1,
+    "family_rotation_window": 7,
+    "family_rotation_max_per_family": 3,
+    "grammar_rotation_max_consecutive_same_grammar": 2,
+    "refusal_law": "a publishing slot may remain empty if no candidate clears the gate",
+    "spec_doc": "docs/v2/finance_production/FINANCE_CONTROLLED_QUEUE_V1.md",
+    "activated": false
+  },
+  "readiness_state": {
+    "classification": "READY_FOR_CONTROLLED_1_PER_DAY",
+    "live_wired_topic_count_before_this_mission": 3,
+    "live_wired_topic_count_after_this_mission": 11,
+    "live_wired_topic_note": "3 original + 6 promoted exemplars + 2 additional validation topics (calc_debt_payoff_timeline, dc_high_deductible_vs_low_deductible) that received the same full treatment as a byproduct of grammar validation",
+    "real_integration_bugs_found_and_fixed_this_mission": 5,
+    "spec_doc": "docs/v2/finance_production/FINANCE_PRODUCTION_READINESS.md",
+    "first_attempt_failure_rate": "2/6 (33%)",
+    "accepted_preview_count": "6/6"
+  }
+}

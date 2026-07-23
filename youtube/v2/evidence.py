@@ -278,8 +278,29 @@ def check_calculation(
 # ---------------------------------------------------------------------------
 
 OVERCLAIM_PATTERNS: dict[str, re.Pattern] = {
+    # NDCH Finance exemplar-promotion mission — real defect found by
+    # actually running a real fast preview, not by code review alone:
+    # the bare "guaranteed?" alternative matched a REQUIRED, CORRECT
+    # qualifier ("An index fund does not guarantee it will match its
+    # index exactly.", "past performance does not guarantee future
+    # results.") as if it were a financial-guarantee overclaim — the
+    # exact same "bare substring can't distinguish negation from
+    # affirmation" defect class this project already fixed once for
+    # canonical_evidence.py's "pure profit" prohibited-claim entry, here
+    # in the shared, cross-topic, cross-channel overclaim scanner every
+    # topic's script passes through. Negative lookbehinds exclude the
+    # common negated forms ("not guarantee", "cannot guarantee" — "cannot "
+    # itself ends in "not ", "doesn't/don't/won't guarantee", "never
+    # guarantee(s)") so a REQUIRED no-guarantee qualifier is never itself
+    # flagged as the guarantee claim it exists to rule out. Only the
+    # "guaranteed?" alternative needed this — the sibling phrases
+    # ("risk-free", "can't lose", etc.) don't appear negated in real
+    # required-qualifier text the way "does not guarantee" legitimately
+    # does, so they're left as plain substring matches rather than widening
+    # the fix beyond the actual, confirmed defect.
     "financial_guarantee": re.compile(
-        r"\b(guaranteed?|risk[- ]free|can'?t lose|always works|never fails|"
+        r"(?<!not )(?<!n't )(?<!never )\b(guaranteed?)\b|"
+        r"\b(risk[- ]free|can'?t lose|always works|never fails|"
         r"100% (safe|guaranteed)|will definitely)\b", re.IGNORECASE,
     ),
     "medical_claim": re.compile(
