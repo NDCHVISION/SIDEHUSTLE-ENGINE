@@ -3951,5 +3951,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-23T14:53:40.441186+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "L7G3EsWjaj0",
+    "title_a": "Top Tech Skill for 2025 ROI",
+    "title_b": "2025's Most Valuable Tech Skill",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-24T14:46:12.497774+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "G8WIEBN3ClY",
+    "title_a": "Why Genuine Luxury Avoids Logos",
+    "title_b": "The Secret Behind Logo-Free Luxury",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-24T14:43:12.325600+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "E7EDIMQ1x10",
+    "title_a": "How I Hit $100k with a Simple Investment Trick",
+    "title_b": "How a Single Change Boosted My Investment Game",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-24T14:45:25.899080+00:00",
+    "evaluated": false
   }
 ]
