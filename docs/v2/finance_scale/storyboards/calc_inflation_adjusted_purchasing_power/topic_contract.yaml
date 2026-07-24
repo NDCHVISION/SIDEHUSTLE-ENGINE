@@ -1,0 +1,20 @@
+topic_id: calc_inflation_adjusted_purchasing_power
+family: calculation
+scenes:
+  hook:
+    stages:
+    - $100 TODAY
+    - 3% INFLATION FOR 20 YEARS
+  counter:
+    label: WHAT $100 OF GOODS COSTS THEN
+    end_value: 182
+    contributions_end_value: 100
+    contributions_label: Cost today
+    growth_label: Extra cost added
+  payoff:
+    stages:
+    - COST IN 20 YEARS
+    - $182
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

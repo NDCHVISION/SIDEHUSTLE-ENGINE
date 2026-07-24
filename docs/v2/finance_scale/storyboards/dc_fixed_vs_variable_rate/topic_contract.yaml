@@ -1,0 +1,36 @@
+topic_id: dc_fixed_vs_variable_rate
+family: decision_comparison
+scenes:
+  hook:
+    stages:
+    - 'FIXED: CERTAIN'
+    - 'VARIABLE: A BET ON RATES'
+  comparison:
+    option_a_label: FIXED
+    option_a_series:
+    - 22800
+    - 45600
+    - 68400
+    - 91200
+    - 114000
+    option_b_label: VARIABLE
+    option_b_series:
+    - 21200
+    - 41800
+    - 66900
+    - 96200
+    - 118400
+    years:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    breakeven_year: 3.8
+  payoff:
+    stages:
+    - NO GUARANTEED WINNER
+    - RATE DIRECTION DECIDES
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

@@ -1,0 +1,36 @@
+topic_id: dc_avalanche_vs_snowball
+family: decision_comparison
+scenes:
+  hook:
+    stages:
+    - SAME DEBT
+    - TWO DIFFERENT PAYOFF ORDERS
+  comparison:
+    option_a_label: AVALANCHE
+    option_a_series:
+    - 1240
+    - 2180
+    - 2760
+    - 2760
+    - 2760
+    option_b_label: SNOWBALL
+    option_b_series:
+    - 1310
+    - 2290
+    - 2820
+    - 2820
+    - 2820
+    years:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    breakeven_year: null
+  payoff:
+    stages:
+    - AVALANCHE SAVES
+    - $60 IN TOTAL INTEREST
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

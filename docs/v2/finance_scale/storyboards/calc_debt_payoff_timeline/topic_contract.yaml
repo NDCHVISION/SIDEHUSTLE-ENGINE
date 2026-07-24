@@ -1,0 +1,20 @@
+topic_id: calc_debt_payoff_timeline
+family: calculation
+scenes:
+  hook:
+    stages:
+    - $8,000 CARD BALANCE
+    - 22% APR
+  counter:
+    label: ORIGINAL BALANCE
+    end_value: 8000
+    contributions_end_value: 2111
+    contributions_label: Paid down in 1 year
+    growth_label: Still owed
+  payoff:
+    stages:
+    - STILL OWED AFTER 1 YEAR
+    - $5,889
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

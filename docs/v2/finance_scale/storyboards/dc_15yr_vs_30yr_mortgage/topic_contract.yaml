@@ -1,0 +1,36 @@
+topic_id: dc_15yr_vs_30yr_mortgage
+family: decision_comparison
+scenes:
+  hook:
+    stages:
+    - SAME $350,000 LOAN
+    - TWO DIFFERENT TERMS
+  comparison:
+    option_a_label: 15-YEAR
+    option_a_series:
+    - 35442
+    - 70884
+    - 106326
+    - 141768
+    - 177210
+    option_b_label: 30-YEAR
+    option_b_series:
+    - 26547
+    - 53094
+    - 79641
+    - 106187
+    - 132734
+    years:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    breakeven_year: null
+  payoff:
+    stages:
+    - TOTAL INTEREST GAP
+    - $264,776
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

@@ -1,0 +1,36 @@
+topic_id: dc_lease_vs_own_vehicle
+family: decision_comparison
+scenes:
+  hook:
+    stages:
+    - LEASING FEELS CHEAPER
+    - OWNING OFTEN CATCHES UP
+  comparison:
+    option_a_label: LEASING
+    option_a_series:
+    - 5400
+    - 10800
+    - 16200
+    - 21600
+    - 27000
+    option_b_label: OWNING
+    option_b_series:
+    - 7200
+    - 12800
+    - 17200
+    - 20400
+    - 22600
+    years:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    breakeven_year: 3.4
+  payoff:
+    stages:
+    - OWNING WINS BY YEAR
+    - '4'
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

@@ -1,0 +1,611 @@
+{
+  "total_topics": 30,
+  "total_execution_time_seconds": 241.38,
+  "by_family": {
+    "calculation": 10,
+    "decision_comparison": 10,
+    "system_explanation": 10
+  },
+  "results": [
+    {
+      "topic_id": "compound_100mo_20yr",
+      "family": "calculation",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_counter_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.59
+    },
+    {
+      "topic_id": "calc_compound_growth_variant_roth",
+      "family": "calculation",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_counter_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.52
+    },
+    {
+      "topic_id": "calc_lump_sum_vs_dca_growth",
+      "family": "calculation",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_counter_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.48
+    },
+    {
+      "topic_id": "calc_mortgage_amortization",
+      "family": "calculation",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_counter_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.7
+    },
+    {
+      "topic_id": "calc_debt_payoff_timeline",
+      "family": "calculation",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_counter_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.49
+    },
+    {
+      "topic_id": "calc_emergency_fund_runway",
+      "family": "calculation",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_counter_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.45
+    },
+    {
+      "topic_id": "calc_retirement_contribution_gap",
+      "family": "calculation",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_counter_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.41
+    },
+    {
+      "topic_id": "calc_inflation_adjusted_purchasing_power",
+      "family": "calculation",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_counter_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.41
+    },
+    {
+      "topic_id": "calc_business_breakeven_point",
+      "family": "calculation",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_counter_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.38
+    },
+    {
+      "topic_id": "calc_variable_rate_payment_shock",
+      "family": "calculation",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_counter_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.48
+    },
+    {
+      "topic_id": "dc_rent_vs_buy_breakeven",
+      "family": "decision_comparison",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_decision_comparison_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.34
+    },
+    {
+      "topic_id": "dc_avalanche_vs_snowball",
+      "family": "decision_comparison",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_decision_comparison_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.52
+    },
+    {
+      "topic_id": "dc_pay_debt_vs_invest",
+      "family": "decision_comparison",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_decision_comparison_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.67
+    },
+    {
+      "topic_id": "dc_15yr_vs_30yr_mortgage",
+      "family": "decision_comparison",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_decision_comparison_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.67
+    },
+    {
+      "topic_id": "dc_fixed_vs_variable_rate",
+      "family": "decision_comparison",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_decision_comparison_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.53
+    },
+    {
+      "topic_id": "dc_lease_vs_own_vehicle",
+      "family": "decision_comparison",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_decision_comparison_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.41
+    },
+    {
+      "topic_id": "dc_high_deductible_vs_low_deductible",
+      "family": "decision_comparison",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_decision_comparison_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.5
+    },
+    {
+      "topic_id": "dc_index_fund_vs_individual_stock",
+      "family": "decision_comparison",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_decision_comparison_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.39
+    },
+    {
+      "topic_id": "dc_roth_vs_traditional",
+      "family": "decision_comparison",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_decision_comparison_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.31
+    },
+    {
+      "topic_id": "dc_subscription_vs_ownership",
+      "family": "decision_comparison",
+      "scene_sequence": [
+        "hook",
+        "proof",
+        "payoff",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_decision_comparison_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "payoff",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 7.39
+    },
+    {
+      "topic_id": "se_how_banks_make_money",
+      "family": "system_explanation",
+      "scene_sequence": [
+        "hook",
+        "mechanism",
+        "payoff",
+        "qualification",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "qualification",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 9.39
+    },
+    {
+      "topic_id": "se_credit_card_payment_flow",
+      "family": "system_explanation",
+      "scene_sequence": [
+        "hook",
+        "mechanism",
+        "payoff",
+        "qualification",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "qualification",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 9.53
+    },
+    {
+      "topic_id": "se_index_fund_tracking",
+      "family": "system_explanation",
+      "scene_sequence": [
+        "hook",
+        "mechanism",
+        "payoff",
+        "qualification",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "qualification",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 9.05
+    },
+    {
+      "topic_id": "se_insurance_risk_pooling",
+      "family": "system_explanation",
+      "scene_sequence": [
+        "hook",
+        "mechanism",
+        "payoff",
+        "qualification",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "qualification",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 9.08
+    },
+    {
+      "topic_id": "se_credit_card_interest_compounding",
+      "family": "system_explanation",
+      "scene_sequence": [
+        "hook",
+        "mechanism",
+        "payoff",
+        "qualification",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "qualification",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 8.97
+    },
+    {
+      "topic_id": "se_ach_transfer_mechanism",
+      "family": "system_explanation",
+      "scene_sequence": [
+        "hook",
+        "mechanism",
+        "payoff",
+        "qualification",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "qualification",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 9.03
+    },
+    {
+      "topic_id": "se_fed_funds_rate_transmission",
+      "family": "system_explanation",
+      "scene_sequence": [
+        "hook",
+        "mechanism",
+        "payoff",
+        "qualification",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "qualification",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 9.05
+    },
+    {
+      "topic_id": "se_bond_price_rate_inverse",
+      "family": "system_explanation",
+      "scene_sequence": [
+        "hook",
+        "mechanism",
+        "payoff",
+        "qualification",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "qualification",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 9.22
+    },
+    {
+      "topic_id": "se_diversification_reduces_risk",
+      "family": "system_explanation",
+      "scene_sequence": [
+        "hook",
+        "mechanism",
+        "payoff",
+        "qualification",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "qualification",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 9.19
+    },
+    {
+      "topic_id": "se_dividend_flow_mechanism",
+      "family": "system_explanation",
+      "scene_sequence": [
+        "hook",
+        "mechanism",
+        "payoff",
+        "qualification",
+        "brand_close"
+      ],
+      "module_sequence": [
+        "render_brand_close_clip",
+        "render_hook_reveal_clip"
+      ],
+      "first_frame_type": "hook",
+      "final_scene_before_brand_close": "qualification",
+      "caption_density": "N/A \u2014 storyboard-only render, no caption layer at this stage",
+      "footage_role": "N/A \u2014 storyboard-only render, no footage layer at this stage (graphics only)",
+      "execution_time_seconds": 9.11
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+topic_id: se_fed_funds_rate_transmission
+family: system_explanation
+scenes:
+  hook:
+    stages:
+    - ONE FED DECISION
+    - REACHES YOUR CARD'S APR
+  mechanism:
+    stages:
+    - FED SETS THE POLICY RATE
+    - BANK BORROWING COSTS SHIFT
+    - BANKS REPRICE CONSUMER RATES
+  payoff:
+    stages:
+    - THE TRANSMISSION TAKES TIME
+    - NOT EVERY RATE MOVES EQUALLY
+  qualification:
+    stages:
+    - DIRECTION IS PREDICTABLE
+    - MAGNITUDE AND TIMING ARE NOT
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth
