@@ -1,0 +1,23 @@
+topic_id: se_credit_card_interest_compounding
+family: system_explanation
+scenes:
+  hook:
+    stages:
+    - INTEREST DOESN'T WAIT
+    - FOR YOUR STATEMENT DATE
+  mechanism:
+    stages:
+    - ANNUAL RATE / 365 = DAILY RATE
+    - DAILY RATE APPLIES TO THE BALANCE EVERY DAY
+    - NEW INTEREST GETS ADDED IN TOO
+  payoff:
+    stages:
+    - DAILY COMPOUNDING
+    - COSTS MORE THAN MONTHLY WOULD
+  qualification:
+    stages:
+    - EXACT METHOD VARIES BY ISSUER
+    - PAYING IN FULL AVOIDS IT ENTIRELY
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

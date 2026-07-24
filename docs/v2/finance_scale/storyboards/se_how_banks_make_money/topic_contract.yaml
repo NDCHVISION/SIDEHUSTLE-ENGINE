@@ -1,0 +1,26 @@
+topic_id: se_how_banks_make_money
+family: system_explanation
+scenes:
+  hook:
+    stages:
+    - 0.5% PAID TO DEPOSITORS
+    - 6% CHARGED ON LOANS
+  mechanism:
+    stages:
+    - DEPOSITS + OTHER FUNDING
+    - BANK FUNDING POOL
+    - LOANS, UNDER RISK + REGULATORY LIMITS
+  payoff:
+    stages:
+    - $10,000 x 0.5% = $50 PAID
+    - $9,000 x 6% = $540 RECEIVED
+    - GROSS SPREAD ABOUT $490
+  qualification:
+    stages:
+    - GROSS SPREAD ABOUT $490
+    - MINUS OPERATING COSTS
+    - MINUS LOAN LOSSES
+    - NET PROFIT (LOWER)
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

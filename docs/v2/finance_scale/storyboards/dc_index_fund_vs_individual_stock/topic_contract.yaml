@@ -1,0 +1,36 @@
+topic_id: dc_index_fund_vs_individual_stock
+family: decision_comparison
+scenes:
+  hook:
+    stages:
+    - ONE OWNS THE MARKET
+    - ONE BETS ON A COMPANY
+  comparison:
+    option_a_label: INDEX FUND FEES
+    option_a_series:
+    - 30
+    - 62
+    - 96
+    - 132
+    - 170
+    option_b_label: TRADING COSTS
+    option_b_series:
+    - 80
+    - 165
+    - 255
+    - 350
+    - 450
+    years:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    breakeven_year: null
+  payoff:
+    stages:
+    - COST GAP ONLY
+    - NO RETURN IS PREDICTED
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

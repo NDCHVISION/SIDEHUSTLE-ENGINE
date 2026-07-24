@@ -1,0 +1,36 @@
+topic_id: dc_roth_vs_traditional
+family: decision_comparison
+scenes:
+  hook:
+    stages:
+    - TAX NOW
+    - OR TAX LATER
+  comparison:
+    option_a_label: ROTH (TAX NOW)
+    option_a_series:
+    - 4200
+    - 8800
+    - 13800
+    - 19200
+    - 25000
+    option_b_label: TRADITIONAL (TAX LATER)
+    option_b_series:
+    - 5000
+    - 10500
+    - 16500
+    - 23000
+    - 30000
+    years:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    breakeven_year: null
+  payoff:
+    stages:
+    - WHICH WINS DEPENDS ON
+    - YOUR FUTURE TAX BRACKET
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

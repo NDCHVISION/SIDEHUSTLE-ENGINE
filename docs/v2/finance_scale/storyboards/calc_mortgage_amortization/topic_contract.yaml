@@ -1,0 +1,20 @@
+topic_id: calc_mortgage_amortization
+family: calculation
+scenes:
+  hook:
+    stages:
+    - $350,000 MORTGAGE
+    - 5 YEARS OF PAYMENTS
+  counter:
+    label: ORIGINAL LOAN AMOUNT
+    end_value: 350000
+    contributions_end_value: 22362
+    contributions_label: Principal paid off
+    growth_label: Still owed
+  payoff:
+    stages:
+    - MONTHLY PAYMENT $2,212
+    - STILL OWED $327,638
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

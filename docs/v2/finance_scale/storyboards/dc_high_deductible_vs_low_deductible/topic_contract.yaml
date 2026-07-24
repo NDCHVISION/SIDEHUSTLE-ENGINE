@@ -1,0 +1,36 @@
+topic_id: dc_high_deductible_vs_low_deductible
+family: decision_comparison
+scenes:
+  hook:
+    stages:
+    - LOWER PREMIUM
+    - HIGHER RISK IF YOU FILE A CLAIM
+  comparison:
+    option_a_label: HIGH DEDUCTIBLE
+    option_a_series:
+    - 1800
+    - 3600
+    - 5400
+    - 7200
+    - 9000
+    option_b_label: LOW DEDUCTIBLE
+    option_b_series:
+    - 3000
+    - 6000
+    - 9000
+    - 12000
+    - 15000
+    years:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    breakeven_year: null
+  payoff:
+    stages:
+    - BREAKS EVEN ONLY IF
+    - YOU FILE A LARGE CLAIM
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

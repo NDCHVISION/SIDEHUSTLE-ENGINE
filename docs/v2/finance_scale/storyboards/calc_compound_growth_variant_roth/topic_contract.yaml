@@ -1,0 +1,18 @@
+topic_id: calc_compound_growth_variant_roth
+family: calculation
+scenes:
+  hook:
+    stages:
+    - $300/MONTH IN A ROTH
+    - 30 YEARS
+  counter:
+    label: FINAL BALANCE
+    end_value: 447108
+    contributions_end_value: 108000
+  payoff:
+    stages:
+    - FINAL BALANCE
+    - $447,108
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

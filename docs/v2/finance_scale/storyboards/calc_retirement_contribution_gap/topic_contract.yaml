@@ -1,0 +1,17 @@
+topic_id: calc_retirement_contribution_gap
+family: calculation
+scenes:
+  hook:
+    stages:
+    - YOU'RE SAVING $400/MONTH
+    - THE TARGET NEEDS $700
+  counter:
+    label: PROJECTED GAP AT RETIREMENT
+    end_value: 243022
+  payoff:
+    stages:
+    - PROJECTED GAP
+    - $243,022
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth
