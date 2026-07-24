@@ -3893,7 +3893,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-07-22T14:51:17.101135+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-23T18:53:16.413993+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The AI That Outperformed Google Employees"
   },
   {
     "video_id": "BQgqOSX5mhQ",
@@ -3902,7 +3906,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-07-22T14:48:59.634292+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-23T18:53:17.031737+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Hidden Tax Draining Your Savings"
   },
   {
     "video_id": "omTEcSnIA_U",
@@ -3911,6 +3919,37 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-07-22T14:53:24.503045+00:00",
+    "evaluated": true,
+    "evaluated_at": "2026-07-23T18:53:17.554609+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Private Aviation Secret First-Class Misses"
+  },
+  {
+    "video_id": "Sl3n9yKlsyU",
+    "title_a": "AI Just Made Business Easier",
+    "title_b": "AI Tools for Costly Business Tasks",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-23T14:57:33.159795+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "M8eh7H56jSo",
+    "title_a": "Financial Freedom: Real Numbers Revealed",
+    "title_b": "Achieving True Financial Freedom at $10",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-07-23T14:55:03.683742+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "QfoTQCNgTbk",
+    "title_a": "Why Billionaires Buy Experiences, Not Stuff",
+    "title_b": "Billionaires' Weekend Secrets Revealed",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-23T14:53:40.441186+00:00",
     "evaluated": false
   }
 ]
