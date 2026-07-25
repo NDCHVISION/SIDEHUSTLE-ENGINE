@@ -3971,7 +3971,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-07-24T14:46:12.497774+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-25T18:51:09.917471+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Top Tech Skill for 2025 ROI"
   },
   {
     "video_id": "G8WIEBN3ClY",
@@ -3980,7 +3984,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-07-24T14:43:12.325600+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-25T18:51:10.446561+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Genuine Luxury Avoids Logos"
   },
   {
     "video_id": "E7EDIMQ1x10",
@@ -3989,7 +3997,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-24T14:45:25.899080+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-07-25T18:51:10.975626+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "How I Hit $100k with a Simple Investment Trick"
   },
   {
     "video_id": "2xsx3TKowyI",
