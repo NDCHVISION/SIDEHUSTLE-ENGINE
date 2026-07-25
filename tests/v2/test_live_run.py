@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 import v2.live_run as live_run_module
+from v2.dry_run import STUB_TOPICS
 from v2.live_generation import CostBreakdown, LiveGenerationResult
 from v2.providers import GenerationLog
 from v2.quality_gate import QualityGateResult
@@ -126,6 +127,59 @@ class TestTopicIdFilter:
         )
         live_run_module.main()
         assert calls == ["compound_100mo_20yr"]
+
+
+class TestPromotedExemplarsReachableViaTopicId:
+    """Merge-sequence/final-render-readiness mission (2026-07-24/25):
+    real GitHub Actions dispatch of --topic-id calc_mortgage_amortization
+    failed with 'No topic with topic_id=... found for channel=finance' —
+    not a credential problem, but STUB_TOPICS['finance'] (a fourth,
+    independent topic registry from finance_graphics.py's
+    *_spec_for_topic() functions, has_real_finance_graphic, and
+    TEMPLATE_FAMILIES) never having the six PR #8 exemplars added to it,
+    so the real CLI/workflow entry point could never find them even
+    though every other layer was already correctly wired. Regression test
+    for that exact gap."""
+
+    PROMOTED_EXEMPLARS = [
+        "calc_mortgage_amortization", "calc_emergency_fund_runway",
+        "dc_15yr_vs_30yr_mortgage", "dc_avalanche_vs_snowball",
+        "se_credit_card_payment_flow", "se_index_fund_tracking",
+    ]
+
+    def test_all_six_promoted_exemplars_present_in_stub_topics(self):
+        finance_ids = {t["topic_id"] for t in STUB_TOPICS["finance"]}
+        for topic_id in self.PROMOTED_EXEMPLARS:
+            assert topic_id in finance_ids, f"{topic_id} missing from STUB_TOPICS['finance']"
+
+    @pytest.mark.parametrize("topic_id", PROMOTED_EXEMPLARS)
+    def test_each_promoted_exemplar_resolves_via_run_live_for_channel(self, topic_id, tmp_path, monkeypatch):
+        calls = []
+
+        def fake_generate(channel, topic, output_dir, channel_config=None, **kwargs):
+            calls.append(topic["topic_id"])
+            return make_fake_result(channel, topic["topic_id"])
+
+        monkeypatch.setattr(live_run_module, "generate_live_video", fake_generate)
+        summaries = live_run_module.run_live_for_channel(
+            "finance", count=5, output_dir=str(tmp_path), topic_id=topic_id,
+        )
+        assert calls == [topic_id]
+        assert len(summaries) == 1
+
+    def test_promoted_exemplar_entries_have_required_fields(self):
+        required = {"topic_id", "cluster", "text", "format_id", "hook"}
+        by_id = {t["topic_id"]: t for t in STUB_TOPICS["finance"]}
+        for topic_id in self.PROMOTED_EXEMPLARS:
+            entry = by_id[topic_id]
+            assert required.issubset(entry.keys()), f"{topic_id} missing fields: {required - entry.keys()}"
+            assert entry["hook"].strip(), f"{topic_id} has an empty hook"
+
+    def test_tech_and_luxury_stub_topics_unchanged_by_this_fix(self):
+        """This fix is Finance-only, per mission constraint (do not begin
+        Tech or Luxury)."""
+        assert len(STUB_TOPICS["tech"]) == 3
+        assert len(STUB_TOPICS["luxury"]) == 3
 
 
 def test_channel_summary_line_reports_cost_and_pass_count():
