@@ -146,7 +146,7 @@ def run_stress_test(n_variants: int = 25) -> dict:
     for i in range(n_variants):
         raw = _build_variant_raw_response(i)
         parsed = parse_structured_free_fields(raw, free_ids)
-        filled = fill_missing_free_fields_with_fallback(parsed, free_ids)
+        filled = fill_missing_free_fields_with_fallback(parsed, free_ids, TOPIC_ID)
         assembled = assemble_structured_script(TOPIC_ID, filled)
 
         missing_locked = validate_locked_blocks_intact(TOPIC_ID, assembled)

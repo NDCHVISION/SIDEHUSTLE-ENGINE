@@ -1,0 +1,29 @@
+topic_id: dc_high_deductible_vs_low_deductible
+family: decision_comparison
+grammar: decision_comparison_condition_map_v1
+scenes:
+  hook:
+    stages:
+    - HIGH DEDUCTIBLE OR LOW
+    - THE ANSWER DEPENDS ON YOUR SITUATION
+  condition_map:
+    option_a_label: HIGH DEDUCTIBLE
+    option_b_label: LOW DEDUCTIBLE
+    conditions:
+    - condition: IF YOU RARELY FILE CLAIMS
+      winner: a
+    - condition: IF YOU EXPECT A LARGE CLAIM
+      winner: b
+    - condition: IF YOU CAN'T ABSORB A LARGE OUT-OF-POCKET COST
+      winner: b
+    conclusion: THE RIGHT DEDUCTIBLE DEPENDS ON YOUR RISK TOLERANCE AND SAVINGS, NOT
+      A GUARANTEED OUTCOME
+  payoff:
+    stages:
+    - HIGH DEDUCTIBLE
+    - LOW DEDUCTIBLE
+    - THE RIGHT DEDUCTIBLE DEPENDS ON YOUR RISK TOLERANCE AND SAVINGS, NOT A GUARANTEED
+      OUTCOME
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

@@ -228,6 +228,37 @@ class TestOverclaimScanner:
         )
         assert len(flags) >= 2
 
+    def test_negated_guarantee_is_not_flagged(self):
+        """Regression test for a real defect found by actually running a
+        real fast preview (NDCH Finance exemplar-promotion mission): the
+        bare 'guaranteed?' pattern flagged REQUIRED, correct qualifiers
+        ('does not guarantee...') as if they were the financial-guarantee
+        overclaim they exist to rule out — the same 'bare substring can't
+        distinguish negation from affirmation' defect class already fixed
+        once for canonical_evidence.py's 'pure profit' prohibited-claim
+        entry, here in the shared, cross-topic overclaim scanner."""
+        safe_sentences = [
+            "An index fund does not guarantee it will match its index exactly.",
+            "Past performance does not guarantee future results.",
+            "This strategy cannot guarantee a positive outcome.",
+            "The fund doesn't guarantee anything.",
+            "We never guarantee specific returns.",
+        ]
+        for sentence in safe_sentences:
+            flags = scan_for_overclaims(sentence)
+            assert flags == [], f"negated guarantee incorrectly flagged: {sentence!r} -> {flags}"
+
+    def test_affirmative_guarantee_still_flagged_after_negation_fix(self):
+        """The negation fix must not weaken the real detector — an
+        actual, unqualified guarantee claim still needs to be caught."""
+        bad_sentences = [
+            "This investment is guaranteed to double your money.",
+            "A guaranteed 10% return every year.",
+        ]
+        for sentence in bad_sentences:
+            flags = scan_for_overclaims(sentence)
+            assert any(f.category == "financial_guarantee" for f in flags), f"real overclaim not caught: {sentence!r}"
+
 
 class TestFinanceValidation:
     def make_brief(self, checks, overclaims=None):
