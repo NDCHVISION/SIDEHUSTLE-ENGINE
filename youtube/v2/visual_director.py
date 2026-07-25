@@ -158,7 +158,19 @@ TEMPLATE_FAMILIES: dict[str, dict] = {
             "hook": "MOTION_GRAPHIC", "proof": "MOTION_GRAPHIC", "reset": "ATMOSPHERIC_FOOTAGE",
             "explanation": "ATMOSPHERIC_FOOTAGE", "payoff": "MOTION_GRAPHIC", "brand_close": "MOTION_GRAPHIC",
         },
-        "topics_implemented": ["compound_100mo_20yr"],
+        # NDCH Finance exemplar-promotion mission: calc_mortgage_
+        # amortization/calc_emergency_fund_runway/calc_debt_payoff_
+        # timeline use Calculation's second scene grammar (curve_
+        # threshold_spec_for_topic, docs/v2/finance_production/
+        # CALCULATION_SECOND_GRAMMAR.md) rather than compound_100mo_20yr's
+        # equation-box grammar, but both are the same proof family for
+        # is_pilot_topic/beat-table purposes — the grammar choice is a
+        # rendering-detail dispatch inside _render_scene_graphic, not a
+        # different family.
+        "topics_implemented": [
+            "compound_100mo_20yr", "calc_mortgage_amortization",
+            "calc_emergency_fund_runway", "calc_debt_payoff_timeline",
+        ],
     },
     "COST_AND_TRADEOFF": {
         "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff", "brand_close"],
@@ -175,7 +187,17 @@ TEMPLATE_FAMILIES: dict[str, dict] = {
         # compositor, captions, and color/typography system unchanged) —
         # only the "proof" beat's actual graphic differs, per
         # direct_scene_visual_source()'s has_real_graphic_template gating.
-        "topics_implemented": ["dc_rent_vs_buy_breakeven"],
+        # NDCH Finance exemplar-promotion mission: dc_15yr_vs_30yr_
+        # mortgage/dc_avalanche_vs_snowball/dc_high_deductible_vs_low_
+        # deductible use Decision Comparison's second scene grammar
+        # (condition_map_spec_for_topic, docs/v2/finance_production/
+        # DECISION_COMPARISON_SECOND_GRAMMAR.md) rather than dc_rent_vs_
+        # buy_breakeven's cumulative-cost-line grammar — same family for
+        # is_pilot_topic/beat-table purposes, same reasoning as above.
+        "topics_implemented": [
+            "dc_rent_vs_buy_breakeven", "dc_15yr_vs_30yr_mortgage",
+            "dc_avalanche_vs_snowball", "dc_high_deductible_vs_low_deductible",
+        ],
     },
     "DEBT_AND_INTEREST": {
         "beat_sequence": ["hook", "proof", "reset", "explanation", "payoff", "brand_close"],
@@ -216,7 +238,15 @@ TEMPLATE_FAMILIES: dict[str, dict] = {
         # unchanged) — hook/proof/payoff all reuse render_hook_reveal_clip
         # unchanged, per NDCH_PROOF_ENGINE_V1.md section 3's linear-flow-
         # chain scoping (no new rendering technique required).
-        "topics_implemented": ["se_how_banks_make_money"],
+        # NDCH Finance exemplar-promotion mission: se_credit_card_payment_
+        # flow and se_index_fund_tracking promoted from design-time-only
+        # contracts (docs/v2/transformer_validation/) into the live
+        # dispatch table — same System Explanation family, same beat
+        # sequence, zero new renderer code (both reuse render_hook_
+        # reveal_clip exactly like se_how_banks_make_money already does).
+        "topics_implemented": [
+            "se_how_banks_make_money", "se_credit_card_payment_flow", "se_index_fund_tracking",
+        ],
         # NDCH Proof Engine bank-interest pilot CORRECTION mission
         # (2026-07-20) — machine-readable form of
         # docs/v2/proof_engine/SYSTEM_EXPLANATION_FAMILY_RULES.md, that

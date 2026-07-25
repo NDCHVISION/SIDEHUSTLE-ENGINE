@@ -131,7 +131,100 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
     has one for, or None for anything else — never a fabricated contract
     for a topic without real backing evidence.
     """
-    from v2.finance_graphics import comparison_spec_for_topic, counter_spec_for_topic
+    from v2.finance_graphics import (
+        comparison_spec_for_topic,
+        condition_map_spec_for_topic,
+        counter_spec_for_topic,
+        curve_threshold_spec_for_topic,
+    )
+
+    if topic_id in ("calc_mortgage_amortization", "calc_emergency_fund_runway", "calc_debt_payoff_timeline"):
+        # NDCH Finance exemplar-promotion mission — Calculation's second
+        # grammar (curve_threshold_spec_for_topic) topics. Real
+        # evidence.py math throughout (remaining_loan_balance for the
+        # mortgage/debt topics, plain arithmetic for the fund-depletion
+        # topic) via the same spec function the renderer itself consumes,
+        # never independently re-derived.
+        spec = curve_threshold_spec_for_topic(topic_id)
+        if spec is None:
+            return None
+        start_value = spec["values"][0]
+        end_value = spec["values"][-1]
+        span = spec["time_labels"][-1] - spec["time_labels"][0]
+
+        extra_assumptions_usd: dict[str, float] = {}
+        if topic_id == "calc_mortgage_amortization":
+            exact_claims = [
+                f"A $350,000 mortgage at 6.5% over a 30-year term still has about "
+                f"${end_value:,.0f} remaining after {span:.0f} years — amortization front-loads "
+                f"interest, so the balance drops slowly at first.",
+            ]
+            uncertainty_notes = ["Illustrative example: $350,000 principal, 6.5% fixed annual rate, 30-year term."]
+        elif topic_id == "calc_emergency_fund_runway":
+            extra_assumptions_usd = {"monthly_expense_usd": 3600.0}
+            exact_claims = [
+                f"An $18,000 emergency fund against $3,600/month in essential expenses provides "
+                f"exactly {span:.0f} months of runway.",
+            ]
+            uncertainty_notes = ["Illustrative example: fixed $3,600/month essential-expense assumption, no income during the period."]
+        else:
+            exact_claims = [
+                f"An $8,000 credit-card balance at 22% APR takes the full {span:.0f}-month term "
+                f"to reach zero under standard amortizing payments.",
+            ]
+            uncertainty_notes = ["Illustrative example: $8,000 balance, 22% APR, 3-year amortizing payoff schedule."]
+
+        contract = CanonicalEvidenceContract(
+            schema_version=SCHEMA_VERSION, topic_id=topic_id, channel=channel,
+            proof_family="calculation", evidence_type="calculation",
+            assumptions={"start_value_usd": float(start_value), "span_periods": float(span), **extra_assumptions_usd},
+            canonical_values={"start_value_usd": float(start_value), "end_value_usd": float(end_value), **extra_assumptions_usd},
+            computed_results={"start_value_usd": round(start_value, 2), "end_value_usd": round(end_value, 2), "span_periods": span, **extra_assumptions_usd},
+            exact_claims=exact_claims,
+            allowed_rounded_claims=[f"about ${round(end_value, -2):,.0f}"],
+            allowed_language=["under these assumptions", "in this illustrative example"],
+            prohibited_claims=["guaranteed", "risk-free", "always", "never", "certain to happen"],
+            required_qualifiers=["results depend on the stated illustrative assumptions"],
+            uncertainty_notes=uncertainty_notes,
+            source_references=["youtube/v2/evidence.py:remaining_loan_balance"] if topic_id != "calc_emergency_fund_runway" else [],
+            calculation_trace=[f"curve_threshold_spec_for_topic({topic_id!r})"],
+            generated_at=datetime.now(timezone.utc).isoformat(),
+        )
+        contract.evidence_hash = compute_evidence_hash(contract)
+        return contract
+
+    if topic_id in ("dc_15yr_vs_30yr_mortgage", "dc_avalanche_vs_snowball", "dc_high_deductible_vs_low_deductible"):
+        # NDCH Finance exemplar-promotion mission — Decision Comparison's
+        # second grammar (condition_map_spec_for_topic) topics. These are
+        # deliberately qualitative/conditional claims (per docs/v2/
+        # finance_production/DECISION_COMPARISON_SECOND_GRAMMAR.md's own
+        # rationale — the whole point of this grammar is topics that
+        # don't have a clean numeric crossover) — computed_results is
+        # empty by design, not an oversight; exact_claims carries the
+        # real editorial conditions instead of a computed number.
+        spec = condition_map_spec_for_topic(topic_id)
+        if spec is None:
+            return None
+        contract = CanonicalEvidenceContract(
+            schema_version=SCHEMA_VERSION, topic_id=topic_id, channel=channel,
+            proof_family="decision_comparison", evidence_type="factual_claim",
+            assumptions={}, canonical_values={}, computed_results={},
+            exact_claims=[c["condition"] + " -> " + (spec["option_a_label"] if c["winner"] == "a" else spec["option_b_label"] if c["winner"] == "b" else "DEPENDS") for c in spec["conditions"]] + [spec["conclusion"]],
+            allowed_rounded_claims=[],
+            allowed_language=["depends on", "typically", "generally", "in most cases"],
+            prohibited_claims=[
+                f"{spec['option_a_label']} is always better than {spec['option_b_label']}",
+                f"{spec['option_b_label']} is always better than {spec['option_a_label']}",
+                "guaranteed", "risk-free", "certain to happen",
+            ],
+            required_qualifiers=["the right choice depends on individual circumstances, not a universal answer"],
+            uncertainty_notes=["Conditions and winners are editorial judgments about real structural tradeoffs, not computed values."],
+            source_references=[],
+            calculation_trace=[],
+            generated_at=datetime.now(timezone.utc).isoformat(),
+        )
+        contract.evidence_hash = compute_evidence_hash(contract)
+        return contract
 
     if topic_id == "dc_rent_vs_buy_breakeven":
         spec = comparison_spec_for_topic(topic_id)
@@ -349,6 +442,92 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
         contract.evidence_hash = compute_evidence_hash(contract)
         return contract
 
+    if topic_id == "se_credit_card_payment_flow":
+        # NDCH Finance exemplar-promotion mission — promotes the design-
+        # time contract at docs/v2/transformer_validation/
+        # se_credit_card_payment_flow/topic_contract.yaml (prohibited_
+        # claims/required_qualifiers unchanged from that review) into the
+        # live dispatch table. No computed_results: this topic has no
+        # illustrative arithmetic (unlike banking's rate-spread example),
+        # only qualitative mechanism/timing/fee-allocation facts.
+        from v2.finance_graphics import flow_diagram_spec_for_topic
+        spec = flow_diagram_spec_for_topic(topic_id)
+        if spec is None:
+            return None
+        contract = CanonicalEvidenceContract(
+            schema_version=SCHEMA_VERSION, topic_id=topic_id, channel=channel,
+            proof_family="system_explanation", evidence_type="factual_claim",
+            assumptions={}, canonical_values={}, computed_results={"stage_count": spec["stage_count"]},
+            exact_claims=[
+                "A card payment passes through several distinct intermediaries (merchant, "
+                "acquiring bank, card network, issuing bank) between authorization and final "
+                "settlement — it is not a single instant transfer between the cardholder and "
+                "the merchant.",
+                "Authorization (the approve/decline decision) is near-instant; settlement "
+                "(funds actually reaching the merchant) typically takes 1-3 business days.",
+                "The interchange fee is paid by the merchant, not the cardholder directly, "
+                "and its exact rate varies by card network, merchant category, and processor "
+                "agreement.",
+            ],
+            allowed_rounded_claims=["about 1-3% interchange fee"],
+            allowed_language=["typically", "generally", "in most cases", "varies by"],
+            prohibited_claims=[
+                "the cardholder is charged the interchange fee directly",
+                "payment settles instantly for the merchant",
+                "the fee is a fixed, universal rate",
+            ],
+            required_qualifiers=[
+                "rate varies by card network, merchant category, and processor agreement",
+                "settlement is not instant even though authorization is",
+            ],
+            uncertainty_notes=[spec["assumptions"]],
+            source_references=["docs/v2/transformer_validation/se_credit_card_payment_flow/evidence_brief.md"],
+            calculation_trace=[],
+            generated_at=datetime.now(timezone.utc).isoformat(),
+        )
+        contract.evidence_hash = compute_evidence_hash(contract)
+        return contract
+
+    if topic_id == "se_index_fund_tracking":
+        # Same promotion rationale as se_credit_card_payment_flow — see
+        # docs/v2/transformer_validation/se_index_fund_tracking/
+        # topic_contract.yaml for the original design-time review.
+        from v2.finance_graphics import flow_diagram_spec_for_topic
+        spec = flow_diagram_spec_for_topic(topic_id)
+        if spec is None:
+            return None
+        contract = CanonicalEvidenceContract(
+            schema_version=SCHEMA_VERSION, topic_id=topic_id, channel=channel,
+            proof_family="system_explanation", evidence_type="factual_claim",
+            assumptions={}, canonical_values={}, computed_results={"stage_count": spec["stage_count"]},
+            exact_claims=[
+                "An index fund does not predict or select winners; it buys the same "
+                "constituent companies as its target index, weighted the same way, and "
+                "rebalances when the index's own list changes.",
+                "Tracking error — a small, non-zero gap between the fund's return and the "
+                "index's return — is normal and expected, driven primarily by fund fees and "
+                "the timing lag of rebalancing after the index itself changes.",
+                "Past tracking performance does not guarantee future results.",
+            ],
+            allowed_rounded_claims=[],
+            allowed_language=["typically", "generally", "in most cases", "small tracking error"],
+            prohibited_claims=[
+                "the fund guarantees the index's return",
+                "the fund always matches the index exactly",
+                "tracking error means the fund is mismanaged",
+            ],
+            required_qualifiers=[
+                "tracking error is normal and expected, driven by fees and rebalancing timing",
+                "past performance does not guarantee future results",
+            ],
+            uncertainty_notes=[spec["assumptions"]],
+            source_references=["docs/v2/transformer_validation/se_index_fund_tracking/evidence_brief.md"],
+            calculation_trace=[],
+            generated_at=datetime.now(timezone.utc).isoformat(),
+        )
+        contract.evidence_hash = compute_evidence_hash(contract)
+        return contract
+
     return None
 
 
@@ -363,8 +542,19 @@ _PERCENT_RE = re.compile(r"\b\d+(?:\.\d+)?\s?%")
 _YEAR_RANGE_RE = re.compile(r"\b(\d+)\s*(?:to|-|–|—)\s*(\d+)\s*years?\b", re.IGNORECASE)
 _YEAR_LABEL_RE = re.compile(r"\byear\s+(\d+)\b", re.IGNORECASE)
 _YEAR_COUNT_RE = re.compile(r"\b(\d+)\s+years?\b", re.IGNORECASE)
+# NDCH Finance exemplar-promotion mission — same real defect, same fix,
+# as youtube/v2/evidence.py's OVERCLAIM_PATTERNS["financial_guarantee"]
+# (see that fix's comment for the full story): this module has its OWN,
+# independent copy of essentially the same bare "guaranteed?" pattern —
+# exactly the kind of duplicated, un-migrated blacklist entry the locked-
+# claim-control architecture exists to move away from (docs/v2/
+# proof_engine/CLAIM_CONTROL_AND_FAST_VALIDATION.md), still flagging a
+# REQUIRED "does not guarantee..." qualifier as the overclaim it exists to
+# rule out. Same negative-lookbehind fix, applied here too since this
+# regex is genuinely separate code, not shared with evidence.py's.
 _GUARANTEE_RE = re.compile(
-    r"\b(guaranteed?|risk[- ]free|always wins?|never fails?|certain(?:ly)? to happen|"
+    r"(?<!not )(?<!n't )(?<!never )\b(guaranteed?)\b|"
+    r"\b(risk[- ]free|always wins?|never fails?|certain(?:ly)? to happen|"
     r"100%\s?(?:safe|guaranteed)|always beats|never beats|always better|can'?t lose)\b",
     re.IGNORECASE,
 )
@@ -383,6 +573,16 @@ _QUALIFIER_KEYWORDS = (
     # profit... operating costs... loan losses...") uses none of the
     # phrasing above, so it would otherwise be invisible to this check.
     "not pure profit", "pure profit", "operating costs", "loan losses",
+    # NDCH Finance exemplar-promotion mission — same recurring gap, same
+    # fix, on se_index_fund_tracking's promotion: its locked qualifier
+    # ("Tracking error... is normal and expected, driven mainly by fees
+    # and rebalancing timing. Past tracking performance does not
+    # guarantee future results.") matched none of the keywords above,
+    # since — as the banking-mission comment already notes — a
+    # qualifier's exact wording legitimately varies by topic. Found by
+    # actually running a real fast preview through the full pipeline,
+    # not by reading the contract text and assuming it would match.
+    "is normal and expected", "does not guarantee", "cannot guarantee", "doesn't guarantee",
 )
 
 

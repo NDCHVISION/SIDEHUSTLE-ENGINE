@@ -452,13 +452,29 @@ def build_live_scene_plan(
     defect a real validation render caught (payoff scene never appeared).
     Ignored for non-pilot topics/channels.
     """
-    from v2.finance_graphics import comparison_spec_for_topic, counter_spec_for_topic, flow_diagram_spec_for_topic
+    from v2.finance_graphics import (
+        comparison_spec_for_topic,
+        condition_map_spec_for_topic,
+        counter_spec_for_topic,
+        curve_threshold_spec_for_topic,
+        flow_diagram_spec_for_topic,
+    )
     from v2.visual import build_scene_search_query
     from v2.visual_director import direct_scene_visual_source, family_for_topic
 
+    # NDCH Finance exemplar-promotion mission: condition_map_spec_for_topic/
+    # curve_threshold_spec_for_topic added alongside the three original
+    # checks — without them, a topic using only the second Calculation/
+    # Decision Comparison grammar was invisible to has_real_finance_graphic,
+    # so the Director routed its scenes toward stock-footage search instead
+    # of the real motion graphic that actually exists for it. Every
+    # existing topic's has_real_finance_graphic value is unchanged (the
+    # three original checks still run first, unmodified).
     has_real_finance_graphic = channel == "finance" and (
         counter_spec_for_topic(topic_id) is not None or comparison_spec_for_topic(topic_id) is not None
         or flow_diagram_spec_for_topic(topic_id) is not None
+        or curve_threshold_spec_for_topic(topic_id) is not None
+        or condition_map_spec_for_topic(topic_id) is not None
     )
     is_pilot_topic = channel == "finance" and family_for_topic(topic_id) is not None
     if is_pilot_topic:
@@ -799,7 +815,7 @@ def generate_live_video(
             raw_result = script_provider.generate_script(prompt)
             free_ids = free_field_ids_for_topic(topic["topic_id"])
             parsed_fields = parse_structured_free_fields(raw_result.script, free_ids)
-            filled_fields = fill_missing_free_fields_with_fallback(parsed_fields, free_ids)
+            filled_fields = fill_missing_free_fields_with_fallback(parsed_fields, free_ids, topic["topic_id"])
             assembled = assemble_structured_script(topic["topic_id"], filled_fields)
             # Structural guarantee, not a fuzzy check — should never fire
             # if assembly ran correctly; a defensive assertion against a
@@ -964,7 +980,13 @@ def generate_live_video(
             comparison_hook_stages_for_topic,
             comparison_payoff_stages_for_topic,
             comparison_spec_for_topic,
+            condition_map_hook_stages_for_topic,
+            condition_map_payoff_stages_for_topic,
+            condition_map_spec_for_topic,
             counter_spec_for_topic,
+            curve_hook_stages_for_topic,
+            curve_payoff_stages_for_topic,
+            curve_threshold_spec_for_topic,
             flow_diagram_explanation_stages_for_topic,
             flow_diagram_hook_stages_for_topic,
             flow_diagram_payoff_stages_for_topic,
@@ -972,7 +994,9 @@ def generate_live_video(
             hook_reveal_spec_for_topic,
             payoff_reveal_spec_for_topic,
             render_brand_close_clip,
+            render_condition_map_clip,
             render_counter_clip,
+            render_curve_threshold_clip,
             render_decision_comparison_clip,
             render_hook_reveal_clip,
         )
@@ -984,13 +1008,18 @@ def generate_live_video(
         if family == "hook":
             stages = flow_diagram_hook_stages_for_topic(topic["topic_id"])
             if stages is None:
+                stages = condition_map_hook_stages_for_topic(topic["topic_id"])
+            if stages is None:
                 stages = comparison_hook_stages_for_topic(topic["topic_id"])
+            if stages is None:
+                stages = curve_hook_stages_for_topic(topic["topic_id"])
             if stages is None:
                 stages = hook_reveal_spec_for_topic(topic["topic_id"])
             if stages is None:
                 return None, (
                     f"scene {scene.scene_id} needs a hook reveal graphic but neither "
-                    f"flow_diagram_hook_stages_for_topic, comparison_hook_stages_for_topic, nor "
+                    f"flow_diagram_hook_stages_for_topic, condition_map_hook_stages_for_topic, "
+                    f"comparison_hook_stages_for_topic, curve_hook_stages_for_topic, nor "
                     f"hook_reveal_spec_for_topic ({topic['topic_id']!r}) returned a spec — "
                     "refusing to silently fall back to stock footage."
                 )
@@ -1019,13 +1048,18 @@ def generate_live_video(
             # the last thing on screen, not the first.
             stages = flow_diagram_payoff_stages_for_topic(topic["topic_id"])
             if stages is None:
+                stages = condition_map_payoff_stages_for_topic(topic["topic_id"])
+            if stages is None:
                 stages = comparison_payoff_stages_for_topic(topic["topic_id"])
+            if stages is None:
+                stages = curve_payoff_stages_for_topic(topic["topic_id"])
             if stages is None:
                 stages = payoff_reveal_spec_for_topic(topic["topic_id"])
             if stages is None:
                 return None, (
                     f"scene {scene.scene_id} needs a payoff reveal graphic but neither "
-                    f"flow_diagram_payoff_stages_for_topic, comparison_payoff_stages_for_topic, nor "
+                    f"flow_diagram_payoff_stages_for_topic, condition_map_payoff_stages_for_topic, "
+                    f"comparison_payoff_stages_for_topic, curve_payoff_stages_for_topic, nor "
                     f"payoff_reveal_spec_for_topic ({topic['topic_id']!r}) returned a spec — "
                     "refusing to silently fall back to stock footage."
                 )
@@ -1065,6 +1099,28 @@ def generate_live_video(
                 return None, redact_known_secrets(str(exc))
             return graphic_path, None
 
+        condition_map_spec = condition_map_spec_for_topic(topic["topic_id"])
+        if condition_map_spec is not None:
+            # Decision Comparison's second scene grammar (docs/v2/
+            # finance_production/DECISION_COMPARISON_SECOND_GRAMMAR.md) —
+            # checked BEFORE comparison_spec_for_topic() so a topic
+            # assigned to this grammar never falls through to the
+            # cumulative-cost-line shell. Every existing Decision
+            # Comparison topic without a condition_map_spec_for_topic()
+            # entry (dc_rent_vs_buy_breakeven) is completely unaffected.
+            try:
+                render_condition_map_clip(
+                    graphic_path,
+                    option_a_label=condition_map_spec["option_a_label"],
+                    option_b_label=condition_map_spec["option_b_label"],
+                    conditions=condition_map_spec["conditions"],
+                    conclusion=condition_map_spec.get("conclusion", ""),
+                    duration=duration,
+                )
+            except FinanceGraphicsError as exc:
+                return None, redact_known_secrets(str(exc))
+            return graphic_path, None
+
         comparison_spec = comparison_spec_for_topic(topic["topic_id"])
         if comparison_spec is not None:
             # Decision Comparison's own proof beat (and any non-hook/payoff/
@@ -1084,6 +1140,29 @@ def generate_live_video(
                     breakeven_year=comparison_spec["breakeven_year"],
                     prefix=comparison_spec["prefix"], suffix=comparison_spec["suffix"],
                     decimals=comparison_spec["decimals"], duration=duration,
+                )
+            except FinanceGraphicsError as exc:
+                return None, redact_known_secrets(str(exc))
+            return graphic_path, None
+
+        curve_spec = curve_threshold_spec_for_topic(topic["topic_id"])
+        if curve_spec is not None:
+            # Calculation's second scene grammar (docs/v2/finance_production/
+            # CALCULATION_SECOND_GRAMMAR.md) — checked BEFORE counter_spec_
+            # for_topic() so a topic assigned to this grammar never falls
+            # through to the original equation shell. Every existing
+            # Calculation topic without a curve_threshold_spec_for_topic()
+            # entry (compound_100mo_20yr) is completely unaffected — this
+            # function returns None for it and the code falls through
+            # exactly as before.
+            try:
+                render_curve_threshold_clip(
+                    graphic_path, label=curve_spec["label"], values=curve_spec["values"],
+                    time_labels=curve_spec["time_labels"],
+                    threshold_index=curve_spec.get("threshold_index"),
+                    threshold_label=curve_spec.get("threshold_label", ""),
+                    prefix=curve_spec.get("prefix", "$"), suffix=curve_spec.get("suffix", ""),
+                    decimals=curve_spec.get("decimals", 0), duration=duration,
                 )
             except FinanceGraphicsError as exc:
                 return None, redact_known_secrets(str(exc))

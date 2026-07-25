@@ -125,13 +125,13 @@ class TestParseStructuredFreeFields:
 
 class TestFillMissingFreeFieldsWithFallback:
     def test_fills_all_missing_fields(self):
-        filled = fill_missing_free_fields_with_fallback({}, free_field_ids_for_topic("se_how_banks_make_money"))
+        filled = fill_missing_free_fields_with_fallback({}, free_field_ids_for_topic("se_how_banks_make_money"), "se_how_banks_make_money")
         for fid in free_field_ids_for_topic("se_how_banks_make_money"):
             assert filled[fid].strip() != ""
 
     def test_preserves_provided_values(self):
         provided = {"hook": "A custom hook."}
-        filled = fill_missing_free_fields_with_fallback(provided, free_field_ids_for_topic("se_how_banks_make_money"))
+        filled = fill_missing_free_fields_with_fallback(provided, free_field_ids_for_topic("se_how_banks_make_money"), "se_how_banks_make_money")
         assert filled["hook"] == "A custom hook."
 
 
@@ -140,7 +140,7 @@ class TestAssembleStructuredScript:
         assert assemble_structured_script("compound_100mo_20yr", {}) is None
 
     def test_locked_text_appears_verbatim(self):
-        filled = fill_missing_free_fields_with_fallback({}, free_field_ids_for_topic("se_how_banks_make_money"))
+        filled = fill_missing_free_fields_with_fallback({}, free_field_ids_for_topic("se_how_banks_make_money"), "se_how_banks_make_money")
         assembled = assemble_structured_script("se_how_banks_make_money", filled)
         structured = structured_fields_for_topic("se_how_banks_make_money")
         for fid, block in structured["blocks"].items():
@@ -161,7 +161,7 @@ class TestAssembleStructuredScript:
 
 class TestValidateLockedBlocksIntact:
     def test_correctly_assembled_script_has_no_missing_blocks(self):
-        filled = fill_missing_free_fields_with_fallback({}, free_field_ids_for_topic("se_how_banks_make_money"))
+        filled = fill_missing_free_fields_with_fallback({}, free_field_ids_for_topic("se_how_banks_make_money"), "se_how_banks_make_money")
         assembled = assemble_structured_script("se_how_banks_make_money", filled)
         assert validate_locked_blocks_intact("se_how_banks_make_money", assembled) == []
 
@@ -186,13 +186,13 @@ class TestAssembledScriptPassesEvidenceAlignment:
         return build_canonical_evidence_contract("se_how_banks_make_money")
 
     def test_fully_fallback_script_passes(self, contract):
-        filled = fill_missing_free_fields_with_fallback({}, free_field_ids_for_topic("se_how_banks_make_money"))
+        filled = fill_missing_free_fields_with_fallback({}, free_field_ids_for_topic("se_how_banks_make_money"), "se_how_banks_make_money")
         assembled = assemble_structured_script("se_how_banks_make_money", filled)
         result = check_script_evidence_alignment(assembled, contract)
         assert result.passed is True
 
     def test_fully_fallback_script_has_no_direct_transfer_hits(self):
-        filled = fill_missing_free_fields_with_fallback({}, free_field_ids_for_topic("se_how_banks_make_money"))
+        filled = fill_missing_free_fields_with_fallback({}, free_field_ids_for_topic("se_how_banks_make_money"), "se_how_banks_make_money")
         assembled = assemble_structured_script("se_how_banks_make_money", filled)
         assert extract_direct_transfer_claim_hits(assembled) == []
 
@@ -207,7 +207,7 @@ class TestAssembledScriptPassesEvidenceAlignment:
         )
         free_ids = free_field_ids_for_topic("se_how_banks_make_money")
         parsed = parse_structured_free_fields(raw, free_ids)
-        filled = fill_missing_free_fields_with_fallback(parsed, free_ids)
+        filled = fill_missing_free_fields_with_fallback(parsed, free_ids, "se_how_banks_make_money")
         assembled = assemble_structured_script("se_how_banks_make_money", filled)
         result = check_script_evidence_alignment(assembled, contract)
         assert result.passed is True
@@ -222,6 +222,59 @@ class TestAssembledScriptPassesEvidenceAlignment:
         raw = "HOOK: When you deposit $10,000, the bank lends out $9,000 of it.\n"
         free_ids = free_field_ids_for_topic("se_how_banks_make_money")
         parsed = parse_structured_free_fields(raw, free_ids)
-        filled = fill_missing_free_fields_with_fallback(parsed, free_ids)
+        filled = fill_missing_free_fields_with_fallback(parsed, free_ids, "se_how_banks_make_money")
         assembled = assemble_structured_script("se_how_banks_make_money", filled)
         assert extract_direct_transfer_claim_hits(assembled) != []
+
+
+class TestPromotedSystemExplanationExemplars:
+    """NDCH Finance exemplar-promotion mission — se_credit_card_payment_flow
+    and se_index_fund_tracking promoted from design-time-only contracts
+    (docs/v2/transformer_validation/) into the live claim-control dispatch
+    table. Same structural guarantees as se_how_banks_make_money."""
+
+    @pytest.mark.parametrize("topic_id", ["se_credit_card_payment_flow", "se_index_fund_tracking"])
+    def test_has_real_structured_fields(self, topic_id):
+        structured = structured_fields_for_topic(topic_id)
+        assert structured is not None
+        assert len(structured["field_order"]) == len(set(structured["field_order"]))
+        locked_ids = [fid for fid in structured["field_order"] if structured["blocks"][fid].control_level == "locked"]
+        assert len(locked_ids) >= 2, "each promoted topic must lock at least its highest-risk claims"
+        for fid in locked_ids:
+            assert structured["blocks"][fid].text, f"{fid} is locked but has no text"
+
+    @pytest.mark.parametrize("topic_id", ["se_credit_card_payment_flow", "se_index_fund_tracking"])
+    def test_assembles_with_full_fallback_and_all_locked_blocks_survive(self, topic_id):
+        free_ids = free_field_ids_for_topic(topic_id)
+        filled = fill_missing_free_fields_with_fallback({}, free_ids, topic_id)
+        for fid in free_ids:
+            assert filled[fid], f"topic-specific fallback missing for {topic_id}/{fid} — would silently blank the field"
+        assembled = assemble_structured_script(topic_id, filled)
+        assert validate_locked_blocks_intact(topic_id, assembled) == []
+
+    def test_fallback_text_is_topic_specific_not_borrowed_from_banking(self):
+        """Regression test for the real defect this promotion caught: the
+        original fallback dict was flat (keyed only by field name), so a
+        second topic's 'hook' field would have silently reused banking's
+        factually-specific fallback sentence. Confirms the fix: each
+        topic's fallback text is genuinely about that topic."""
+        banking_hook = fill_missing_free_fields_with_fallback(
+            {}, ["hook"], "se_how_banks_make_money",
+        )["hook"]
+        card_hook = fill_missing_free_fields_with_fallback(
+            {}, ["hook"], "se_credit_card_payment_flow",
+        )["hook"]
+        fund_hook = fill_missing_free_fields_with_fallback(
+            {}, ["hook"], "se_index_fund_tracking",
+        )["hook"]
+        assert banking_hook != card_hook != fund_hook
+        assert "bank" in banking_hook.lower()
+        assert "card" in card_hook.lower()
+        assert "index fund" in fund_hook.lower()
+
+    def test_unknown_topic_gets_empty_fallback_not_a_crash(self):
+        """A topic with no fallback entry at all must not raise or borrow
+        another topic's text — empty string, same as the pre-fix behavior
+        for any field key not in the old flat dict."""
+        filled = fill_missing_free_fields_with_fallback({}, ["hook"], "not_a_real_topic")
+        assert filled["hook"] == ""

@@ -189,6 +189,31 @@ class TestGuaranteeLanguageDetection:
     def test_clean_text_has_no_flags(self):
         assert extract_guarantee_language("under these assumptions, buying breaks even around year 12") == []
 
+    def test_negated_guarantee_is_not_flagged(self):
+        """Regression test for a real defect found by actually running a
+        real fast preview (NDCH Finance exemplar-promotion mission):
+        se_index_fund_tracking's REQUIRED, correct locked qualifier ('An
+        index fund does not guarantee it will match its index exactly.',
+        'Past tracking performance does not guarantee future results.')
+        was being flagged by this module's own bare 'guaranteed?' pattern
+        as the very overclaim it exists to rule out — a second, separate
+        copy of the same defect already fixed in evidence.py's
+        OVERCLAIM_PATTERNS."""
+        safe_sentences = [
+            "An index fund does not guarantee it will match its index exactly.",
+            "Past tracking performance does not guarantee future results.",
+            "This strategy cannot guarantee a positive outcome.",
+            "The fund doesn't guarantee anything.",
+            "We never guarantee specific returns.",
+        ]
+        for sentence in safe_sentences:
+            hits = extract_guarantee_language(sentence)
+            assert hits == [], f"negated guarantee incorrectly flagged: {sentence!r} -> {hits}"
+
+    def test_affirmative_guarantee_still_flagged_after_negation_fix(self):
+        assert extract_guarantee_language("This is guaranteed to work.") != []
+        assert extract_guarantee_language("A guaranteed 10% return.") != []
+
 
 class TestRequiredQualifierDetection:
     def test_detects_assumption_language(self):
@@ -199,6 +224,18 @@ class TestRequiredQualifierDetection:
 
     def test_missing_qualifier_detected(self):
         assert has_required_qualifier_language("buying wins in year 12") is False
+
+    def test_detects_index_fund_tracking_error_language(self):
+        """Regression test for a real gap found by actually running a
+        real fast preview (NDCH Finance exemplar-promotion mission):
+        se_index_fund_tracking's real locked qualifier language matched
+        none of the pre-existing keywords."""
+        assert has_required_qualifier_language(
+            "Tracking error is normal and expected, driven by fees and rebalancing timing."
+        ) is True
+        assert has_required_qualifier_language(
+            "Past tracking performance does not guarantee future results."
+        ) is True
 
 
 class TestCheckScriptEvidenceAlignment:
@@ -585,3 +622,34 @@ class TestExtractDirectTransferClaimHits:
         contract = build_canonical_evidence_contract("se_how_banks_make_money")
         for claim in contract.exact_claims:
             assert extract_direct_transfer_claim_hits(claim) == [], f"false positive on: {claim!r}"
+
+
+class TestPromotedSystemExplanationExemplarContracts:
+    """NDCH Finance exemplar-promotion mission — se_credit_card_payment_flow
+    and se_index_fund_tracking's evidence contracts, promoted from
+    docs/v2/transformer_validation/'s design-time review into the live
+    build_canonical_evidence_contract() dispatch."""
+
+    @pytest.mark.parametrize("topic_id", ["se_credit_card_payment_flow", "se_index_fund_tracking"])
+    def test_real_contract_exists_and_is_internally_consistent(self, topic_id):
+        contract = build_canonical_evidence_contract(topic_id)
+        assert contract is not None
+        assert contract.topic_id == topic_id
+        assert contract.proof_family == "system_explanation"
+        assert contract.exact_claims
+        assert contract.prohibited_claims
+        assert contract.required_qualifiers
+        assert contract.evidence_hash
+
+    def test_credit_card_prohibited_claims_match_the_design_time_review(self):
+        contract = build_canonical_evidence_contract("se_credit_card_payment_flow")
+        assert "the cardholder is charged the interchange fee directly" in contract.prohibited_claims
+        assert "payment settles instantly for the merchant" in contract.prohibited_claims
+
+    def test_index_fund_prohibited_claims_match_the_design_time_review(self):
+        contract = build_canonical_evidence_contract("se_index_fund_tracking")
+        assert "the fund guarantees the index's return" in contract.prohibited_claims
+        assert "the fund always matches the index exactly" in contract.prohibited_claims
+
+    def test_unknown_topic_still_returns_none(self):
+        assert build_canonical_evidence_contract("not_a_real_topic") is None

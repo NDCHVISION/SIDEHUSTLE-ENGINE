@@ -1,0 +1,47 @@
+topic_id: calc_debt_payoff_timeline
+family: calculation
+grammar: calculation_curve_v1
+scenes:
+  hook:
+    stages:
+    - $8,000 CARD BALANCE
+    - 22% APR
+  curve:
+    label: CARD BALANCE
+    values:
+    - 8000
+    - 7515
+    - 7002
+    - 6461
+    - 5889
+    - 5286
+    - 4648
+    - 3975
+    - 3264
+    - 2514
+    - 1721
+    - 884
+    - 0
+    time_labels:
+    - 0
+    - 3
+    - 6
+    - 9
+    - 12
+    - 15
+    - 18
+    - 21
+    - 24
+    - 27
+    - 30
+    - 33
+    - 36
+    threshold_index: 12
+    threshold_label: PAID OFF
+  payoff:
+    stages:
+    - 36 MONTHS TO ZERO
+    - AT THE MINIMUM PAYMENT FLOOR
+brand_close:
+  text: NDCH Finance
+  subtext: the systems behind money and wealth

@@ -260,10 +260,26 @@ class TestTemplateFamilies:
         assert "gross_vs_net" in rules["required_distinctions"]
 
     def test_only_three_families_have_implemented_topics(self):
+        """Updated by the Finance exemplar-promotion + second-grammar mission
+        (2026-07-22/23): TIME_AND_COMPOUNDING and COST_AND_TRADEOFF each grew
+        from one pilot topic to four (the original pilot plus three real,
+        evidence-backed topics validating calculation_curve_v1 /
+        decision_comparison_condition_map_v1), and SYSTEM_EXPLANATION grew
+        from one to three (two promoted exemplars, no grammar redesign). This
+        is intentional expansion, not scope creep — the guard below still
+        enforces that every OTHER family stays empty."""
         implemented = {name: fam["topics_implemented"] for name, fam in TEMPLATE_FAMILIES.items()}
-        assert implemented["TIME_AND_COMPOUNDING"] == ["compound_100mo_20yr"]
-        assert implemented["COST_AND_TRADEOFF"] == ["dc_rent_vs_buy_breakeven"]
-        assert implemented["SYSTEM_EXPLANATION"] == ["se_how_banks_make_money"]
+        assert implemented["TIME_AND_COMPOUNDING"] == [
+            "compound_100mo_20yr", "calc_mortgage_amortization",
+            "calc_emergency_fund_runway", "calc_debt_payoff_timeline",
+        ]
+        assert implemented["COST_AND_TRADEOFF"] == [
+            "dc_rent_vs_buy_breakeven", "dc_15yr_vs_30yr_mortgage",
+            "dc_avalanche_vs_snowball", "dc_high_deductible_vs_low_deductible",
+        ]
+        assert implemented["SYSTEM_EXPLANATION"] == [
+            "se_how_banks_make_money", "se_credit_card_payment_flow", "se_index_fund_tracking",
+        ]
         implemented_families = ("TIME_AND_COMPOUNDING", "COST_AND_TRADEOFF", "SYSTEM_EXPLANATION")
         for name, topics in implemented.items():
             if name not in implemented_families:

@@ -1,0 +1,28 @@
+{
+  "topic_id": "dc_15yr_vs_30yr_mortgage",
+  "family": "decision_comparison",
+  "grammar": "decision_comparison_condition_map_v1",
+  "scenes_rendered": [
+    "hook",
+    "proof",
+    "payoff",
+    "brand_close"
+  ],
+  "frames_written": [
+    "1_hook.png",
+    "2_proof.png",
+    "3_payoff.png",
+    "4_brand_close.png"
+  ],
+  "renderer_functions_used": [
+    "render_brand_close_clip",
+    "render_condition_map_clip",
+    "render_hook_reveal_clip"
+  ],
+  "execution_time_seconds": 12.08,
+  "target_execution_time_seconds": 30,
+  "within_target": true,
+  "provider_cost_usd": 0.0,
+  "new_renderer_code_added": false,
+  "note": "Contract-driven storyboard across any of the three implemented proof families. No premium voice, no footage retrieval, no full video render."
+}

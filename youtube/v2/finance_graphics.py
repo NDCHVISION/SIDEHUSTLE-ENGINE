@@ -1104,6 +1104,328 @@ def render_decision_comparison_clip(
 
 
 # ---------------------------------------------------------------------------
+# Calculation second scene grammar (NDCH Finance exemplar-promotion mission,
+# docs/v2/finance_production/CALCULATION_SECOND_GRAMMAR.md): a single value
+# over time, with an optional threshold/payoff marker, sweep-revealed left
+# to right — the Cumulative Curve + Threshold/Payoff Marker grammar. Not a
+# topic-specific renderer: takes plain data (values/time_labels/threshold_
+# index), the same "no topic_id parameter" contract every other render_*
+# function in this module already follows. Reuses the exact color language
+# (_COMPARISON_WINNER_COLOR/_COMPARISON_OTHER_COLOR/_COMPARISON_AXIS_COLOR)
+# and frame-sequence-then-ffmpeg-encode pattern render_decision_comparison_
+# clip already established, rather than inventing a second visual system.
+# ---------------------------------------------------------------------------
+
+def _draw_single_series_chart(
+    draw: ImageDraw.ImageDraw, chart_rect: tuple[int, int, int, int],
+    time_labels: list[float], values: list[float], sweep_fraction: float,
+    threshold_index: Optional[int], threshold_label: str,
+    label_font: ImageFont.FreeTypeFont,
+) -> None:
+    """
+    Draws one series as a sweep-revealed polyline within chart_rect — the
+    portion before threshold_index in Bone White, the portion from
+    threshold_index onward in Telemetry Gold (the milestone has been
+    reached), matching the existing Finance color language (gold = payoff/
+    positive milestone) rather than inventing a new rule. threshold_index
+    is a real, meaningful index into the series the caller found before
+    calling this function — never inferred here, never faked when None
+    (the same "never fake a crossover that isn't real" discipline
+    _draw_cost_line_chart already follows for breakeven_year=None).
+    """
+    x0, y0, x1, y1 = chart_rect
+    max_t = time_labels[-1] if time_labels[-1] != 0 else 1.0
+    max_value = max(max(values), 0.0)
+    min_value = min(min(values), 0.0)
+    value_range = max_value - min_value or 1.0
+
+    def to_px(t: float, value: float) -> tuple[float, float]:
+        x = x0 + (t / max_t) * (x1 - x0)
+        frac = (value - min_value) / value_range
+        y = y1 - frac * (y1 - y0)
+        return (x, y)
+
+    zero_left = to_px(0, 0)
+    zero_right = to_px(max_t, 0)
+    draw.line([zero_left, zero_right], fill=_COMPARISON_AXIS_COLOR, width=1)
+
+    visible_t_limit = max_t * sweep_fraction
+    visible_points = [
+        (t, v) for t, v in zip(time_labels, values) if t <= visible_t_limit + 1e-9
+    ]
+
+    def _segment_color(idx: int) -> tuple:
+        if threshold_index is not None and idx >= threshold_index:
+            return _COMPARISON_WINNER_COLOR
+        return _COMPARISON_OTHER_COLOR
+
+    for i in range(len(visible_points) - 1):
+        p0 = to_px(*visible_points[i])
+        p1 = to_px(*visible_points[i + 1])
+        draw.line([p0, p1], fill=_segment_color(i + 1), width=5, joint="curve")
+    if len(visible_points) == 1:
+        px, py = to_px(*visible_points[0])
+        draw.ellipse([px - 4, py - 4, px + 4, py + 4], fill=_segment_color(0))
+
+    if threshold_index is not None and threshold_index < len(time_labels):
+        threshold_t = time_labels[threshold_index]
+        if visible_t_limit >= threshold_t:
+            marker_x, marker_y = to_px(threshold_t, values[threshold_index])
+            draw.line([(marker_x, y0), (marker_x, y1)], fill=_COMPARISON_WINNER_COLOR, width=2)
+            draw.ellipse([marker_x - 6, marker_y - 6, marker_x + 6, marker_y + 6], fill=_COMPARISON_WINNER_COLOR)
+            label_bbox = draw.textbbox((0, 0), threshold_label, font=label_font)
+            label_w = label_bbox[2] - label_bbox[0]
+            label_x = min(max(x0, marker_x - label_w / 2), x1 - label_w)
+            draw.text((label_x, y0 - label_font.size - 12), threshold_label, font=label_font, fill=_COMPARISON_WINNER_COLOR)
+
+
+def _render_curve_threshold_frame(
+    width: int, height: int, label: str, current_value: float,
+    time_labels: list[float], values: list[float], sweep_fraction: float,
+    threshold_index: Optional[int], threshold_label: str,
+    prefix: str, suffix: str, decimals: int,
+    label_font: ImageFont.FreeTypeFont, value_font: ImageFont.FreeTypeFont, chart_label_font: ImageFont.FreeTypeFont,
+) -> Image.Image:
+    img = Image.new("RGB", (width, height), (10, 12, 18))
+    draw = ImageDraw.Draw(img)
+
+    label_bbox = draw.textbbox((0, 0), label, font=label_font)
+    draw.text(((width - (label_bbox[2] - label_bbox[0])) / 2, int(height * 0.06)), label, font=label_font, fill=_COMPARISON_OTHER_COLOR)
+
+    value_text = _format_value(current_value, prefix, suffix, decimals)
+    value_bbox = draw.textbbox((0, 0), value_text, font=value_font)
+    draw.text(((width - (value_bbox[2] - value_bbox[0])) / 2, int(height * 0.10)), value_text, font=value_font, fill=_COMPARISON_WINNER_COLOR)
+
+    chart_top = int(height * 0.22)
+    chart_rect = (int(width * 0.10), chart_top, int(width * 0.90), chart_top + int(height * 0.32))
+    _draw_single_series_chart(
+        draw, chart_rect, time_labels, values, sweep_fraction,
+        threshold_index, threshold_label, chart_label_font,
+    )
+
+    return img
+
+
+def render_curve_threshold_clip(
+    output_path: str,
+    label: str, values: list[float], time_labels: list[float],
+    threshold_index: Optional[int] = None, threshold_label: str = "",
+    prefix: str = "$", suffix: str = "", decimals: int = 0,
+    duration: float = 8.0, fps: int = 24, width: int = 1080, height: int = 1920,
+) -> str:
+    """
+    Renders a real MP4: a single value-over-time series (`values`, aligned
+    to `time_labels`) sweep-reveals left to right, with an optional
+    threshold/payoff marker at `threshold_index` — the Calculation family's
+    second scene grammar (docs/v2/finance_production/
+    CALCULATION_SECOND_GRAMMAR.md), distinct from render_counter_clip's
+    stacked-equation shell. `values` may be increasing (a savings target
+    being approached) or decreasing (a debt balance being paid down) —
+    the axis auto-scales around zero from the real data, never assumes
+    non-negative, matching _draw_cost_line_chart's existing behavior.
+
+    threshold_index=None (default) draws no marker at all — never fakes a
+    milestone that isn't real, the same discipline render_decision_
+    comparison_clip's breakeven_year=None already follows. Raises
+    FinanceGraphicsError on empty/mismatched-length series or non-positive
+    duration, matching every other renderer's no-silent-failure contract.
+    """
+    if duration <= 0:
+        raise FinanceGraphicsError(f"duration must be positive, got {duration!r}")
+    if not values or not time_labels or len(values) != len(time_labels):
+        raise FinanceGraphicsError("values and time_labels must be equal-length and non-empty")
+    if threshold_index is not None and not (0 <= threshold_index < len(values)):
+        raise FinanceGraphicsError(f"threshold_index {threshold_index!r} out of range for {len(values)} values")
+
+    label_font = _get_font(int(height * 0.024))
+    value_font = _get_font(int(height * 0.052))
+    chart_label_font = _get_font(int(height * 0.022))
+
+    n_frames = max(2, int(duration * fps))
+
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix="finance_graphics_curve_") as tmp:
+        for i in range(n_frames):
+            sweep_fraction = _smoothstep(min(1.0, i / max(1, n_frames - 1)))
+            visible_t_limit = time_labels[-1] * sweep_fraction
+            visible_idxs = [idx for idx, t in enumerate(time_labels) if t <= visible_t_limit + 1e-9]
+            current_value = values[visible_idxs[-1]] if visible_idxs else values[0]
+
+            frame = _render_curve_threshold_frame(
+                width, height, label, current_value,
+                time_labels, values, sweep_fraction,
+                threshold_index, threshold_label,
+                prefix, suffix, decimals,
+                label_font, value_font, chart_label_font,
+            )
+            frame.save(str(Path(tmp) / f"frame_{i:05d}.png"))
+
+        proc = subprocess.run(
+            [
+                "ffmpeg", "-y", "-framerate", str(fps),
+                "-i", str(Path(tmp) / "frame_%05d.png"),
+                "-pix_fmt", "yuv420p", str(out),
+            ],
+            capture_output=True, text=True, timeout=120,
+        )
+        if proc.returncode != 0 or not out.is_file():
+            raise FinanceGraphicsError(
+                f"ffmpeg failed to encode curve/threshold clip (exit {proc.returncode}): {proc.stderr[-500:]}"
+            )
+
+    return str(out)
+
+
+# ---------------------------------------------------------------------------
+# Decision Comparison second scene grammar (NDCH Finance exemplar-promotion
+# mission, docs/v2/finance_production/DECISION_COMPARISON_SECOND_GRAMMAR.md):
+# a list of conditions, each with a winner (or "depends"), sweep-revealed
+# top to bottom, ending on a free-text conclusion. Selected specifically
+# because it natively supports "depends on" answers and avoids a
+# simplistic green-vs-red bias — every winner renders in the same
+# Telemetry Gold used everywhere else in the Finance identity, never a
+# red/green pair, and a condition can resolve to "depends" with neutral
+# (Bone White) formatting rather than being forced to pick a side.
+# ---------------------------------------------------------------------------
+
+_CONDITION_MAP_NEUTRAL_COLOR = (150, 155, 170)  # muted, distinct from both Bone White and Telemetry Gold — a "depends" row must not read as an accidental non-answer
+
+
+def _render_condition_map_frame(
+    width: int, height: int, option_a_label: str, option_b_label: str,
+    conditions: list[dict], n_visible: int, conclusion: str, conclusion_alpha: float,
+    header_font: ImageFont.FreeTypeFont, row_font: ImageFont.FreeTypeFont, conclusion_font: ImageFont.FreeTypeFont,
+) -> Image.Image:
+    img = Image.new("RGB", (width, height), (10, 12, 18))
+    draw = ImageDraw.Draw(img)
+
+    # Real defect found by inspecting an actual rendered frame
+    # (dc_high_deductible_vs_low_deductible, NDCH Finance exemplar-
+    # promotion mission): an unwrapped "HIGH DEDUCTIBLE  vs.  LOW
+    # DEDUCTIBLE" header ran past both edges of the 1080px-wide frame.
+    # Word-wraps via the same _draw_centered_wrapped helper every other
+    # long label in this module already uses, rather than assuming every
+    # option-label pair is short enough to fit on one line.
+    header_text = f"{option_a_label}  vs.  {option_b_label}"
+    _draw_centered_wrapped(draw, header_text, header_font, width, int(height * 0.06), fill=_COMPARISON_OTHER_COLOR)
+
+    row_top = int(height * 0.16)
+    row_height = int(height * 0.09)
+    max_w = int(width * 0.86)
+    for i in range(n_visible):
+        cond = conditions[i]
+        winner = cond.get("winner")
+        if winner == "a":
+            color = _COMPARISON_WINNER_COLOR
+            winner_text = f"-> {option_a_label}"
+        elif winner == "b":
+            color = _COMPARISON_WINNER_COLOR
+            winner_text = f"-> {option_b_label}"
+        else:
+            color = _CONDITION_MAP_NEUTRAL_COLOR
+            winner_text = "-> DEPENDS"
+
+        y = row_top + i * row_height
+        lines = _wrap_text_to_width(draw, cond["condition"], row_font, max_w)
+        for li, line in enumerate(lines):
+            draw.text((int(width * 0.07), y + li * (row_font.size + 4)), line, font=row_font, fill=_COMPARISON_OTHER_COLOR)
+        winner_y = y + len(lines) * (row_font.size + 4)
+        draw.text((int(width * 0.07), winner_y), winner_text, font=row_font, fill=color)
+
+    if conclusion and conclusion_alpha > 0:
+        box_top = row_top + len(conditions) * row_height + int(height * 0.02)
+        box_bottom = box_top + int(height * 0.12)
+        fill_alpha_color = tuple(int(c * conclusion_alpha) for c in _COMPARISON_WINNER_COLOR)
+        draw.rectangle([int(width * 0.06), box_top, int(width * 0.94), box_bottom], outline=fill_alpha_color, width=2)
+        lines = _wrap_text_to_width(draw, conclusion, conclusion_font, int(width * 0.80))
+        text_y = box_top + int(height * 0.02)
+        for line in lines:
+            line_bbox = draw.textbbox((0, 0), line, font=conclusion_font)
+            draw.text(((width - (line_bbox[2] - line_bbox[0])) / 2, text_y), line, font=conclusion_font, fill=fill_alpha_color)
+            text_y += conclusion_font.size + 6
+
+    return img
+
+
+def render_condition_map_clip(
+    output_path: str,
+    option_a_label: str, option_b_label: str, conditions: list[dict], conclusion: str = "",
+    duration: float = 8.0, fps: int = 24, width: int = 1080, height: int = 1920,
+) -> str:
+    """
+    Renders a real MP4: a list of conditions sweep-reveals top to bottom,
+    each showing which option wins under that specific condition (or
+    "DEPENDS" if genuinely conditional) — Decision Comparison's second
+    scene grammar. `conditions` is `[{"condition": str, "winner": "a"|"b"|
+    "depends"}, ...]`, plain data — no topic_id parameter, matching every
+    other renderer in this module. If `conclusion` is empty, no synthesis
+    box is drawn at all — never fabricates a "depends on" summary that
+    wasn't actually supplied, the same discipline every other optional-
+    marker in this module already follows (threshold_index=None,
+    breakeven_year=None).
+
+    Deliberately never uses a literal red/green pair for winner/loser —
+    every winner renders in the same Telemetry Gold used everywhere else
+    in the Finance visual identity, and a "depends" condition gets a
+    distinct neutral color rather than being forced onto either side.
+    """
+    if duration <= 0:
+        raise FinanceGraphicsError(f"duration must be positive, got {duration!r}")
+    if not conditions:
+        raise FinanceGraphicsError("conditions must be a non-empty list")
+    for c in conditions:
+        if "condition" not in c or "winner" not in c:
+            raise FinanceGraphicsError(f"each condition needs 'condition' and 'winner' keys, got {c!r}")
+        if c["winner"] not in ("a", "b", "depends"):
+            raise FinanceGraphicsError(f"winner must be 'a', 'b', or 'depends', got {c['winner']!r}")
+
+    header_font = _get_font(int(height * 0.028))
+    row_font = _get_font(int(height * 0.024))
+    conclusion_font = _get_font(int(height * 0.022))
+
+    n_frames = max(2, int(duration * fps))
+    n_conditions = len(conditions)
+    REVEAL_FRACTION = 0.7  # conditions reveal across the first 70% of the clip, conclusion holds for the rest
+    reveal_frames = max(1, int(n_frames * REVEAL_FRACTION))
+
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix="finance_graphics_condition_map_") as tmp:
+        for i in range(n_frames):
+            reveal_t = min(1.0, i / max(1, reveal_frames - 1))
+            n_visible = min(n_conditions, int(reveal_t * n_conditions) + (1 if reveal_t > 0 else 0))
+            conclusion_alpha = 0.0
+            if i >= reveal_frames:
+                conclusion_t = (i - reveal_frames) / max(1, n_frames - reveal_frames - 1)
+                conclusion_alpha = _smoothstep(min(1.0, conclusion_t))
+
+            frame = _render_condition_map_frame(
+                width, height, option_a_label, option_b_label,
+                conditions, n_visible, conclusion, conclusion_alpha,
+                header_font, row_font, conclusion_font,
+            )
+            frame.save(str(Path(tmp) / f"frame_{i:05d}.png"))
+
+        proc = subprocess.run(
+            [
+                "ffmpeg", "-y", "-framerate", str(fps),
+                "-i", str(Path(tmp) / "frame_%05d.png"),
+                "-pix_fmt", "yuv420p", str(out),
+            ],
+            capture_output=True, text=True, timeout=120,
+        )
+        if proc.returncode != 0 or not out.is_file():
+            raise FinanceGraphicsError(
+                f"ffmpeg failed to encode condition map clip (exit {proc.returncode}): {proc.stderr[-500:]}"
+            )
+
+    return str(out)
+
+
+# ---------------------------------------------------------------------------
 # Topic-specific real values — real evidence.py computations, never a
 # fabricated placeholder number. Extend this map as more Finance topics
 # get their own real graphic instead of falling back to licensed_stock.
@@ -1133,6 +1455,47 @@ def counter_spec_for_topic(topic_id: str) -> Optional[dict]:
     return None
 
 
+def curve_threshold_spec_for_topic(topic_id: str) -> Optional[dict]:
+    """
+    Returns the real (label, values, time_labels, threshold) spec for
+    render_curve_threshold_clip() — Calculation's second scene grammar
+    (docs/v2/finance_production/CALCULATION_SECOND_GRAMMAR.md). Checked
+    BEFORE counter_spec_for_topic() in live_generation.py's dispatch, so
+    a topic assigned to this grammar never falls through to the original
+    equation shell. Same "never fabricate" contract as every other
+    *_spec_for_topic() function — None for any topic this function
+    doesn't have a real template for, never a guessed value.
+    """
+    from v2.evidence import remaining_loan_balance
+
+    if topic_id == "calc_mortgage_amortization":
+        years = list(range(0, 31, 3))
+        values = [remaining_loan_balance(350000, 0.065, 30, y) for y in years]
+        return {
+            "label": "MORTGAGE BALANCE", "values": values, "time_labels": years,
+            "threshold_index": len(values) - 1, "threshold_label": "PAID OFF",
+            "prefix": "$", "suffix": "", "decimals": 0,
+        }
+    if topic_id == "calc_emergency_fund_runway":
+        fund_start, monthly_expense = 18000, 3600
+        months = list(range(0, 6))
+        values = [max(0.0, fund_start - monthly_expense * m) for m in months]
+        return {
+            "label": "FUND BALANCE", "values": values, "time_labels": months,
+            "threshold_index": len(values) - 1, "threshold_label": "RUNWAY ENDS",
+            "prefix": "$", "suffix": "", "decimals": 0,
+        }
+    if topic_id == "calc_debt_payoff_timeline":
+        months = list(range(0, 37, 3))
+        values = [remaining_loan_balance(8000, 0.22, 3, m / 12) for m in months]
+        return {
+            "label": "CARD BALANCE", "values": values, "time_labels": months,
+            "threshold_index": len(values) - 1, "threshold_label": "PAID OFF",
+            "prefix": "$", "suffix": "", "decimals": 0,
+        }
+    return None
+
+
 def hook_reveal_spec_for_topic(topic_id: str) -> Optional[list[dict]]:
     """
     Returns the ordered reveal stages for render_hook_reveal_clip(), or
@@ -1153,6 +1516,30 @@ def hook_reveal_spec_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": _format_value(spec["end_value"], spec["prefix"], spec["suffix"], spec["decimals"])},
         ]
     return None
+
+
+_CURVE_HOOK_STAGES: dict[str, list[dict]] = {
+    "calc_mortgage_amortization": [{"text": "$350,000 MORTGAGE"}, {"text": "WHAT'S LEFT OVER 30 YEARS"}],
+    "calc_emergency_fund_runway": [{"text": "$18,000 SAVED"}, {"text": "$3,600/MONTH ESSENTIALS"}],
+    "calc_debt_payoff_timeline": [{"text": "$8,000 CARD BALANCE"}, {"text": "22% APR"}],
+}
+
+
+def curve_hook_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """
+    Hook-beat reveal stages for Calculation's second scene grammar
+    (curve_threshold_spec_for_topic) — checked before hook_reveal_spec_
+    for_topic() in live_generation.py's hook dispatch chain, same pattern
+    as curve_payoff_stages_for_topic. The hook text itself (the initial
+    contrast/fact-setup) doesn't derive mechanically from the curve's
+    numeric series the way payoff's "started/ended" framing does, so
+    this is a direct per-topic map rather than a computed derivation —
+    still gated behind curve_threshold_spec_for_topic() returning non-
+    None first, so it can never apply to a topic outside this grammar.
+    """
+    if curve_threshold_spec_for_topic(topic_id) is None:
+        return None
+    return _CURVE_HOOK_STAGES.get(topic_id)
 
 
 def payoff_reveal_spec_for_topic(topic_id: str) -> Optional[list[dict]]:
@@ -1188,6 +1575,35 @@ def payoff_reveal_spec_for_topic(topic_id: str) -> Optional[list[dict]]:
         {"text": f"YOU CONTRIBUTED {fmt(contributions_end_value)}"},
         {"text": f"COMPOUNDING ADDED {fmt(growth_value)}"},
         {"text": f"FINAL BALANCE {fmt(spec['end_value'])}"},
+    ]
+
+
+def curve_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """
+    Payoff-beat escalating reveal stages for Calculation's second scene
+    grammar (curve_threshold_spec_for_topic) — same escalating-reveal
+    mechanism as the original grammar's payoff (render_hook_reveal_clip),
+    but derived from the curve's own start/end/threshold values instead
+    of a contributions/growth split, since a declining-balance or
+    depletion curve has no "growth" component to report. Checked before
+    payoff_reveal_spec_for_topic() in live_generation.py's payoff
+    dispatch chain — the latter would return None for these topics anyway
+    (no contributions_end_value), but this is explicit rather than
+    incidental, matching every other grammar's dispatch pattern.
+    """
+    spec = curve_threshold_spec_for_topic(topic_id)
+    if spec is None:
+        return None
+
+    def fmt(v: float) -> str:
+        return _format_value(v, spec["prefix"], spec["suffix"], spec["decimals"])
+
+    start_value = spec["values"][0]
+    span = spec["time_labels"][-1] - spec["time_labels"][0]
+    return [
+        {"text": f"STARTED AT {fmt(start_value)}"},
+        {"text": f"{span:.0f} PERIODS LATER"},
+        {"text": spec.get("threshold_label") or "REACHED THE END"},
     ]
 
 
@@ -1281,6 +1697,86 @@ def comparison_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
 
 
 # ---------------------------------------------------------------------------
+# Decision Comparison second scene grammar (NDCH Finance exemplar-promotion
+# mission, docs/v2/finance_production/DECISION_COMPARISON_SECOND_GRAMMAR.md):
+# render_condition_map_clip()'s topic dispatch. Checked BEFORE
+# comparison_spec_for_topic() in live_generation.py so a topic assigned to
+# this grammar never falls through to the cumulative-cost-line shell.
+# Every condition/winner/conclusion below is an editorial judgment about a
+# real, structural tradeoff (never a fabricated number) — the mission's own
+# evidence standard for this grammar: qualitative claims, clearly labeled
+# as conditional, not computed values pretending to be facts.
+# ---------------------------------------------------------------------------
+
+_CONDITION_MAP_SPECS: dict[str, dict] = {
+    "dc_15yr_vs_30yr_mortgage": {
+        "option_a_label": "15-YEAR", "option_b_label": "30-YEAR",
+        "conditions": [
+            {"condition": "IF YOU CAN AFFORD THE HIGHER PAYMENT", "winner": "a"},
+            {"condition": "IF YOU NEED MORE MONTHLY CASH FLEXIBILITY", "winner": "b"},
+            {"condition": "IF YOU PLAN TO MOVE WITHIN A FEW YEARS", "winner": "depends"},
+        ],
+        "conclusion": "THE 15-YEAR SAVES MORE INTEREST; THE 30-YEAR KEEPS MORE CASH AVAILABLE EACH MONTH",
+    },
+    "dc_avalanche_vs_snowball": {
+        "option_a_label": "AVALANCHE", "option_b_label": "SNOWBALL",
+        "conditions": [
+            {"condition": "IF YOU WANT THE MATHEMATICALLY OPTIMAL PATH", "winner": "a"},
+            {"condition": "IF YOU NEED EARLY WINS TO STAY MOTIVATED", "winner": "b"},
+            {"condition": "IF YOUR BALANCES ARE SIMILAR SIZES", "winner": "depends"},
+        ],
+        "conclusion": "AVALANCHE SAVES MORE INTEREST; SNOWBALL IS A BEHAVIORAL STRATEGY, NOT A MATH ONE",
+    },
+    "dc_high_deductible_vs_low_deductible": {
+        "option_a_label": "HIGH DEDUCTIBLE", "option_b_label": "LOW DEDUCTIBLE",
+        "conditions": [
+            {"condition": "IF YOU RARELY FILE CLAIMS", "winner": "a"},
+            {"condition": "IF YOU EXPECT A LARGE CLAIM", "winner": "b"},
+            {"condition": "IF YOU CAN'T ABSORB A LARGE OUT-OF-POCKET COST", "winner": "b"},
+        ],
+        "conclusion": "THE RIGHT DEDUCTIBLE DEPENDS ON YOUR RISK TOLERANCE AND SAVINGS, NOT A GUARANTEED OUTCOME",
+    },
+}
+
+
+def condition_map_spec_for_topic(topic_id: str) -> Optional[dict]:
+    """Returns the real (option labels, conditions, conclusion) spec for
+    render_condition_map_clip(), or None for topics without a real
+    template — same 'never fabricate' contract as every other
+    *_spec_for_topic() function."""
+    return _CONDITION_MAP_SPECS.get(topic_id)
+
+
+def condition_map_hook_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """Hook-beat reveal stages for the condition-map grammar — checked
+    before comparison_hook_stages_for_topic() in live_generation.py's
+    hook dispatch chain. Gated behind condition_map_spec_for_topic()
+    returning non-None, so it can never apply outside this grammar."""
+    spec = condition_map_spec_for_topic(topic_id)
+    if spec is None:
+        return None
+    return [
+        {"text": f"{spec['option_a_label']} OR {spec['option_b_label']}"},
+        {"text": "THE ANSWER DEPENDS ON YOUR SITUATION"},
+    ]
+
+
+def condition_map_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
+    """Payoff-beat escalating reveal stages for the condition-map grammar
+    — the conclusion itself, escalating from the two options to the
+    synthesized 'depends on' takeaway, so it's the last thing the viewer
+    sees, matching every other grammar's payoff-beat convention."""
+    spec = condition_map_spec_for_topic(topic_id)
+    if spec is None:
+        return None
+    return [
+        {"text": spec["option_a_label"]},
+        {"text": spec["option_b_label"]},
+        {"text": spec["conclusion"]},
+    ]
+
+
+# ---------------------------------------------------------------------------
 # System Explanation family (NDCH Proof Engine V1 mission) — the Flow
 # Diagram module. Deliberately reuses render_hook_reveal_clip() unchanged
 # for all three beats (hook/proof/payoff) rather than building a new
@@ -1319,6 +1815,32 @@ def flow_diagram_spec_for_topic(topic_id: str) -> Optional[dict]:
                 "and account type."
             ),
         }
+    if topic_id == "se_credit_card_payment_flow":
+        # NDCH Finance exemplar-promotion mission: a mechanism/sequence
+        # topic with no illustrative arithmetic (unlike banking's rate-
+        # spread example) — no computed_results in the design-time
+        # evidence brief this promotes (docs/v2/transformer_validation/
+        # se_credit_card_payment_flow/topic_contract.yaml), so this spec
+        # exists only to gate "this topic has a real template," not to
+        # carry numbers. stage_count matches the 4-stage mechanism chain.
+        return {"stage_count": 4, "assumptions": (
+            "General card-network mechanics: merchant -> acquiring bank -> card network -> "
+            "issuing bank, with an approval/decline response. Authorization is near-instant; "
+            "settlement (funds reaching the merchant) typically takes 1-3 business days. "
+            "Interchange fee is paid by the merchant, not the cardholder, and its exact rate "
+            "varies by card network, merchant category, and processor agreement."
+        )}
+    if topic_id == "se_index_fund_tracking":
+        # Same rationale as se_credit_card_payment_flow — a compositional-
+        # replication mechanism with no illustrative arithmetic payoff.
+        return {"stage_count": 3, "assumptions": (
+            "General index-fund mechanics: an index provider defines constituent companies "
+            "and weights; the fund buys the same companies at the same relative weights and "
+            "rebalances when the index's own list changes. Small tracking error versus the "
+            "index is normal and expected, driven by fund fees and rebalancing timing lag — "
+            "not a sign of mismanagement. Past tracking performance does not guarantee future "
+            "results."
+        )}
     return None
 
 
@@ -1346,6 +1868,10 @@ def flow_diagram_hook_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": "0.5% PAID TO DEPOSITORS"},
             {"text": "6% CHARGED ON LOANS"},
         ]
+    if topic_id == "se_credit_card_payment_flow":
+        return [{"text": "PAYMENT FEELS INSTANT"}, {"text": "FIVE PARTIES ARE INVOLVED"}]
+    if topic_id == "se_index_fund_tracking":
+        return [{"text": "THE FUND DOESN'T PREDICT"}, {"text": "IT COPIES"}]
     return None
 
 
@@ -1377,6 +1903,19 @@ def flow_diagram_proof_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": "BANK FUNDING POOL"},
             {"text": "LOANS, UNDER RISK + REGULATORY LIMITS"},
             {"text": "PAYS 0.5% / CHARGES 6%"},
+        ]
+    if topic_id == "se_credit_card_payment_flow":
+        return [
+            {"text": "MERCHANT -> ACQUIRING BANK"},
+            {"text": "ACQUIRING BANK -> CARD NETWORK"},
+            {"text": "CARD NETWORK -> ISSUING BANK"},
+            {"text": "APPROVAL OR DECLINE SENT BACK"},
+        ]
+    if topic_id == "se_index_fund_tracking":
+        return [
+            {"text": "INDEX PROVIDER SETS THE LIST"},
+            {"text": "FUND BUYS THE SAME COMPANIES"},
+            {"text": "WEIGHTED BY COMPANY SIZE"},
         ]
     return None
 
@@ -1411,6 +1950,18 @@ def flow_diagram_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": f"{_format_value(spec['amount_lent'], '$', '', 0)} × 6% = "
                      f"{_format_value(spec['interest_earned_on_loan'], '$', '', 0)} RECEIVED"},
             {"text": f"GROSS INTEREST SPREAD ABOUT {_format_value(spec['bank_revenue'], '$', '', 0)}"},
+        ]
+    if topic_id == "se_credit_card_payment_flow":
+        return [
+            {"text": "AUTHORIZATION IN SECONDS"},
+            {"text": "SETTLEMENT IN 1-3 BUSINESS DAYS"},
+            {"text": "INTERCHANGE FEE ABOUT 1-3%"},
+        ]
+    if topic_id == "se_index_fund_tracking":
+        return [
+            {"text": "INDEX CHANGES ITS LIST"},
+            {"text": "FUND REBALANCES TO MATCH"},
+            {"text": "TRACKING IS ONGOING, NOT ONE-TIME"},
         ]
     return None
 
@@ -1448,5 +1999,17 @@ def flow_diagram_explanation_stages_for_topic(topic_id: str) -> Optional[list[di
             {"text": "MINUS OPERATING COSTS"},
             {"text": "MINUS LOAN LOSSES"},
             {"text": "NET PROFIT (LOWER)"},
+        ]
+    if topic_id == "se_credit_card_payment_flow":
+        return [
+            {"text": "FEE PAID BY THE MERCHANT"},
+            {"text": "SPLIT AMONG BANKS + NETWORK"},
+            {"text": "EXACT RATE VARIES BY CARD + PROCESSOR"},
+        ]
+    if topic_id == "se_index_fund_tracking":
+        return [
+            {"text": "SMALL TRACKING ERROR IS NORMAL"},
+            {"text": "FEES + TIMING CAUSE THE GAP"},
+            {"text": "PAST TRACKING DOES NOT GUARANTEE FUTURE RESULTS"},
         ]
     return None
