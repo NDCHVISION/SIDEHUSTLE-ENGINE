@@ -3990,5 +3990,32 @@
     "title_used": "a",
     "uploaded_at": "2026-07-24T14:45:25.899080+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "2xsx3TKowyI",
+    "title_a": "2025's AI Tool No One Knows About",
+    "title_b": "Secret AI Tool for Easy Money in 2025",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-25T14:38:12.627195+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "AkQAoTvDtrc",
+    "title_a": "Health Priority of the Wealthiest People",
+    "title_b": "Why Billionaires Focus on This Daily Habit",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-07-25T14:39:01.484433+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "OZGwShbrqbA",
+    "title_a": "Why Starting at 22 Beats a Higher Salary at 35",
+    "title_b": "This Chart Reveals How to Get Rich Sooner",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-07-25T14:40:34.588794+00:00",
+    "evaluated": false
   }
 ]
