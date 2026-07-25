@@ -653,3 +653,71 @@ class TestPromotedSystemExplanationExemplarContracts:
 
     def test_unknown_topic_still_returns_none(self):
         assert build_canonical_evidence_contract("not_a_real_topic") is None
+
+
+class TestCurveThresholdTopicLoanTermYearsRecognized:
+    """Merge-sequence/final-render-readiness mission (2026-07-25, PR #9):
+    a real GitHub Actions dispatch of the real (non-fake) OpenAI script
+    provider for calc_mortgage_amortization failed evidence alignment with
+    '1 unsupported number(s): [\'year 30\']' even though the contract's own
+    exact_claims prose says 'over a 30-year term' - 30 was never exposed
+    under a key containing 'year' (only under the unit-ambiguous
+    'span_periods', which is in MONTHS for the other two curve_threshold
+    topics), so _allowed_year_values() couldn't recognize it. Fixed by
+    adding a real, already-used loan_term_years value for the two topics
+    whose span is genuinely in years/has a real year-denominated term
+    (calc_mortgage_amortization: 30, calc_debt_payoff_timeline: 3 - both
+    the exact years_term already passed to remaining_loan_balance() in
+    curve_threshold_spec_for_topic()). calc_emergency_fund_runway is
+    correctly excluded - its span is in months and it makes no "N-year"
+    claim."""
+
+    def test_mortgage_script_mentioning_its_own_loan_term_passes(self):
+        contract = build_canonical_evidence_contract("calc_mortgage_amortization")
+        script = (
+            "This mortgage is a 30-year loan. By year 30 the balance reaches zero. "
+            "Results depend on the stated illustrative assumptions."
+        )
+        result = check_script_evidence_alignment(script, contract)
+        assert result.passed is True
+        assert "year 30" in result.supported_numbers
+
+    def test_debt_payoff_script_mentioning_its_own_loan_term_passes(self):
+        contract = build_canonical_evidence_contract("calc_debt_payoff_timeline")
+        script = (
+            "This is a 3-year payoff plan. By year 3 the card balance reaches zero. "
+            "Results depend on the stated illustrative assumptions."
+        )
+        result = check_script_evidence_alignment(script, contract)
+        assert result.passed is True
+        assert "year 3" in result.supported_numbers
+
+    def test_mortgage_contract_exposes_loan_term_years(self):
+        contract = build_canonical_evidence_contract("calc_mortgage_amortization")
+        assert contract.assumptions["loan_term_years"] == 30.0
+        assert contract.computed_results["loan_term_years"] == 30.0
+
+    def test_debt_payoff_contract_exposes_loan_term_years(self):
+        contract = build_canonical_evidence_contract("calc_debt_payoff_timeline")
+        assert contract.assumptions["loan_term_years"] == 3.0
+        assert contract.computed_results["loan_term_years"] == 3.0
+
+    def test_emergency_fund_runway_has_no_year_denominated_term(self):
+        """Its span is in months (0 to 5) - it must not gain a fabricated
+        'loan_term_years' key just for symmetry with the other two."""
+        contract = build_canonical_evidence_contract("calc_emergency_fund_runway")
+        assert "loan_term_years" not in contract.assumptions
+        assert "loan_term_years" not in contract.computed_results
+
+    def test_fabricated_year_still_rejected(self):
+        """The fix must not make the alignment check permissive in
+        general - an invented year unrelated to the real 30-year term
+        still fails."""
+        contract = build_canonical_evidence_contract("calc_mortgage_amortization")
+        script = (
+            "This mortgage pays off in year 15. "
+            "Results depend on the stated illustrative assumptions."
+        )
+        result = check_script_evidence_alignment(script, contract)
+        assert result.passed is False
+        assert "year 15" in result.unsupported_numbers
