@@ -198,7 +198,20 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
             exact_claims=exact_claims,
             allowed_rounded_claims=[f"about ${round(end_value, -2):,.0f}"],
             allowed_language=["under these assumptions", "in this illustrative example"],
-            prohibited_claims=["guaranteed", "risk-free", "always", "never", "certain to happen"],
+            # Real GitHub Actions dispatch (2026-07-25/26, PR #9) found a
+            # real false positive: extract_prohibited_claim_hits() does a
+            # bare case-insensitive substring match (by design, for exact
+            # named phrasings like "bank keeps $490" - see its own
+            # docstring), so the bare word "never" here matched the real
+            # OpenAI-generated title "Why Your Mortgage Seems
+            # Never-Ending" - an ordinary idiom, not an absolute
+            # financial claim. Every other topic in this file already
+            # avoids bare "always"/"never" for exactly this reason (see
+            # dc_15yr_vs_30yr_mortgage's "X is always better than Y" -
+            # always embedded in a specific multi-word phrase, never
+            # bare). "guaranteed"/"risk-free"/"certain to happen" stay
+            # bare since they are not common idiom substrings.
+            prohibited_claims=["guaranteed", "risk-free", "certain to happen"],
             required_qualifiers=["results depend on the stated illustrative assumptions"],
             uncertainty_notes=uncertainty_notes,
             source_references=["youtube/v2/evidence.py:remaining_loan_balance"] if topic_id != "calc_emergency_fund_runway" else [],
