@@ -4029,5 +4029,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-25T14:40:34.588794+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "hpxt_Nk0e7g",
+    "title_a": "The AI Secrets Remote Workers Love",
+    "title_b": "AI Hacks for Remote Work Success",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-26T14:40:31.006358+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "m61PjIIkf3Q",
+    "title_a": "Lottery Winners' Costly Weekend Mistakes",
+    "title_b": "How Billionaires Really Spend Weekends",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-07-26T14:39:20.043601+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "syJ2NvYwZ6w",
+    "title_a": "Why Your Paycheck Vanishes Monthly",
+    "title_b": "Secrets to Keeping Your Paycheck Longer",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-07-26T14:40:02.411639+00:00",
+    "evaluated": false
   }
 ]
