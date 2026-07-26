@@ -534,6 +534,55 @@ def _probe_duration_seconds(path: str) -> Optional[float]:
         return None
 
 
+def _build_footage_text_presence_estimates(scenes: list, video_output_path: str) -> list[dict[str, Any]]:
+    """
+    Text-agnostic visual enforcement (Canonical Evidence Contract
+    mission, Phase 6) — lightweight, non-OCR heuristic sampling real
+    frames from every scene with real footage in it. Confirmed defect
+    this catches: a "calendar pages turning close up" query surfaced
+    footage with visible multi-language day-of-week labels, which no
+    prior check ever inspected pixels for.
+
+    Two distinct kinds of footage-bearing scenes, sampled differently:
+
+    - media_type == "licensed_stock": pure footage scenes. Sampled
+      directly from the final composited video, at that scene's own
+      narration time window.
+    - Hybrid motion_graphic scenes with a real background_asset_id
+      (ATMOSPHERIC_FOOTAGE layer): a real coverage gap found via a real
+      GitHub Actions dispatch manual review (2026-07-25, PR #9) — this
+      case was never sampled at all before, since every hook/proof/
+      payoff scene's real footage layer lives here, not under
+      "licensed_stock". Sampled from the RAW background clip file
+      directly (not the composited final video, which would also pick
+      up our own intentional overlay text/numbers as a false positive)
+      at fractional points across its own real duration, since a hybrid
+      scene's narration window doesn't map onto the source clip's own
+      timeline.
+    """
+    from v2.visual_text_screening import estimate_text_presence_in_video
+
+    estimates = []
+    for s in scenes:
+        if s.media_type == "licensed_stock":
+            mid_point = (s.narration_start + s.narration_end) / 2
+            estimate = estimate_text_presence_in_video(video_output_path, [s.narration_start + 0.1, mid_point])
+            estimates.append({
+                "scene_id": s.scene_id, "confidence": estimate.confidence,
+                "requires_human_review": estimate.requires_human_review,
+            })
+        elif s.background_asset_id:
+            bg_duration = _probe_duration_seconds(s.background_asset_id)
+            if bg_duration:
+                sample_times = [bg_duration * f for f in (0.15, 0.5, 0.85)]
+                estimate = estimate_text_presence_in_video(s.background_asset_id, sample_times)
+                estimates.append({
+                    "scene_id": s.scene_id, "confidence": estimate.confidence,
+                    "requires_human_review": estimate.requires_human_review,
+                })
+    return estimates
+
+
 # ---------------------------------------------------------------------------
 # Real post-render visual variance measurement — the direct fix for the
 # confirmed first-live-batch defect: every visual Quality Gate check
@@ -1493,19 +1542,7 @@ def generate_live_video(
     # A file ffprobe can't even read a duration from has nothing for this
     # heuristic to meaningfully sample anyway.
     if output_file_valid and real_duration is not None and channel == "finance":
-        from v2.visual_text_screening import estimate_text_presence_in_video
-
-        estimates = []
-        for s in scenes:
-            if s.media_type != "licensed_stock":
-                continue
-            mid_point = (s.narration_start + s.narration_end) / 2
-            estimate = estimate_text_presence_in_video(video_output_path, [s.narration_start + 0.1, mid_point])
-            estimates.append({
-                "scene_id": s.scene_id, "confidence": estimate.confidence,
-                "requires_human_review": estimate.requires_human_review,
-            })
-        footage_text_presence_estimates = estimates
+        footage_text_presence_estimates = _build_footage_text_presence_estimates(scenes, video_output_path)
 
     # Master-template lock hardening (2026-07-17 pass): thread the real
     # caption chunks (from the scene-aware compositor's own layout
