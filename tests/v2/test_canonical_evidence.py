@@ -721,3 +721,44 @@ class TestCurveThresholdTopicLoanTermYearsRecognized:
         result = check_script_evidence_alignment(script, contract)
         assert result.passed is False
         assert "year 15" in result.unsupported_numbers
+
+
+class TestCurveThresholdTopicsNoBareAlwaysNeverProhibitedClaims:
+    """Merge-sequence/final-render-readiness mission (2026-07-25/26, PR
+    #9): a real GitHub Actions dispatch's real OpenAI-generated title,
+    "Why Your Mortgage Seems Never-Ending", failed
+    cross_modal_numerical_consistency because extract_prohibited_claim_hits()
+    does a bare case-insensitive substring match (by design, for exact
+    named phrasings like "bank keeps $490") and the bare word "never" in
+    this contract's prohibited_claims matched the ordinary idiom
+    "Never-Ending" - not an absolute financial claim. Every other topic
+    in this module already avoids bare "always"/"never" for exactly this
+    reason (dc_15yr_vs_30yr_mortgage embeds "always" in a specific
+    multi-word phrase, never bare)."""
+
+    @pytest.mark.parametrize(
+        "topic_id", ["calc_mortgage_amortization", "calc_emergency_fund_runway", "calc_debt_payoff_timeline"],
+    )
+    def test_no_bare_always_or_never_in_prohibited_claims(self, topic_id):
+        contract = build_canonical_evidence_contract(topic_id)
+        assert "always" not in contract.prohibited_claims
+        assert "never" not in contract.prohibited_claims
+
+    def test_real_never_ending_title_no_longer_flagged(self):
+        """Regression test for the exact real defect: a title using the
+        ordinary idiom "never-ending" must not be treated as a
+        prohibited absolute claim."""
+        contract = build_canonical_evidence_contract("calc_mortgage_amortization")
+        hits = extract_prohibited_claim_hits("Why Your Mortgage Seems Never-Ending", contract)
+        assert hits == []
+
+    def test_genuine_guarantee_language_still_rejected(self):
+        """The fix must not weaken real overclaim detection - "guaranteed"
+        and "risk-free" stay prohibited, and extract_guarantee_language's
+        own dedicated, negation-aware regex still separately catches real
+        absolute-certainty phrasing regardless of this contract's own
+        prohibited_claims list."""
+        contract = build_canonical_evidence_contract("calc_mortgage_amortization")
+        assert "guaranteed" in contract.prohibited_claims
+        assert "risk-free" in contract.prohibited_claims
+        assert extract_prohibited_claim_hits("This payoff schedule is guaranteed.", contract) == ["guaranteed"]
