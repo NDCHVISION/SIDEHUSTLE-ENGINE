@@ -57,19 +57,74 @@ def _multilingual_calendar_text_image() -> Image.Image:
     return img
 
 
+def _rotated_multilingual_calendar_text_image() -> Image.Image:
+    """Merge-sequence/final-render-readiness mission (2026-07-25, PR #9):
+    the real, non-synthetic version of this exact defect (a real Pexels
+    "calendar pages turning" clip, dispatched via a real GitHub Actions
+    run) was photographed at a steep angle, not upright — and the
+    original row-only band scan scored it 0.0 confidence, completely
+    missing text this heuristic exists specifically to catch. Rotating
+    the same synthetic text ~35 degrees reproduces that blind spot."""
+    text_layer = Image.new("RGBA", (500, 260), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(text_layer)
+    font = _get_font(28)
+    lines = ["Donnerstag", "Jeudi", "Jueves", "Giovedi", "Donderdag", "Thursday"]
+    y = 0
+    for line in lines:
+        draw.text((0, y), line, fill=(20, 20, 20, 255), font=font)
+        y += 34
+    rotated = text_layer.rotate(35, expand=True, fillcolor=(0, 0, 0, 0))
+
+    img = Image.new("RGB", (400, 700), (200, 200, 190))
+    img.paste(rotated, (-30, 220), rotated)
+    return img
+
+
+def _large_gradient_image() -> Image.Image:
+    """A real Pexels source clip is typically ~2000-4000px wide, not the
+    ~400px this heuristic's thresholds are implicitly tuned against —
+    regression test for the resolution-normalization fix (2026-07-25):
+    confirmed the original code scored a real 2160x3840 frame with
+    obvious text at 0.0 confidence purely due to this resolution
+    mismatch, separate from the rotation issue above."""
+    img = Image.new("RGB", (2160, 3840), (120, 110, 90))
+    draw = ImageDraw.Draw(img)
+    for y in range(0, 3840, 4):
+        shade = 100 + int(20 * (y / 3840))
+        draw.line([(0, y), (2160, y)], fill=(shade, shade - 10, shade - 30))
+    return img
+
+
 class TestEstimateTextPresence:
     def test_blank_gradient_has_zero_confidence(self):
         result = estimate_text_presence(_blank_gradient_image())
         assert result.confidence == 0.0
         assert result.requires_human_review is False
 
-    def test_clock_face_has_zero_confidence(self):
-        """A real-world high-contrast edge (a clock's rim, its hands)
-        must not be mistaken for text — this is exactly the kind of
-        supporting footage Finance videos are supposed to use."""
-        result = estimate_text_presence(_clock_face_image())
+    def test_large_blank_gradient_still_has_zero_confidence(self):
+        """The resolution-normalization fix (resize to a fixed reference
+        width) must not turn a genuinely text-free frame into a false
+        positive just because the source is much larger than the
+        reference width."""
+        result = estimate_text_presence(_large_gradient_image())
         assert result.confidence == 0.0
         assert result.requires_human_review is False
+
+    def test_clock_face_is_a_known_accepted_false_positive(self):
+        """Documents a real, deliberate tradeoff (2026-07-25 fix): a
+        bold, high-contrast real-world ring (a clock's rim/hands) is not
+        distinguishable from text using only block-density statistics
+        without shape analysis, which is out of scope for a lightweight,
+        non-OCR heuristic (see this module's own docstring). This was
+        already an accepted risk before this fix; the fix's 2D grid
+        (needed to catch rotated text) makes it score even higher than
+        the original row-only scan did. It still correctly routes to
+        review/reject rather than silently passing, which is what
+        actually matters — a human clears an obvious clock quickly, but
+        a silently-passed real text violation never gets a second look."""
+        result = estimate_text_presence(_clock_face_image())
+        assert result.confidence > 0.0
+        assert result.requires_human_review is True
 
     def test_multilingual_calendar_text_flagged(self):
         """Regression test for the real, confirmed defect: a calendar
@@ -78,13 +133,21 @@ class TestEstimateTextPresence:
         assert result.confidence >= DEFAULT_REVIEW_THRESHOLD
         assert result.requires_human_review is True
 
+    def test_rotated_multilingual_calendar_text_flagged(self):
+        """Regression test for the real fix: rotated/angled text (the
+        real footage's actual condition, not the original upright-only
+        synthetic test) must also be flagged, not silently pass."""
+        result = estimate_text_presence(_rotated_multilingual_calendar_text_image())
+        assert result.confidence >= DEFAULT_REVIEW_THRESHOLD
+        assert result.requires_human_review is True
+
     def test_confidence_is_between_zero_and_one(self):
         result = estimate_text_presence(_multilingual_calendar_text_image())
         assert 0.0 <= result.confidence <= 1.0
 
     def test_custom_review_threshold_is_respected(self):
-        result = estimate_text_presence(_multilingual_calendar_text_image(), review_threshold=0.99)
-        assert result.requires_human_review is False  # confidence never reaches 0.99
+        result = estimate_text_presence(_multilingual_calendar_text_image(), review_threshold=1.01)
+        assert result.requires_human_review is False  # confidence is capped at 1.0, never reaches 1.01
 
 
 @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")

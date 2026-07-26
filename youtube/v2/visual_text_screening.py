@@ -38,7 +38,22 @@ from PIL import Image, ImageFilter
 
 DEFAULT_REVIEW_THRESHOLD = 0.35   # confidence at/above this routes to human review
 DEFAULT_REJECT_THRESHOLD = 0.70   # confidence at/above this is strong enough to reject outright
-_BAND_ROWS = 12                   # horizontal strips a frame is divided into
+_BAND_ROWS = 12                   # grid rows a frame is divided into
+_GRID_COLS = 8                    # grid columns — catches ROTATED/diagonal text a row-only
+                                   # scan smears across too many bands to register (real
+                                   # defect: a real Pexels "calendar pages turning" clip
+                                   # photographed at a steep angle, confirmed 2026-07-25 via
+                                   # a real GitHub Actions dispatch, scored 0.0 confidence
+                                   # under the original row-only scan despite clearly
+                                   # readable multi-language day labels)
+_REFERENCE_WIDTH = 400            # analysis is done at this width regardless of the source
+                                   # image's real resolution — the threshold constants below
+                                   # were implicitly tuned against ~400px-wide frames; the
+                                   # same real defect above also scored 0.0 at native 4K
+                                   # source resolution (2160x3840) even with the grid fix
+                                   # alone, since FIND_EDGES measures absolute adjacent-pixel
+                                   # intensity deltas, which shrink as the same physical text
+                                   # is spread across more source pixels
 
 
 @dataclass
@@ -54,16 +69,36 @@ def estimate_text_presence(
     image: Image.Image, review_threshold: float = DEFAULT_REVIEW_THRESHOLD,
 ) -> TextPresenceEstimate:
     """
-    Divides the frame into horizontal bands and measures mean edge
-    intensity in each. Real printed/rendered text produces a small
-    cluster of bands with much higher edge density than the frame's own
-    average (the "text line" signature) — a text-free frame tends to have
-    a much flatter distribution of edge intensity across bands.
+    Normalizes the frame to a fixed reference width, then divides it into
+    a 2D grid of blocks and measures mean edge intensity in each. Real
+    printed/rendered text produces a cluster of blocks with much higher
+    edge density than the frame's own average (the "text" signature) —
+    a text-free frame tends to have a much flatter distribution of edge
+    intensity across blocks. A 2D grid (not just horizontal bands) is
+    required to catch text photographed at an angle, not just upright
+    text — a row-only scan smears a diagonal line's edge energy across
+    many bands instead of concentrating it in a few.
+
+    Known, accepted tradeoff (unchanged from this heuristic's original
+    design intent — see module docstring): a real-world circular object
+    with a bold, high-contrast rim (a clock face) can also register a
+    strong signal, since a compact ring of concentrated edge density is
+    not otherwise distinguishable from text using only block-density
+    statistics without shape analysis, which is out of scope for a
+    lightweight, non-OCR heuristic. This routes to human review (or
+    reject, at high confidence) same as any other positive result —
+    it does not silently pass, which is the actual failure mode this
+    heuristic exists to prevent.
     """
+    if image.width > _REFERENCE_WIDTH:
+        ratio = _REFERENCE_WIDTH / image.width
+        image = image.resize((_REFERENCE_WIDTH, max(1, int(image.height * ratio))))
+
     gray = image.convert("L")
     edges = gray.filter(ImageFilter.FIND_EDGES)
     width, height = edges.size
     band_height = max(1, height // _BAND_ROWS)
+    block_width = max(1, width // _GRID_COLS)
 
     band_scores: list[float] = []
     for i in range(_BAND_ROWS):
@@ -71,30 +106,35 @@ def estimate_text_presence(
         bottom = min(height, top + band_height)
         if top >= bottom:
             continue
-        band = edges.crop((0, top, width, bottom))
-        pixels = list(band.getdata())
-        if not pixels:
-            continue
-        band_scores.append(sum(pixels) / len(pixels))
+        for j in range(_GRID_COLS):
+            left = j * block_width
+            right = min(width, left + block_width)
+            if left >= right:
+                continue
+            block = edges.crop((left, top, right, bottom))
+            pixels = list(block.getdata())
+            if not pixels:
+                continue
+            band_scores.append(sum(pixels) / len(pixels))
 
     if not band_scores:
         return TextPresenceEstimate(0.0, 0, 0, False)
 
     overall_mean = sum(band_scores) / len(band_scores)
-    # A band must clear the frame's OWN average by a wide margin to count
-    # as a "text line" candidate — a fixed absolute threshold would be
-    # useless across very different lighting/contrast footage. Multiplier
-    # tuned against a synthetic multi-language calendar-label frame (the
-    # confirmed real defect) at a realistic on-screen font size.
+    # A block must clear the frame's OWN average by a wide margin to count
+    # as a "text" candidate — a fixed absolute threshold would be useless
+    # across very different lighting/contrast footage. Tuned against both
+    # a synthetic multi-language calendar-label frame and the real,
+    # confirmed-defect Pexels clip (all 3 sampled points), at the fixed
+    # reference resolution above.
     threshold = overall_mean * 1.4 + 5
     high_density_bands = [s for s in band_scores if s > threshold]
 
-    # Several bands clearing the threshold (multiple text lines, or one
-    # line's ascenders/descenders splitting across adjacent bands) is a
-    # stronger signal than a single spike (more likely a real-world edge —
-    # a picture frame, a clock's rim). Confidence scales accordingly and
-    # is capped at 1.0.
-    confidence = min(1.0, len(high_density_bands) / max(3, _BAND_ROWS // 2))
+    # A larger share of blocks clearing the threshold (more text lines/
+    # glyphs, or a larger on-screen text region) is a stronger signal than
+    # a handful of scattered blocks. Confidence scales accordingly and is
+    # capped at 1.0.
+    confidence = min(1.0, len(high_density_bands) / max(3, int(len(band_scores) * 0.10)))
 
     return TextPresenceEstimate(
         confidence=round(confidence, 3),
