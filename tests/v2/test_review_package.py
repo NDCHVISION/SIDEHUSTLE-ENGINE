@@ -193,7 +193,7 @@ class TestVisualSourcingReportInManifest:
         fallback/rejection-focused tests are about); count==2 calls are
         reset/explanation's PRIMARY content search, driven by
         primary_content_result_fn so each test controls that behavior."""
-        def _search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+        def _search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
             if count == 1:
                 return fake_search_footage_selected()(keywords, count, topic, orientation, exclusions)
             return primary_content_result_fn(keywords, count, topic, orientation, exclusions, include_topic_as_query)
@@ -240,7 +240,7 @@ class TestVisualSourcingReportInManifest:
             assert event["fallback_used"] == "motion_graphics"
 
     def test_rejected_candidates_have_a_reason(self, tmp_path):
-        def search_with_rejection(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+        def search_with_rejection(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
             import fetch_footage as _ff
             return [_ff.FootageCandidate(
                 provider="pixabay", download_url="https://example.com/rejected.mp4",

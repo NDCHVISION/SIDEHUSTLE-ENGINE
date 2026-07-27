@@ -1,0 +1,87 @@
+name: V2 Footage Qualification Preview (manual, zero-cost)
+
+# NDCH Finance stop-paid-render-retry-loop mission (2026-07-26).
+# workflow_dispatch ONLY. Verifies the real pre-render footage
+# qualification fix (youtube/v2/asset_qualification.py) against the
+# REAL Pexels/Pixabay integration, at genuinely zero cost: this workflow
+# never calls OpenAI (script) or ElevenLabs (voice) — the only two
+# providers that cost money in the full v2_live_generation.yml pipeline.
+# Pexels/Pixabay search + download are free (rate-limited only).
+#
+# Runs scripts/run_footage_qualification_preview.py, which builds the
+# same real Director-driven scene plan generate_live_video() itself
+# builds (real search_queries/exclusions per scene) and then calls
+# fetch_footage.py's search_footage_with_provenance() directly with
+# enforce_pre_render_qualification=True for every footage-eligible
+# scene. No script, no voice, no compositing, no Quality Gate — this
+# answers exactly one question: does the fixed footage pipeline never
+# reselect a denylisted asset, and does it screen every newly-selected
+# candidate's own pixels before accepting it.
+#
+# NEVER uploads to YouTube. Output (a JSON report plus one extracted
+# frame per selected candidate, for manual review) is uploaded as a
+# private GitHub Actions artifact only.
+#
+# Test gate is intentionally targeted (asset-qualification and
+# footage-provenance tests only), not the full tests/v2/ suite — this
+# workflow verifies a $0 footage-search path, not a full render, and the
+# full regression already ran once (1038 passed) before this workflow's
+# commit landed. Per this mission's own instruction: run the full suite
+# once before a final commit, not once per footage-verification attempt.
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic_id:
+        description: 'Finance topic_id to preview footage qualification for'
+        required: true
+        default: 'calc_mortgage_amortization'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-footage-qualification-preview
+  cancel-in-progress: false
+
+env:
+  PEXELS_API_KEY:  ${{ secrets.PEXELS_API_KEY }}
+  PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+  # Intentionally NOT included: OPENAI_API_KEY, ELEVENLABS_API_KEY,
+  # ELEVENLABS_VOICE_ID_*, YOUTUBE_*, TIKTOK_*, INSTAGRAM_*, AWS_*,
+  # UPSTASH_*, DISCORD_WEBHOOK_URL — this workflow only needs footage
+  # search/download providers; it never generates a script, a voice
+  # track, or a rendered video, and never uploads or notifies.
+
+jobs:
+  footage-qualification-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: System deps
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+
+      - name: Python deps
+        run: pip install -r requirements-dev.txt
+
+      - name: Run targeted asset-qualification tests first (fail fast)
+        run: PYTHONPATH=youtube python -m pytest tests/v2/test_asset_qualification.py tests/v2/test_fetch_footage_provenance.py -v
+
+      - name: Footage qualification preview (real Pexels/Pixabay search, zero cost)
+        run: |
+          PYTHONPATH=youtube python scripts/run_footage_qualification_preview.py "${{ github.event.inputs.topic_id }}"
+
+      - name: Upload preview report and extracted frames (private artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: footage-qualification-preview-${{ github.event.inputs.topic_id }}-${{ github.run_id }}
+          path: docs/v2/finance_production/footage_qualification_previews/
+          retention-days: 30

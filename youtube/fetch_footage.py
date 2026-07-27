@@ -426,6 +426,7 @@ def search_footage_with_provenance(
     topic: str = "",
     exclusions: Optional[list[str]] = None,
     include_topic_as_query: bool = True,
+    enforce_pre_render_qualification: bool = False,
 ) -> list[FootageCandidate]:
     """
     Pexels-first, Pixabay-fallback — same provider order as fetch_footage()
@@ -444,6 +445,22 @@ def search_footage_with_provenance(
     graphic) that the Director's curated growth-context queries would
     never have searched for. Defaults to True — legacy callers and
     existing tests of this function are unaffected.
+
+    enforce_pre_render_qualification (NDCH Finance stop-paid-render-
+    retry-loop mission, 2026-07-26): opt-in, default False so every
+    existing caller/test is unaffected. When True (the Finance V2 live
+    pipeline's own call site), every candidate is checked against
+    asset_qualification.py's durable denylist BEFORE downloading (no
+    wasted download/bandwidth on a known-bad asset), and every
+    downloaded candidate's own pixels are screened before it counts as
+    selected — a candidate that is REJECTED or REVIEW_REQUIRED is
+    skipped, not composited, and the search moves on to the next
+    candidate instead. This is the direct fix for the confirmed real
+    defect: a clip with genuinely visible, readable text (a real
+    multi-language calendar clip, Pexels asset 35332817) was selected,
+    downloaded, composited, and paid-rendered around on two separate
+    real GitHub Actions dispatches before ever being rejected — pixel
+    screening previously only ran post-render, inside the Quality Gate.
     """
     exclusions = exclusions or []
     search_terms: list[str] = []
@@ -498,6 +515,15 @@ def search_footage_with_provenance(
                 all_candidates.append(candidate)
                 continue
 
+            if enforce_pre_render_qualification:
+                from v2.asset_qualification import extract_stable_asset_id, is_denylisted, load_registry, REJECTED_ASSETS_PATH
+
+                asset_id = extract_stable_asset_id(candidate.page_url)
+                if asset_id and is_denylisted(candidate.provider, asset_id, load_registry(REJECTED_ASSETS_PATH)):
+                    candidate.rejection_reason = f"denylisted asset {candidate.provider}:{asset_id} — previously confirmed to show real on-screen text/branding"
+                    all_candidates.append(candidate)
+                    continue
+
             if selected_count >= count:
                 candidate.rejection_reason = "count limit reached before this candidate was needed"
                 all_candidates.append(candidate)
@@ -517,12 +543,26 @@ def search_footage_with_provenance(
             # it.
             dest = FOOTAGE_DIR / f"clip_{uuid.uuid4().hex[:12]}_{candidate.provider}.mp4"
             local_path = _download_clip(candidate.download_url, dest)
-            if local_path:
-                candidate.selected = True
-                candidate.local_path = local_path
-                selected_count += 1
-            else:
+            if not local_path:
                 candidate.rejection_reason = "download failed"
+                all_candidates.append(candidate)
+                continue
+
+            if enforce_pre_render_qualification:
+                from v2.asset_qualification import qualify_candidate, STATUS_APPROVED
+
+                qual = qualify_candidate(candidate.provider, candidate.page_url, candidate.download_url, local_path)
+                if qual.status != STATUS_APPROVED:
+                    candidate.rejection_reason = f"pre-render qualification: {qual.status} ({qual.reason})"
+                    if qual.status == "REVIEW_REQUIRED":
+                        candidate.needs_human_review = True
+                        candidate.review_reason = qual.reason
+                    all_candidates.append(candidate)
+                    continue
+
+            candidate.selected = True
+            candidate.local_path = local_path
+            selected_count += 1
             all_candidates.append(candidate)
 
     return all_candidates

@@ -1368,6 +1368,27 @@ class TestCurveHookAndPayoffStagesForTopic:
         assert curve_payoff_stages_for_topic("compound_100mo_20yr") is None
         assert curve_payoff_stages_for_topic("not_a_real_topic") is None
 
+    def test_payoff_stages_use_topic_specific_time_unit_not_generic_periods(self):
+        """Real GitHub Actions dispatch manual review (2026-07-25, PR #9)
+        found the payoff card read "30 PERIODS LATER" - correct math,
+        vague/generic wording. Every curve_threshold_spec_for_topic()
+        entry must name its own real unit, and the payoff stage must use
+        it verbatim."""
+        mortgage_stages = curve_payoff_stages_for_topic("calc_mortgage_amortization")
+        assert mortgage_stages[1]["text"] == "30 YEARS LATER"
+        assert "PERIODS" not in mortgage_stages[1]["text"]
+
+        fund_stages = curve_payoff_stages_for_topic("calc_emergency_fund_runway")
+        assert fund_stages[1]["text"] == "5 MONTHS LATER"
+
+        debt_stages = curve_payoff_stages_for_topic("calc_debt_payoff_timeline")
+        assert debt_stages[1]["text"] == "36 MONTHS LATER"
+
+    def test_every_curve_threshold_topic_declares_a_time_unit(self):
+        for topic_id in ("calc_mortgage_amortization", "calc_emergency_fund_runway", "calc_debt_payoff_timeline"):
+            spec = curve_threshold_spec_for_topic(topic_id)
+            assert spec["time_unit"] in ("YEARS", "MONTHS"), topic_id
+
 
 @pytest.mark.skipif(not _HAS_FFMPEG, reason="ffmpeg not available in this environment")
 class TestRenderConditionMapClipRealFfmpeg:
