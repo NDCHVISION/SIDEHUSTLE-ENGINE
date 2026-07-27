@@ -698,7 +698,7 @@ def fake_search_footage_selected(provider="pexels"):
 
     call_count = {"n": 0}
 
-    def _search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+    def _search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
         call_count["n"] += 1
         fd, path = tempfile.mkstemp(prefix="fake_footage_", suffix=f"_{call_count['n']}.mp4")
         os.close(fd)
@@ -712,7 +712,7 @@ def fake_search_footage_selected(provider="pexels"):
     return _search
 
 
-def fake_search_footage_empty(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+def fake_search_footage_empty(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
     """A fake search_footage_fn that finds nothing usable — for tests
     proving the explicit, logged fallback to the real counter graphic."""
     return []
@@ -912,7 +912,7 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         never searches at all (text-only, no background)."""
         captured_calls = []
 
-        def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+        def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
             captured_calls.append(keywords)
             return fake_search_footage_selected()(keywords, count, topic, orientation, exclusions)
 
@@ -946,7 +946,7 @@ class TestFinanceGraphicWiredIntoRealPipeline:
     def test_search_footage_called_with_scene_search_queries_and_exclusions(self, tmp_path):
         captured_calls = []
 
-        def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+        def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
             captured_calls.append({"keywords": keywords, "exclusions": exclusions})
             return fake_search_footage_selected()(keywords, count, topic, orientation, exclusions)
 
@@ -1004,7 +1004,7 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         resolution failure fails the whole run outright instead (a
         different, harder failure mode, covered separately below), which
         is not what this test is about."""
-        def mixed_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+        def mixed_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
             if count == 1:
                 return fake_search_footage_selected()(keywords, count, topic, orientation, exclusions)
             return []

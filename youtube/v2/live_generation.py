@@ -1304,6 +1304,12 @@ def generate_live_video(
             keywords=strategy.get("search_queries") or ["cloud time lapse atmospheric motion"],
             count=1, topic=topic["text"], exclusions=strategy.get("exclusions", []),
             include_topic_as_query=False,
+            # NDCH Finance stop-paid-render-retry-loop mission
+            # (2026-07-26): screen and denylist-check every candidate's
+            # own pixels BEFORE it is composited/paid-rendered, not
+            # after. Finance-only, matching this whole engagement's
+            # "no Tech/Luxury scope creep" constraint.
+            enforce_pre_render_qualification=(channel == "finance"),
         )
         footage_search_report.extend(candidates)
         selected = next((c for c in candidates if getattr(c, "selected", False) and c.local_path), None)
@@ -1350,6 +1356,7 @@ def generate_live_video(
                 # never the raw topic string — legacy fetch_footage()'s own
                 # topic-prepending stays completely unchanged.
                 include_topic_as_query=False,
+                enforce_pre_render_qualification=(channel == "finance"),
             )
             footage_search_report.extend(candidates)
             selected_paths = [c.local_path for c in candidates if getattr(c, "selected", False) and c.local_path]
