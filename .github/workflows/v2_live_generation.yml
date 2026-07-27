@@ -90,7 +90,18 @@ env:
 jobs:
   live-generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Raised from 60 (NDCH Finance stop-paid-render-retry-loop mission,
+    # 2026-07-27): the asset-qualification fix (PR #9) adds real ffmpeg
+    # subprocess calls to every finance-channel test that exercises the
+    # real footage-search path, which pushed "Run v2 test suite first"
+    # alone to ~43 minutes on this runner - confirmed by a real run
+    # (30236229135) that hit the old 60-minute ceiling at exactly
+    # 60m19s, killed mid-composite after voice generation had already
+    # succeeded (real ElevenLabs cost spent, wasted on a run that never
+    # finished). 100 minutes gives real headroom for the slower test
+    # gate plus a full render, without silently discarding paid work
+    # again.
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
 
