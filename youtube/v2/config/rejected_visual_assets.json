@@ -20,5 +20,16 @@
     "reviewed_frame_checksum": "8aace9d0a9831530c1d595bfbfb40b0122b16ba553450564d735eef709c3b28e",
     "timestamp": "2026-07-26T00:00:00+00:00",
     "rejection_scope": "permanent"
+  },
+  "pexels:7744312": {
+    "provider": "pexels",
+    "provider_asset_id": "7744312",
+    "source_url": "https://www.pexels.com/video/a-weekly-schedule-mockup-7744312/",
+    "status": "REJECTED",
+    "reason": "confirmed real, fully readable weekly planner mockup - \"THIS WEEK\" title plus all seven day-of-week names spelled out in English (Monday through Sunday), clearly visible for the full duration. A genuine detector false negative (edge_density_heuristic scored it APPROVED - the text occupies a small card centered in a large plain background, diluting the frame's overall edge-density mean below this heuristic's block threshold) caught only by manual frame inspection of the zero-cost footage-qualification-preview workflow (run 30232385742, EXPLANATION_FOOTAGE scene). Documents a real, confirmed limit of the lightweight non-OCR heuristic - manual review before any final render remains required, this registry is the durable backstop for exactly this kind of miss.",
+    "detecting_rule": "manual_frame_inspection",
+    "reviewed_frame_checksum": "69dc9904542bd153c54a8ff60b0e4d992f9047155e38057c5f29f1b77157132f",
+    "timestamp": "2026-07-27T00:00:00+00:00",
+    "rejection_scope": "permanent"
   }
 }
