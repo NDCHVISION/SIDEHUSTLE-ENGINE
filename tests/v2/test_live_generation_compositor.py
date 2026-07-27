@@ -208,7 +208,7 @@ class TestSearchFootageCalledWithoutRawTopicInCompositorPath:
     def test_include_topic_as_query_false_is_passed_to_search_footage_fn(self, tmp_path):
         captured_kwargs = {}
 
-        def spying_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+        def spying_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
             captured_kwargs["include_topic_as_query"] = include_topic_as_query
             captured_kwargs["keywords"] = keywords
             return []
@@ -242,7 +242,7 @@ class TestRealEndToEndCompositorPipeline:
         solid-color clip per call."""
         call_count = {"n": 0}
 
-        def _search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+        def _search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
             call_count["n"] += 1
             path = tmp_path / f"real_bg_{call_count['n']}.mp4"
             subprocess.run(

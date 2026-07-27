@@ -398,3 +398,123 @@ class TestDoesNotTouchProductionFetchFootage:
             paths = fetch_footage.fetch_footage(["growth"], count=1, topic="growth")
 
         assert paths == ["/tmp/clip.mp4"]
+
+
+class TestPreRenderQualificationOptIn:
+    """NDCH Finance stop-paid-render-retry-loop mission (2026-07-26):
+    enforce_pre_render_qualification is opt-in (default False), so every
+    test above (and every non-Finance caller) is completely unaffected.
+    These tests exercise the opt-in path directly."""
+
+    def test_default_behavior_unaffected_when_flag_omitted(self, monkeypatch):
+        """The exact same call as the very first test in this file,
+        just confirming the new parameter's default doesn't change
+        anything when omitted."""
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response()
+        mock_resp.raise_for_status = lambda: None
+
+        with patch("fetch_footage.requests.get", return_value=mock_resp), \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"):
+            candidates = fetch_footage.search_footage_with_provenance(["growth"], count=1, topic="growth")
+
+        assert len([c for c in candidates if c.selected]) == 1
+
+    def test_denylisted_asset_skipped_before_download(self, monkeypatch):
+        """A candidate whose stable asset ID is already in the rejected
+        registry must never even be downloaded — the direct fix for the
+        confirmed real defect (the same calendar clip re-downloaded and
+        re-rendered on separate paid attempts)."""
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response(
+            url="https://videos.pexels.com/video-files/1/1.mp4",
+            page_url="https://www.pexels.com/video/flipping-calendar-pages-in-motion-35332817/",
+        )
+        mock_resp.raise_for_status = lambda: None
+
+        download_calls = []
+        with patch("fetch_footage.requests.get", return_value=mock_resp), \
+             patch("fetch_footage._download_clip", side_effect=lambda *a, **k: download_calls.append(a) or "/tmp/clip.mp4"), \
+             patch(
+                 "v2.asset_qualification.load_registry",
+                 return_value={"pexels:35332817": {"rejection_scope": "permanent"}},
+             ):
+            candidates = fetch_footage.search_footage_with_provenance(
+                ["calendar"], count=1, topic="calendar", enforce_pre_render_qualification=True,
+            )
+
+        assert download_calls == []  # never downloaded
+        assert all(not c.selected for c in candidates)
+        assert any("denylisted" in (c.rejection_reason or "") for c in candidates)
+
+    def test_rejected_pixel_qualification_skips_candidate(self, monkeypatch):
+        """A candidate that isn't yet denylisted but whose own pixels
+        screen as REJECTED must not be selected."""
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response(
+            url="https://videos.pexels.com/video-files/2/2.mp4",
+            page_url="https://www.pexels.com/video/some-new-clip-99999/",
+        )
+        mock_resp.raise_for_status = lambda: None
+
+        fake_record = type("R", (), {"status": "REJECTED", "reason": "confidence 0.9"})()
+        with patch("fetch_footage.requests.get", return_value=mock_resp), \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"), \
+             patch("v2.asset_qualification.load_registry", return_value={}), \
+             patch("v2.asset_qualification.qualify_candidate", return_value=fake_record):
+            candidates = fetch_footage.search_footage_with_provenance(
+                ["x"], count=1, topic="x", enforce_pre_render_qualification=True,
+            )
+
+        assert all(not c.selected for c in candidates)
+        assert any("pre-render qualification: REJECTED" in (c.rejection_reason or "") for c in candidates)
+
+    def test_approved_pixel_qualification_selects_candidate(self, monkeypatch):
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response(
+            url="https://videos.pexels.com/video-files/3/3.mp4",
+            page_url="https://www.pexels.com/video/some-clean-clip-88888/",
+        )
+        mock_resp.raise_for_status = lambda: None
+
+        fake_record = type("R", (), {"status": "APPROVED", "reason": "confidence 0.0"})()
+        with patch("fetch_footage.requests.get", return_value=mock_resp), \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"), \
+             patch("v2.asset_qualification.load_registry", return_value={}), \
+             patch("v2.asset_qualification.qualify_candidate", return_value=fake_record):
+            candidates = fetch_footage.search_footage_with_provenance(
+                ["x"], count=1, topic="x", enforce_pre_render_qualification=True,
+            )
+
+        selected = [c for c in candidates if c.selected]
+        assert len(selected) == 1
+        assert selected[0].local_path == "/tmp/clip.mp4"
+
+    def test_review_required_pixel_qualification_skips_candidate_too(self, monkeypatch):
+        """Per the mission's explicit rule: REVIEW_REQUIRED is not
+        treated as approved for unattended rendering, and not treated
+        as a permanent rejection either — it is simply not selected
+        this pass."""
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response(
+            url="https://videos.pexels.com/video-files/4/4.mp4",
+            page_url="https://www.pexels.com/video/a-clock-face-77777/",
+        )
+        mock_resp.raise_for_status = lambda: None
+
+        fake_record = type("R", (), {"status": "REVIEW_REQUIRED", "reason": "confidence 0.5"})()
+        with patch("fetch_footage.requests.get", return_value=mock_resp), \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"), \
+             patch("v2.asset_qualification.load_registry", return_value={}), \
+             patch("v2.asset_qualification.qualify_candidate", return_value=fake_record):
+            candidates = fetch_footage.search_footage_with_provenance(
+                ["x"], count=1, topic="x", enforce_pre_render_qualification=True,
+            )
+
+        assert all(not c.selected for c in candidates)
+        assert any(c.needs_human_review for c in candidates)
