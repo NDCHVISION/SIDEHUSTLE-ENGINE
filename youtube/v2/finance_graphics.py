@@ -1474,7 +1474,7 @@ def curve_threshold_spec_for_topic(topic_id: str) -> Optional[dict]:
         return {
             "label": "MORTGAGE BALANCE", "values": values, "time_labels": years,
             "threshold_index": len(values) - 1, "threshold_label": "PAID OFF",
-            "prefix": "$", "suffix": "", "decimals": 0,
+            "prefix": "$", "suffix": "", "decimals": 0, "time_unit": "YEARS",
         }
     if topic_id == "calc_emergency_fund_runway":
         fund_start, monthly_expense = 18000, 3600
@@ -1483,7 +1483,7 @@ def curve_threshold_spec_for_topic(topic_id: str) -> Optional[dict]:
         return {
             "label": "FUND BALANCE", "values": values, "time_labels": months,
             "threshold_index": len(values) - 1, "threshold_label": "RUNWAY ENDS",
-            "prefix": "$", "suffix": "", "decimals": 0,
+            "prefix": "$", "suffix": "", "decimals": 0, "time_unit": "MONTHS",
         }
     if topic_id == "calc_debt_payoff_timeline":
         months = list(range(0, 37, 3))
@@ -1491,7 +1491,7 @@ def curve_threshold_spec_for_topic(topic_id: str) -> Optional[dict]:
         return {
             "label": "CARD BALANCE", "values": values, "time_labels": months,
             "threshold_index": len(values) - 1, "threshold_label": "PAID OFF",
-            "prefix": "$", "suffix": "", "decimals": 0,
+            "prefix": "$", "suffix": "", "decimals": 0, "time_unit": "MONTHS",
         }
     return None
 
@@ -1600,9 +1600,15 @@ def curve_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
 
     start_value = spec["values"][0]
     span = spec["time_labels"][-1] - spec["time_labels"][0]
+    # Real GitHub Actions dispatch manual review (2026-07-25, PR #9) found
+    # the generic "PERIODS" label ("30 PERIODS LATER") was vague and
+    # unclear for a viewer, even though the math was correct - fixed by
+    # requiring every curve_threshold_spec_for_topic() entry to name its
+    # own real unit (never a guessed/default one).
+    time_unit = spec["time_unit"]
     return [
         {"text": f"STARTED AT {fmt(start_value)}"},
-        {"text": f"{span:.0f} PERIODS LATER"},
+        {"text": f"{span:.0f} {time_unit} LATER"},
         {"text": spec.get("threshold_label") or "REACHED THE END"},
     ]
 

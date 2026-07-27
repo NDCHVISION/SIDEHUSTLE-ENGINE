@@ -65,6 +65,34 @@ STUB_TOPICS: dict[str, list[dict[str, Any]]] = {
         {"topic_id": "acorns_vs_manual", "cluster": "finance.app_comparison",
          "text": "automated investing app vs manual investing, same $100/month", "format_id": "finance.x_vs_x",
          "hook": "Same $100 a month, two methods. The gap after a year is bigger than you'd think."},
+        # Finance exemplar-promotion + second-grammar mission (2026-07-22/23,
+        # PR #8) promoted these six topics through finance_graphics.py's
+        # *_spec_for_topic() dispatch, has_real_finance_graphic,
+        # canonical_evidence.py, claim_control.py, and
+        # visual_director.py's TEMPLATE_FAMILIES — but never added them
+        # here, so live_run.py --topic-id could not find them despite every
+        # other layer being real and validated (confirmed by 8 passing
+        # fast previews). hook/cluster/text/format_id below are the exact
+        # values already used successfully in
+        # scripts/run_finance_grammar_fast_preview.py's TOPICS dict.
+        {"topic_id": "calc_mortgage_amortization", "cluster": "mortgages.amortization",
+         "text": "how much of your mortgage payment is actually principal", "format_id": "finance.calculation",
+         "hook": "A $350,000 mortgage takes longer to pay down than you'd think."},
+        {"topic_id": "calc_emergency_fund_runway", "cluster": "saving.emergency_fund",
+         "text": "how long your emergency fund actually lasts", "format_id": "finance.calculation",
+         "hook": "Eighteen thousand dollars saved. How long does that actually last?"},
+        {"topic_id": "dc_15yr_vs_30yr_mortgage", "cluster": "mortgages.term_length",
+         "text": "15-year vs 30-year mortgage, which one actually wins", "format_id": "finance.decision_comparison",
+         "hook": "Same $350,000 loan. Two very different total costs."},
+        {"topic_id": "dc_avalanche_vs_snowball", "cluster": "debt.payoff_strategy",
+         "text": "debt avalanche vs snowball, math winner vs motivation winner", "format_id": "finance.decision_comparison",
+         "hook": "Same debt. Two completely different payoff strategies."},
+        {"topic_id": "se_credit_card_payment_flow", "cluster": "financial_systems.payment_rails",
+         "text": "how does money actually move when you tap your card", "format_id": "finance.system_explanation",
+         "hook": "Your card payment feels instant. It isn't."},
+        {"topic_id": "se_index_fund_tracking", "cluster": "investing.fund_mechanics",
+         "text": "how does an index fund actually track an index", "format_id": "finance.system_explanation",
+         "hook": "An index fund doesn't try to predict the market."},
     ],
     "tech": [
         {"topic_id": "pdf_to_course_v2", "cluster": "tech.pdf_to_course",

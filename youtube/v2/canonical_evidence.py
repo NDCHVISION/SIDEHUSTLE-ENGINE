@@ -153,7 +153,21 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
         span = spec["time_labels"][-1] - spec["time_labels"][0]
 
         extra_assumptions_usd: dict[str, float] = {}
+        # Keyed on "*_years" specifically so _allowed_year_values() (which
+        # matches on the substring "year" in the key name) recognizes it -
+        # "span_periods" alone doesn't qualify, and for
+        # calc_emergency_fund_runway/calc_debt_payoff_timeline span is in
+        # MONTHS, not years, so it must never be exposed under a
+        # year-named key. Real GitHub Actions dispatch run (2026-07-25,
+        # PR #9) found calc_mortgage_amortization's own exact_claims prose
+        # ("over a 30-year term") had no matching structured year value,
+        # so a real OpenAI-written script mentioning "year 30" failed
+        # evidence alignment even though 30 is the topic's own real,
+        # already-used loan_term_years value (see the identical parameter
+        # in curve_threshold_spec_for_topic's remaining_loan_balance calls).
+        extra_year_assumptions: dict[str, float] = {}
         if topic_id == "calc_mortgage_amortization":
+            extra_year_assumptions = {"loan_term_years": 30.0}
             exact_claims = [
                 f"A $350,000 mortgage at 6.5% over a 30-year term still has about "
                 f"${end_value:,.0f} remaining after {span:.0f} years — amortization front-loads "
@@ -168,6 +182,7 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
             ]
             uncertainty_notes = ["Illustrative example: fixed $3,600/month essential-expense assumption, no income during the period."]
         else:
+            extra_year_assumptions = {"loan_term_years": 3.0}
             exact_claims = [
                 f"An $8,000 credit-card balance at 22% APR takes the full {span:.0f}-month term "
                 f"to reach zero under standard amortizing payments.",
@@ -177,13 +192,26 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
         contract = CanonicalEvidenceContract(
             schema_version=SCHEMA_VERSION, topic_id=topic_id, channel=channel,
             proof_family="calculation", evidence_type="calculation",
-            assumptions={"start_value_usd": float(start_value), "span_periods": float(span), **extra_assumptions_usd},
+            assumptions={"start_value_usd": float(start_value), "span_periods": float(span), **extra_assumptions_usd, **extra_year_assumptions},
             canonical_values={"start_value_usd": float(start_value), "end_value_usd": float(end_value), **extra_assumptions_usd},
-            computed_results={"start_value_usd": round(start_value, 2), "end_value_usd": round(end_value, 2), "span_periods": span, **extra_assumptions_usd},
+            computed_results={"start_value_usd": round(start_value, 2), "end_value_usd": round(end_value, 2), "span_periods": span, **extra_assumptions_usd, **extra_year_assumptions},
             exact_claims=exact_claims,
             allowed_rounded_claims=[f"about ${round(end_value, -2):,.0f}"],
             allowed_language=["under these assumptions", "in this illustrative example"],
-            prohibited_claims=["guaranteed", "risk-free", "always", "never", "certain to happen"],
+            # Real GitHub Actions dispatch (2026-07-25/26, PR #9) found a
+            # real false positive: extract_prohibited_claim_hits() does a
+            # bare case-insensitive substring match (by design, for exact
+            # named phrasings like "bank keeps $490" - see its own
+            # docstring), so the bare word "never" here matched the real
+            # OpenAI-generated title "Why Your Mortgage Seems
+            # Never-Ending" - an ordinary idiom, not an absolute
+            # financial claim. Every other topic in this file already
+            # avoids bare "always"/"never" for exactly this reason (see
+            # dc_15yr_vs_30yr_mortgage's "X is always better than Y" -
+            # always embedded in a specific multi-word phrase, never
+            # bare). "guaranteed"/"risk-free"/"certain to happen" stay
+            # bare since they are not common idiom substrings.
+            prohibited_claims=["guaranteed", "risk-free", "certain to happen"],
             required_qualifiers=["results depend on the stated illustrative assumptions"],
             uncertainty_notes=uncertainty_notes,
             source_references=["youtube/v2/evidence.py:remaining_loan_balance"] if topic_id != "calc_emergency_fund_runway" else [],

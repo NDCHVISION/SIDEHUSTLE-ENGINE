@@ -1,0 +1,24 @@
+{
+  "pexels:35332817": {
+    "provider": "pexels",
+    "provider_asset_id": "35332817",
+    "source_url": "https://www.pexels.com/video/flipping-calendar-pages-in-motion-35332817/",
+    "status": "REJECTED",
+    "reason": "confirmed real readable multi-language calendar day-of-week labels (\"Donnerstag / Jueves / Giovedi / Donderdag / Thursday\") visible throughout the clip - reselected and re-rendered on two separate real GitHub Actions dispatches (runs 30177705071 and 30185405639) before this registry existed",
+    "detecting_rule": "edge_density_heuristic",
+    "reviewed_frame_checksum": "cabfbb78c8e2475c102fe9fb9a7f0168273cc0c21f1c632486f32b85aca4b71e",
+    "timestamp": "2026-07-26T00:00:00+00:00",
+    "rejection_scope": "permanent"
+  },
+  "pexels:7652114": {
+    "provider": "pexels",
+    "provider_asset_id": "7652114",
+    "source_url": "https://www.pexels.com/video/female-walking-inside-the-conference-room-to-work-7652114/",
+    "status": "REJECTED",
+    "reason": "confirmed real large stylized decorative wall typography/lettering baked into the background of this clip, clearly visible for the full duration - caught by manual frame inspection of run 30185405639's EXPLANATION_FOOTAGE scene",
+    "detecting_rule": "edge_density_heuristic",
+    "reviewed_frame_checksum": "8aace9d0a9831530c1d595bfbfb40b0122b16ba553450564d735eef709c3b28e",
+    "timestamp": "2026-07-26T00:00:00+00:00",
+    "rejection_scope": "permanent"
+  }
+}

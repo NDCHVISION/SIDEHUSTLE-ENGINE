@@ -25,6 +25,7 @@ from v2.live_generation import (
     SECRET_ENV_VAR_NAMES,
     _SCENE_BEATS,
     CostBreakdown,
+    _build_footage_text_presence_estimates,
     build_live_scene_plan,
     contains_secret_shaped_value,
     find_tech_screen_recording,
@@ -34,6 +35,7 @@ from v2.live_generation import (
 )
 from v2.providers import AudioResult, GenerationLog, ScriptResult
 from v2.quality_gate import VISUAL_VARIANCE_REJECT_BELOW
+from v2.schema import SceneRecord
 
 _HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
@@ -696,7 +698,7 @@ def fake_search_footage_selected(provider="pexels"):
 
     call_count = {"n": 0}
 
-    def _search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+    def _search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
         call_count["n"] += 1
         fd, path = tempfile.mkstemp(prefix="fake_footage_", suffix=f"_{call_count['n']}.mp4")
         os.close(fd)
@@ -710,7 +712,7 @@ def fake_search_footage_selected(provider="pexels"):
     return _search
 
 
-def fake_search_footage_empty(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+def fake_search_footage_empty(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
     """A fake search_footage_fn that finds nothing usable — for tests
     proving the explicit, logged fallback to the real counter graphic."""
     return []
@@ -910,7 +912,7 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         never searches at all (text-only, no background)."""
         captured_calls = []
 
-        def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+        def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
             captured_calls.append(keywords)
             return fake_search_footage_selected()(keywords, count, topic, orientation, exclusions)
 
@@ -944,7 +946,7 @@ class TestFinanceGraphicWiredIntoRealPipeline:
     def test_search_footage_called_with_scene_search_queries_and_exclusions(self, tmp_path):
         captured_calls = []
 
-        def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+        def tracking_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
             captured_calls.append({"keywords": keywords, "exclusions": exclusions})
             return fake_search_footage_selected()(keywords, count, topic, orientation, exclusions)
 
@@ -1002,7 +1004,7 @@ class TestFinanceGraphicWiredIntoRealPipeline:
         resolution failure fails the whole run outright instead (a
         different, harder failure mode, covered separately below), which
         is not what this test is about."""
-        def mixed_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True):
+        def mixed_search(keywords, count, topic="", orientation="portrait", exclusions=None, include_topic_as_query=True, **kwargs):
             if count == 1:
                 return fake_search_footage_selected()(keywords, count, topic, orientation, exclusions)
             return []
@@ -1192,3 +1194,119 @@ class TestMeasureVisualVarianceRealFfmpeg:
         self._make_clip(path, "color", extra_opts=":c=black")
         variance = measure_visual_variance(path)
         assert 0.0 <= variance <= 1.0
+
+
+def _make_scene_for_text_presence(scene_id, media_type, background_asset_id=None, start=0.0, end=4.0):
+    return SceneRecord(
+        video_id="vid_1", narration_start=start, narration_end=end, purpose="proof",
+        visual_subject="x", visual_action="y", media_type=media_type,
+        expected_duration=end - start, transition_reason="narration beat change",
+        scene_id=scene_id, background_asset_id=background_asset_id,
+    )
+
+
+class TestBuildFootageTextPresenceEstimates:
+    """Merge-sequence/final-render-readiness mission (2026-07-25, PR #9):
+    a real GitHub Actions dispatch manual review found this loop only
+    ever sampled media_type == "licensed_stock" scenes, silently skipping
+    every hybrid motion_graphic scene's real ATMOSPHERIC_FOOTAGE
+    background layer - exactly the scene type a real Pexels "calendar
+    pages turning" clip with visible multi-language day-labels was
+    attached to. Extracted from generate_live_video() into a standalone
+    function specifically so this wiring is directly unit-testable
+    without a full render."""
+
+    def test_licensed_stock_scene_sampled_from_composited_video(self, monkeypatch):
+        import v2.live_generation as live_gen_module
+
+        calls = []
+
+        def fake_estimate(path, sample_times):
+            calls.append((path, sample_times))
+            from v2.visual_text_screening import TextPresenceEstimate
+            return TextPresenceEstimate(0.8, 5, 10, True)
+
+        monkeypatch.setattr("v2.visual_text_screening.estimate_text_presence_in_video", fake_estimate)
+
+        scene = _make_scene_for_text_presence("scn_stock", "licensed_stock", start=2.0, end=6.0)
+        estimates = _build_footage_text_presence_estimates([scene], "final_video.mp4")
+
+        assert len(calls) == 1
+        assert calls[0][0] == "final_video.mp4"  # sampled from the COMPOSITED video, not a raw clip
+        assert estimates == [{"scene_id": "scn_stock", "confidence": 0.8, "requires_human_review": True}]
+
+    def test_hybrid_motion_graphic_scene_with_background_asset_is_sampled(self, monkeypatch, tmp_path):
+        """The exact real gap this mission found and fixed: a hybrid
+        scene (media_type == "motion_graphic") with a real
+        background_asset_id must now be sampled from its RAW footage
+        file, not silently skipped."""
+        import v2.live_generation as live_gen_module
+
+        bg_path = str(tmp_path / "background_clip.mp4")
+        Path(bg_path).write_bytes(b"fake mp4 bytes")
+
+        calls = []
+
+        def fake_estimate(path, sample_times):
+            calls.append((path, sample_times))
+            from v2.visual_text_screening import TextPresenceEstimate
+            return TextPresenceEstimate(0.9, 6, 10, True)
+
+        monkeypatch.setattr(live_gen_module, "_probe_duration_seconds", lambda p: 8.0)
+        monkeypatch.setattr("v2.visual_text_screening.estimate_text_presence_in_video", fake_estimate)
+
+        scene = _make_scene_for_text_presence("scn_hybrid", "motion_graphic", background_asset_id=bg_path)
+        estimates = _build_footage_text_presence_estimates([scene], "final_video.mp4")
+
+        assert len(calls) == 1
+        sampled_path, sample_times = calls[0]
+        assert sampled_path == bg_path  # sampled from the RAW background clip, not the composited video
+        assert sample_times == [8.0 * 0.15, 8.0 * 0.5, 8.0 * 0.85]
+        assert estimates == [{"scene_id": "scn_hybrid", "confidence": 0.9, "requires_human_review": True}]
+
+    def test_motion_graphic_scene_without_background_asset_is_skipped(self, monkeypatch):
+        """A pure motion-graphic scene with no real footage layer at all
+        (background_asset_id=None) has nothing to sample - must not
+        error or fabricate an estimate."""
+        import v2.live_generation as live_gen_module
+
+        monkeypatch.setattr(live_gen_module, "_probe_duration_seconds", lambda p: 8.0)
+        scene = _make_scene_for_text_presence("scn_pure_graphic", "motion_graphic", background_asset_id=None)
+        estimates = _build_footage_text_presence_estimates([scene], "final_video.mp4")
+        assert estimates == []
+
+    def test_hybrid_scene_with_unprobeable_background_is_skipped_not_fabricated(self, monkeypatch, tmp_path):
+        """_probe_duration_seconds returning None (unreadable file) must
+        skip that scene rather than guess a duration."""
+        import v2.live_generation as live_gen_module
+
+        monkeypatch.setattr(live_gen_module, "_probe_duration_seconds", lambda p: None)
+        scene = _make_scene_for_text_presence("scn_bad_bg", "motion_graphic", background_asset_id=str(tmp_path / "bad.mp4"))
+        estimates = _build_footage_text_presence_estimates([scene], "final_video.mp4")
+        assert estimates == []
+
+    def test_mixed_scene_types_all_sampled(self, monkeypatch, tmp_path):
+        """A realistic scene plan (some licensed_stock, some hybrid
+        motion_graphic, some pure motion_graphic) samples exactly the
+        scenes that have real footage to check, regardless of which
+        media_type carries it."""
+        import v2.live_generation as live_gen_module
+
+        bg_path = str(tmp_path / "bg.mp4")
+        Path(bg_path).write_bytes(b"fake mp4 bytes")
+
+        def fake_estimate(path, sample_times):
+            from v2.visual_text_screening import TextPresenceEstimate
+            return TextPresenceEstimate(0.1, 1, 10, False)
+
+        monkeypatch.setattr(live_gen_module, "_probe_duration_seconds", lambda p: 5.0)
+        monkeypatch.setattr("v2.visual_text_screening.estimate_text_presence_in_video", fake_estimate)
+
+        scenes = [
+            _make_scene_for_text_presence("scn_stock", "licensed_stock"),
+            _make_scene_for_text_presence("scn_hybrid", "motion_graphic", background_asset_id=bg_path),
+            _make_scene_for_text_presence("scn_pure", "motion_graphic", background_asset_id=None),
+            _make_scene_for_text_presence("scn_brand_close", "motion_graphic", background_asset_id=None),
+        ]
+        estimates = _build_footage_text_presence_estimates(scenes, "final_video.mp4")
+        assert {e["scene_id"] for e in estimates} == {"scn_stock", "scn_hybrid"}
