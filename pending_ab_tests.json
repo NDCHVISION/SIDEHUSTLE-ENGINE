@@ -4068,5 +4068,32 @@
     "title_used": "b",
     "uploaded_at": "2026-07-26T14:40:02.411639+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "SPdcDQjo0ho",
+    "title_a": "Why Ignoring AI Could Cost Your Freelance Career",
+    "title_b": "Freelancers: AI Is Shaping Your Future",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-07-27T15:11:28.433564+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Nroz3rFGGKg",
+    "title_a": "Habits That Build Wealth Over Time",
+    "title_b": "The Secret Daily Routines of the Wealthy",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-27T15:12:49.784956+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "uvv5H_18hgY",
+    "title_a": "The Psychological Trap Banks Use Against You",
+    "title_b": "Why Banks Want You to Keep Spending",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-07-27T15:10:51.916422+00:00",
+    "evaluated": false
   }
 ]
