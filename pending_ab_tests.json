@@ -4146,5 +4146,32 @@
     "title_used": "a",
     "uploaded_at": "2026-07-28T14:59:32.961105+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "hyJM9E-l6lU",
+    "title_a": "How I Automated My Content Creation",
+    "title_b": "AI Tool That Replaced My Content Team",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-07-29T14:56:27.915930+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "z8Ac-5rAzhE",
+    "title_a": "Secrets of History's Wealthiest Families",
+    "title_b": "What Sets the Wealthiest Families Apart",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-07-29T14:57:53.911614+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "hZKJIc-Klag",
+    "title_a": "Stop Doing This to Build Wealth Fast",
+    "title_b": "The Wealth-Killing Mistake to Avoid Now",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-07-29T14:58:43.075818+00:00",
+    "evaluated": false
   }
 ]
