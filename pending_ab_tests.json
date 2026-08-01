@@ -4127,7 +4127,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-07-28T15:00:53.694336+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-01T01:03:46.510681+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Tech Skills for High ROI in 2025"
   },
   {
     "video_id": "M75EPHTMkG4",
@@ -4136,7 +4140,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-07-28T15:00:26.946458+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-01T01:03:47.133908+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Reading Habit Billionaires Swear By"
   },
   {
     "video_id": "JfKEbGNzr6U",
@@ -4145,7 +4153,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-28T14:59:32.961105+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-01T01:03:47.702428+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Truth About Getting Rich"
   },
   {
     "video_id": "hyJM9E-l6lU",
@@ -4154,7 +4166,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-07-29T14:56:27.915930+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-01T01:03:48.190638+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "How I Automated My Content Creation"
   },
   {
     "video_id": "z8Ac-5rAzhE",
@@ -4163,7 +4179,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-07-29T14:57:53.911614+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-01T01:03:48.659193+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Secrets of History's Wealthiest Families"
   },
   {
     "video_id": "hZKJIc-Klag",
@@ -4172,6 +4192,10 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-07-29T14:58:43.075818+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-01T01:03:49.178877+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Stop Doing This to Build Wealth Fast"
   }
 ]
