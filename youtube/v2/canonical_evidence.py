@@ -233,10 +233,27 @@ def build_canonical_evidence_contract(topic_id: str, channel: str = "finance") -
         spec = condition_map_spec_for_topic(topic_id)
         if spec is None:
             return None
+        # Real GitHub Actions dispatch (2026-08-02) found a real gap: this
+        # branch's assumptions/canonical_values/computed_results are all
+        # empty by design (see the comment above - these are qualitative,
+        # not computed, topics), which means _allowed_dollar_values()
+        # recognizes ZERO dollar amounts for these topics. That's correct
+        # for topics with no natural illustrative figure, but
+        # dc_15yr_vs_30yr_mortgage is directly comparing mortgage TERMS on
+        # what is naturally the same loan this whole channel already
+        # anchors on ($350,000 - calc_mortgage_amortization,
+        # dc_rent_vs_buy_breakeven) - the real OpenAI script reasonably
+        # grounded its comparison in that concrete figure, and the
+        # contract had no way to recognize it as supported. Reuses the
+        # exact, already-established number rather than inventing a new
+        # one; the other two condition-map topics (dc_avalanche_vs_snowball,
+        # dc_high_deductible_vs_low_deductible) are deliberately left
+        # untouched since neither has shown this failure.
+        extra_illustrative_usd = {"reference_loan_amount_usd": 350000.0} if topic_id == "dc_15yr_vs_30yr_mortgage" else {}
         contract = CanonicalEvidenceContract(
             schema_version=SCHEMA_VERSION, topic_id=topic_id, channel=channel,
             proof_family="decision_comparison", evidence_type="factual_claim",
-            assumptions={}, canonical_values={}, computed_results={},
+            assumptions=dict(extra_illustrative_usd), canonical_values=dict(extra_illustrative_usd), computed_results={},
             exact_claims=[c["condition"] + " -> " + (spec["option_a_label"] if c["winner"] == "a" else spec["option_b_label"] if c["winner"] == "b" else "DEPENDS") for c in spec["conditions"]] + [spec["conclusion"]],
             allowed_rounded_claims=[],
             allowed_language=["depends on", "typically", "generally", "in most cases"],

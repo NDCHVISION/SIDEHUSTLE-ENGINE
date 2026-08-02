@@ -762,3 +762,46 @@ class TestCurveThresholdTopicsNoBareAlwaysNeverProhibitedClaims:
         assert "guaranteed" in contract.prohibited_claims
         assert "risk-free" in contract.prohibited_claims
         assert extract_prohibited_claim_hits("This payoff schedule is guaranteed.", contract) == ["guaranteed"]
+
+
+class TestConditionMapTopicIllustrativeDollarAmount:
+    """Merge-sequence/remaining-five mission (2026-08-02): a real
+    GitHub Actions dispatch for dc_15yr_vs_30yr_mortgage failed script
+    evidence alignment - "1 unsupported number(s): ['$350,000']" - because
+    condition_map_spec_for_topic()'s contract branch has empty
+    assumptions/canonical_values/computed_results by design (these are
+    qualitative topics, not computed ones), so _allowed_dollar_values()
+    recognized zero dollar amounts, even a reasonable illustrative
+    example figure the real OpenAI script grounded its comparison in."""
+
+    def test_dc_15yr_vs_30yr_mortgage_recognizes_the_established_reference_loan_amount(self):
+        contract = build_canonical_evidence_contract("dc_15yr_vs_30yr_mortgage")
+        script = (
+            "On a $350,000 loan, the 15-year saves more in interest. "
+            "The right choice depends on individual circumstances, not a universal answer."
+        )
+        result = check_script_evidence_alignment(script, contract)
+        assert result.passed is True
+        assert result.unsupported_numbers == []
+
+    def test_other_two_condition_map_topics_unaffected_still_have_no_dollar_amounts(self):
+        """The fix is scoped to the one topic that actually failed - the
+        other two condition-map topics correctly still allow zero dollar
+        amounts, since neither has shown this real failure."""
+        for topic_id in ("dc_avalanche_vs_snowball", "dc_high_deductible_vs_low_deductible"):
+            contract = build_canonical_evidence_contract(topic_id)
+            assert contract.assumptions == {}
+            assert contract.canonical_values == {}
+
+    def test_fabricated_dollar_amount_still_rejected(self):
+        """The fix must not make the alignment check permissive in
+        general - an invented dollar figure unrelated to the real
+        $350,000 reference still fails."""
+        contract = build_canonical_evidence_contract("dc_15yr_vs_30yr_mortgage")
+        script = (
+            "On a $500,000 loan, the 15-year saves more in interest. "
+            "The right choice depends on individual circumstances, not a universal answer."
+        )
+        result = check_script_evidence_alignment(script, contract)
+        assert result.passed is False
+        assert "$500,000" in result.unsupported_numbers
