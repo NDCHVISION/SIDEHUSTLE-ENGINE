@@ -4224,5 +4224,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-01T14:40:37.211820+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "ZDicjLIOfao",
+    "title_a": "AI Writing Tool Outsmarts Human Writers",
+    "title_b": "Unlock AI's Secret to Earning in 2025",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-08-02T14:41:03.553647+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "8yqGie1OEJk",
+    "title_a": "Unspoken Rules of the Ultra-Wealthy",
+    "title_b": "What Rich People Never Tell You",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-08-02T14:40:30.501071+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "EoLCzfKiWM4",
+    "title_a": "The Investment Beating Stocks for 100 Years",
+    "title_b": "Why This Investment Outshines Stocks",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-02T14:41:02.214781+00:00",
+    "evaluated": false
   }
 ]
