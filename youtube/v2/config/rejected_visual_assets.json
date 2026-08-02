@@ -31,5 +31,16 @@
     "reviewed_frame_checksum": "69dc9904542bd153c54a8ff60b0e4d992f9047155e38057c5f29f1b77157132f",
     "timestamp": "2026-07-27T00:00:00+00:00",
     "rejection_scope": "permanent"
+  },
+  "pexels:36864123": {
+    "provider": "pexels",
+    "provider_asset_id": "36864123",
+    "source_url": "https://www.pexels.com/video/close-up-of-flipping-book-pages-36864123/",
+    "status": "REJECTED",
+    "reason": "real, genuine printed body text visible on the fanned book pages (out-of-focus but clearly present printed text lines, not a fabricated concern) - selected as the FIRST candidate for HOOK_HYBRID in 3 of 5 remaining-exemplar qualification previews (calc_emergency_fund_runway, dc_15yr_vs_30yr_mortgage, dc_avalanche_vs_snowball), which is the exact candidate _resolve_hybrid_background() in live_generation.py actually uses (first selected, not last) - would have been the real hook-scene background for all three. Applying the same bar already set by pexels:35332817/7652114/7744312: any confirmed real printed text visible in the footage is denylisted regardless of sharpness, since even blurry text is still visible on-screen text competing with the video's own captions.",
+    "detecting_rule": "manual_frame_inspection",
+    "reviewed_frame_checksum": "bb20ad23e61705f8acd69411549a46763feb02f585a23a2b2b17a0af5eab0070",
+    "timestamp": "2026-07-30T00:00:00+00:00",
+    "rejection_scope": "permanent"
   }
 }
