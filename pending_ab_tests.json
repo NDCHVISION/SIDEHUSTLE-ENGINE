@@ -4244,7 +4244,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-08-02T14:41:03.553647+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-03T19:04:55.939151+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Writing Tool Outsmarts Human Writers"
   },
   {
     "video_id": "8yqGie1OEJk",
@@ -4253,7 +4257,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-08-02T14:40:30.501071+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-03T19:04:56.432503+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Unspoken Rules of the Ultra-Wealthy"
   },
   {
     "video_id": "EoLCzfKiWM4",
@@ -4262,7 +4270,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-08-02T14:41:02.214781+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-03T19:04:57.255688+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Investment Beating Stocks for 100 Years"
   },
   {
     "video_id": "Am1vm--Izs0",
