@@ -4263,5 +4263,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-02T14:41:02.214781+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "Am1vm--Izs0",
+    "title_a": "The Secret AI Tool Designers Love",
+    "title_b": "AI Hacks Designers Use for Speed",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-08-03T15:14:57.656185+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "KIvfJX_M5_M",
+    "title_a": "The Health Investment the Wealthy Prioritize",
+    "title_b": "Why Wealthy People Value This Investment Most",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-08-03T15:11:26.734259+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Z13pKaIoTOQ",
+    "title_a": "The Boring Wealth Strategy That Actually Works",
+    "title_b": "Why Millionaires Embrace This Simple Habit",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-03T15:10:40.082749+00:00",
+    "evaluated": false
   }
 ]
