@@ -4283,7 +4283,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-08-03T15:14:57.656185+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-04T19:05:22.204598+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Secret AI Tool Designers Love"
   },
   {
     "video_id": "KIvfJX_M5_M",
@@ -4292,7 +4296,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-08-03T15:11:26.734259+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-04T19:05:22.733806+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Health Investment the Wealthy Prioritize"
   },
   {
     "video_id": "Z13pKaIoTOQ",
@@ -4301,7 +4309,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-08-03T15:10:40.082749+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-04T19:05:23.264650+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Boring Wealth Strategy That Actually Works"
   },
   {
     "video_id": "6NIGe_6oxAA",
