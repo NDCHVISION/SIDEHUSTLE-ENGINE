@@ -4341,5 +4341,32 @@
     "title_used": "b",
     "uploaded_at": "2026-08-04T14:58:28.836623+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "vWhESCh5uYM",
+    "title_a": "Earn Money Walking: How This App Works",
+    "title_b": "Get Paid for Walking: Start Earning Now",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-08-05T14:55:45.531890+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "bCVmsND4sS0",
+    "title_a": "The True Cost of Luxury Hotel Stays",
+    "title_b": "What Wealthy People Experience in Hotels",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-08-05T14:58:03.907633+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Cb1ee6z66ko",
+    "title_a": "Rich People\u2019s Secret to Wealth Building",
+    "title_b": "Wealth Tips Rich People Swear By",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-08-05T15:02:41.946818+00:00",
+    "evaluated": false
   }
 ]
