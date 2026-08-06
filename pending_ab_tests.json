@@ -4380,5 +4380,32 @@
     "title_used": "b",
     "uploaded_at": "2026-08-05T15:02:41.946818+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "8ZkRuxqk4f4",
+    "title_a": "Discover 2025\u2019s Best Kept AI Secret",
+    "title_b": "AI Tool of 2025 No One Knows About Yet",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-08-06T14:57:13.929536+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "SfRAixwT1ks",
+    "title_a": "The Difference Between Rich and Wealthy",
+    "title_b": "Rich vs Wealthy: What Sets Them Apart?",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-08-06T14:54:07.549221+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "4UDX3Su97KE",
+    "title_a": "Why Your Income Isn't Keeping You Broke",
+    "title_b": "Millionaire Habits You Can Start Today",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-08-06T14:56:26.127830+00:00",
+    "evaluated": false
   }
 ]
