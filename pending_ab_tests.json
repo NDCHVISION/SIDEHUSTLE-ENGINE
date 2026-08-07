@@ -4400,7 +4400,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-08-06T14:57:13.929536+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-07T18:49:49.420601+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Discover 2025\u2019s Best Kept AI Secret"
   },
   {
     "video_id": "SfRAixwT1ks",
@@ -4409,7 +4413,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-08-06T14:54:07.549221+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-07T18:49:49.857164+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Difference Between Rich and Wealthy"
   },
   {
     "video_id": "4UDX3Su97KE",
@@ -4418,7 +4426,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-08-06T14:56:26.127830+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-07T18:49:50.164228+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Your Income Isn't Keeping You Broke"
   },
   {
     "video_id": "SIrCr-Zj7l8",
