@@ -4419,5 +4419,32 @@
     "title_used": "b",
     "uploaded_at": "2026-08-06T14:56:26.127830+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "SIrCr-Zj7l8",
+    "title_a": "Automate Social Media for Free with AI",
+    "title_b": "AI Tool That Manages Your Social Media",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-08-07T14:33:11.281100+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "p--RjRho_wo",
+    "title_a": "Luxury Hotel Stays: More Than Your Salary?",
+    "title_b": "The Costliest Hotel Experience Decoded",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-08-07T14:29:33.865035+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "MLgJm-gNquY",
+    "title_a": "Why Your Salary Won't Make You Rich",
+    "title_b": "The Salary Trap Blocking Your Wealth",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-08-07T14:29:35.242279+00:00",
+    "evaluated": false
   }
 ]
