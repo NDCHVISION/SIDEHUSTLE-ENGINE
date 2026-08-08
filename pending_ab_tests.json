@@ -4458,5 +4458,32 @@
     "title_used": "b",
     "uploaded_at": "2026-08-07T14:29:35.242279+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "CFYr6J6tRI0",
+    "title_a": "AI Prompt Formula for $1000 Content in 10 Mins",
+    "title_b": "Earn $1000 in 10 Mins with AI Content Prompts",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-08-08T14:19:45.918660+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "kSGsvpMBZ0o",
+    "title_a": "Inside Billionaire Weekends",
+    "title_b": "Billionaires' Secret Weekend Habits",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-08-08T14:19:13.177905+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "AkBWMKoBn9A",
+    "title_a": "How Much Money to Never Work Again?",
+    "title_b": "Financial Freedom: What's Your Magic Number?",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-08-08T14:18:50.473838+00:00",
+    "evaluated": false
   }
 ]
