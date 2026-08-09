@@ -4497,5 +4497,32 @@
     "title_used": "b",
     "uploaded_at": "2026-08-08T14:18:50.473838+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "sVrnN9-j1yc",
+    "title_a": "The Free AI Software Replacing Photoshop",
+    "title_b": "2025's AI Tool for Money-making Secrets",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-08-09T14:21:50.762466+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "8kyzLU_RWsc",
+    "title_a": "Why Genuine Luxury Never Shows Its Logo",
+    "title_b": "The Hidden Truth About True Luxury Items",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-08-09T14:21:02.298401+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "AShO5mFb9SA",
+    "title_a": "Retirement's Biggest Financial Mistake",
+    "title_b": "The Decision That Defines Your Retirement",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-09T14:30:29.055369+00:00",
+    "evaluated": false
   }
 ]
