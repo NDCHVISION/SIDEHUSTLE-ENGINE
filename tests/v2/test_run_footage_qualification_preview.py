@@ -53,6 +53,43 @@ class TestRunFootageQualificationPreview:
         assert mock_search.call_args.kwargs["exclusions"] == ["debtor"]
         assert report["provider_cost_usd"] == 0.0
 
+    def test_passes_storage_channel_role_topic_id_for_pool_lookup(self, tmp_path):
+        """Production-throughput fix (2026-08-07): the real-provider
+        verification of the durable approved-asset pool depends on this
+        script actually passing storage/channel/role/topic_id through —
+        otherwise search_footage_with_provenance() has nothing to key a
+        pool lookup on and always falls straight to a live search."""
+        fake_scene = MagicMock()
+        fake_scene.scene_id = "scn_1"
+        fake_scene.purpose = "HOOK_HYBRID"
+        fake_scene.media_type = "motion_graphic"
+        fake_scene.visual_source_strategy = {"search_queries": ["calendar pages"]}
+
+        with patch.object(script, "build_live_scene_plan", return_value=[fake_scene]), \
+             patch.object(script.fetch_footage, "search_footage_with_provenance", return_value=[_fake_candidate()]) as mock_search, \
+             patch.object(script, "_extract_middle_frame"):
+            script.run_footage_qualification_preview("calc_mortgage_amortization", "mortgage topic", tmp_path)
+
+        kwargs = mock_search.call_args.kwargs
+        assert kwargs["channel"] == "finance"
+        assert kwargs["role"] == "HOOK_HYBRID"
+        assert kwargs["topic_id"] == "calc_mortgage_amortization"
+        assert kwargs["storage"] is not None
+
+    def test_pool_degraded_flag_reported_when_redis_unavailable(self, tmp_path, monkeypatch):
+        """No UPSTASH_* creds in this test process -> get_storage_adapter()
+        raises StorageError -> the script must fall back to a local
+        adapter and say so explicitly (never silently pretend the durable
+        pool is in use when it isn't)."""
+        monkeypatch.delenv("UPSTASH_REDIS_REST_URL", raising=False)
+        monkeypatch.delenv("UPSTASH_REDIS_REST_TOKEN", raising=False)
+        monkeypatch.setenv("STORAGE_BACKEND", "redis")
+
+        with patch.object(script, "build_live_scene_plan", return_value=[]):
+            report = script.run_footage_qualification_preview("calc_mortgage_amortization", "mortgage topic", tmp_path)
+
+        assert report["asset_pool_degraded"] is True
+
     def test_scene_without_search_queries_is_skipped_not_errored(self, tmp_path):
         fake_scene = MagicMock()
         fake_scene.scene_id = "scn_brand_close"

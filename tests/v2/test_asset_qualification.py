@@ -8,6 +8,7 @@ Run: python -m pytest tests/v2/test_asset_qualification.py -v
 """
 
 import json
+from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
@@ -22,7 +23,10 @@ from v2.asset_qualification import (
     qualify_candidate,
     registry_key,
     save_registry,
+    select_from_approved_pool,
 )
+from v2.schema import AssetRecord, now_utc
+from v2.storage import LocalFileStorageAdapter
 
 
 class TestExtractStableAssetId:
@@ -223,3 +227,162 @@ class TestQualifyCandidate:
             )
         serialized = json.dumps(record.__dict__)
         assert str(tmp_path) not in serialized
+
+    def test_omitting_storage_is_byte_for_byte_unaffected(self, tmp_path):
+        """Every pre-existing caller/test omits storage/channel/role —
+        this must remain a pure no-op addition for them."""
+        approved_path = tmp_path / "approved.json"
+        with patch("v2.asset_qualification.APPROVED_ASSETS_PATH", approved_path), \
+             patch("v2.asset_qualification.classify_local_clip", return_value=(STATUS_APPROVED, 0.0, "edge_density_heuristic")):
+            record = qualify_candidate(
+                "pexels", "https://www.pexels.com/video/x-444/", "https://videos.pexels.com/x.mp4",
+                str(tmp_path / "clip.mp4"), rejected_registry={}, approved_registry={},
+            )
+        assert record.status == STATUS_APPROVED
+
+    def test_approved_result_is_also_persisted_to_durable_storage(self, tmp_path):
+        approved_path = tmp_path / "approved.json"
+        storage = LocalFileStorageAdapter(str(tmp_path / "durable"))
+        with patch("v2.asset_qualification.APPROVED_ASSETS_PATH", approved_path), \
+             patch("v2.asset_qualification.classify_local_clip", return_value=(STATUS_APPROVED, 0.0, "edge_density_heuristic")):
+            qualify_candidate(
+                "pexels", "https://www.pexels.com/video/x-333/", "https://videos.pexels.com/x.mp4",
+                str(tmp_path / "clip.mp4"), rejected_registry={}, approved_registry={},
+                storage=storage, channel="finance", role="HOOK_HYBRID", topic_id="calc_mortgage",
+            )
+        asset = storage.get_asset("pexels:333")
+        assert asset is not None
+        assert asset.approval_status == "machine_approved"
+        assert asset.roles == ["HOOK_HYBRID"]
+        assert asset.channel == "finance"
+
+    def test_review_required_result_is_also_persisted_to_durable_storage(self, tmp_path):
+        """Unlike the local JSON registries (which never persist
+        REVIEW_REQUIRED), the durable pool DOES record it — a human
+        needs somewhere durable to find and resolve it, and it must
+        never be auto-selected by select_from_approved_pool() while in
+        this state (covered separately below)."""
+        storage = LocalFileStorageAdapter(str(tmp_path / "durable"))
+        with patch("v2.asset_qualification.classify_local_clip", return_value=(STATUS_REVIEW_REQUIRED, 0.5, "edge_density_heuristic")):
+            qualify_candidate(
+                "pexels", "https://www.pexels.com/video/x-222/", "https://videos.pexels.com/x.mp4",
+                str(tmp_path / "clip.mp4"), rejected_registry={}, approved_registry={},
+                storage=storage, channel="finance", role="HOOK_HYBRID",
+            )
+        asset = storage.get_asset("pexels:222")
+        assert asset is not None
+        assert asset.approval_status == "review_required"
+
+    def test_automatic_requalification_never_downgrades_a_human_decision(self, tmp_path):
+        """Law: human approval/rejection outranks a later automatic pass.
+        A human_rejected asset must stay human_rejected even if the
+        heuristic re-scores it APPROVED on a later run."""
+        approved_path = tmp_path / "approved.json"
+        storage = LocalFileStorageAdapter(str(tmp_path / "durable"))
+        storage.put_asset(AssetRecord(
+            source_provider="pexels", local_path_or_storage_key="https://videos.pexels.com/x.mp4",
+            file_hash="abc", channel="finance", visual_archetype="", asset_id="pexels:111",
+            source_url="https://videos.pexels.com/x.mp4", provider_asset_id="111",
+            approval_status="human_rejected", rejection_reason="manual review: readable text",
+        ))
+        with patch("v2.asset_qualification.APPROVED_ASSETS_PATH", approved_path), \
+             patch("v2.asset_qualification.classify_local_clip", return_value=(STATUS_APPROVED, 0.0, "edge_density_heuristic")):
+            qualify_candidate(
+                "pexels", "https://www.pexels.com/video/x-111/", "https://videos.pexels.com/x.mp4",
+                str(tmp_path / "clip.mp4"), rejected_registry={}, approved_registry={},
+                storage=storage, channel="finance", role="HOOK_HYBRID",
+            )
+        asset = storage.get_asset("pexels:111")
+        assert asset.approval_status == "human_rejected"
+
+
+class TestSelectFromApprovedPool:
+    def _asset(self, asset_id, roles, channel="finance", approval_status="machine_approved", **overrides):
+        defaults = dict(
+            source_provider="pexels", local_path_or_storage_key="https://videos.pexels.com/x.mp4",
+            file_hash="abc", channel=channel, visual_archetype="", asset_id=asset_id,
+            source_url="https://videos.pexels.com/x.mp4", provider_asset_id=asset_id.split(":")[-1],
+            roles=roles, approval_status=approval_status,
+        )
+        defaults.update(overrides)
+        return AssetRecord(**defaults)
+
+    def test_returns_none_when_pool_is_empty(self, tmp_path):
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        assert select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID") is None
+
+    def test_role_filter_excludes_non_matching_assets(self, tmp_path):
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        storage.put_asset(self._asset("pexels:1", roles=["EXPLANATION_FOOTAGE"]))
+        assert select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID") is None
+
+    def test_channel_filter_excludes_other_channels(self, tmp_path):
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        storage.put_asset(self._asset("pexels:1", roles=["HOOK_HYBRID"], channel="tech"))
+        assert select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID") is None
+
+    def test_human_rejected_never_returned(self, tmp_path):
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        storage.put_asset(self._asset("pexels:1", roles=["HOOK_HYBRID"], approval_status="human_rejected"))
+        assert select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID") is None
+
+    def test_review_required_never_returned(self, tmp_path):
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        storage.put_asset(self._asset("pexels:1", roles=["HOOK_HYBRID"], approval_status="review_required"))
+        assert select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID") is None
+
+    def test_active_cooldown_excludes_asset(self, tmp_path):
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        storage.put_asset(self._asset("pexels:1", roles=["HOOK_HYBRID"], cooldown_until=now_utc() + timedelta(days=1)))
+        assert select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID") is None
+
+    def test_expired_cooldown_still_eligible(self, tmp_path):
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        storage.put_asset(self._asset("pexels:1", roles=["HOOK_HYBRID"], cooldown_until=now_utc() - timedelta(days=1)))
+        hit = select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID")
+        assert hit is not None and hit.asset_id == "pexels:1"
+
+    def test_excluded_topic_id_filters_out_asset(self, tmp_path):
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        storage.put_asset(self._asset("pexels:1", roles=["HOOK_HYBRID"], excluded_topic_ids=["calc_mortgage"]))
+        assert select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID", topic_id="calc_mortgage") is None
+
+    def test_same_video_exclusions_param_filters_out_asset(self, tmp_path):
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        storage.put_asset(self._asset("pexels:1", roles=["HOOK_HYBRID"]))
+        assert select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID", exclusions=["pexels:1"]) is None
+
+    def test_human_approved_scores_above_machine_approved(self, tmp_path):
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        storage.put_asset(self._asset("pexels:machine", roles=["HOOK_HYBRID"], approval_status="machine_approved"))
+        storage.put_asset(self._asset("pexels:human", roles=["HOOK_HYBRID"], approval_status="human_approved"))
+        hit = select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID")
+        assert hit.asset_id == "pexels:human"
+
+    def test_dedupes_to_latest_write_per_asset_id(self, tmp_path):
+        """LocalFileStorageAdapter is append-only NDJSON — two put_asset()
+        calls for the same asset_id (e.g. a machine_approved write later
+        promoted to human_rejected) must not leave the stale first
+        version selectable."""
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        storage.put_asset(self._asset("pexels:1", roles=["HOOK_HYBRID"], approval_status="machine_approved"))
+        storage.put_asset(self._asset("pexels:1", roles=["HOOK_HYBRID"], approval_status="human_rejected"))
+        assert select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID") is None
+
+    def test_selection_is_not_pure_random_choice_over_everything(self, tmp_path):
+        """A heavily-overused machine_approved asset must not out-score
+        a fresh human_approved one across repeated calls — this would
+        fail intermittently under plain random.choice() but must always
+        hold under the weighted scoring."""
+        storage = LocalFileStorageAdapter(str(tmp_path))
+        storage.put_asset(self._asset(
+            "pexels:overused", roles=["HOOK_HYBRID"], approval_status="machine_approved",
+            use_count=50, last_used_at=now_utc(),
+        ))
+        storage.put_asset(self._asset(
+            "pexels:fresh_human", roles=["HOOK_HYBRID"], approval_status="human_approved",
+            use_count=1, last_used_at=now_utc() - timedelta(days=30),
+        ))
+        for _ in range(10):
+            hit = select_from_approved_pool(storage, channel="finance", role="HOOK_HYBRID")
+            assert hit.asset_id == "pexels:fresh_human"

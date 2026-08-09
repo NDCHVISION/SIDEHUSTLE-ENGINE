@@ -791,8 +791,20 @@ def generate_live_video(
         import v2.compositor as _compositor_module
         scene_fulfillment_fn = _compositor_module.analyze_scene_fulfillment
     if storage is None:
-        from v2.storage import LocalFileStorageAdapter
-        storage = LocalFileStorageAdapter(str(Path(output_dir) / "asset_cache"))
+        # Production-throughput fix (2026-08-07): try the real,
+        # already-provisioned Redis-backed adapter first (STORAGE_BACKEND
+        # defaults to "redis" in get_storage_adapter()) so asset-pool
+        # writes actually survive past this one ephemeral GitHub Actions
+        # job — the entire point of the durable approved-asset pool.
+        # Falls back to the original LocalFileStorageAdapter behavior
+        # (unchanged) when Redis credentials genuinely aren't provisioned
+        # for this call site, preserving the original guarantee that this
+        # function never crashes over missing Redis credentials.
+        from v2.storage import LocalFileStorageAdapter, StorageError, get_storage_adapter
+        try:
+            storage = get_storage_adapter()
+        except StorageError:
+            storage = LocalFileStorageAdapter(str(Path(output_dir) / "asset_cache"))
 
     video_id_holder = VideoRecord(
         channel=channel, title="pending", format_id=topic["format_id"],
@@ -1310,6 +1322,24 @@ def generate_live_video(
             # after. Finance-only, matching this whole engagement's
             # "no Tech/Luxury scope creep" constraint.
             enforce_pre_render_qualification=(channel == "finance"),
+            # Production-throughput fix (2026-08-07): this cache-miss
+            # branch is where a real cross-run reuse actually happens in
+            # practice — the reuse cache just above (lines ~1276-1296)
+            # checks Path(local_path_or_storage_key).is_file(), which is
+            # always False on a fresh GitHub Actions runner (a separate
+            # job's /tmp is gone), so it never produces a hit across
+            # separate real dispatches; fixing that cache is a larger,
+            # separate change (documented, not done here). Passing
+            # storage/channel/role here instead routes this fresh search
+            # through asset_qualification.py's durable, role-aware
+            # approved pool (keyed by provider asset ID + a stored
+            # source_url, not a local path) — a genuinely persistent hit
+            # across runs, not the local-path cache above.
+            storage=storage if channel == "finance" else None,
+            channel=channel if channel == "finance" else None,
+            role=scene.purpose if channel == "finance" else None,
+            topic_id=topic["topic_id"] if channel == "finance" else None,
+            topic_cluster=topic["cluster"] if channel == "finance" else None,
         )
         footage_search_report.extend(candidates)
         selected = next((c for c in candidates if getattr(c, "selected", False) and c.local_path), None)
@@ -1357,6 +1387,11 @@ def generate_live_video(
                 # topic-prepending stays completely unchanged.
                 include_topic_as_query=False,
                 enforce_pre_render_qualification=(channel == "finance"),
+                storage=storage if channel == "finance" else None,
+                channel=channel if channel == "finance" else None,
+                role=scene.purpose if channel == "finance" else None,
+                topic_id=topic["topic_id"] if channel == "finance" else None,
+                topic_cluster=topic["cluster"] if channel == "finance" else None,
             )
             footage_search_report.extend(candidates)
             selected_paths = [c.local_path for c in candidates if getattr(c, "selected", False) and c.local_path]
