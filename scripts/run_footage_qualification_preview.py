@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "youtube"))
 
 import fetch_footage  # noqa: E402
 from v2.live_generation import build_live_scene_plan  # noqa: E402
+from v2.storage import LocalFileStorageAdapter, StorageError, get_storage_adapter  # noqa: E402
 
 OUT_ROOT = Path(__file__).parent.parent / "docs" / "v2" / "finance_production" / "footage_qualification_previews"
 
@@ -48,6 +49,19 @@ def run_footage_qualification_preview(topic_id: str, topic_text: str, out_dir: P
         channel="finance", video_id="vid_footage_qual_preview", format_id="finance.calculation",
         topic_id=topic_id, screen_recording_path=None,
     )
+
+    # Production-throughput fix (2026-08-07): real-provider verification
+    # for the durable approved-asset pool needs this preview to actually
+    # exercise it — same Redis-first/local-fallback resolution
+    # live_generation.py's generate_live_video() uses, so this script's
+    # own asset_cache directory here never masks whether Redis is really
+    # being used.
+    try:
+        storage = get_storage_adapter()
+        storage_degraded = False
+    except StorageError:
+        storage = LocalFileStorageAdapter(str(out_dir / "asset_cache"))
+        storage_degraded = True
 
     scene_reports = []
     total_downloaded = 0
@@ -66,15 +80,18 @@ def run_footage_qualification_preview(topic_id: str, topic_text: str, out_dir: P
             keywords=search_queries, count=2, topic=topic_text,
             exclusions=strategy.get("exclusions", []), include_topic_as_query=False,
             enforce_pre_render_qualification=True,
+            storage=storage, channel="finance", role=scene.purpose, topic_id=topic_id,
         )
 
         candidate_reports = []
         selected_local_path = None
+        pool_hit = False
         for c in candidates:
             if c.local_path:
                 total_downloaded += 1
             if c.selected:
                 selected_local_path = c.local_path
+                pool_hit = c.license == "approved_pool"
             candidate_reports.append({
                 "provider": c.provider, "page_url": c.page_url, "query": c.query,
                 "selected": c.selected, "rejection_reason": c.rejection_reason,
@@ -84,7 +101,7 @@ def run_footage_qualification_preview(topic_id: str, topic_text: str, out_dir: P
         scene_report = {
             "scene_id": scene.scene_id, "purpose": scene.purpose, "media_type": scene.media_type,
             "search_queries": search_queries, "candidates": candidate_reports,
-            "selected_local_path": selected_local_path,
+            "selected_local_path": selected_local_path, "selected_from_approved_pool": pool_hit,
         }
         scene_reports.append(scene_report)
 
@@ -99,6 +116,7 @@ def run_footage_qualification_preview(topic_id: str, topic_text: str, out_dir: P
         "scenes_checked": len(scene_reports),
         "candidates_downloaded": total_downloaded,
         "scenes": scene_reports,
+        "asset_pool_degraded": storage_degraded,
     }
     (out_dir / "footage_qualification_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report

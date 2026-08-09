@@ -419,6 +419,22 @@ def _candidate_needs_review(candidate: FootageCandidate) -> Optional[str]:
     return None
 
 
+def _sha256_of_file(path: str) -> Optional[str]:
+    import hashlib
+
+    try:
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    except Exception:  # noqa: BLE001
+        return None
+
+
+_POOL_REUSE_COOLDOWN_DAYS = 3  # a pool-selected asset isn't eligible again for this role until this many days pass
+
+
 def search_footage_with_provenance(
     keywords: list[str],
     count: int,
@@ -427,6 +443,11 @@ def search_footage_with_provenance(
     exclusions: Optional[list[str]] = None,
     include_topic_as_query: bool = True,
     enforce_pre_render_qualification: bool = False,
+    storage: Optional[object] = None,
+    channel: Optional[str] = None,
+    role: Optional[str] = None,
+    topic_id: Optional[str] = None,
+    topic_cluster: Optional[str] = None,
 ) -> list[FootageCandidate]:
     """
     Pexels-first, Pixabay-fallback — same provider order as fetch_footage()
@@ -461,6 +482,22 @@ def search_footage_with_provenance(
     downloaded, composited, and paid-rendered around on two separate
     real GitHub Actions dispatches before ever being rejected — pixel
     screening previously only ran post-render, inside the Quality Gate.
+
+    storage/channel/role/topic_id/topic_cluster (production-throughput
+    fix, 2026-08-07): opt-in, additive — every existing caller/test that
+    omits them is unaffected. When all of `storage`, `channel`, and
+    `role` are supplied (the real Finance pipeline call site), this
+    function tries youtube/v2/asset_qualification.py's
+    select_from_approved_pool() FIRST, before any live provider search —
+    a durable, previously-qualified asset for this exact role is
+    downloaded directly and trusted without re-running the ffmpeg pixel
+    screen, short-circuiting both the live search AND the re-screening
+    cost. Only once the pool has nothing left eligible (or a content
+    identity/checksum mismatch is found — see below) does this fall
+    through to the existing live-search-and-screen loop. A newly
+    APPROVED/REVIEW_REQUIRED result found via live search is still
+    persisted back to the same pool (via qualify_candidate()'s own
+    storage write) so it's pool-eligible on the next call.
     """
     exclusions = exclusions or []
     search_terms: list[str] = []
@@ -490,6 +527,68 @@ def search_footage_with_provenance(
     all_candidates: list[FootageCandidate] = []
     seen_download_urls: set[str] = set()
     selected_count = 0
+
+    if enforce_pre_render_qualification and storage is not None and channel is not None and role is not None:
+        from v2.asset_qualification import select_from_approved_pool
+        from v2.storage import StorageError
+
+        pool_exclusions: list[str] = list(exclusions) if exclusions else []
+        while selected_count < count:
+            try:
+                pool_hit = select_from_approved_pool(
+                    storage, channel=channel, role=role, topic_id=topic_id,
+                    topic_cluster=topic_cluster, exclusions=pool_exclusions,
+                )
+            except StorageError as exc:
+                print(f"[fetch_footage] degraded: approved-pool lookup failed, falling back to live search: {exc}")
+                break
+            if pool_hit is None:
+                break
+            pool_exclusions.append(pool_hit.asset_id)
+
+            dest = FOOTAGE_DIR / f"clip_{uuid.uuid4().hex[:12]}_{pool_hit.source_provider}.mp4"
+            local_path = _download_clip(pool_hit.source_url, dest)
+            if not local_path:
+                continue  # this pool asset's source is no longer reachable — try the next-best pool candidate
+
+            # Identity check (design law: trust a prior approval only when
+            # the provider asset's actual content hasn't changed under it)
+            # — cheap re-hash, not a full re-screen. A mismatch means the
+            # provider swapped the file behind this asset ID; don't trust
+            # the stale APPROVED verdict, fall through to a real
+            # requalification of what was just downloaded instead.
+            fresh_hash = _sha256_of_file(local_path)
+            if pool_hit.file_hash and fresh_hash and fresh_hash != pool_hit.file_hash:
+                print(f"[fetch_footage] pool asset {pool_hit.asset_id} content changed since approval — requalifying instead of trusting cache")
+                from v2.asset_qualification import qualify_candidate
+
+                qual = qualify_candidate(
+                    pool_hit.source_provider, pool_hit.source_url, pool_hit.source_url, local_path,
+                    storage=storage, channel=channel, role=role, topic_id=topic_id,
+                )
+                if qual.status != "APPROVED":
+                    continue
+            else:
+                from datetime import timedelta
+
+                from v2.schema import now_utc
+
+                pool_hit.use_count += 1
+                pool_hit.last_used_at = now_utc()
+                pool_hit.cooldown_until = now_utc() + timedelta(days=_POOL_REUSE_COOLDOWN_DAYS)
+                try:
+                    storage.put_asset(pool_hit)
+                except StorageError as exc:
+                    print(f"[fetch_footage] degraded: could not persist pool reuse for {pool_hit.asset_id}: {exc}")
+
+            candidate = FootageCandidate(
+                provider=pool_hit.source_provider, download_url=pool_hit.source_url,
+                page_url=pool_hit.source_url, license="approved_pool",
+                query=f"approved_pool:{role}", selected=True, local_path=local_path,
+            )
+            all_candidates.append(candidate)
+            selected_count += 1
+
     for kw in search_terms:
         if selected_count >= count:
             break
@@ -551,7 +650,10 @@ def search_footage_with_provenance(
             if enforce_pre_render_qualification:
                 from v2.asset_qualification import qualify_candidate, STATUS_APPROVED
 
-                qual = qualify_candidate(candidate.provider, candidate.page_url, candidate.download_url, local_path)
+                qual = qualify_candidate(
+                    candidate.provider, candidate.page_url, candidate.download_url, local_path,
+                    storage=storage, channel=channel, role=role, topic_id=topic_id,
+                )
                 if qual.status != STATUS_APPROVED:
                     candidate.rejection_reason = f"pre-render qualification: {qual.status} ({qual.reason})"
                     if qual.status == "REVIEW_REQUIRED":

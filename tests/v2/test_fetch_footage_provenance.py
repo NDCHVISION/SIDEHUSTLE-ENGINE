@@ -518,3 +518,124 @@ class TestPreRenderQualificationOptIn:
 
         assert all(not c.selected for c in candidates)
         assert any(c.needs_human_review for c in candidates)
+
+
+class TestApprovedPoolFirst:
+    """Production-throughput fix (2026-08-07): when storage/channel/role
+    are supplied alongside enforce_pre_render_qualification=True, a
+    durably-approved pool asset for that role is selected FIRST, before
+    any live provider search — the direct fix for "every render re-earns
+    clean footage from a random draw, every time." """
+
+    def _storage_with_one_approved(self, tmp_path, **overrides):
+        from v2.schema import AssetRecord
+        from v2.storage import LocalFileStorageAdapter
+
+        storage = LocalFileStorageAdapter(str(tmp_path / "durable"))
+        defaults = dict(
+            source_provider="pexels", local_path_or_storage_key="https://videos.pexels.com/pool_clip.mp4",
+            file_hash="pool_hash_abc", channel="finance", visual_archetype="",
+            asset_id="pexels:12345", source_url="https://videos.pexels.com/pool_clip.mp4",
+            provider_asset_id="12345", roles=["HOOK_HYBRID"], approval_status="machine_approved",
+        )
+        defaults.update(overrides)
+        storage.put_asset(AssetRecord(**defaults))
+        return storage
+
+    def test_pool_hit_selected_without_any_live_provider_call(self, tmp_path, monkeypatch):
+        storage = self._storage_with_one_approved(tmp_path)
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+
+        with patch("fetch_footage.requests.get") as mock_get, \
+             patch("fetch_footage._download_clip", return_value="/tmp/pool_clip.mp4"), \
+             patch("fetch_footage._sha256_of_file", return_value="pool_hash_abc"):
+            candidates = fetch_footage.search_footage_with_provenance(
+                ["cloud time lapse"], count=1, topic="mortgage", enforce_pre_render_qualification=True,
+                storage=storage, channel="finance", role="HOOK_HYBRID",
+            )
+
+        mock_get.assert_not_called()  # no live Pexels/Pixabay search at all
+        selected = [c for c in candidates if c.selected]
+        assert len(selected) == 1
+        assert selected[0].local_path == "/tmp/pool_clip.mp4"
+        assert selected[0].license == "approved_pool"
+
+    def test_pool_hit_bumps_use_count_and_sets_cooldown(self, tmp_path, monkeypatch):
+        storage = self._storage_with_one_approved(tmp_path)
+        with patch("fetch_footage._download_clip", return_value="/tmp/pool_clip.mp4"), \
+             patch("fetch_footage._sha256_of_file", return_value="pool_hash_abc"):
+            fetch_footage.search_footage_with_provenance(
+                [], count=1, topic="mortgage", enforce_pre_render_qualification=True,
+                storage=storage, channel="finance", role="HOOK_HYBRID",
+            )
+
+        asset = storage.get_asset("pexels:12345")
+        assert asset.use_count == 2  # AssetRecord defaults use_count=1, then +1 on reuse
+        assert asset.cooldown_until is not None
+
+    def test_checksum_mismatch_falls_through_to_requalification_not_blind_trust(self, tmp_path):
+        """Law: trust a prior approval only when the provider asset's
+        actual content hasn't changed — a hash mismatch after
+        re-downloading must not be silently accepted as-is."""
+        storage = self._storage_with_one_approved(tmp_path, file_hash="original_hash")
+        fake_record = type("R", (), {"status": "APPROVED", "reason": "requalified"})()
+
+        with patch("fetch_footage._download_clip", return_value="/tmp/pool_clip.mp4"), \
+             patch("fetch_footage._sha256_of_file", return_value="a_totally_different_hash"), \
+             patch("v2.asset_qualification.qualify_candidate", return_value=fake_record) as mock_qualify:
+            candidates = fetch_footage.search_footage_with_provenance(
+                [], count=1, topic="mortgage", enforce_pre_render_qualification=True,
+                storage=storage, channel="finance", role="HOOK_HYBRID",
+            )
+
+        mock_qualify.assert_called_once()  # requalified, not blindly trusted
+        assert any(c.selected for c in candidates)
+
+    def test_pool_miss_falls_through_to_live_search(self, tmp_path, monkeypatch):
+        """No approved asset for this role -> falls through to the
+        existing live-search-and-screen path unchanged."""
+        from v2.storage import LocalFileStorageAdapter
+
+        storage = LocalFileStorageAdapter(str(tmp_path / "durable"))  # empty pool
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response(
+            url="https://videos.pexels.com/video-files/5/5.mp4",
+            page_url="https://www.pexels.com/video/fresh-clip-55555/",
+        )
+        mock_resp.raise_for_status = lambda: None
+        fake_record = type("R", (), {"status": "APPROVED", "reason": "confidence 0.0"})()
+
+        with patch("fetch_footage.requests.get", return_value=mock_resp) as mock_get, \
+             patch("fetch_footage._download_clip", return_value="/tmp/fresh_clip.mp4"), \
+             patch("v2.asset_qualification.qualify_candidate", return_value=fake_record) as mock_qualify:
+            candidates = fetch_footage.search_footage_with_provenance(
+                ["mortgage"], count=1, topic="mortgage", enforce_pre_render_qualification=True,
+                storage=storage, channel="finance", role="HOOK_HYBRID",
+            )
+
+        mock_get.assert_called()  # live search DID happen
+        # The newly-approved result is persisted through the same storage/channel/role.
+        assert mock_qualify.call_args.kwargs["storage"] is storage
+        assert mock_qualify.call_args.kwargs["channel"] == "finance"
+        assert mock_qualify.call_args.kwargs["role"] == "HOOK_HYBRID"
+        assert any(c.selected for c in candidates)
+
+    def test_omitting_storage_channel_role_never_touches_the_pool(self, monkeypatch):
+        """Purely additive — every existing caller/test that doesn't
+        pass storage/channel/role must behave exactly as before."""
+        monkeypatch.setenv("PEXELS_API_KEY", "fake-key")
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = make_pexels_response()
+        mock_resp.raise_for_status = lambda: None
+        fake_record = type("R", (), {"status": "APPROVED", "reason": "confidence 0.0"})()
+
+        with patch("fetch_footage.requests.get", return_value=mock_resp) as mock_get, \
+             patch("fetch_footage._download_clip", return_value="/tmp/clip.mp4"), \
+             patch("v2.asset_qualification.qualify_candidate", return_value=fake_record):
+            candidates = fetch_footage.search_footage_with_provenance(
+                ["growth"], count=1, topic="growth", enforce_pre_render_qualification=True,
+            )
+
+        mock_get.assert_called()
+        assert len([c for c in candidates if c.selected]) == 1
