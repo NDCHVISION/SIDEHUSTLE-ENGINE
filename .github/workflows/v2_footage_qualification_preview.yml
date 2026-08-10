@@ -47,10 +47,22 @@ concurrency:
 env:
   PEXELS_API_KEY:  ${{ secrets.PEXELS_API_KEY }}
   PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+  # Added in the production-throughput fix (2026-08-07): this workflow's
+  # own script (scripts/run_footage_qualification_preview.py) now resolves
+  # a real storage adapter to exercise the durable approved-asset pool —
+  # without these, get_storage_adapter() raises StorageError and the
+  # script falls back to a job-local adapter (correctly reported via
+  # asset_pool_degraded: true in its report, never silently), which
+  # defeats the entire point of this workflow's real-provider
+  # cross-run-persistence verification. Same Upstash instance already
+  # used elsewhere in this repo (see v2_live_generation.yml's own note).
+  UPSTASH_REDIS_REST_URL:      ${{ secrets.UPSTASH_REDIS_REST_URL }}
+  UPSTASH_REDIS_REST_TOKEN:    ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
   # Intentionally NOT included: OPENAI_API_KEY, ELEVENLABS_API_KEY,
   # ELEVENLABS_VOICE_ID_*, YOUTUBE_*, TIKTOK_*, INSTAGRAM_*, AWS_*,
-  # UPSTASH_*, DISCORD_WEBHOOK_URL — this workflow only needs footage
-  # search/download providers; it never generates a script, a voice
+  # DISCORD_WEBHOOK_URL — this workflow only needs footage search/
+  # download providers plus (as of the production-throughput fix) the
+  # durable asset-pool store; it never generates a script, a voice
   # track, or a rendered video, and never uploads or notifies.
 
 jobs:
