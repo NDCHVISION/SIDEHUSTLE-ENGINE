@@ -4536,5 +4536,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-09T14:30:29.055369+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "91dmNVQVaGA",
+    "title_a": "Free AI Tools You Didn't Know About",
+    "title_b": "Hidden Money-Making AI Tools",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-08-10T14:33:58.546133+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "IzTgmWfqQEQ",
+    "title_a": "What Billionaires Do on Sunday Mornings",
+    "title_b": "Secrets of Sunday Mornings for the Wealthy",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-08-10T14:35:57.779529+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "VxChM6kegFU",
+    "title_a": "Start Investing Early vs. Higher Salary",
+    "title_b": "Grow Wealth While You Sleep",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-10T14:33:41.556591+00:00",
+    "evaluated": false
   }
 ]
