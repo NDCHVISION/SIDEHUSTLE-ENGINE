@@ -4575,5 +4575,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-10T14:33:41.556591+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "7LPGuhSWTpE",
+    "title_a": "Turn PDFs Into Courses Instantly",
+    "title_b": "How AI Turns PDFs to Courses Fast",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-08-11T14:34:59.678220+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "NAZwuVhSr18",
+    "title_a": "The Networking Secret of the Wealthy",
+    "title_b": "How the Rich Network Differently",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-08-11T14:35:25.906848+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "3xgOTou78F8",
+    "title_a": "What Financial Freedom Really Looks Like",
+    "title_b": "Sleeping While Your Assets Earn Money",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-11T14:33:48.912948+00:00",
+    "evaluated": false
   }
 ]
