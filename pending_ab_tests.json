@@ -4595,7 +4595,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-08-11T14:34:59.678220+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-12T18:50:34.879384+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Turn PDFs Into Courses Instantly"
   },
   {
     "video_id": "NAZwuVhSr18",
@@ -4604,7 +4608,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-08-11T14:35:25.906848+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-12T18:50:35.219196+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Networking Secret of the Wealthy"
   },
   {
     "video_id": "3xgOTou78F8",
@@ -4613,7 +4621,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-08-11T14:33:48.912948+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-12T18:50:35.687851+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "What Financial Freedom Really Looks Like"
   },
   {
     "video_id": "_lhrDH4IlzQ",
