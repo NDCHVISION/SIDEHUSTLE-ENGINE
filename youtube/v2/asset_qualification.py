@@ -42,16 +42,34 @@ into one of three states:
 Registries are plain JSON, keyed by "{provider}:{asset_id}", and
 deliberately store no local file paths (per this mission's explicit
 constraint) — only provider-stable identifiers and reasons.
+
+Production-throughput fix (2026-08-07): the JSON registries above only
+ever existed on the ephemeral GitHub Actions runner disk — nothing
+persisted an APPROVED verdict across separate workflow runs, so every
+render re-earned "clean footage" from scratch. `qualify_candidate()` now
+optionally writes through to youtube/v2/storage.py's already-provisioned,
+Redis-backed AssetRecord store (the same store VideoRecord/SceneRecord
+already use) when a caller passes a `storage`/`channel`, and
+`select_from_approved_pool()` reads that same durable store to let
+production draw from previously-qualified assets before ever hitting a
+live Pexels/Pixabay search. The local JSON registries are unchanged and
+remain the human-reviewed canonical seed/denylist layer — this is
+additive, not a replacement.
 """
 
 from __future__ import annotations
 
 import json
+import random as _random
 import re
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
+
+if TYPE_CHECKING:
+    from v2.schema import AssetRecord
+    from v2.storage import StorageAdapter
 
 REJECTED_ASSETS_PATH = Path(__file__).parent / "config" / "rejected_visual_assets.json"
 APPROVED_ASSETS_PATH = Path(__file__).parent / "config" / "approved_visual_assets.json"
@@ -176,6 +194,10 @@ def qualify_candidate(
     local_path: str,
     rejected_registry: Optional[dict] = None,
     approved_registry: Optional[dict] = None,
+    storage: Optional["StorageAdapter"] = None,
+    channel: Optional[str] = None,
+    role: Optional[str] = None,
+    topic_id: Optional[str] = None,
 ) -> AssetQualificationRecord:
     """
     Main entry point. Checks the durable denylist FIRST (no re-download,
@@ -184,6 +206,15 @@ def qualify_candidate(
     Pexels asset 35332817, being reselected and re-rendered on multiple
     separate paid attempts). Only screens pixels for assets not already
     known-bad.
+
+    `storage`/`channel`/`role`/`topic_id` are additive and optional —
+    every existing caller/test that omits them gets byte-for-byte the
+    same behavior as before. When a caller passes `storage` and
+    `channel` (the real Finance pipeline call site does), an
+    APPROVED/REVIEW_REQUIRED verdict is also written through to the
+    durable Redis-backed AssetRecord pool (see module docstring) so it
+    survives past this GitHub Actions job, in addition to the existing
+    local-JSON registry write.
     """
     rejected_registry = rejected_registry if rejected_registry is not None else load_registry(REJECTED_ASSETS_PATH)
     approved_registry = approved_registry if approved_registry is not None else load_registry(APPROVED_ASSETS_PATH)
@@ -223,4 +254,141 @@ def qualify_candidate(
     # it is neither a durable approval nor a durable denial (see module
     # docstring); a human decision is what actually resolves it.
 
+    if storage is not None and channel is not None and status in (STATUS_APPROVED, STATUS_REVIEW_REQUIRED):
+        _persist_to_asset_pool(storage, record, channel=channel, role=role, topic_id=topic_id)
+
     return record
+
+
+def _persist_to_asset_pool(
+    storage: "StorageAdapter",
+    record: AssetQualificationRecord,
+    channel: str,
+    role: Optional[str],
+    topic_id: Optional[str],
+) -> None:
+    """
+    Writes/updates the durable AssetRecord for this asset so the next
+    render (a separate GitHub Actions job, on a fresh runner) can find it
+    via select_from_approved_pool() instead of re-earning approval from a
+    fresh live search. Non-fatal on failure — a render must not fail just
+    because the durability write failed; it only means this asset won't
+    be pool-eligible next time either, same as before this change existed.
+    """
+    from v2.schema import AssetRecord, now_utc
+    from v2.storage import StorageError
+
+    key = registry_key(record.provider, record.provider_asset_id)
+    new_status = "review_required" if record.status == STATUS_REVIEW_REQUIRED else "machine_approved"
+
+    try:
+        existing = storage.get_asset(key)
+    except StorageError as exc:
+        print(f"[asset_qualification] degraded: could not read asset pool for {key}: {exc}")
+        return
+
+    try:
+        if existing is not None:
+            # Law: human approval/rejection outranks a later automatic
+            # (re-)qualification — never let an automatic pass downgrade
+            # a human decision.
+            if existing.approval_status in ("human_approved", "human_rejected"):
+                storage.put_asset(existing)
+                return
+            if role and role not in existing.roles:
+                existing.roles.append(role)
+            existing.approval_status = new_status
+            existing.verification_timestamp = now_utc()
+            storage.put_asset(existing)
+            return
+
+        asset = AssetRecord(
+            source_provider=record.provider,  # type: ignore[arg-type]
+            local_path_or_storage_key=record.source_url,
+            file_hash=record.reviewed_frame_checksum or "",
+            channel=channel,
+            visual_archetype=role or "",
+            asset_id=key,
+            source_url=record.source_url,
+            provider_asset_id=record.provider_asset_id,
+            roles=[role] if role else [],
+            approval_status=new_status,
+        )
+        storage.put_asset(asset)
+    except StorageError as exc:
+        print(f"[asset_qualification] degraded: could not persist asset pool entry for {key}: {exc}")
+
+
+def select_from_approved_pool(
+    storage: "StorageAdapter",
+    channel: str,
+    role: str,
+    topic_id: Optional[str] = None,
+    topic_cluster: Optional[str] = None,
+    exclusions: Optional[list[str]] = None,
+) -> Optional["AssetRecord"]:
+    """
+    Looks up durably-qualified assets for `channel` and filters to ones
+    eligible right now for `role` — human_rejected, review_required,
+    cooldown-active, and topic/topic-cluster-excluded assets are never
+    returned. Returns the best-scoring eligible candidate, or None if the
+    pool has nothing eligible (the caller falls through to a live search
+    in that case — this function never itself searches a provider).
+
+    Selection is weighted, not `random.choice()` over everything: a
+    human_approved record scores above a machine_approved one, and
+    novelty (fewer prior uses, longer since last use) is favored over
+    always returning the single most-used asset for a role. A small
+    amount of randomness applies only among candidates that end up
+    near-tied at the top, so repeated calls for the same role don't
+    always return the exact same asset.
+    """
+    from v2.schema import now_utc
+
+    exclusions = exclusions or []
+    candidates = storage.find_assets_by_channel(channel)
+
+    # LocalFileStorageAdapter's find_assets_by_channel is append-only and
+    # does not dedupe to the latest write per asset_id (unlike its own
+    # query_videos, and unlike RedisStorageAdapter's set-backed version,
+    # which is naturally deduped) — an asset updated by
+    # _persist_to_asset_pool()'s reuse-tracking writes would otherwise
+    # show up here multiple times, stale entries included. Dedupe
+    # defensively here so this function behaves identically on both
+    # backends rather than depending on that adapter-specific detail.
+    latest_by_id: dict[str, "AssetRecord"] = {}
+    for asset in candidates:
+        latest_by_id[asset.asset_id] = asset
+    candidates = list(latest_by_id.values())
+
+    eligible = []
+    for asset in candidates:
+        if asset.asset_id in exclusions:
+            continue
+        if role not in asset.roles:
+            continue
+        if asset.approval_status not in ("machine_approved", "human_approved"):
+            continue
+        if asset.cooldown_until is not None and asset.cooldown_until > now_utc():
+            continue
+        if topic_id and topic_id in asset.excluded_topic_ids:
+            continue
+        if topic_cluster and topic_cluster in asset.excluded_topic_clusters:
+            continue
+        eligible.append(asset)
+
+    if not eligible:
+        return None
+
+    def _score(asset) -> float:
+        score = 5.0 if asset.approval_status == "human_approved" else 0.0
+        score -= min(asset.use_count, 10) * 0.5
+        if asset.last_used_at is not None:
+            days_since = (now_utc() - asset.last_used_at).total_seconds() / 86400.0
+            score += min(max(days_since, 0.0), 30.0) * 0.05
+        return score
+
+    scored = sorted(eligible, key=_score, reverse=True)
+    top_score = _score(scored[0])
+    top_tier = [a for a in scored if abs(_score(a) - top_score) < 0.25]
+    return _random.choice(top_tier)

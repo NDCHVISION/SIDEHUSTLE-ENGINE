@@ -209,10 +209,29 @@ class TestSchemaMigration:
             "file_hash": "abc", "channel": "luxury", "visual_archetype": "hotel_room_interior",
             "schema_version": 1,
         }
-        migrated = migrate_record("AssetRecord", v1_data)
+        # No target_version -> migrates all the way to CURRENT_VERSIONS
+        # (v3 since the production-throughput fix, 2026-08-07 — footage
+        # approval-pool fields). Explicitly pinning target_version=2 here
+        # is what actually tests "v1 -> v2" in isolation; the default-
+        # target behavior (all the way to current) is covered by
+        # test_asset_v1_dict_migrates_all_the_way_to_current below.
+        migrated = migrate_record("AssetRecord", v1_data, target_version=2)
         assert migrated["schema_version"] == 2
         assert migrated["videos_used_in"] == []
         assert migrated["license_status"] == "unknown"
+
+    def test_asset_v1_dict_migrates_all_the_way_to_current(self):
+        v1_data = {
+            "source_provider": "pexels", "local_path_or_storage_key": "x.mp4",
+            "file_hash": "abc", "channel": "luxury", "visual_archetype": "hotel_room_interior",
+            "schema_version": 1,
+        }
+        migrated = migrate_record("AssetRecord", v1_data)
+        assert migrated["schema_version"] == 3
+        assert migrated["videos_used_in"] == []
+        assert migrated["license_status"] == "unknown"
+        assert migrated["roles"] == []
+        assert migrated["approval_status"] == "machine_approved"
 
     def test_migration_is_idempotent_when_fields_already_present(self):
         """Running migration twice on already-migrated data must not corrupt it."""

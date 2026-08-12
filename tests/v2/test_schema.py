@@ -157,6 +157,70 @@ class TestAssetRecord:
         assert d["source_provider"] == "pexels"
         assert d["use_count"] == 1
 
+    def test_v3_footage_approval_pool_fields_default_sanely(self):
+        """Production-throughput fix (2026-08-07): a freshly-created
+        AssetRecord (no footage-pool fields supplied) must default to
+        the safe/unapproved-for-nothing shape, never an implicit approval."""
+        a = AssetRecord(
+            source_provider="pexels",
+            local_path_or_storage_key="temp/footage/clip_002.mp4",
+            file_hash="cafebabe" * 8,
+            channel="finance",
+            visual_archetype="atmospheric_time_passage_clouds",
+        )
+        assert a.roles == []
+        assert a.approval_status == "machine_approved"
+        assert a.rejection_reason is None
+        assert a.excluded_topic_ids == []
+        assert a.media_variant_id is None
+        assert a.schema_version == 3
+
+    def test_roles_and_approval_status_round_trip(self):
+        a = AssetRecord(
+            source_provider="pexels",
+            local_path_or_storage_key="https://videos.pexels.com/x.mp4",
+            file_hash="feedface" * 8,
+            channel="finance",
+            visual_archetype="",
+            roles=["HOOK_HYBRID", "EXPLANATION_FOOTAGE"],
+            approval_status="human_approved",
+        )
+        d = a.to_dict()
+        assert d["roles"] == ["HOOK_HYBRID", "EXPLANATION_FOOTAGE"]
+        assert d["approval_status"] == "human_approved"
+
+
+class TestAssetRecordV2ToV3Migration:
+    def test_v2_record_backfills_pool_fields_as_machine_approved_unscoped(self):
+        from v2.schema import migrate_record
+
+        v2_data = {
+            "source_provider": "pexels", "local_path_or_storage_key": "x.mp4",
+            "file_hash": "abc123", "channel": "finance", "visual_archetype": "",
+            "asset_id": "ast_legacy1", "use_count": 3, "schema_version": 2,
+        }
+        migrated = migrate_record("AssetRecord", dict(v2_data))
+        assert migrated["schema_version"] == 3
+        assert migrated["roles"] == []
+        assert migrated["approval_status"] == "machine_approved"
+        assert migrated["media_variant_id"] is None
+        # Original v2 data untouched otherwise.
+        assert migrated["use_count"] == 3
+
+    def test_v1_record_migrates_all_the_way_to_v3(self):
+        """v1 -> v2 -> v3 chained migration must not stop halfway."""
+        from v2.schema import migrate_record
+
+        v1_data = {
+            "source_provider": "pexels", "local_path_or_storage_key": "x.mp4",
+            "file_hash": "abc123", "channel": "finance", "visual_archetype": "",
+            "asset_id": "ast_legacy_v1",
+        }
+        migrated = migrate_record("AssetRecord", dict(v1_data))
+        assert migrated["schema_version"] == 3
+        assert migrated["roles"] == []
+        assert migrated["license_status"] == "unknown"  # v1->v2 field still backfilled too
+
 
 class TestExperimentRecord:
     def test_rejects_multi_variable_experiments(self):
