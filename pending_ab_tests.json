@@ -4614,5 +4614,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-11T14:33:48.912948+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "_lhrDH4IlzQ",
+    "title_a": "Why 95% Never Get Rich",
+    "title_b": "The Secret to Wealth You Never Knew",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-12T14:36:01.283982+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "-M8T9m5CAjg",
+    "title_a": "Why Billionaires Love This Social Platform",
+    "title_b": "The Weekend Habits of Billionaires",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-08-12T14:34:31.664618+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "LdtejD51RH4",
+    "title_a": "How AI Made Me $500 in One Day",
+    "title_b": "Earn with AI: My $500 Day Strategy",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-08-12T14:35:40.270436+00:00",
+    "evaluated": false
   }
 ]
