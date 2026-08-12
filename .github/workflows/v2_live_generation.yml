@@ -43,6 +43,15 @@ name: V2 Live Generation (manual, batched)
 # safely avoid executing main's own tree pre-merge, and is unnecessary
 # once this file (with the real V2 pipeline already checked out via the
 # normal checkout step) is what lives on main.
+#
+# Full-suite gating rule (production-throughput fix, 2026-08-07): a PR
+# that changes shared engine code under youtube/*.py or youtube/v2/*.py
+# must show a green full-suite run (`full_suite: true` dispatch, or the
+# nightly v2_nightly_regression.yml) before merge. A PR that only changes
+# youtube/v2/config/*.json (asset registries) does not need one unless it
+# changes the JSON's expected schema shape. Ordinary content-render
+# dispatches use the production smoke gate below and don't need
+# full_suite at all.
 
 on:
   workflow_dispatch:
@@ -60,6 +69,11 @@ on:
         description: 'Optional: render only this specific topic_id (overrides count-based selection)'
         required: false
         default: ''
+      full_suite:
+        description: 'Run the full tests/v2/ suite (~1,000+ tests, ~45min) instead of the production smoke gate. Use this when the dispatch includes shared engine code changes (youtube/*.py, youtube/v2/*.py) that the smoke-gate file set does not cover.'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -82,10 +96,23 @@ env:
   # flagged for human review instead of falling back to stock — that is
   # the intended, honest behavior, not a workflow bug.
   TECH_SCREEN_RECORDING_DIR:   ${{ vars.TECH_SCREEN_RECORDING_DIR }}
+  # Added in the production-throughput fix (2026-08-07), reversing this
+  # workflow's prior "never depends on Redis credentials" choice: without
+  # these, youtube/v2/live_generation.py's storage default falls back to
+  # a LocalFileStorageAdapter scoped to this one ephemeral job, which is
+  # exactly why footage-approval state (and the hybrid-background cache)
+  # never survived across separate real dispatches before this fix. Same
+  # Upstash instance the Vercel dashboard and daily_upload.yml already
+  # read/write — read-only risk here is limited to the new AssetRecord
+  # fields this fix adds (roles/approval_status/etc. on footage assets),
+  # not new access to VideoRecord/PerformanceSnapshot data.
+  UPSTASH_REDIS_REST_URL:      ${{ secrets.UPSTASH_REDIS_REST_URL }}
+  UPSTASH_REDIS_REST_TOKEN:    ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
   # Intentionally NOT included: ANTHROPIC_API_KEY, PERPLEXITY_API_KEY,
-  # PIAPI_KEY, YOUTUBE_*, TIKTOK_*, INSTAGRAM_*, AWS_*, UPSTASH_*,
+  # PIAPI_KEY, YOUTUBE_*, TIKTOK_*, INSTAGRAM_*, AWS_*,
   # DISCORD_WEBHOOK_URL — this workflow only needs script/voice/footage
-  # providers; it never uploads or touches the dashboard/notification path.
+  # providers plus (as of the production-throughput fix) the durable
+  # asset-pool store; it never uploads or touches the notification path.
 
 jobs:
   live-generate:
@@ -120,7 +147,51 @@ jobs:
         # pytest since it never runs tests.
         run: pip install -r requirements-dev.txt
 
-      - name: Run v2 test suite first (fail fast — never spend real API cost on a broken build)
+      # Production-throughput fix (2026-08-07): running the full ~1,000+
+      # test suite before every render (43-57 min per run, confirmed across
+      # 9 real dispatches in the remaining-five Finance batch) was the
+      # single largest contributor to that batch taking ~14.5 hours instead
+      # of well under a day. Ordinary content renders now run a fixed
+      # production smoke gate — the exact modules touched by every real
+      # defect found this project (evidence contract, footage
+      # qualification, Quality Gate, Finance grammar) — not the full
+      # per-module suite. `full_suite: true` (set explicitly by whoever
+      # dispatches a run that changed shared youtube/*.py or
+      # youtube/v2/*.py code) or the nightly-only v2_nightly_regression.yml
+      # workflow are what still catch drift in the untested remainder.
+      #
+      # Benchmarked locally (2026-08-07): the ten files below, run in
+      # full, took 12m11s — over the 10-minute ceiling, entirely because
+      # test_live_generation.py's TestFinanceGraphicWiredIntoRealPipeline/
+      # TestSystemExplanationPilot/TestCanonicalEvidenceContractGrounding
+      # classes each do a full real generate_live_video() call (real
+      # ffmpeg compositing, 30-49s per test, ~19 tests). Deselecting just
+      # those three classes brought it to 47s (534 tests) while keeping
+      # every other test_live_generation.py test — the wiring/dispatch
+      # coverage that's actually representative of "would this render
+      # obviously break," per this fix's own rule against calling a slow
+      # suite "smoke." The three deselected classes are real, valuable
+      # integration coverage — they run under full_suite/nightly, not
+      # every content render.
+      - name: Run production smoke gate
+        if: ${{ github.event.inputs.full_suite != 'true' }}
+        run: |
+          PYTHONPATH=youtube python -m pytest \
+            tests/v2/test_schema.py \
+            tests/v2/test_evidence.py \
+            tests/v2/test_canonical_evidence.py \
+            tests/v2/test_finance_graphics.py \
+            tests/v2/test_asset_qualification.py \
+            tests/v2/test_fetch_footage_provenance.py \
+            tests/v2/test_live_generation.py \
+            tests/v2/test_dry_run.py \
+            tests/v2/test_quality_gate.py \
+            tests/v2/test_claim_control.py \
+            -k "not TestFinanceGraphicWiredIntoRealPipeline and not TestSystemExplanationPilot and not TestCanonicalEvidenceContractGrounding" \
+            -v --durations=10
+
+      - name: Run full v2 test suite (full_suite=true)
+        if: ${{ github.event.inputs.full_suite == 'true' }}
         run: PYTHONPATH=youtube python -m pytest tests/v2/ -v
 
       - name: Live generation (real providers, no upload)

@@ -1,0 +1,65 @@
+name: V2 Nightly Regression (scheduled, full suite)
+
+# Production-throughput fix (2026-08-07). v2_live_generation.yml no longer
+# runs the full tests/v2/ suite (~1,000+ tests, 43-57 min per run) before
+# every content render — it runs a fixed production smoke gate instead
+# (see that workflow's own comments). This workflow is what still catches
+# drift in the ~90% of the suite the smoke gate doesn't cover: it runs the
+# complete suite nightly on `main`, independent of any content render.
+#
+# Intentionally minimal surface area:
+#   - No provider credentials (OPENAI/ELEVENLABS/PEXELS/PIXABAY/UPSTASH) —
+#     this workflow only imports and exercises pipeline code, it never
+#     calls a live provider or touches durable storage.
+#   - No live generation, no compositing, no upload of any kind.
+#   - Independent timeout/concurrency group from v2_live_generation.yml,
+#     so a slow nightly run can never block or race a real content
+#     dispatch (or vice versa).
+#
+# Also manually dispatchable, so a full-suite run can be requested on
+# demand without waiting for the schedule — this is the same full command
+# `full_suite: true` runs inside v2_live_generation.yml, just without any
+# provider secrets in scope.
+
+on:
+  schedule:
+    # 09:00 UTC daily — off-hours for this project's US-based operation,
+    # clear of any manual daytime dispatch of v2_live_generation.yml.
+    - cron: '0 9 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-nightly-regression
+  cancel-in-progress: false
+
+jobs:
+  full-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: System deps
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Python deps
+        run: pip install -r requirements-dev.txt
+
+      - name: Run full v2 test suite
+        run: PYTHONPATH=youtube python -m pytest tests/v2/ -v --durations=20 --junitxml=nightly_report.xml
+
+      - name: Upload pytest report (private artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-nightly-regression-${{ github.run_id }}
+          path: nightly_report.xml
+          retention-days: 30

@@ -28,7 +28,7 @@ from typing import Any, Callable, Literal, Optional
 # PerformanceSnapshot's shape doesn't force a version bump on VideoRecord.
 VIDEO_RECORD_SCHEMA_VERSION = 2
 SCENE_RECORD_SCHEMA_VERSION = 1
-ASSET_RECORD_SCHEMA_VERSION = 2
+ASSET_RECORD_SCHEMA_VERSION = 3
 PERFORMANCE_SNAPSHOT_SCHEMA_VERSION = 2
 EXPERIMENT_RECORD_SCHEMA_VERSION = 1
 
@@ -267,6 +267,30 @@ class AssetRecord:
     videos_used_in: list[str] = field(default_factory=list)          # VideoRecord.video_id history — the actual "reuse history," not just a count
     cooldown_history: list[dict[str, str]] = field(default_factory=list)  # [{"started_at": iso, "ended_at": iso, "reason": "..."}]
 
+    # ── Footage-approval pool (added in v3, production-throughput fix
+    # 2026-08-07) ──────────────────────────────────────────────────────
+    # Before this, footage approval lived in a second, disconnected system
+    # (youtube/v2/asset_qualification.py's local JSON registries, which
+    # only ever existed on the ephemeral GitHub Actions runner disk) that
+    # duplicated most of what AssetRecord already tracks (use_count,
+    # last_used_at, cooldown_*) without ever persisting across runs. These
+    # fields let asset_qualification.py write through THIS already-durable
+    # Redis-backed record instead of maintaining a parallel store.
+    roles: list[str] = field(default_factory=list)                   # SceneRecord.purpose values this asset is cleared for (e.g. "HOOK_HYBRID")
+    approval_status: str = "machine_approved"                        # machine_approved | human_approved | review_required | human_rejected | expired
+    rejection_reason: Optional[str] = None
+    excluded_topic_ids: list[str] = field(default_factory=list)
+    excluded_topic_clusters: list[str] = field(default_factory=list)
+    visual_density_class: Optional[str] = None
+    motion_class: Optional[str] = None
+    crop_suitability: Optional[str] = None
+    # The specific downloadable file variant a provider serves for this
+    # asset_id, distinct from file_hash/perceptual_hashes above — a
+    # provider can swap the underlying file behind the same page/asset ID
+    # over time. A mismatch here forces requalification instead of
+    # trusting a stale approval (see select_from_approved_pool()).
+    media_variant_id: Optional[str] = None
+
     schema_version: int = ASSET_RECORD_SCHEMA_VERSION
 
     def to_dict(self) -> dict[str, Any]:
@@ -425,6 +449,30 @@ def _migrate_asset_v1_to_v2(data: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+def _migrate_asset_v2_to_v3(data: dict[str, Any]) -> dict[str, Any]:
+    """
+    v2 AssetRecords predate the footage-approval pool fields. A v2 record
+    reaching this migration was, by definition, written before roles/
+    approval_status existed — treat it as machine_approved with no role
+    restriction (matches how asset_qualification.py's own APPROVED path
+    behaved pre-migration: eligible for reuse, not yet role-tagged) rather
+    than assuming approval, which would silently promote an unreviewed
+    record.
+    """
+    data = dict(data)
+    data.setdefault("roles", [])
+    data.setdefault("approval_status", "machine_approved")
+    data.setdefault("rejection_reason", None)
+    data.setdefault("excluded_topic_ids", [])
+    data.setdefault("excluded_topic_clusters", [])
+    data.setdefault("visual_density_class", None)
+    data.setdefault("motion_class", None)
+    data.setdefault("crop_suitability", None)
+    data.setdefault("media_variant_id", None)
+    data["schema_version"] = 3
+    return data
+
+
 def _migrate_snapshot_v1_to_v2(data: dict[str, Any]) -> dict[str, Any]:
     """
     v1 PerformanceSnapshots had 8 bare-number fields with no state tracking.
@@ -456,7 +504,7 @@ def _migrate_snapshot_v1_to_v2(data: dict[str, Any]) -> dict[str, Any]:
 # record_type_name -> {target_version: migration_fn(data_at_target_version_minus_1) -> data_at_target_version}
 MIGRATIONS: dict[str, dict[int, Callable[[dict[str, Any]], dict[str, Any]]]] = {
     "VideoRecord": {2: _migrate_video_v1_to_v2},
-    "AssetRecord": {2: _migrate_asset_v1_to_v2},
+    "AssetRecord": {2: _migrate_asset_v1_to_v2, 3: _migrate_asset_v2_to_v3},
     "PerformanceSnapshot": {2: _migrate_snapshot_v1_to_v2},
 }
 
