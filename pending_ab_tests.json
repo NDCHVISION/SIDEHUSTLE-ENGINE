@@ -4673,7 +4673,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-08-14T14:30:57.481123+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-15T18:44:20.038958+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Want Wealth in 5 Years? Stop Doing This Now"
   },
   {
     "video_id": "qR5mn2U14Zg",
@@ -4682,7 +4686,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-08-14T14:33:41.139753+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-15T18:44:20.727522+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Secret Concierge Service of the Ultra-Rich"
   },
   {
     "video_id": "Yh6Y9SJ6fzc",
@@ -4691,7 +4699,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-08-14T14:33:07.985330+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-15T18:44:21.296359+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "This AI Trick Outshines Google"
   },
   {
     "video_id": "3EE9HVAvb3M",
