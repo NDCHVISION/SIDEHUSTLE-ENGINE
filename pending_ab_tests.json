@@ -4692,5 +4692,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-14T14:33:07.985330+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "3EE9HVAvb3M",
+    "title_a": "The Salary That Won't Make You Rich",
+    "title_b": "Why Your Salary Isn't Building Wealth",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-15T14:11:38.849799+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "syP48kZBqvY",
+    "title_a": "Rich People Never Say This About Luxury Rooms",
+    "title_b": "Inside a $50K Hotel Room: What They Don't Tell You",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-08-15T14:13:09.187350+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "FALB_Aj8ijA",
+    "title_a": "Get Paid $60/hr Testing Apps from Home",
+    "title_b": "How Testing Apps Can Boost Your Income",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-08-15T14:13:31.566863+00:00",
+    "evaluated": false
   }
 ]
