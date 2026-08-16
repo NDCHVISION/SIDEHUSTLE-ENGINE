@@ -4731,5 +4731,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-15T14:13:31.566863+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "U3jqsuA834s",
+    "title_a": "The Investing Secret Banks Hide",
+    "title_b": "How Wealthy People Invest Differently",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-16T14:14:23.330881+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "VaTKtDdIbe8",
+    "title_a": "Weekend Secrets of Billionaires Revealed",
+    "title_b": "How Billionaires Spend Weekends Differently",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-08-16T14:12:30.292084+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "fcwwKq_ioQM",
+    "title_a": "AI Writing Tool Outsmarts Human Copywriters",
+    "title_b": "Why AI Is the New Copywriting Genius",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-08-16T14:14:25.553806+00:00",
+    "evaluated": false
   }
 ]
