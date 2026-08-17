@@ -4751,7 +4751,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-08-16T14:14:23.330881+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-17T18:47:54.351625+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Investing Secret Banks Hide"
   },
   {
     "video_id": "VaTKtDdIbe8",
@@ -4760,7 +4764,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-08-16T14:12:30.292084+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-17T18:47:54.766726+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Weekend Secrets of Billionaires Revealed"
   },
   {
     "video_id": "fcwwKq_ioQM",
@@ -4769,7 +4777,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-08-16T14:14:25.553806+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-17T18:47:55.241947+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "AI Writing Tool Outsmarts Human Copywriters"
   },
   {
     "video_id": "FE3s73ds0Fc",
