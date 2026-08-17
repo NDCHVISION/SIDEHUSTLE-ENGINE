@@ -4770,5 +4770,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-16T14:14:25.553806+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "FE3s73ds0Fc",
+    "title_a": "The Key Money Habit of the Wealthy",
+    "title_b": "What Sets Rich People Apart Financially",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-08-17T14:14:27.764386+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "7c_ElXKZttE",
+    "title_a": "Wealthy People's Invisible 20s Investment",
+    "title_b": "Secrets of the Rich: Hidden 20s Investments",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-08-17T14:16:27.171249+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "dnxnJSmsrNA",
+    "title_a": "Two AI Tools to Earn Online This Week",
+    "title_b": "Automate Your Income with AI Tools",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-08-17T14:17:26.245046+00:00",
+    "evaluated": false
   }
 ]
