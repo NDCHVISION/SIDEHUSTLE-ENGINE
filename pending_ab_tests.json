@@ -4790,7 +4790,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-08-17T14:14:27.764386+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-18T18:47:44.170983+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Key Money Habit of the Wealthy"
   },
   {
     "video_id": "7c_ElXKZttE",
@@ -4799,7 +4803,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-08-17T14:16:27.171249+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-18T18:47:44.744988+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Wealthy People's Invisible 20s Investment"
   },
   {
     "video_id": "dnxnJSmsrNA",
@@ -4808,7 +4816,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-08-17T14:17:26.245046+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-18T18:47:45.254125+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Two AI Tools to Earn Online This Week"
   },
   {
     "video_id": "XtymGczL4J4",
