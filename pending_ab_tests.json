@@ -4809,5 +4809,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-17T14:17:26.245046+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "XtymGczL4J4",
+    "title_a": "What Millionaires Wish They Knew at 22",
+    "title_b": "Secrets Millionaires Wish They Knew Early",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-18T14:19:13.067350+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "PNi8yLlIDqM",
+    "title_a": "Inside a $50K Hotel Room: Unexpected Discoveries",
+    "title_b": "What $50K/Night Teaches About Wealth Mindset",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-08-18T14:21:10.602632+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "ronIwBIVHE4",
+    "title_a": "AI Tool That Outshines Google",
+    "title_b": "How AI Can Boost Your Income",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-08-18T14:21:39.994872+00:00",
+    "evaluated": false
   }
 ]
