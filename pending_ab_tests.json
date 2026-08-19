@@ -4829,7 +4829,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-08-18T14:19:13.067350+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-19T18:46:53.910133+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "What Millionaires Wish They Knew at 22"
   },
   {
     "video_id": "PNi8yLlIDqM",
@@ -4838,7 +4842,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-08-18T14:21:10.602632+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-19T18:46:54.233101+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Inside a $50K Hotel Room: Unexpected Discoveries"
   },
   {
     "video_id": "ronIwBIVHE4",
@@ -4847,7 +4855,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-08-18T14:21:39.994872+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-19T18:46:54.550075+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "AI Tool That Outshines Google"
   },
   {
     "video_id": "uOv7Ru157j8",
