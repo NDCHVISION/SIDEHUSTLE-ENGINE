@@ -4848,5 +4848,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-18T14:21:39.994872+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "uOv7Ru157j8",
+    "title_a": "Why Starting at 22 Beats a Big Salary at 35",
+    "title_b": "The 22-Year-Old's Advantage in Wealth Building",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-08-19T14:20:02.394453+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "hmM5ZFk0UR8",
+    "title_a": "Why Freedom Seekers Disguise Their Wealth",
+    "title_b": "The Hidden Wealth of Freedom Seekers",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-08-19T14:21:57.459287+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "pByPlwCXzcA",
+    "title_a": "Tech Secrets Hidden by Silicon Valley",
+    "title_b": "Free AI Tools You Aren't Using Yet",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-08-19T14:19:52.728341+00:00",
+    "evaluated": false
   }
 ]
