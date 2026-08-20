@@ -4868,7 +4868,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-08-19T14:20:02.394453+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-20T18:47:52.771730+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Starting at 22 Beats a Big Salary at 35"
   },
   {
     "video_id": "hmM5ZFk0UR8",
@@ -4877,7 +4881,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-08-19T14:21:57.459287+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-20T18:47:53.143518+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Freedom Seekers Disguise Their Wealth"
   },
   {
     "video_id": "pByPlwCXzcA",
@@ -4886,7 +4894,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-08-19T14:19:52.728341+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-20T18:47:53.508900+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Tech Secrets Hidden by Silicon Valley"
   },
   {
     "video_id": "p96Ii6Tolpo",
