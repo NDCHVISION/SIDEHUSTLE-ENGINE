@@ -4887,5 +4887,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-19T14:19:52.728341+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "p96Ii6Tolpo",
+    "title_a": "How the Wealthy Think About Money",
+    "title_b": "Rich People's Secret Money Mindset",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-20T14:20:57.855070+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "B8C1GknbD1Y",
+    "title_a": "Inside a $50k Hotel Room Experience",
+    "title_b": "What $50k a Night Buys You in a Hotel",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-08-20T14:22:08.292433+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "c3_-iMG1j-M",
+    "title_a": "Automate Social Media for Free in 2025",
+    "title_b": "AI-Powered Social Media Automation Tips",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-08-20T14:22:56.319395+00:00",
+    "evaluated": false
   }
 ]
