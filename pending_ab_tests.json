@@ -4926,5 +4926,32 @@
     "title_used": "b",
     "uploaded_at": "2026-08-20T14:22:56.319395+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "TSkpxzV9njg",
+    "title_a": "Keep More Income: Pay Less Tax Legally",
+    "title_b": "Boost Wealth While You Sleep \u2014 Legally!",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-21T14:19:16.862310+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "ddPll5cPYgE",
+    "title_a": "What Exclusive Restaurants Really Serve",
+    "title_b": "Secrets of the World's Elite Dining",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-08-21T14:20:12.223943+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "dz3oG6MIEkg",
+    "title_a": "Free Software vs. Photoshop: Surprising Results",
+    "title_b": "The Free Software Rivaling Photoshop",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-08-21T14:21:53.278162+00:00",
+    "evaluated": false
   }
 ]
