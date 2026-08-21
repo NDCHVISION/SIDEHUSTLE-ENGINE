@@ -4907,7 +4907,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-08-20T14:20:57.855070+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-21T18:47:33.390580+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "How the Wealthy Think About Money"
   },
   {
     "video_id": "B8C1GknbD1Y",
@@ -4916,7 +4920,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-08-20T14:22:08.292433+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-21T18:47:33.833969+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Inside a $50k Hotel Room Experience"
   },
   {
     "video_id": "c3_-iMG1j-M",
@@ -4925,7 +4933,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-08-20T14:22:56.319395+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-21T18:47:34.210860+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Automate Social Media for Free in 2025"
   },
   {
     "video_id": "TSkpxzV9njg",
