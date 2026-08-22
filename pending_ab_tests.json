@@ -4946,7 +4946,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-08-21T14:19:16.862310+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-22T18:45:08.914181+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Keep More Income: Pay Less Tax Legally"
   },
   {
     "video_id": "ddPll5cPYgE",
@@ -4955,7 +4959,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-08-21T14:20:12.223943+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-22T18:45:09.331451+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "What Exclusive Restaurants Really Serve"
   },
   {
     "video_id": "dz3oG6MIEkg",
@@ -4964,7 +4972,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-08-21T14:21:53.278162+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-22T18:45:09.684123+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Free Software vs. Photoshop: Surprising Results"
   },
   {
     "video_id": "RJkW9IHWddY",
