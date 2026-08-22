@@ -4965,5 +4965,32 @@
     "title_used": "b",
     "uploaded_at": "2026-08-21T14:21:53.278162+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "RJkW9IHWddY",
+    "title_a": "Warren Buffett's Money Rule for 25-Year-Olds",
+    "title_b": "The Money Mistake Most 25-Year-Olds Make",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-08-22T14:11:48.884354+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "xMNwsUgzMAA",
+    "title_a": "The Health Secret of the Wealthy",
+    "title_b": "Why the Wealthy Invest in This Health Tip",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-08-22T14:12:59.952294+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "MChHIxvbhsY",
+    "title_a": "AI Tax Prep: Your Money-Saving Partner",
+    "title_b": "Unlock Savings with AI in Tax Prep",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-08-22T14:12:55.687573+00:00",
+    "evaluated": false
   }
 ]
