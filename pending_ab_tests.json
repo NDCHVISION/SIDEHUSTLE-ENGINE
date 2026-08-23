@@ -5004,5 +5004,32 @@
     "title_used": "b",
     "uploaded_at": "2026-08-22T14:12:55.687573+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "iM-WBa8vqOU",
+    "title_a": "The 3-Second Wealth Rule You Need to Know",
+    "title_b": "3-Second Rule: Your Key to Wealth",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-08-23T14:12:07.961783+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "E8yRUGYg8yA",
+    "title_a": "The Truth Behind Ultra-Luxury Lifestyles",
+    "title_b": "Inside the $100M Wealth Experience",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-08-23T14:12:52.526191+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "u_5Odfslw64",
+    "title_a": "The AI Tool That Replaced My Team",
+    "title_b": "AI: The Future of Work Automation",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-08-23T14:12:21.472781+00:00",
+    "evaluated": false
   }
 ]
