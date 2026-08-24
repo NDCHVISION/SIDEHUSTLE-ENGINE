@@ -5043,5 +5043,32 @@
     "title_used": "a",
     "uploaded_at": "2026-08-23T14:12:21.472781+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "o4nHzeCbFi0",
+    "title_a": "Savings Accounts Are Making You Poorer",
+    "title_b": "The Real Cost of Your Savings Account",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-08-24T14:25:19.237127+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "wSfK6N02qR4",
+    "title_a": "Private Aviation Secrets You Need to Know",
+    "title_b": "Why Rich People Avoid First-Class Flights",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-08-24T14:24:02.391758+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Q9WJC6c6W0w",
+    "title_a": "The Tech Skill with Highest ROI in 2025",
+    "title_b": "Master This Tech Skill for Big Earnings in 2025",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-08-24T14:22:24.222194+00:00",
+    "evaluated": false
   }
 ]
