@@ -5024,7 +5024,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-08-23T14:12:07.961783+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-24T18:47:57.537611+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The 3-Second Wealth Rule You Need to Know"
   },
   {
     "video_id": "E8yRUGYg8yA",
@@ -5033,7 +5037,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-08-23T14:12:52.526191+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-24T18:47:58.056618+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Truth Behind Ultra-Luxury Lifestyles"
   },
   {
     "video_id": "u_5Odfslw64",
@@ -5042,7 +5050,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-08-23T14:12:21.472781+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-24T18:47:58.417165+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The AI Tool That Replaced My Team"
   },
   {
     "video_id": "o4nHzeCbFi0",
