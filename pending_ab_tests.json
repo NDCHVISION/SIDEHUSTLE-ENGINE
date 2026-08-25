@@ -5063,7 +5063,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-08-24T14:25:19.237127+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-25T18:47:44.368112+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Savings Accounts Are Making You Poorer"
   },
   {
     "video_id": "wSfK6N02qR4",
@@ -5072,7 +5076,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-08-24T14:24:02.391758+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-25T18:47:44.728541+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Private Aviation Secrets You Need to Know"
   },
   {
     "video_id": "Q9WJC6c6W0w",
@@ -5081,7 +5089,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-08-24T14:22:24.222194+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-08-25T18:47:45.052908+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Tech Skill with Highest ROI in 2025"
   },
   {
     "video_id": "NCquV9fkoiA",
