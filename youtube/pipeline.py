@@ -34,6 +34,17 @@ from upload_instagram import upload_to_instagram
 from upload_tiktok import upload_to_tiktok
 from upload_youtube import upload_video
 
+# Finance publish-pacing mission (2026-08-29): sys.path already has
+# youtube/ on it (this file's own directory) but not youtube/v2/ — added
+# here, lazily, only for the queue check, so nothing about the rest of
+# this legacy pipeline needs to import from v2/ to run.
+import sys as _sys
+from pathlib import Path as _Path
+
+_V2_DIR = str(_Path(__file__).parent / "v2")
+if _V2_DIR not in _sys.path:
+    _sys.path.insert(0, _V2_DIR)
+
 PIPELINE_LOG = Path(__file__).parent.parent / "pipeline_log.jsonl"
 PENDING_AB_TESTS = Path(__file__).parent.parent / "pending_ab_tests.json"
 TEMP_DIR = Path(__file__).parent.parent / "temp"
@@ -182,12 +193,121 @@ def _register_pending_ab_test(
 
 
 # ---------------------------------------------------------------------------
+# Queue-consumption path (Finance publish-pacing mission, 2026-08-29)
+# ---------------------------------------------------------------------------
+
+def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
+    """
+    Uploads one already-rendered v2 video (popped from
+    youtube/v2/upload_queue.py's queue) instead of generating fresh
+    content. Mirrors run_pipeline()'s own Steps 10-16 as closely as
+    possible so a queued upload is indistinguishable from a freshly
+    generated one in pipeline_log.jsonl / pending_ab_tests.json /
+    Discord — only Steps 1-9 (topic/script/voice/footage/video
+    generation) are skipped, since this video already exists.
+
+    Returns True if the queue entry was consumed (uploaded or marked
+    failed) — the caller should return immediately either way, since a
+    dead queue entry is marked STATUS_FAILED, not retried in the same
+    run. Returns False only if the queue itself couldn't be read (falls
+    through to normal generation).
+    """
+    from upload_queue import download_queued_asset, mark_failed, mark_uploaded
+
+    print(f"[pipeline] Queue: found pending entry for {channel} — topic_id={entry.get('topic_id')}")
+    video_path = None
+    try:
+        video_path = download_queued_asset(entry, TEMP_DIR / "queue_download")
+        print(f"[pipeline] Queue: downloaded {video_path}")
+
+        title_choice = random.choice(["a", "b"])
+        chosen_title = entry["title_a"] if title_choice == "a" else entry["title_b"]
+
+        video_id = upload_video(
+            video_path=video_path,
+            title=chosen_title,
+            description=entry.get("description", ""),
+            tags=entry.get("tags", []),
+            channel=channel,
+        )
+        print(f"[pipeline] Queue: YouTube video_id={video_id}")
+
+        log_entry: dict[str, Any] = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "channel": channel,
+            "status": "success",
+            "source": "v2_queue",
+            "topic": entry.get("topic_id"),
+            "title_a": entry["title_a"],
+            "title_b": entry["title_b"],
+            "youtube_video_id": video_id,
+            "title_used": title_choice,
+        }
+
+        try:
+            tiktok_ok = upload_to_tiktok(video_path=video_path, description=entry.get("description", chosen_title), channel=channel)
+            log_entry["tiktok_ok"] = tiktok_ok
+        except Exception as exc:  # noqa: BLE001
+            print(f"[pipeline] Queue: TikTok upload failed (non-fatal): {exc}")
+            log_entry["tiktok_ok"] = False
+
+        try:
+            ig_ok = upload_to_instagram(video_path=video_path, caption=entry.get("description", chosen_title), channel=channel)
+            log_entry["instagram_ok"] = ig_ok
+        except Exception as exc:  # noqa: BLE001
+            print(f"[pipeline] Queue: Instagram upload failed (non-fatal): {exc}")
+            log_entry["instagram_ok"] = False
+
+        with PIPELINE_LOG.open("a") as fh:
+            fh.write(json.dumps(log_entry) + "\n")
+
+        try:
+            from kv_sync import push_pipeline_run
+            push_pipeline_run(log_entry)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[pipeline] Queue: KV sync failed (non-fatal): {exc}")
+
+        _register_pending_ab_test(
+            video_id=video_id, title_a=entry["title_a"], title_b=entry["title_b"],
+            channel=channel, title_used=title_choice,
+        )
+
+        mark_uploaded(entry, video_id)
+
+        _send_discord(
+            f"**[{channel.upper()}]** Queued video uploaded ✅ (topic={entry.get('topic_id')})\n"
+            f"Title: {chosen_title[:80]}\n"
+            f"YouTube: https://youtu.be/{video_id}\n"
+            f"TikTok: {'✅' if log_entry.get('tiktok_ok') else '⏭️ skipped'} | "
+            f"Instagram: {'✅' if log_entry.get('instagram_ok') else '⏭️ skipped'}"
+        )
+        return True
+
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Queue: upload failed for topic_id={entry.get('topic_id')}: {exc}")
+        mark_failed(entry, str(exc))
+        _send_discord(f"[{channel}] Queued upload FAILED for topic_id={entry.get('topic_id')}: {exc}", is_error=True)
+        return True
+    finally:
+        if video_path:
+            _cleanup_temp([video_path])
+
+
+# ---------------------------------------------------------------------------
 # Main pipeline
 # ---------------------------------------------------------------------------
 
 def run_pipeline(channel: str) -> None:
     """
     Full automation pipeline for one channel.
+
+    Queue check (Finance publish-pacing mission, 2026-08-29): before doing
+    any generation work, checks youtube/v2/config/upload_queue.json for a
+    pending, already-rendered v2 video for this channel. If one exists,
+    uploads that instead — one per run, since the daily cron only fires
+    once a day — and returns early. An empty/exhausted queue is a no-op
+    here; every existing generate-fresh-content caller/behavior below is
+    completely unaffected.
 
     Steps:
         1.  Load channel config
@@ -209,6 +329,17 @@ def run_pipeline(channel: str) -> None:
         15. Send Discord success notification
         16. Clean up temp files
     """
+    try:
+        from upload_queue import pop_next_queued_video
+        queued_entry = pop_next_queued_video(channel)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Queue check failed (non-fatal, falling through to generation): {exc}")
+        queued_entry = None
+
+    if queued_entry is not None:
+        _run_from_queue(channel, queued_entry)
+        return
+
     temp_files: list[str] = []
     log_entry: dict[str, Any] = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
