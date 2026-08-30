@@ -34,6 +34,17 @@ from upload_instagram import upload_to_instagram
 from upload_tiktok import upload_to_tiktok
 from upload_youtube import upload_video
 
+# Finance publish-pacing mission (2026-08-29): sys.path already has
+# youtube/ on it (this file's own directory) but not youtube/v2/ — added
+# here, lazily, only for the queue check, so nothing about the rest of
+# this legacy pipeline needs to import from v2/ to run.
+import sys as _sys
+from pathlib import Path as _Path
+
+_V2_DIR = str(_Path(__file__).parent / "v2")
+if _V2_DIR not in _sys.path:
+    _sys.path.insert(0, _V2_DIR)
+
 PIPELINE_LOG = Path(__file__).parent.parent / "pipeline_log.jsonl"
 PENDING_AB_TESTS = Path(__file__).parent.parent / "pending_ab_tests.json"
 TEMP_DIR = Path(__file__).parent.parent / "temp"
@@ -182,12 +193,208 @@ def _register_pending_ab_test(
 
 
 # ---------------------------------------------------------------------------
+# Queue-consumption path (Finance publish-pacing mission, 2026-08-29)
+# ---------------------------------------------------------------------------
+
+def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
+    """
+    Uploads one already-rendered v2 video (popped from
+    youtube/v2/upload_queue.py's queue) instead of generating fresh
+    content. Mirrors run_pipeline()'s own Steps 10-16 as closely as
+    possible so a queued upload is indistinguishable from a freshly
+    generated one in pipeline_log.jsonl / pending_ab_tests.json /
+    Discord — only Steps 1-9 (topic/script/voice/footage/video
+    generation) are skipped, since this video already exists.
+
+    Duplicate-upload safety (go-live audit, 2026-08-29): the real
+    duplicate-publish risk isn't the git-committed queue.json — it's that
+    the commit-logs job's push could fail (git race, network blip) AFTER
+    a real, successful, public YouTube upload, leaving the repo's queue
+    file still showing "pending" for the next scheduled run. Fixing this
+    by making the git push retry-proof would still leave a gap; instead
+    this reuses youtube/v2/idempotency.py's ALREADY-BUILT, Redis-backed
+    UploadIntent reconciliation (the exact mechanism canary.py already
+    relies on for the same problem) as the durable source of truth,
+    checked BEFORE any upload attempt and persisted synchronously on this
+    same runner — independent of whether the later git commit succeeds.
+    The queue.json commit remains useful bookkeeping/display, but is no
+    longer the only thing standing between a crash and a duplicate post.
+
+    Returns True if the queue entry was consumed this run (uploaded,
+    marked failed, held as in-progress, or self-healed from a stale
+    "pending" record) — the caller should return immediately either way.
+    Returns False only if the queue itself couldn't be read (falls
+    through to normal generation).
+    """
+    from upload_queue import download_queued_asset, mark_failed, mark_uploaded
+
+    from v2.affiliates import strip_affiliate_metadata_for_growth_mode
+    from v2.idempotency import (
+        begin_upload_attempt,
+        complete_upload_attempt,
+        compute_content_fingerprint,
+        compute_idempotency_key,
+        should_attempt_upload,
+    )
+    from v2.storage import StorageError, get_storage_adapter
+
+    print(f"[pipeline] Queue: found pending entry for {channel} — topic_id={entry.get('topic_id')}")
+
+    # Queue entries are static, already-finished content — the
+    # "fingerprint" only needs to be stable per entry across retries, not
+    # derived from a live script the way a fresh v2 generation's is.
+    fingerprint = compute_content_fingerprint(entry.get("description", ""), entry.get("asset_name", ""))
+    idempotency_key = compute_idempotency_key(channel, entry["video_id"], fingerprint)
+
+    try:
+        storage = get_storage_adapter()
+        reconciliation = should_attempt_upload(storage, idempotency_key)
+    except StorageError as exc:
+        # Can't verify prior state -> must not risk a blind re-upload.
+        # Marked failed (not left pending) so this run doesn't loop on it
+        # and a human can requeue once Redis is reachable again.
+        print(f"[pipeline] Queue: cannot verify prior upload state ({exc}) — refusing to proceed without it.")
+        mark_failed(entry, f"idempotency check unavailable: {exc}")
+        _send_discord(f"[{channel}] Queue check blocked (idempotency store unreachable) for topic_id={entry.get('topic_id')}: {exc}", is_error=True)
+        return True
+
+    if reconciliation.decision == "skip_already_succeeded":
+        # A prior attempt truly succeeded (Redis says so, durably) even
+        # though the git-tracked queue still shows "pending" — the commit
+        # that should have recorded this must have failed. Self-heal the
+        # bookkeeping and stop; do NOT re-upload, and do NOT consume
+        # another entry in this same run (keeps one-per-day pacing exact).
+        existing_video_id = reconciliation.existing_intent.youtube_video_id if reconciliation.existing_intent else None
+        print(f"[pipeline] Queue: {reconciliation.reason}")
+        if existing_video_id:
+            mark_uploaded(entry, existing_video_id)
+        _send_discord(f"[{channel}] Queue self-healed a stale pending entry for topic_id={entry.get('topic_id')} (already uploaded as {existing_video_id}) — no new upload performed.")
+        return True
+
+    if reconciliation.decision == "hold_in_progress":
+        print(f"[pipeline] Queue: {reconciliation.reason}")
+        return True
+
+    video_path = None
+    intent = begin_upload_attempt(storage, entry["video_id"], idempotency_key, channel, prior_intent=reconciliation.existing_intent)
+    try:
+        video_path = download_queued_asset(entry, TEMP_DIR / "queue_download")
+        print(f"[pipeline] Queue: downloaded {video_path}")
+
+        title_choice = random.choice(["a", "b"])
+        chosen_title = entry["title_a"] if title_choice == "a" else entry["title_b"]
+
+        # Defense in depth (matches canary.py's own established pattern):
+        # strip any URL/affiliate-CTA-shaped text regardless of source,
+        # even though this queue's current entries were confirmed clean
+        # on manual audit.
+        stripped = strip_affiliate_metadata_for_growth_mode({
+            "title": chosen_title, "description": entry.get("description", ""), "tags": list(entry.get("tags", [])),
+        })
+
+        video_id = upload_video(
+            video_path=video_path,
+            title=stripped["title"],
+            description=stripped["description"],
+            tags=stripped["tags"],
+            channel=channel,
+        )
+        print(f"[pipeline] Queue: YouTube video_id={video_id}")
+        complete_upload_attempt(storage, intent, succeeded=True, youtube_video_id=video_id)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Queue: upload failed for topic_id={entry.get('topic_id')}: {exc}")
+        complete_upload_attempt(storage, intent, succeeded=False, error=str(exc))
+        mark_failed(entry, str(exc))
+        _send_discord(f"[{channel}] Queued upload FAILED for topic_id={entry.get('topic_id')}: {exc}", is_error=True)
+        if video_path:
+            _cleanup_temp([video_path])
+        return True
+
+    # From here on, the upload has genuinely, durably succeeded
+    # (complete_upload_attempt already persisted that to Redis) — nothing
+    # below may mark this entry failed, even if it raises.
+    log_entry: dict[str, Any] = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "channel": channel,
+        "status": "success",
+        "source": "v2_queue",
+        "topic": entry.get("topic_id"),
+        "title_a": entry["title_a"],
+        "title_b": entry["title_b"],
+        "youtube_video_id": video_id,
+        "title_used": title_choice,
+    }
+
+    try:
+        tiktok_ok = upload_to_tiktok(video_path=video_path, description=entry.get("description", chosen_title), channel=channel)
+        log_entry["tiktok_ok"] = tiktok_ok
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Queue: TikTok upload failed (non-fatal): {exc}")
+        log_entry["tiktok_ok"] = False
+
+    try:
+        ig_ok = upload_to_instagram(video_path=video_path, caption=entry.get("description", chosen_title), channel=channel)
+        log_entry["instagram_ok"] = ig_ok
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Queue: Instagram upload failed (non-fatal): {exc}")
+        log_entry["instagram_ok"] = False
+
+    try:
+        with PIPELINE_LOG.open("a") as fh:
+            fh.write(json.dumps(log_entry) + "\n")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Queue: writing pipeline_log.jsonl failed (non-fatal, video already live): {exc}")
+
+    try:
+        from kv_sync import push_pipeline_run
+        push_pipeline_run(log_entry)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Queue: KV sync failed (non-fatal): {exc}")
+
+    try:
+        _register_pending_ab_test(
+            video_id=video_id, title_a=entry["title_a"], title_b=entry["title_b"],
+            channel=channel, title_used=title_choice,
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Queue: registering A/B test failed (non-fatal, video already live): {exc}")
+
+    try:
+        mark_uploaded(entry, video_id)
+    except Exception as exc:  # noqa: BLE001
+        # The Redis UploadIntent already durably recorded success — this
+        # local/git-tracked bookkeeping write failing does NOT create
+        # duplicate-upload risk, only a display lag until the next
+        # self-heal (the "skip_already_succeeded" branch above) fixes it.
+        print(f"[pipeline] Queue: marking queue entry uploaded failed (non-fatal, Redis already has the durable record): {exc}")
+
+    _send_discord(
+        f"**[{channel.upper()}]** Queued video uploaded ✅ (topic={entry.get('topic_id')})\n"
+        f"Title: {stripped['title'][:80]}\n"
+        f"YouTube: https://youtu.be/{video_id}\n"
+        f"TikTok: {'✅' if log_entry.get('tiktok_ok') else '⏭️ skipped'} | "
+        f"Instagram: {'✅' if log_entry.get('instagram_ok') else '⏭️ skipped'}"
+    )
+    if video_path:
+        _cleanup_temp([video_path])
+    return True
+
+
+# ---------------------------------------------------------------------------
 # Main pipeline
 # ---------------------------------------------------------------------------
 
 def run_pipeline(channel: str) -> None:
     """
     Full automation pipeline for one channel.
+
+    Queue check (Finance publish-pacing mission, 2026-08-29): before doing
+    any generation work, checks youtube/v2/config/upload_queue.json for a
+    pending, already-rendered v2 video for this channel. If one exists,
+    uploads that instead — one per run, since the daily cron only fires
+    once a day — and returns early. An empty/exhausted queue is a no-op
+    here; every existing generate-fresh-content caller/behavior below is
+    completely unaffected.
 
     Steps:
         1.  Load channel config
@@ -209,6 +416,33 @@ def run_pipeline(channel: str) -> None:
         15. Send Discord success notification
         16. Clean up temp files
     """
+    try:
+        from upload_queue import channel_has_v2_queue_history, pop_next_queued_video
+        queued_entry = pop_next_queued_video(channel)
+        v2_managed = channel_has_v2_queue_history(channel)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Queue check failed (non-fatal, falling through to generation): {exc}")
+        queued_entry = None
+        v2_managed = False
+
+    if queued_entry is not None:
+        _run_from_queue(channel, queued_entry)
+        return
+
+    if v2_managed:
+        # Go-live audit (2026-08-29): a channel this queue has ever had an
+        # entry for (currently just Finance) has moved its creative
+        # direction to v2 — an exhausted/empty queue must mean "nothing
+        # approved to publish right now," not "silently resurrect the
+        # legacy generator and post something from the obsolete creative
+        # system." A channel that has never had ANY queue entry (tech,
+        # luxury — no v2 pipeline built for them yet) is untouched by
+        # this check and keeps generating exactly as before.
+        print(f"[pipeline] Queue for {channel} is empty/exhausted, and {channel} is v2-managed — "
+              f"exiting without publishing (NOT falling back to the legacy generator).")
+        _send_discord(f"[{channel}] v2 upload queue is empty — nothing published today. Add more approved videos to youtube/v2/config/upload_queue.json to resume.")
+        return
+
     temp_files: list[str] = []
     log_entry: dict[str, Any] = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
