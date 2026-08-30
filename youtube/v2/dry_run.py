@@ -93,6 +93,43 @@ STUB_TOPICS: dict[str, list[dict[str, Any]]] = {
         {"topic_id": "se_index_fund_tracking", "cluster": "investing.fund_mechanics",
          "text": "how does an index fund actually track an index", "format_id": "finance.system_explanation",
          "hook": "An index fund doesn't try to predict the market."},
+        # Finance production batch 002 (2026-08-30): calc_debt_payoff_timeline
+        # and dc_high_deductible_vs_low_deductible already had real graphic
+        # specs (finance_graphics.py) and were already listed in
+        # visual_director.py's TEMPLATE_FAMILIES from earlier missions, but
+        # were never added here — same gap the exemplar-promotion mission's
+        # comment above already documented for the first six. The other
+        # seven are new topic contracts for this batch, each backed by a
+        # real finance_graphics.py spec using this codebase's existing,
+        # already-validated evidence.py functions — no new proof family,
+        # renderer, or evidence architecture.
+        {"topic_id": "calc_debt_payoff_timeline", "cluster": "debt.card_payoff_timeline",
+         "text": "how long an $8,000 credit card balance takes to pay off at 22% APR", "format_id": "finance.calculation",
+         "hook": "Eight thousand dollars in card debt. Here's how long minimum payments actually take."},
+        {"topic_id": "calc_car_loan_total_cost", "cluster": "consumer_finance.auto_loans",
+         "text": "how much interest a 6-year, $35,000 car loan actually costs", "format_id": "finance.calculation",
+         "hook": "A $35,000 car loan doesn't cost $35,000. Here's the real number."},
+        {"topic_id": "calc_retirement_savings_timeline", "cluster": "retirement.savings_timeline",
+         "text": "how long it takes to save your first $100,000 at $500/month", "format_id": "finance.calculation",
+         "hook": "Five hundred dollars a month. Here's exactly how long it takes to hit six figures."},
+        {"topic_id": "dc_high_deductible_vs_low_deductible", "cluster": "insurance.deductible_choice",
+         "text": "high-deductible vs low-deductible health insurance, which one actually wins", "format_id": "finance.decision_comparison",
+         "hook": "Same coverage, two different deductibles. The right one depends on more than price."},
+        {"topic_id": "dc_fixed_vs_variable_rate", "cluster": "lending.rate_type_choice",
+         "text": "fixed vs variable interest rate, which one actually wins", "format_id": "finance.decision_comparison",
+         "hook": "Same loan, two different rate structures. Here's what actually decides the winner."},
+        {"topic_id": "dc_lease_vs_buy_car", "cluster": "consumer_finance.lease_vs_buy",
+         "text": "leasing vs buying a car, which one actually wins", "format_id": "finance.decision_comparison",
+         "hook": "Same car, two different ownership paths. Here's the real tradeoff."},
+        {"topic_id": "se_how_credit_scores_work", "cluster": "credit.score_mechanics",
+         "text": "how does a credit score actually get calculated", "format_id": "finance.system_explanation",
+         "hook": "One number decides a lot about your financial life. Here's what actually moves it."},
+        {"topic_id": "se_how_insurance_pools_risk", "cluster": "insurance.risk_pooling",
+         "text": "how does insurance actually pool risk across policyholders", "format_id": "finance.system_explanation",
+         "hook": "You pay your premium even in years you file no claim. Here's why that's the entire point."},
+        {"topic_id": "se_how_inflation_erodes_value", "cluster": "macro.inflation_purchasing_power",
+         "text": "how does inflation actually erode the value of money over time", "format_id": "finance.system_explanation",
+         "hook": "The same dollar buys less every year. Here's the actual mechanism behind that."},
     ],
     "tech": [
         {"topic_id": "pdf_to_course_v2", "cluster": "tech.pdf_to_course",
