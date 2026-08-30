@@ -170,6 +170,8 @@ TEMPLATE_FAMILIES: dict[str, dict] = {
         "topics_implemented": [
             "compound_100mo_20yr", "calc_mortgage_amortization",
             "calc_emergency_fund_runway", "calc_debt_payoff_timeline",
+            # Finance production batch 002 (2026-08-30)
+            "calc_car_loan_total_cost", "calc_retirement_savings_timeline",
         ],
     },
     "COST_AND_TRADEOFF": {
@@ -197,6 +199,8 @@ TEMPLATE_FAMILIES: dict[str, dict] = {
         "topics_implemented": [
             "dc_rent_vs_buy_breakeven", "dc_15yr_vs_30yr_mortgage",
             "dc_avalanche_vs_snowball", "dc_high_deductible_vs_low_deductible",
+            # Finance production batch 002 (2026-08-30)
+            "dc_fixed_vs_variable_rate", "dc_lease_vs_buy_car",
         ],
     },
     "DEBT_AND_INTEREST": {
@@ -246,6 +250,8 @@ TEMPLATE_FAMILIES: dict[str, dict] = {
         # reveal_clip exactly like se_how_banks_make_money already does).
         "topics_implemented": [
             "se_how_banks_make_money", "se_credit_card_payment_flow", "se_index_fund_tracking",
+            # Finance production batch 002 (2026-08-30)
+            "se_how_credit_scores_work", "se_how_insurance_pools_risk", "se_how_inflation_erodes_value",
         ],
         # NDCH Proof Engine bank-interest pilot CORRECTION mission
         # (2026-07-20) — machine-readable form of

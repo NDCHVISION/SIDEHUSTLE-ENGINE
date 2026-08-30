@@ -267,19 +267,32 @@ class TestTemplateFamilies:
         decision_comparison_condition_map_v1), and SYSTEM_EXPLANATION grew
         from one to three (two promoted exemplars, no grammar redesign). This
         is intentional expansion, not scope creep — the guard below still
-        enforces that every OTHER family stays empty."""
+        enforces that every OTHER family stays empty.
+
+        Finance production batch 002 (2026-08-30) added six more real,
+        evidence-backed topics to these same three families — no new
+        family, no grammar redesign, same reuse-before-build discipline as
+        the mission above. Asserted as set membership (not list equality)
+        so future additions in this exact spirit don't require reordering
+        this test — the real invariant is "every listed topic actually has
+        a real spec," covered separately by
+        TestFlowDiagramSpecForTopic/TestConditionMapSpecForTopic/etc. in
+        test_finance_graphics.py, not this test's job to re-verify."""
         implemented = {name: fam["topics_implemented"] for name, fam in TEMPLATE_FAMILIES.items()}
-        assert implemented["TIME_AND_COMPOUNDING"] == [
+        assert set(implemented["TIME_AND_COMPOUNDING"]) == {
             "compound_100mo_20yr", "calc_mortgage_amortization",
             "calc_emergency_fund_runway", "calc_debt_payoff_timeline",
-        ]
-        assert implemented["COST_AND_TRADEOFF"] == [
+            "calc_car_loan_total_cost", "calc_retirement_savings_timeline",
+        }
+        assert set(implemented["COST_AND_TRADEOFF"]) == {
             "dc_rent_vs_buy_breakeven", "dc_15yr_vs_30yr_mortgage",
             "dc_avalanche_vs_snowball", "dc_high_deductible_vs_low_deductible",
-        ]
-        assert implemented["SYSTEM_EXPLANATION"] == [
+            "dc_fixed_vs_variable_rate", "dc_lease_vs_buy_car",
+        }
+        assert set(implemented["SYSTEM_EXPLANATION"]) == {
             "se_how_banks_make_money", "se_credit_card_payment_flow", "se_index_fund_tracking",
-        ]
+            "se_how_credit_scores_work", "se_how_insurance_pools_risk", "se_how_inflation_erodes_value",
+        }
         implemented_families = ("TIME_AND_COMPOUNDING", "COST_AND_TRADEOFF", "SYSTEM_EXPLANATION")
         for name, topics in implemented.items():
             if name not in implemented_families:

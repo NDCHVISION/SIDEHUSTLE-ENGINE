@@ -1466,7 +1466,7 @@ def curve_threshold_spec_for_topic(topic_id: str) -> Optional[dict]:
     *_spec_for_topic() function — None for any topic this function
     doesn't have a real template for, never a guessed value.
     """
-    from v2.evidence import remaining_loan_balance
+    from v2.evidence import compound_growth, remaining_loan_balance
 
     if topic_id == "calc_mortgage_amortization":
         years = list(range(0, 31, 3))
@@ -1492,6 +1492,39 @@ def curve_threshold_spec_for_topic(topic_id: str) -> Optional[dict]:
             "label": "CARD BALANCE", "values": values, "time_labels": months,
             "threshold_index": len(values) - 1, "threshold_label": "PAID OFF",
             "prefix": "$", "suffix": "", "decimals": 0, "time_unit": "MONTHS",
+        }
+    # Finance production batch 002 (2026-08-30): both topics below reuse
+    # this exact grammar and this exact evidence.py function — only the
+    # topic-specific numbers are new, same "never fabricate" contract as
+    # every entry above.
+    if topic_id == "calc_car_loan_total_cost":
+        years = list(range(0, 7))
+        values = [remaining_loan_balance(35000, 0.07, 6, y) for y in years]
+        return {
+            "label": "LOAN BALANCE", "values": values, "time_labels": years,
+            "threshold_index": len(values) - 1, "threshold_label": "PAID OFF",
+            "prefix": "$", "suffix": "", "decimals": 0, "time_unit": "YEARS",
+        }
+    if topic_id == "calc_retirement_savings_timeline":
+        from v2.evidence import time_to_reach_target
+
+        sample_years = [0, 2, 4, 6, 8, 10]
+        values = [compound_growth(500, 0.07, y) for y in sample_years]
+        # Real crossing point (not a rounded/guessed year) — the closed-form
+        # compound_growth() value at the exact year time_to_reach_target()
+        # (a separate, monthly-simulated function) computes for this same
+        # target, so the final sampled point is the actual $100k crossing,
+        # not an interpolated guess. The two methods differ by ~$70 on a
+        # $100k base (closed-form vs. monthly simulation) — expected
+        # rounding between two independently real computations, not a
+        # fabricated number.
+        years_to_target = time_to_reach_target(500, 0.07, 100000)
+        sample_years.append(round(years_to_target))
+        values.append(compound_growth(500, 0.07, years_to_target))
+        return {
+            "label": "SAVINGS BALANCE", "values": values, "time_labels": sample_years,
+            "threshold_index": len(values) - 1, "threshold_label": "$100K REACHED",
+            "prefix": "$", "suffix": "", "decimals": 0, "time_unit": "YEARS",
         }
     return None
 
@@ -1742,6 +1775,28 @@ _CONDITION_MAP_SPECS: dict[str, dict] = {
         ],
         "conclusion": "THE RIGHT DEDUCTIBLE DEPENDS ON YOUR RISK TOLERANCE AND SAVINGS, NOT A GUARANTEED OUTCOME",
     },
+    # Finance production batch 002 (2026-08-30): both entries below follow
+    # the exact same editorial contract as the three above — a real,
+    # defensible structural tradeoff, clearly conditional, never a
+    # fabricated number pretending to be a fact.
+    "dc_fixed_vs_variable_rate": {
+        "option_a_label": "FIXED RATE", "option_b_label": "VARIABLE RATE",
+        "conditions": [
+            {"condition": "IF YOU WANT PREDICTABLE PAYMENTS", "winner": "a"},
+            {"condition": "IF RATES ARE EXPECTED TO FALL", "winner": "b"},
+            {"condition": "IF YOU CAN'T ABSORB A PAYMENT INCREASE", "winner": "a"},
+        ],
+        "conclusion": "FIXED TRADES A HIGHER STARTING RATE FOR CERTAINTY; VARIABLE TRADES CERTAINTY FOR A LOWER STARTING RATE",
+    },
+    "dc_lease_vs_buy_car": {
+        "option_a_label": "LEASING", "option_b_label": "BUYING",
+        "conditions": [
+            {"condition": "IF YOU WANT A NEW CAR EVERY FEW YEARS", "winner": "a"},
+            {"condition": "IF YOU DRIVE HIGH ANNUAL MILEAGE", "winner": "b"},
+            {"condition": "IF YOU WANT TO BUILD EQUITY IN THE VEHICLE", "winner": "b"},
+        ],
+        "conclusion": "LEASING LOWERS MONTHLY COST WITH NO EQUITY BUILT; BUYING COSTS MORE UPFRONT BUT BUILDS OWNERSHIP",
+    },
 }
 
 
@@ -1847,6 +1902,35 @@ def flow_diagram_spec_for_topic(topic_id: str) -> Optional[dict]:
             "not a sign of mismanagement. Past tracking performance does not guarantee future "
             "results."
         )}
+    # Finance production batch 002 (2026-08-30): three new System
+    # Explanation topics, same "mechanism chain, not illustrative
+    # arithmetic" contract as the two above. se_how_credit_scores_work's
+    # percentages are FICO's own publicly disclosed general weighting
+    # (real, cited industry figures, not invented); se_how_inflation_
+    # erodes_value's payoff uses the Rule of 72 (a standard, real
+    # financial heuristic) on a clearly-labeled illustrative rate.
+    if topic_id == "se_how_credit_scores_work":
+        return {"stage_count": 4, "assumptions": (
+            "FICO's own published general weighting: payment history about 35%, amounts owed "
+            "about 30%, length of credit history about 15%, credit mix about 10%, new credit "
+            "about 10%. Exact scoring models vary by bureau and version; these are FICO's own "
+            "disclosed general weights, not a guaranteed formula for any individual score."
+        )}
+    if topic_id == "se_how_insurance_pools_risk":
+        return {"stage_count": 4, "assumptions": (
+            "General insurance-pooling mechanics: a large group pays premiums into a shared "
+            "pool; the insurer uses actuarial data to estimate expected claims; most "
+            "policyholders in a given period file no claim; payouts to the few who do are "
+            "funded by the pool built from everyone's premiums. Individual premiums reflect "
+            "assessed risk and vary by insurer, policy type, and jurisdiction."
+        )}
+    if topic_id == "se_how_inflation_erodes_value":
+        return {"stage_count": 3, "assumptions": (
+            "Illustrative example using a 3% average annual inflation rate (a commonly cited "
+            "historical U.S. average, not a forecast) and the Rule of 72 (72 / rate ≈ years to "
+            "halve purchasing power). Actual inflation varies year to year and by country; this "
+            "is an illustrative rate, not a guaranteed or current figure."
+        )}
     return None
 
 
@@ -1878,6 +1962,12 @@ def flow_diagram_hook_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
         return [{"text": "PAYMENT FEELS INSTANT"}, {"text": "FIVE PARTIES ARE INVOLVED"}]
     if topic_id == "se_index_fund_tracking":
         return [{"text": "THE FUND DOESN'T PREDICT"}, {"text": "IT COPIES"}]
+    if topic_id == "se_how_credit_scores_work":
+        return [{"text": "ONE NUMBER"}, {"text": "FIVE FACTORS DECIDE IT"}]
+    if topic_id == "se_how_insurance_pools_risk":
+        return [{"text": "YOU PAY EVEN WITHOUT A CLAIM"}, {"text": "THAT'S THE ENTIRE MECHANISM"}]
+    if topic_id == "se_how_inflation_erodes_value":
+        return [{"text": "SAME DOLLAR"}, {"text": "LESS IT BUYS EVERY YEAR"}]
     return None
 
 
@@ -1922,6 +2012,26 @@ def flow_diagram_proof_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": "INDEX PROVIDER SETS THE LIST"},
             {"text": "FUND BUYS THE SAME COMPANIES"},
             {"text": "WEIGHTED BY COMPANY SIZE"},
+        ]
+    if topic_id == "se_how_credit_scores_work":
+        return [
+            {"text": "YOU BORROW + REPAY"},
+            {"text": "LENDERS REPORT TO BUREAUS"},
+            {"text": "A MODEL WEIGHS THE FACTORS"},
+            {"text": "A SCORE IS OUTPUT"},
+        ]
+    if topic_id == "se_how_insurance_pools_risk":
+        return [
+            {"text": "MANY POLICYHOLDERS PAY PREMIUMS"},
+            {"text": "PREMIUMS FORM A SHARED POOL"},
+            {"text": "ACTUARIES ESTIMATE EXPECTED CLAIMS"},
+            {"text": "PAYOUTS DRAWN FROM THE POOL"},
+        ]
+    if topic_id == "se_how_inflation_erodes_value":
+        return [
+            {"text": "PRICES RISE OVER TIME"},
+            {"text": "WAGES + SAVINGS DON'T ALWAYS KEEP PACE"},
+            {"text": "THE SAME DOLLAR BUYS LESS"},
         ]
     return None
 
@@ -1968,6 +2078,24 @@ def flow_diagram_payoff_stages_for_topic(topic_id: str) -> Optional[list[dict]]:
             {"text": "INDEX CHANGES ITS LIST"},
             {"text": "FUND REBALANCES TO MATCH"},
             {"text": "TRACKING IS ONGOING, NOT ONE-TIME"},
+        ]
+    if topic_id == "se_how_credit_scores_work":
+        return [
+            {"text": "PAYMENT HISTORY ABOUT 35%"},
+            {"text": "AMOUNTS OWED ABOUT 30%"},
+            {"text": "THE REST: HISTORY LENGTH, MIX, NEW CREDIT"},
+        ]
+    if topic_id == "se_how_insurance_pools_risk":
+        return [
+            {"text": "MOST POLICYHOLDERS FILE NO CLAIM"},
+            {"text": "THE FEW WHO DO ARE COVERED BY THE POOL"},
+            {"text": "RISK IS SHARED, NOT ELIMINATED"},
+        ]
+    if topic_id == "se_how_inflation_erodes_value":
+        return [
+            {"text": "AT 3% INFLATION"},
+            {"text": "PURCHASING POWER HALVES IN ABOUT 24 YEARS"},
+            {"text": "RULE OF 72: 72 / RATE = YEARS"},
         ]
     return None
 
@@ -2017,5 +2145,23 @@ def flow_diagram_explanation_stages_for_topic(topic_id: str) -> Optional[list[di
             {"text": "SMALL TRACKING ERROR IS NORMAL"},
             {"text": "FEES + TIMING CAUSE THE GAP"},
             {"text": "PAST TRACKING DOES NOT GUARANTEE FUTURE RESULTS"},
+        ]
+    if topic_id == "se_how_credit_scores_work":
+        return [
+            {"text": "MODELS VARY BY BUREAU + VERSION"},
+            {"text": "NO SINGLE ACTION GUARANTEES A SCORE CHANGE"},
+            {"text": "CONSISTENT, ON-TIME BEHAVIOR MATTERS MOST"},
+        ]
+    if topic_id == "se_how_insurance_pools_risk":
+        return [
+            {"text": "PREMIUMS REFLECT ASSESSED RISK"},
+            {"text": "PRICING VARIES BY INSURER + POLICY"},
+            {"text": "A LOW-CLAIM YEAR ISN'T A GUARANTEE OF LOWER FUTURE RATES"},
+        ]
+    if topic_id == "se_how_inflation_erodes_value":
+        return [
+            {"text": "3% IS AN ILLUSTRATIVE AVERAGE, NOT A FORECAST"},
+            {"text": "ACTUAL INFLATION VARIES YEAR TO YEAR"},
+            {"text": "CASH LOSES VALUE FASTER WHEN INFLATION IS HIGHER"},
         ]
     return None
