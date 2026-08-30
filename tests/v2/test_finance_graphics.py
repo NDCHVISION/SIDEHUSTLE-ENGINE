@@ -1570,3 +1570,51 @@ class TestConditionMapHookAndPayoffStagesForTopic:
     def test_payoff_stages_none_for_non_condition_map_topics(self):
         assert condition_map_payoff_stages_for_topic("dc_rent_vs_buy_breakeven") is None
         assert condition_map_payoff_stages_for_topic("not_a_real_topic") is None
+
+
+class TestFinanceBatch002NewTopics:
+    """Finance production batch 002 (2026-08-30): the 7 new topic-contract
+    entries this batch added. Not a full re-test of every existing class's
+    pattern per new topic (disproportionate for a config-only addition) —
+    covers the actual invariants that matter: every new topic resolves a
+    real spec (never silently falls through to None), and the flow-diagram
+    topics' proof-stage count matches their own declared stage_count
+    exactly (the same invariant quality_gate.py's
+    flow_chain_stage_count_matches_canonical_source enforces at render
+    time — checked here first, for free, before spending render cost)."""
+
+    def test_new_curve_threshold_topics_resolve_real_specs(self):
+        from v2.finance_graphics import curve_threshold_spec_for_topic
+
+        for topic_id in ("calc_car_loan_total_cost", "calc_retirement_savings_timeline"):
+            spec = curve_threshold_spec_for_topic(topic_id)
+            assert spec is not None, topic_id
+            assert len(spec["values"]) == len(spec["time_labels"])
+            assert spec["values"][spec["threshold_index"]] == spec["values"][-1]
+
+    def test_new_condition_map_topics_resolve_real_specs(self):
+        from v2.finance_graphics import condition_map_spec_for_topic
+
+        for topic_id in ("dc_fixed_vs_variable_rate", "dc_lease_vs_buy_car"):
+            spec = condition_map_spec_for_topic(topic_id)
+            assert spec is not None, topic_id
+            assert len(spec["conditions"]) >= 2
+            assert spec["conclusion"]
+
+    def test_new_flow_diagram_topics_resolve_real_specs_and_stage_counts_match(self):
+        from v2.finance_graphics import (
+            flow_diagram_explanation_stages_for_topic,
+            flow_diagram_hook_stages_for_topic,
+            flow_diagram_payoff_stages_for_topic,
+            flow_diagram_proof_stages_for_topic,
+            flow_diagram_spec_for_topic,
+        )
+
+        for topic_id in ("se_how_credit_scores_work", "se_how_insurance_pools_risk", "se_how_inflation_erodes_value"):
+            spec = flow_diagram_spec_for_topic(topic_id)
+            assert spec is not None, topic_id
+            proof = flow_diagram_proof_stages_for_topic(topic_id)
+            assert len(proof) == spec["stage_count"], topic_id
+            assert flow_diagram_hook_stages_for_topic(topic_id) is not None, topic_id
+            assert flow_diagram_payoff_stages_for_topic(topic_id) is not None, topic_id
+            assert flow_diagram_explanation_stages_for_topic(topic_id) is not None, topic_id
