@@ -18,6 +18,7 @@ from v2.upload_queue import (
     STATUS_FAILED,
     STATUS_PENDING,
     STATUS_UPLOADED,
+    channel_has_v2_queue_history,
     download_queued_asset,
     load_queue,
     mark_failed,
@@ -131,6 +132,21 @@ class TestMarkFailed:
         mark_failed(_entry("vid_1"), "boom", path)
         popped = pop_next_queued_video("finance", path)
         assert popped["video_id"] == "vid_2"
+
+
+class TestChannelHasV2QueueHistory:
+    def test_true_when_channel_has_any_entry_regardless_of_status(self, tmp_path):
+        path = tmp_path / "queue.json"
+        save_queue([_entry("vid_1", status=STATUS_UPLOADED)], path)
+        assert channel_has_v2_queue_history("finance", path) is True
+
+    def test_false_for_a_channel_that_has_never_had_an_entry(self, tmp_path):
+        path = tmp_path / "queue.json"
+        save_queue([_entry("vid_1", channel="finance")], path)
+        assert channel_has_v2_queue_history("tech", path) is False
+
+    def test_false_when_queue_file_does_not_exist(self, tmp_path):
+        assert channel_has_v2_queue_history("finance", tmp_path / "does_not_exist.json") is False
 
 
 class TestDownloadQueuedAsset:

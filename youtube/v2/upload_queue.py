@@ -66,6 +66,21 @@ def save_queue(queue: list[dict[str, Any]], path: Path = QUEUE_PATH) -> None:
     path.write_text(json.dumps(queue, indent=2), encoding="utf-8")
 
 
+def channel_has_v2_queue_history(channel: str, path: Path = QUEUE_PATH) -> bool:
+    """
+    True if this channel has EVER had a queue entry (any status) — i.e.
+    v2 has taken over publishing for this channel. Used by
+    youtube/pipeline.py to decide what an empty/exhausted queue means:
+    for a channel v2 has taken over, empty means "nothing approved to
+    publish right now," not "fall back to the legacy generator." A
+    channel that has never had a queue entry (e.g. tech/luxury, which
+    have no v2 pipeline yet) is unaffected — this returns False for them,
+    and run_pipeline() keeps its original, unchanged legacy-generation
+    behavior.
+    """
+    return any(e.get("channel") == channel for e in load_queue(path))
+
+
 def pop_next_queued_video(channel: str, path: Path = QUEUE_PATH) -> Optional[dict[str, Any]]:
     """
     Returns the first STATUS_PENDING entry for `channel`, in queue order —
