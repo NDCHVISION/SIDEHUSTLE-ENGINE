@@ -79,7 +79,14 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - name: Python deps
         run: pip install -r requirements.txt
+      # Finance publish-pacing mission (2026-08-29): GH_TOKEN lets
+      # youtube/v2/upload_queue.py's `gh release download` authenticate
+      # against this private repo's v2-finance-upload-queue release —
+      # no new secret, the workflow's own GITHUB_TOKEN (already scoped
+      # contents:write, above) is reused.
       - name: Run Finance pipeline
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python youtube/pipeline.py --channel finance
       - name: Upload log artifact
         if: always()
@@ -89,6 +96,7 @@ jobs:
           path: |
             pipeline_log.jsonl
             pending_ab_tests.json
+            youtube/v2/config/upload_queue.json
 
   tech:
     runs-on: ubuntu-latest
@@ -182,10 +190,24 @@ jobs:
           json.dump(merged, open("pending_ab_tests.json","w"), indent=2)
           print(f"Merged {len(merged)} pending AB tests")
           EOF
+      # Finance publish-pacing mission (2026-08-29): only the finance job
+      # can mutate the queue (only youtube/v2/config/upload_queue.json
+      # exists, Finance-only) — a straight overwrite is correct here,
+      # unlike pending_ab_tests.json above which genuinely needs a
+      # cross-job dedup merge.
+      - name: Sync upload queue state
+        run: |
+          f="artifacts/log-finance/youtube/v2/config/upload_queue.json"
+          if [ -f "$f" ]; then
+            cp "$f" youtube/v2/config/upload_queue.json
+            echo "Synced upload_queue.json from the finance job's run"
+          else
+            echo "No upload_queue.json produced this run (queue check ran, or the job didn't reach it) — leaving repo copy unchanged"
+          fi
       - name: Commit logs
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -f pipeline_log.jsonl pending_ab_tests.json
+          git add -f pipeline_log.jsonl pending_ab_tests.json youtube/v2/config/upload_queue.json
           git diff --cached --quiet || git commit -m "chore: pipeline logs [skip ci]"
           git push
