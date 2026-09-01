@@ -5133,5 +5133,32 @@
     "views": 0,
     "decision": "reverted_to_a",
     "winning_title": "AI Tool That Replaced My Content Team: Find Out Which"
+  },
+  {
+    "video_id": "3lEIVCynRmo",
+    "title_a": "Why $350K Mortgages Take 30 Years to Pay",
+    "title_b": "How Mortgage Payments Really Work",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-09-01T14:20:13.415104+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "SIhFLpIkVZI",
+    "title_a": "Why the $50K Hotel Suite is Worth It",
+    "title_b": "Inside a $50,000 Luxury Hotel Room",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-01T14:24:44.122691+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "venr-BF_aTg",
+    "title_a": "Make Money with AI in 2025: A Real Guide",
+    "title_b": "AI Hacks to Boost Your Income in 2025",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-09-01T14:23:45.756830+00:00",
+    "evaluated": false
   }
 ]
