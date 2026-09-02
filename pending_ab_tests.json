@@ -5160,5 +5160,32 @@
     "title_used": "b",
     "uploaded_at": "2026-09-01T14:23:45.756830+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "ITSPPq_02cQ",
+    "title_a": "15-Year vs 30-Year Mortgage: The True Cost",
+    "title_b": "Which Mortgage Saves You More: 15 or 30 Years?",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-09-02T14:18:32.250664+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "dSxroN5LE_A",
+    "title_a": "Luxury Brands That Are Truly Worth It",
+    "title_b": "Why This Club Costs $5M to Join...",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-02T14:26:09.397690+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "C37DjQszfg4",
+    "title_a": "Free AI App Replaces $5000 Software Stack",
+    "title_b": "How This Free AI App Saves $5K in 2025",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-02T14:24:48.874917+00:00",
+    "evaluated": false
   }
 ]
