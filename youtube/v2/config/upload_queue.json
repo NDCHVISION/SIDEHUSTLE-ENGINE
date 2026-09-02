@@ -50,10 +50,10 @@
     "release_tag": "v2-finance-upload-queue",
     "asset_name": "dc_15yr_vs_30yr_mortgage.mp4",
     "source_run_id": "30746967535",
-    "status": "pending",
+    "status": "uploaded",
     "queued_at": "2026-08-29T00:00:00+00:00",
-    "youtube_video_id": null,
-    "uploaded_at": null
+    "youtube_video_id": "ITSPPq_02cQ",
+    "uploaded_at": "2026-09-02T14:18:32.255490+00:00"
   },
   {
     "video_id": "vid_b81ca66aab52",
