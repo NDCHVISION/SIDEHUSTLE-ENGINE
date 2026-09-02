@@ -5141,7 +5141,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-09-01T14:20:13.415104+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-02T18:41:23.530270+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why $350K Mortgages Take 30 Years to Pay"
   },
   {
     "video_id": "SIhFLpIkVZI",
@@ -5150,7 +5154,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-09-01T14:24:44.122691+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-02T18:41:24.057987+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why the $50K Hotel Suite is Worth It"
   },
   {
     "video_id": "venr-BF_aTg",
@@ -5159,7 +5167,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-09-01T14:23:45.756830+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-02T18:41:24.560680+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Make Money with AI in 2025: A Real Guide"
   },
   {
     "video_id": "ITSPPq_02cQ",
