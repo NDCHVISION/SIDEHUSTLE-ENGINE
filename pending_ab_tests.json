@@ -5199,5 +5199,32 @@
     "title_used": "a",
     "uploaded_at": "2026-09-02T14:24:48.874917+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "8BR6SMdFFxs",
+    "title_a": "Your Card Tap Isn't As Instant As You Think",
+    "title_b": "The Hidden Journey of Your Card Payment",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-09-03T14:19:52.437856+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "pnhSvdfLf0M",
+    "title_a": "Inside a $50,000 Hotel Room Experience",
+    "title_b": "Secrets of a $50,000 Hotel Stay",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-03T14:24:19.834296+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "DMh_QfB1I8U",
+    "title_a": "AI Tools to Earn Money Doing Nothing",
+    "title_b": "How AI Can Boost Your Income Effortlessly",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-03T14:23:50.353693+00:00",
+    "evaluated": false
   }
 ]
