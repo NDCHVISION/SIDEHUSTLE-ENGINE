@@ -5238,5 +5238,32 @@
     "title_used": "a",
     "uploaded_at": "2026-09-03T14:23:50.353693+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "YgPSbwZTw0g",
+    "title_a": "The $5 Million Membership Club Insight",
+    "title_b": "Why Billionaires Choose These Luxury Brands",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-09-04T14:25:13.254759+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "FTfbjSAXJCs",
+    "title_a": "The AI Prompt That Makes You a Copy Pro",
+    "title_b": "Sound Like a Pro Writer with One AI Trick",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-04T14:23:48.770436+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "_7Sg_TU4ceg",
+    "title_a": "How Long Your $18k Emergency Fund Lasts",
+    "title_b": "$18k Saved: Is It Enough for Emergencies?",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-09-04T14:17:32.973075+00:00",
+    "evaluated": false
   }
 ]
