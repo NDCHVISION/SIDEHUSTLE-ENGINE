@@ -5277,5 +5277,32 @@
     "title_used": "b",
     "uploaded_at": "2026-09-04T14:17:32.973075+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "9SsyHCsU7gU",
+    "title_a": "What Rich People Never Waste Time On",
+    "title_b": "Daily Habits of the Ultra-Wealthy",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-09-05T14:18:49.356710+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "VYUgtWHPlQ0",
+    "title_a": "AI Tips Designers Use for Double Productivity",
+    "title_b": "Boost Design Speed with AI Tricks",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-09-05T14:21:27.944071+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "7WbXTU8Uo28",
+    "title_a": "Debt Avalanche vs. Snowball: Which Wins?",
+    "title_b": "Debt Strategy Showdown: Avalanche or Snowball?",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-09-05T14:14:47.407418+00:00",
+    "evaluated": false
   }
 ]

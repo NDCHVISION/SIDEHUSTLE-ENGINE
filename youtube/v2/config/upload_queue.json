@@ -134,10 +134,10 @@
     "release_tag": "v2-finance-upload-queue",
     "asset_name": "dc_avalanche_vs_snowball.mp4",
     "source_run_id": "30757412958",
-    "status": "pending",
+    "status": "uploaded",
     "queued_at": "2026-08-29T00:00:00+00:00",
-    "youtube_video_id": null,
-    "uploaded_at": null
+    "youtube_video_id": "7WbXTU8Uo28",
+    "uploaded_at": "2026-09-05T14:14:47.412149+00:00"
   },
   {
     "video_id": "vid_bcbb63f1dd18",
