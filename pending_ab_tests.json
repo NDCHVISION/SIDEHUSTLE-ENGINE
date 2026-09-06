@@ -5297,7 +5297,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-09-05T14:18:49.356710+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-06T18:37:42.502479+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "What Rich People Never Waste Time On"
   },
   {
     "video_id": "VYUgtWHPlQ0",
@@ -5306,7 +5310,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-09-05T14:21:27.944071+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-06T18:37:42.866260+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Tips Designers Use for Double Productivity"
   },
   {
     "video_id": "7WbXTU8Uo28",
@@ -5315,7 +5323,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-09-05T14:14:47.407418+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-06T18:37:43.638511+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Debt Avalanche vs. Snowball: Which Wins?"
   },
   {
     "video_id": "QL0xU9MeTKw",
