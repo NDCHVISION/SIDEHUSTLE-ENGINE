@@ -162,9 +162,9 @@
     "release_tag": "v2-finance-upload-queue",
     "asset_name": "se_index_fund_tracking.mp4",
     "source_run_id": "32347315597",
-    "status": "pending",
+    "status": "uploaded",
     "queued_at": "2026-08-29T00:00:00+00:00",
-    "youtube_video_id": null,
-    "uploaded_at": null
+    "youtube_video_id": "n0rdcA3RzxI",
+    "uploaded_at": "2026-09-06T14:15:15.505351+00:00"
   }
 ]

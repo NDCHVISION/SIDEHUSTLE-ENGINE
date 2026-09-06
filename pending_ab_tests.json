@@ -5316,5 +5316,32 @@
     "title_used": "b",
     "uploaded_at": "2026-09-05T14:14:47.407418+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "QL0xU9MeTKw",
+    "title_a": "Private Island Lifestyle Beyond Instagram",
+    "title_b": "Inside a Real Private Island Lifestyle",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-06T14:20:29.199162+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "-yvMoB9R1Yw",
+    "title_a": "The Productivity Secret of Tech Engineers",
+    "title_b": "AI Tools That Beat Pricey Software",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-09-06T14:18:25.426070+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "n0rdcA3RzxI",
+    "title_a": "How Index Funds Track the Market",
+    "title_b": "Why Index Funds Don't Pick Winners",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-09-06T14:15:15.500315+00:00",
+    "evaluated": false
   }
 ]
