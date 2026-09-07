@@ -5336,7 +5336,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-09-06T14:20:29.199162+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-07T18:41:55.074989+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Private Island Lifestyle Beyond Instagram"
   },
   {
     "video_id": "-yvMoB9R1Yw",
@@ -5345,7 +5349,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-09-06T14:18:25.426070+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-07T18:41:55.602254+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Productivity Secret of Tech Engineers"
   },
   {
     "video_id": "n0rdcA3RzxI",
@@ -5354,7 +5362,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-09-06T14:15:15.500315+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-07T18:41:57.458010+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "How Index Funds Track the Market"
   },
   {
     "video_id": "GVUvqLf5444",
