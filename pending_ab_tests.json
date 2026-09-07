@@ -5355,5 +5355,23 @@
     "title_used": "a",
     "uploaded_at": "2026-09-06T14:15:15.500315+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "GVUvqLf5444",
+    "title_a": "Why Power People Stay Calm in Conflict",
+    "title_b": "Secrets to Wealthy People's Calm Demeanor",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-07T14:25:23.697183+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "le_n5xWgXm8",
+    "title_a": "The Side Hustle with Unmatched Potential",
+    "title_b": "Unlock the Side Hustle Secret Most Overlook",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-09-07T14:21:58.035641+00:00",
+    "evaluated": false
   }
 ]
