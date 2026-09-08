@@ -5385,5 +5385,23 @@
     "title_used": "b",
     "uploaded_at": "2026-09-07T14:21:58.035641+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "kgwNLoJUfsI",
+    "title_a": "Habits of the Ultra-Wealthy You Can Adopt",
+    "title_b": "Daily Habits of Billionaires Revealed",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-09-08T14:25:14.769070+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "PDBw9qkSO8k",
+    "title_a": "AI Just Automated Business Tasks Effortlessly",
+    "title_b": "Unlock Free AI Tools for Business Automation",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-08T14:25:43.078238+00:00",
+    "evaluated": false
   }
 ]
