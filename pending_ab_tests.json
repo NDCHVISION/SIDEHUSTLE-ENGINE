@@ -5411,5 +5411,23 @@
     "title_used": "a",
     "uploaded_at": "2026-09-08T14:25:43.078238+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "nIjyeWNZowQ",
+    "title_a": "Inside a $50,000 Hotel Room Experience",
+    "title_b": "What Does a $50K Night at a Hotel Look Like?",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-09-09T14:23:41.500525+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "4U4_5acZ_eo",
+    "title_a": "Turn Your Voice into a Business with AI",
+    "title_b": "Automate Income with Your Voice in 30 Mins",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-09-09T14:24:28.168147+00:00",
+    "evaluated": false
   }
 ]
