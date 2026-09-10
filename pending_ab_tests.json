@@ -5437,5 +5437,23 @@
     "title_used": "b",
     "uploaded_at": "2026-09-09T14:24:28.168147+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "UMmPlAPSM-0",
+    "title_a": "Billionaires' Secret Risk Strategy",
+    "title_b": "Why Billionaires Embrace Risk Differently",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-10T14:20:48.325945+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "9PjRKBauhmQ",
+    "title_a": "Save $1200: This Browser Tip You Need",
+    "title_b": "Cut Expenses with This AI Tool Trick",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-09-10T14:20:46.111365+00:00",
+    "evaluated": false
   }
 ]
