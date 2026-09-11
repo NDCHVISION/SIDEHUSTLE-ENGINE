@@ -5463,5 +5463,23 @@
     "title_used": "b",
     "uploaded_at": "2026-09-10T14:20:46.111365+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "1NvZ0n64nlg",
+    "title_a": "Things Poor People Buy That the Wealthy Avoid",
+    "title_b": "Habits the Wealthy Have That You Can Adopt",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-09-11T14:24:55.521408+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "TiRFcdGO_KY",
+    "title_a": "AI Skills Outsmarting College Degrees",
+    "title_b": "Earn Big with AI Skills by 2025",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-11T14:24:06.111247+00:00",
+    "evaluated": false
   }
 ]
