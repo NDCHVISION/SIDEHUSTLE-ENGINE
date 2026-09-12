@@ -5489,5 +5489,23 @@
     "title_used": "a",
     "uploaded_at": "2026-09-11T14:24:06.111247+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "YDO3wOE8oRI",
+    "title_a": "Billionaire Reading Habits Revealed",
+    "title_b": "Why Rich People Prioritize Reading",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-09-12T14:20:30.965531+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "dqsrGkQFKsU",
+    "title_a": "Turn PDFs into Profitable Online Courses",
+    "title_b": "Transform PDFs to Courses in 60 Minutes",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-12T14:18:18.485837+00:00",
+    "evaluated": false
   }
 ]
