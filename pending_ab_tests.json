@@ -5515,5 +5515,23 @@
     "title_used": "a",
     "uploaded_at": "2026-09-12T14:18:18.485837+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "oOaC0I0sFuw",
+    "title_a": "The Billionaire Reading Secret",
+    "title_b": "Unlocking Wealth: The Reading Habit",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-09-13T14:21:34.569421+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "gvJfxzBaqQ0",
+    "title_a": "AI Just Automated Tedious Business Tasks",
+    "title_b": "AI Tools Replacing Costly Software",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-09-13T14:21:56.433003+00:00",
+    "evaluated": false
   }
 ]
