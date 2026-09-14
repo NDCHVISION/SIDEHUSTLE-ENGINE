@@ -5541,5 +5541,23 @@
     "title_used": "b",
     "uploaded_at": "2026-09-13T14:21:56.433003+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "ZylmwOk2Xpc",
+    "title_a": "Things Wealthy People Own That You Don't",
+    "title_b": "What Every Wealthy Person Has \u2014 And Why",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-14T14:26:06.442205+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "kXGGc4wuqWE",
+    "title_a": "Build Digital Products with AI, No Skills Needed",
+    "title_b": "AI: Create Products Without Tech Skills",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-14T14:24:36.003579+00:00",
+    "evaluated": false
   }
 ]
