@@ -5567,5 +5567,23 @@
     "title_used": "a",
     "uploaded_at": "2026-09-14T14:24:36.003579+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "NMsnfxicgWw",
+    "title_a": "Rich People\u2019s Secret: What Not to Waste Money On",
+    "title_b": "Things the Wealthy Never Spend Money On",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-15T14:24:00.333482+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "UTN0FQoe8RI",
+    "title_a": "Why AI is Crucial for Business in 2025",
+    "title_b": "AI's Role in Business Success by 2025",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-09-15T14:24:28.907091+00:00",
+    "evaluated": false
   }
 ]
