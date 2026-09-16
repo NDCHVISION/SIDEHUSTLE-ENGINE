@@ -5593,5 +5593,23 @@
     "title_used": "b",
     "uploaded_at": "2026-09-15T14:24:28.907091+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "Mc6CS2fdud8",
+    "title_a": "What Chefs Cook for Themselves on a Weeknight",
+    "title_b": "Surprising Wealth Habits of Top Chefs",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-16T14:22:01.609703+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "GUmsDCVpffM",
+    "title_a": "Why AI Tools Are Key to Online Income",
+    "title_b": "Unlock Online Income with AI Tools",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-09-16T14:23:28.457104+00:00",
+    "evaluated": false
   }
 ]
