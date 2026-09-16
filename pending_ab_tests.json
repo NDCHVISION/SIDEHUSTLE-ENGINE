@@ -5583,7 +5583,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-09-15T14:24:00.333482+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-16T18:43:13.785240+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Rich People\u2019s Secret: What Not to Waste Money On"
   },
   {
     "video_id": "UTN0FQoe8RI",
@@ -5592,7 +5596,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-09-15T14:24:28.907091+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-16T18:43:14.380455+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why AI is Crucial for Business in 2025"
   },
   {
     "video_id": "Mc6CS2fdud8",
