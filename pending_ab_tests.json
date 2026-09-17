@@ -5619,5 +5619,23 @@
     "title_used": "b",
     "uploaded_at": "2026-09-16T14:23:28.457104+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "jW5CCUfifag",
+    "title_a": "Inside the $5M Entry Club Billionaires Love",
+    "title_b": "What $5M Gets You in Exclusive Clubs",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-17T14:25:33.728029+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "yIN1s7Yx26o",
+    "title_a": "Turn ChatGPT Into Cash Today",
+    "title_b": "Unlock ChatGPT\u2019s Money-Making Secrets",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-17T14:27:21.327893+00:00",
+    "evaluated": false
   }
 ]
