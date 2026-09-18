@@ -5645,5 +5645,23 @@
     "title_used": "a",
     "uploaded_at": "2026-09-17T14:27:21.327893+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "RHI-EQOsYQ8",
+    "title_a": "What the Wealthy Won't Buy",
+    "title_b": "Purchases Rich People Avoid",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-18T14:25:40.938205+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "wCW3lRdgYRU",
+    "title_a": "The Highest ROI Tech Skill for 2025",
+    "title_b": "Tech Skill That Boosts Your ROI in 2025",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-18T14:24:14.921069+00:00",
+    "evaluated": false
   }
 ]
