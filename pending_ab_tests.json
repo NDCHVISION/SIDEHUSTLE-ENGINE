@@ -5661,7 +5661,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-09-18T14:25:40.938205+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-19T18:39:09.405291+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "What the Wealthy Won't Buy"
   },
   {
     "video_id": "wCW3lRdgYRU",
@@ -5670,7 +5674,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-09-18T14:24:14.921069+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-19T18:39:09.951816+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Highest ROI Tech Skill for 2025"
   },
   {
     "video_id": "gHVBw18hT6g",
