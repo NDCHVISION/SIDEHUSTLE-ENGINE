@@ -5687,7 +5687,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-09-19T14:21:52.614427+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-20T18:40:18.224298+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Private Island Lifestyle: The Real Deal"
   },
   {
     "video_id": "-cx17wdWceQ",
@@ -5696,7 +5700,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-09-19T14:20:53.111836+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-20T18:40:18.630424+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "5 No-Code Tools Boosting Incomes Online"
   },
   {
     "video_id": "Y34lhZVJJgM",
