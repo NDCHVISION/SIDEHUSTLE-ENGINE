@@ -5697,5 +5697,23 @@
     "title_used": "a",
     "uploaded_at": "2026-09-19T14:20:53.111836+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "Y34lhZVJJgM",
+    "title_a": "The Morning Habits of Every Billionaire",
+    "title_b": "Secrets of a Billionaire's Morning Routine",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-09-20T14:20:05.495459+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "eJPAIEmHmXY",
+    "title_a": "AI Side Hustles: Turn Voice Into Business",
+    "title_b": "Voice to Business: AI's Surprising Side Hustle",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-20T14:20:56.563193+00:00",
+    "evaluated": false
   }
 ]
