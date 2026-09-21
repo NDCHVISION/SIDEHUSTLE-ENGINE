@@ -5713,7 +5713,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-09-20T14:20:05.495459+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-21T18:44:35.873021+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Morning Habits of Every Billionaire"
   },
   {
     "video_id": "eJPAIEmHmXY",
@@ -5722,7 +5726,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-09-20T14:20:56.563193+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-21T18:44:36.194774+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "AI Side Hustles: Turn Voice Into Business"
   },
   {
     "video_id": "smA1fqeVMYU",
