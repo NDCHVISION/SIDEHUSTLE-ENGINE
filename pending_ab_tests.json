@@ -5749,5 +5749,23 @@
     "title_used": "b",
     "uploaded_at": "2026-09-21T14:23:51.299245+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "EzBUDRxxUZE",
+    "title_a": "3 Money Rules Billionaires Swear By",
+    "title_b": "Secrets Behind Billionaire Morning Routines",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-22T14:21:45.717378+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "FqooFB5kP0k",
+    "title_a": "This AI Tool Replaced My Entire Team",
+    "title_b": "The AI Secret That Outsmarted My Team",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-22T14:23:00.935606+00:00",
+    "evaluated": false
   }
 ]
