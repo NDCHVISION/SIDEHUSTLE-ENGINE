@@ -5739,7 +5739,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-09-21T14:24:47.031301+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-22T18:43:20.639302+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "What Wealthy People Never Eat: It's Not About Health"
   },
   {
     "video_id": "i7SM9xe0jMo",
@@ -5748,7 +5752,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-09-21T14:23:51.299245+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-22T18:43:21.011791+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Tools Designers Use to Double Their Speed"
   },
   {
     "video_id": "EzBUDRxxUZE",
