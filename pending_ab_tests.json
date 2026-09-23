@@ -5765,7 +5765,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-09-22T14:21:45.717378+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-23T18:43:00.195908+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "3 Money Rules Billionaires Swear By"
   },
   {
     "video_id": "FqooFB5kP0k",
@@ -5774,7 +5778,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-09-22T14:23:00.935606+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-23T18:43:01.052529+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "This AI Tool Replaced My Entire Team"
   },
   {
     "video_id": "8tLY5I88MYM",
