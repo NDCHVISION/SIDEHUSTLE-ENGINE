@@ -5775,5 +5775,23 @@
     "title_used": "a",
     "uploaded_at": "2026-09-22T14:23:00.935606+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "8tLY5I88MYM",
+    "title_a": "Rich People's Secret Habits for Wealth",
+    "title_b": "Silent Habits of the Wealthy",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-23T14:22:36.342902+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "U8cLOZKovfU",
+    "title_a": "Free AI Tools for 2025 You Need to Know",
+    "title_b": "How AI Can Boost Your Income in 2025",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-23T14:24:42.434545+00:00",
+    "evaluated": false
   }
 ]
