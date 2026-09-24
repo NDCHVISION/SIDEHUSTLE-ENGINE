@@ -5801,5 +5801,23 @@
     "title_used": "a",
     "uploaded_at": "2026-09-23T14:24:42.434545+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "hTHAl5qxqjg",
+    "title_a": "Why Powerful People Speak Softly",
+    "title_b": "Secrets Rich People Keep Quiet About",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-09-24T14:24:52.969876+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "J0zlJBNKAOc",
+    "title_a": "AI Prompt Formula for Quick Cash",
+    "title_b": "Automate Your Income with AI Prompts",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-09-24T14:26:24.093979+00:00",
+    "evaluated": false
   }
 ]
