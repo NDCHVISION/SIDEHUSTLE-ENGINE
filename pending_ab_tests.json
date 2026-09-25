@@ -5827,5 +5827,23 @@
     "title_used": "b",
     "uploaded_at": "2026-09-24T14:26:24.093979+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "PeeRQFB2_g8",
+    "title_a": "Inside a Billionaire's Weekend: What They Eat",
+    "title_b": "Secrets of Weekend Retreats for the Ultra-Rich",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-25T14:23:16.588660+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "YkypptC5Z0k",
+    "title_a": "The App Designers Use to Double Speed",
+    "title_b": "Graphic Designers' Secret to Fast Work",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-25T14:25:10.609563+00:00",
+    "evaluated": false
   }
 ]
