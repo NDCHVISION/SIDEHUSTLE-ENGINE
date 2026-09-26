@@ -5853,5 +5853,23 @@
     "title_used": "a",
     "uploaded_at": "2026-09-25T14:25:10.609563+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "Z_iXyahSSI4",
+    "title_a": "The Luxury Concierge Secret to Wealth",
+    "title_b": "Billionaire Mindset Shift Revealed",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-09-26T14:23:44.087605+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "eH0qCHfwPwk",
+    "title_a": "Earn $60/Hour Testing Apps With AI",
+    "title_b": "Automate Your Income Using AI From Home",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-09-26T14:20:15.007228+00:00",
+    "evaluated": false
   }
 ]
