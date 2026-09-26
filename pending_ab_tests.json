@@ -5843,7 +5843,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-09-25T14:23:16.588660+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-26T18:42:55.917675+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Inside a Billionaire's Weekend: What They Eat"
   },
   {
     "video_id": "YkypptC5Z0k",
@@ -5852,7 +5856,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-09-25T14:25:10.609563+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-26T18:42:56.333476+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The App Designers Use to Double Speed"
   },
   {
     "video_id": "Z_iXyahSSI4",
