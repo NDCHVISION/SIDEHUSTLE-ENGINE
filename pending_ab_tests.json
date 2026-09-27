@@ -5869,7 +5869,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-09-26T14:23:44.087605+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-27T18:43:16.551375+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "The Luxury Concierge Secret to Wealth"
   },
   {
     "video_id": "eH0qCHfwPwk",
@@ -5878,7 +5882,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-09-26T14:20:15.007228+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-09-27T18:43:17.321407+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Earn $60/Hour Testing Apps With AI"
   },
   {
     "video_id": "_a3ZYVo5cX4",
