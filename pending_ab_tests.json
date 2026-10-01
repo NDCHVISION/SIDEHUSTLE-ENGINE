@@ -5913,5 +5913,23 @@
     "views": 0,
     "decision": "reverted_to_a",
     "winning_title": "I Replaced My Team With One AI Tool"
+  },
+  {
+    "video_id": "1E9CdaDdkxA",
+    "title_a": "The Habit That Creates Millionaires",
+    "title_b": "Morning Routine Secret of the Super Rich",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-01T14:25:02.460332+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "qdNab8S2bAU",
+    "title_a": "Turn Ideas Into Apps, No Coding Needed",
+    "title_b": "Make Apps Without Writing Code",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-10-01T14:26:06.214230+00:00",
+    "evaluated": false
   }
 ]
