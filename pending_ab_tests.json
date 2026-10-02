@@ -5931,5 +5931,23 @@
     "title_used": "a",
     "uploaded_at": "2026-10-01T14:26:06.214230+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "uMVdGTzic10",
+    "title_a": "Why the Wealthy Avoid These Costly Mistakes",
+    "title_b": "Things Rich People Won't Spend On",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-10-02T14:25:11.751100+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "_KD8nevtEt8",
+    "title_a": "The Secret App for Faster Graphic Design",
+    "title_b": "Work Twice as Fast with This Graphic Design Tip",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-02T14:24:27.217623+00:00",
+    "evaluated": false
   }
 ]
