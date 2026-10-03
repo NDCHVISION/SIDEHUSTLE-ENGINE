@@ -5957,5 +5957,23 @@
     "title_used": "b",
     "uploaded_at": "2026-10-02T14:24:27.217623+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "Ycd9y1N237w",
+    "title_a": "What Private Island Living Really Entails",
+    "title_b": "Behind the Scenes of Private Island Life",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-10-03T15:05:56.267498+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "v6_3p3vDVc8",
+    "title_a": "Turn PDFs into Courses in 1 Hour",
+    "title_b": "Create Online Courses from PDFs Easily",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-10-03T15:05:21.321195+00:00",
+    "evaluated": false
   }
 ]
