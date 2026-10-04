@@ -5983,5 +5983,23 @@
     "title_used": "a",
     "uploaded_at": "2026-10-03T15:05:21.321195+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "_qJR1Ap1wkA",
+    "title_a": "Billionaires' Morning Routine Secrets",
+    "title_b": "Unexpected Morning Habits of the Top 1%",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-04T15:40:09.586371+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "NAA0lpCDY9Q",
+    "title_a": "5 Websites That Pay You with No Experience",
+    "title_b": "Earn Money Online with These 5 Sites",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-04T15:40:20.729496+00:00",
+    "evaluated": false
   }
 ]
