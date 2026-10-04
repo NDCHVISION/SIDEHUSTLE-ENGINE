@@ -5973,7 +5973,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-10-03T15:05:56.267498+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-10-04T19:40:18.838436+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "What Private Island Living Really Entails"
   },
   {
     "video_id": "v6_3p3vDVc8",
@@ -5982,7 +5986,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-10-03T15:05:21.321195+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-10-04T19:40:19.394040+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Turn PDFs into Courses in 1 Hour"
   },
   {
     "video_id": "_qJR1Ap1wkA",
