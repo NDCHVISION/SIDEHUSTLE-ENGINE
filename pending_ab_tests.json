@@ -6009,5 +6009,23 @@
     "title_used": "b",
     "uploaded_at": "2026-10-04T15:40:20.729496+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "pIId_CgwM_M",
+    "title_a": "What Billionaires Really Do on Weekends",
+    "title_b": "Inside a Billionaire's Weekend Routine",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-05T14:25:20.878805+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "nqHS1_EPYi8",
+    "title_a": "Automate Social Media for Free Using AI",
+    "title_b": "My Secret to Free Social Media Automation",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-10-05T14:26:13.436516+00:00",
+    "evaluated": false
   }
 ]
