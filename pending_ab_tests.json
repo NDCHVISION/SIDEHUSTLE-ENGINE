@@ -6035,5 +6035,23 @@
     "title_used": "a",
     "uploaded_at": "2026-10-05T14:26:13.436516+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "huCCo9tpcl8",
+    "title_a": "What the Top 1% Spend On: Inside a $50K Hotel Room",
+    "title_b": "The Secret Life of Billionaires: $50K Hotel Rooms",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-10-06T14:26:09.711476+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "8aSZ-XBv-Vc",
+    "title_a": "The Automation Running My Business As I Sleep",
+    "title_b": "How Business Automation Works While You Sleep",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-10-06T14:25:15.747984+00:00",
+    "evaluated": false
   }
 ]
