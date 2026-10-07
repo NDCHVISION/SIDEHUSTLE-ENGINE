@@ -6051,7 +6051,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-10-06T14:26:09.711476+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-10-07T18:48:40.175166+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "What the Top 1% Spend On: Inside a $50K Hotel Room"
   },
   {
     "video_id": "8aSZ-XBv-Vc",
@@ -6060,7 +6064,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-10-06T14:25:15.747984+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-10-07T18:48:40.607330+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Automation Running My Business As I Sleep"
   },
   {
     "video_id": "IjAD615epmQ",
