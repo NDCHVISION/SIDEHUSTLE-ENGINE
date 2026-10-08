@@ -6087,5 +6087,23 @@
     "title_used": "a",
     "uploaded_at": "2026-10-07T14:26:33.880666+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "yH5ef75DPTQ",
+    "title_a": "The Wardrobe Rule Every Wealthy Person Knows",
+    "title_b": "Why Luxury Brands Are Worth the Investment",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-08T14:27:19.507856+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "A8aVOwEARAU",
+    "title_a": "Free AI Tools for Passive Income",
+    "title_b": "Secrets of AI Income Automation",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-08T14:26:32.734190+00:00",
+    "evaluated": false
   }
 ]
