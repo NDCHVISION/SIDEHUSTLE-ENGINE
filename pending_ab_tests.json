@@ -6077,7 +6077,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-10-07T14:25:43.032088+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-10-08T18:48:35.514191+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why True Freedom Looks Different Than You Think"
   },
   {
     "video_id": "0fCLSY150TE",
@@ -6086,7 +6090,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-10-07T14:26:33.880666+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-10-08T18:48:35.869758+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Earn Income by Walking with AI in 2025"
   },
   {
     "video_id": "yH5ef75DPTQ",
