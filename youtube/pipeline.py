@@ -33,6 +33,7 @@ from research import research_topic
 from upload_instagram import upload_to_instagram
 from upload_tiktok import upload_to_tiktok
 from upload_youtube import upload_video
+import variety
 
 # Finance publish-pacing mission (2026-08-29): sys.path already has
 # youtube/ on it (this file's own directory) but not youtube/v2/ — added
@@ -109,14 +110,22 @@ def _load_affiliates(affiliate_file: str) -> list[dict[str, Any]]:
     return data.get("affiliates", [])
 
 
-def _select_topic(channel: str, niche: str, seed_topics: list[str]) -> str:
+def _select_topic(
+    channel: str,
+    niche: str,
+    seed_topics: list[str],
+    history: list[dict[str, Any]] | None = None,
+) -> str:
     """
-    Select a topic using a three-tier priority:
-      60%  — proven analytics winners (top performers from last 30 days + A/B logs)
-      25%  — live trending topics from Google Trends
-      15%  — random seed topic (guaranteed fallback)
+    Select a topic that hasn't shipped recently (see youtube/variety.py):
+      60%  — proven analytics winners, if any aren't on cooldown
+      25%  — live trending topics, if any aren't on cooldown
+      rest — the channel's topic library (youtube/topics/), least-recent first
+    Every path is subject to the same no-repeat cooldown.
     """
+    history = history if history is not None else variety.load_history(channel)
     roll = random.random()
+    preferred: list[str] = []
 
     # ── Tier 1: Analytics winners ─────────────────────────────────────────
     if roll < ANALYTICS_BIAS:
@@ -125,24 +134,20 @@ def _select_topic(channel: str, niche: str, seed_topics: list[str]) -> str:
             if analytics_path.exists():
                 with analytics_path.open() as f:
                     summary = json.load(f)
-                winning_topics = summary.get("top_topics", [])
-                if winning_topics:
-                    return random.choice(winning_topics)
+                preferred = list(summary.get("top_topics", []))
         except Exception:  # noqa: BLE001
-            pass
+            preferred = []
 
     # ── Tier 2: Trending topics ───────────────────────────────────────────
-    if roll < ANALYTICS_BIAS + TRENDING_BIAS:
+    elif roll < ANALYTICS_BIAS + TRENDING_BIAS:
         try:
             from trending_topics import get_trending_topics
-            trending = get_trending_topics(niche, count=5)
-            if trending:
-                return random.choice(trending)
+            preferred = list(get_trending_topics(niche, count=5) or [])
         except Exception:  # noqa: BLE001
-            pass
+            preferred = []
 
-    # ── Tier 3: Seed topics (always available) ────────────────────────────
-    return random.choice(seed_topics)
+    # ── Tier 3: Topic library with cooldown (always available) ───────────
+    return variety.select_topic(channel, seed_topics, history, preferred=preferred)
 
 
 def _cleanup_temp(paths: list[str]) -> None:
@@ -473,9 +478,16 @@ def run_pipeline(channel: str) -> None:
     # ── Step 3: Select topic ──────────────────────────────────────────────
     seed_topics = cfg.get("topics_seed", ["general tips"])
     niche = cfg.get("niche", channel)
-    topic = _select_topic(channel, niche, seed_topics)
+    history = variety.load_history(channel)
+    topic = _select_topic(channel, niche, seed_topics, history)
     print(f"[pipeline] Topic: {topic}")
     log_entry["topic"] = topic
+
+    # ── Step 3a: Pick a video format (rotates; never the last two) ────────
+    format_style = variety.select_format(history)
+    log_entry["video_format_style"] = format_style
+    style_guidance = variety.build_style_guidance(format_style, history)
+    print(f"[pipeline] Format: {format_style}")
 
     # ── Step 3b: Research topic (non-fatal) ───────────────────────────────
     research_brief = ""
@@ -490,7 +502,7 @@ def run_pipeline(channel: str) -> None:
     # ── Step 4: Select hook ───────────────────────────────────────────────
     try:
         hooks = _load_hooks(channel)
-        hook = random.choice(hooks)
+        hook = variety.select_hook(hooks, history)
         print(f"[pipeline] Hook: {hook[:80]}…")
         log_entry["hook"] = hook
     except Exception as exc:
@@ -508,7 +520,8 @@ def run_pipeline(channel: str) -> None:
     try:
         print("[pipeline] Generating script…")
         script_data = generate_script(
-            cfg, hook, topic, affiliates, research_brief=research_brief
+            cfg, hook, topic, affiliates, research_brief=research_brief,
+            style_guidance=style_guidance, hook_mode="inspiration",
         )
         print(f"[pipeline] Script generated ({script_data.get('word_count', 0)} words)")
         log_entry["title_a"] = script_data.get("title_a")
