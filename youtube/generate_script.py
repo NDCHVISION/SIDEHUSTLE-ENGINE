@@ -117,6 +117,7 @@ def _build_user_prompt(
     research_brief: str = "",
     video_format: str = "short",
     style_guidance: str = "",
+    hook_mode: str = "verbatim",
 ) -> str:
     niche = channel_config.get("niche", "general")
     seo_tags = channel_config.get("seo_tags", [])
@@ -148,10 +149,18 @@ def _build_user_prompt(
             "The video should be 100% educational with no commercial angle.\n"
         )
 
+    if hook_mode == "inspiration":
+        hook_line = (
+            f"Hook style reference (do NOT copy it; write a fresh opening line that is "
+            f"specific to THIS topic and stronger than this example): {hook}\n"
+        )
+    else:
+        hook_line = f"Opening hook to USE (start with this): {hook}\n"
+
     return (
         f"Channel niche: {niche}\n"
         f"Topic: {topic}\n"
-        f"Opening hook to USE (start with this): {hook}\n"
+        f"{hook_line}"
         f"SEO tags to prioritise: {tags_hint}\n"
         f"{affiliate_note}"
         f"{research_section}"
@@ -173,6 +182,7 @@ def generate_script(
     research_brief: str = "",
     video_format: str = "short",
     style_guidance: str = "",
+    hook_mode: str = "verbatim",
 ) -> dict[str, Any]:
     """
     Generate a YouTube script using Claude.
@@ -189,6 +199,9 @@ def generate_script(
                          specific channel's editorial pass). Empty by
                          default — every existing caller (daily_upload.yml
                          production, Tech, Luxury) is completely unaffected.
+        hook_mode:       "verbatim" (default) forces the hook as the first line;
+                         "inspiration" treats it as a style reference only, so
+                         the model writes a fresh, topic-specific opener.
 
     Returns:
         dict with keys: title_a, title_b, description, script, tags, affiliate, word_count
@@ -216,7 +229,8 @@ def generate_script(
     max_tokens   = 2000 if video_format == "long" else 900
 
     user_prompt = _build_user_prompt(
-        channel_config, hook, topic, affiliate, research_brief, video_format, style_guidance
+        channel_config, hook, topic, affiliate, research_brief, video_format, style_guidance,
+        hook_mode=hook_mode,
     )
 
     last_error: Exception | None = None

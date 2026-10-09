@@ -18,7 +18,14 @@ flow = InstalledAppFlow.from_client_config(
         "token_uri": "https://oauth2.googleapis.com/token",
         "redirect_uris": ["http://localhost"],
     }},
-    scopes=["https://www.googleapis.com/auth/youtube.upload"],
+    # Full scope set: upload + manage titles + read view counts + Analytics.
+    # An upload-only token silently breaks A/B tests and analytics.
+    scopes=[
+        "https://www.googleapis.com/auth/youtube.upload",
+        "https://www.googleapis.com/auth/youtube",
+        "https://www.googleapis.com/auth/youtube.force-ssl",
+        "https://www.googleapis.com/auth/yt-analytics.readonly",
+    ],
 )
-creds = flow.run_local_server(port=0)
+creds = flow.run_local_server(port=0, prompt="consent", access_type="offline")
 print("Refresh token:", creds.refresh_token)

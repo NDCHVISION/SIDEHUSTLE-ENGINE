@@ -20,7 +20,7 @@ import os
 import re
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 import google.oauth2.credentials
 from googleapiclient.discovery import build
@@ -56,7 +56,11 @@ def _get_credentials(channel: str) -> google.oauth2.credentials.Credentials:
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=SCOPES,
+        # No `scopes=` on purpose: pinning scopes here makes Google reject the
+        # refresh with `invalid_scope` whenever the stored refresh token was
+        # granted a different scope set (e.g. upload-only). Without it, the
+        # refresh returns whatever the token was actually granted. SCOPES is
+        # kept as documentation of what this module needs.
     )
 
 
@@ -64,15 +68,22 @@ def _get_credentials(channel: str) -> google.oauth2.credentials.Credentials:
 # YouTube helpers
 # ---------------------------------------------------------------------------
 
-def _get_video_views(youtube: Any, video_id: str) -> int:
+def _get_video_views(youtube: Any, video_id: str) -> Optional[int]:
+    """
+    View count, or None when it can't be read (auth/scope error, video not
+    visible to this token). None must never be treated as "0 views": that
+    is what made every evaluation since launch report 0 and blindly revert
+    titles.
+    """
     try:
         resp = youtube.videos().list(part="statistics", id=video_id).execute()
         items = resp.get("items", [])
         if items:
             return int(items[0]["statistics"].get("viewCount", 0))
+        print(f"[ab_test] Video {video_id} not returned by the API — views unknown.")
     except Exception as exc:  # noqa: BLE001
         print(f"[ab_test] Could not fetch views for {video_id}: {exc}")
-    return 0
+    return None
 
 
 def _update_video_title(youtube: Any, video_id: str, new_title: str) -> bool:
@@ -192,7 +203,11 @@ def _evaluate_test(entry: dict[str, Any]) -> dict[str, Any]:
         views = _get_video_views(youtube, video_id)
         result["views"] = views
 
-        if title_used == "b" and views < MIN_VIEWS_TO_KEEP_B:
+        if views is None:
+            print(f"[ab_test] Views unavailable for {video_id} — leaving the title as is. "
+                  f"If this repeats, re-authorize the {channel} channel (see youtube/get_refresh_token.py).")
+            result["decision"] = "views_unavailable"
+        elif title_used == "b" and views < MIN_VIEWS_TO_KEEP_B:
             print(f"[ab_test] Low views ({views}) for {video_id}. Reverting to title_a.")
             _update_video_title(youtube, video_id, title_a)
             result["decision"] = "reverted_to_a"
@@ -207,11 +222,13 @@ def _evaluate_test(entry: dict[str, Any]) -> dict[str, Any]:
         result["error"] = str(exc)
         print(f"[ab_test] Error evaluating {video_id}: {exc}")
 
-    # Feed winner keywords back into the analytics topic pool
-    try:
-        _inject_winning_keywords(channel, result["winning_title"])
-    except Exception as exc:  # noqa: BLE001
-        print(f"[ab_test] Analytics injection failed (non-fatal): {exc}")
+    # Feed winner keywords back into the analytics topic pool — only when the
+    # decision was based on a real view count.
+    if result.get("views") is not None and result["decision"] != "views_unavailable":
+        try:
+            _inject_winning_keywords(channel, result["winning_title"])
+        except Exception as exc:  # noqa: BLE001
+            print(f"[ab_test] Analytics injection failed (non-fatal): {exc}")
 
     # Append to ab_test_log.jsonl
     with AB_LOG.open("a") as fh:
@@ -221,7 +238,7 @@ def _evaluate_test(entry: dict[str, Any]) -> dict[str, Any]:
         f"**[{channel.upper()}]** `{video_id}`\n"
         f"Decision: **{result['decision']}**\n"
         f"Winning title: {result['winning_title'][:80]}\n"
-        f"Views at 24h: {result['views']}"
+        f"Views at 24h: {result['views'] if result['views'] is not None else 'unavailable (re-auth needed)'}"
     )
 
     return result
