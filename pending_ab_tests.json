@@ -6139,5 +6139,32 @@
     "title_used": "b",
     "uploaded_at": "2026-10-09T14:26:13.167611+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "sagfZ7uBAmE",
+    "title_a": "How F1 Teams Really Spend Their Millions",
+    "title_b": "Inside an F1 Team's Massive Budget Secrets",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-10T14:20:02.436332+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "-X6-WzNTptc",
+    "title_a": "What End-to-End Encryption Really Means",
+    "title_b": "Is Your Data Truly Safe? Encryption Explained",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-10T14:24:18.819571+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "cctR7xvBOqE",
+    "title_a": "Emergency Fund Duration: The Real Numbers",
+    "title_b": "Your Emergency Fund Might Not Last as Long as You Think",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-10-10T14:19:01.830932+00:00",
+    "evaluated": false
   }
 ]
