@@ -430,18 +430,22 @@ def run_pipeline(channel: str) -> None:
         return
 
     if v2_managed:
-        # Go-live audit (2026-08-29): a channel this queue has ever had an
-        # entry for (currently just Finance) has moved its creative
-        # direction to v2 — an exhausted/empty queue must mean "nothing
-        # approved to publish right now," not "silently resurrect the
-        # legacy generator and post something from the obsolete creative
-        # system." A channel that has never had ANY queue entry (tech,
-        # luxury — no v2 pipeline built for them yet) is untouched by
-        # this check and keeps generating exactly as before.
-        print(f"[pipeline] Queue for {channel} is empty/exhausted, and {channel} is v2-managed — "
-              f"exiting without publishing (NOT falling back to the legacy generator).")
-        _send_discord(f"[{channel}] v2 upload queue is empty — nothing published today. Add more approved videos to youtube/v2/config/upload_queue.json to resume.")
-        return
+        # Queue-exhaustion policy (updated 2026-10-09): the 2026-08-29
+        # go-live audit made an empty queue a hard stop for v2-managed
+        # channels. In practice the queue ran dry on 2026-09-06 with no new
+        # v2 renders behind it, and Finance published nothing for a month.
+        # Default is now: v2 videos publish first whenever any are queued,
+        # and an empty queue falls back to the previous (legacy) format so
+        # the channel keeps moving. To restore the strict hold for a
+        # channel, add it to the V2_STRICT_CHANNELS env var
+        # (comma-separated, e.g. "finance").
+        strict = {c.strip().lower() for c in os.environ.get("V2_STRICT_CHANNELS", "").split(",") if c.strip()}
+        if channel.lower() in strict:
+            print(f"[pipeline] Queue for {channel} is empty/exhausted, and {channel} is in V2_STRICT_CHANNELS — "
+                  f"exiting without publishing (NOT falling back to the legacy generator).")
+            _send_discord(f"[{channel}] v2 upload queue is empty — nothing published today (strict mode). Add approved videos to youtube/v2/config/upload_queue.json or remove {channel} from V2_STRICT_CHANNELS to resume.")
+            return
+        print(f"[pipeline] Queue for {channel} is empty/exhausted — falling back to the legacy generator so the channel keeps publishing.")
 
     temp_files: list[str] = []
     log_entry: dict[str, Any] = {
