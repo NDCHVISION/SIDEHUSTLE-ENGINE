@@ -40,7 +40,11 @@ def _get_credentials(channel: str) -> google.oauth2.credentials.Credentials:
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=SCOPES,
+        # No `scopes=` on purpose: pinning scopes here makes Google reject the
+        # refresh with `invalid_scope` whenever the stored refresh token was
+        # granted a different scope set (e.g. upload-only). Without it, the
+        # refresh returns whatever the token was actually granted. SCOPES is
+        # kept as documentation of what this module needs.
     )
 
 

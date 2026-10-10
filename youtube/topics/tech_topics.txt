@@ -1,0 +1,64 @@
+# NDCH Tech topic library. One topic per line. Specific > vague.
+# The pipeline will not reuse a topic until 45 other videos have shipped.
+How to tell if an AI answer is making things up
+The settings that stop your phone from tracking your location
+Why your Wi-Fi is slow and the one router setting that fixes it
+Passkeys explained: why passwords are being replaced
+How to spot a phishing text in under five seconds
+What a VPN actually hides and what it doesn't
+Why your phone battery dies faster in the cold
+How AI image generators actually create a picture
+The difference between RAM and storage in plain English
+How to use AI to summarize a 50-page PDF properly
+How two-factor authentication stops account takeovers
+Why you should never charge your phone to 100 percent every night
+How to write a prompt that gets a useful answer from AI
+What happens to your data when you delete an app
+How streaming services know what you want to watch
+Cloud storage vs an external drive: which is safer
+How to free up storage without deleting your photos
+Why public USB charging stations can be risky
+How noise-cancelling headphones actually cancel noise
+What 5G really changes for your phone
+How to back up your phone the right way
+How data brokers get your information and how to opt out
+How to use AI to plan a week of meals from what is in your fridge
+The keyboard shortcuts that save an hour a week
+How a password manager works and why it is safer than memory
+Why your laptop gets slower over time and what really helps
+How to check if your email was in a data breach
+What an AI agent is and how it differs from a chatbot
+How to turn a voice memo into organized notes with AI
+Why free apps are never really free
+How QR code scams work
+How GPS knows where you are without internet
+How to use AI to practice for a job interview
+What a deepfake is and how to spot one
+How to set up a computer for a parent who is not tech savvy
+The browser settings that block most trackers
+How smart speakers decide when to start listening
+Why SIM swap attacks happen and how to lock your number
+How to use spreadsheets with AI to analyze your spending
+How e-ink screens use almost no battery
+What happens inside a data center when you send a message
+How to automate a repetitive task on your phone
+Why AI chatbots sometimes give different answers to the same question
+How to check if a website is legit before you buy
+How fast charging works without frying your battery
+How to use AI to learn a new skill faster
+What "end-to-end encrypted" actually means
+How recommendation algorithms decide what goes viral
+The real difference between OLED and LCD screens
+How to secure your home Wi-Fi in three steps
+How to use AI to draft emails without sounding like a robot
+How online price tracking tools find the lowest price
+Why some apps ask for permissions they do not need
+How to recover a hacked social media account
+How AI transcription turns speech into text
+What happens when you click "accept all cookies"
+How to make an old laptop useful again
+How to tell if a review online is fake
+How to use AI to compare products before you buy
+Why your smart TV may be watching what you watch
+How freelancers use AI tools to work faster and what to watch out for
+How to start a simple side project with free no-code tools
