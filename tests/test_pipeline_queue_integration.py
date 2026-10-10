@@ -1,8 +1,9 @@
 """
 tests/test_pipeline_queue_integration.py
 Confirms youtube/pipeline.py's run_pipeline() actually short-circuits into
-the queue-consumption path when a pending v2 upload exists, correctly
-refuses to fall back to legacy generation once a channel is v2-managed,
+the queue-consumption path when a pending v2 upload exists, falls back to
+legacy generation when the queue is empty (unless the channel is in
+V2_STRICT_CHANNELS),
 and is duplicate-upload-safe via the Redis-backed idempotency check —
 the core of the Finance publish-pacing mission (2026-08-29) and its
 go-live audit follow-up.
@@ -158,10 +159,24 @@ class TestQueueShortCircuit:
         mock_mark_failed.assert_not_called()
         mock_mark_uploaded.assert_called_once()
 
-    def test_v2_managed_channel_with_empty_queue_does_not_fall_back_to_legacy(self):
-        """Once a channel has any v2 queue history, an exhausted/empty
-        queue must exit cleanly WITHOUT resurrecting the legacy
-        generator — the core go-live-audit fix for queue exhaustion."""
+    def test_v2_managed_channel_with_empty_queue_falls_back_to_legacy_by_default(self, monkeypatch):
+        """Default policy (2026-10-09): an exhausted queue must NOT stall
+        the channel — it falls through to the legacy generator."""
+        monkeypatch.delenv("V2_STRICT_CHANNELS", raising=False)
+        with patch("upload_queue.pop_next_queued_video", return_value=None), \
+             patch("upload_queue.channel_has_v2_queue_history", return_value=True), \
+             patch.object(pipeline, "_load_channel_config", side_effect=FileNotFoundError("no channel config")), \
+             patch.object(pipeline, "_send_discord"):
+            try:
+                pipeline.run_pipeline("finance")
+                assert False, "expected FileNotFoundError to propagate from Step 1"
+            except FileNotFoundError:
+                pass
+
+    def test_v2_managed_channel_in_strict_mode_does_not_fall_back_to_legacy(self, monkeypatch):
+        """With the channel listed in V2_STRICT_CHANNELS, an empty queue
+        exits cleanly without resurrecting the legacy generator."""
+        monkeypatch.setenv("V2_STRICT_CHANNELS", "finance")
         with patch("upload_queue.pop_next_queued_video", return_value=None), \
              patch("upload_queue.channel_has_v2_queue_history", return_value=True), \
              patch.object(pipeline, "_load_channel_config") as mock_load_config, \
