@@ -34,6 +34,7 @@ from upload_instagram import upload_to_instagram
 from upload_tiktok import upload_to_tiktok
 from upload_youtube import upload_video
 import variety
+from media_quality import generate_music_bed
 
 # Finance publish-pacing mission (2026-08-29): sys.path already has
 # youtube/ on it (this file's own directory) but not youtube/v2/ — added
@@ -544,7 +545,7 @@ def run_pipeline(channel: str) -> None:
             output_path=voice_path,
             channel=channel,
         )
-        temp_files.append(voice_path)
+        temp_files.extend([voice_path, voice_path + ".words.json"])
         print(f"[pipeline] Voice: {voice_path}")
     except Exception as exc:
         _send_discord(f"[{channel}] Step 7 FAILED (generate voice): {exc}", is_error=True)
@@ -583,6 +584,15 @@ def run_pipeline(channel: str) -> None:
             _send_discord(f"[{channel}] Step 8b FAILED (fetch footage): {exc}", is_error=True)
             raise
 
+    # ── Step 8c: Music bed (non-fatal; renders without it on failure) ─────
+    music_path = None
+    try:
+        music_path = generate_music_bed(channel, str(TEMP_DIR / f"{channel}_music_{datetime.now().strftime('%H%M%S')}.mp3"))
+        if music_path:
+            temp_files.append(music_path)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Music bed failed (non-fatal): {exc}")
+
     # ── Step 9: Generate video ────────────────────────────────────────────
     try:
         print("[pipeline] Generating video…")
@@ -594,6 +604,8 @@ def run_pipeline(channel: str) -> None:
             script=script_data["script"],
             channel_config=cfg,
             output_path=video_path,
+            hook_text=script_data.get("title_a", ""),
+            music_path=music_path,
         )
         temp_files.append(video_path)
         print(f"[pipeline] Video: {video_path}")
@@ -686,6 +698,42 @@ def run_pipeline(channel: str) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Publishing cadence (channels/<channel>.yaml → publishing:)
+# ---------------------------------------------------------------------------
+
+_WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def publish_gate(channel: str, now: datetime | None = None) -> tuple[bool, str]:
+    """
+    Decide whether this channel publishes today, from its YAML:
+
+        publishing:
+          paused: false            # true = never publish (no API spend)
+          days: [mon, wed, fri]    # omit = every day
+
+    FORCE_PUBLISH=1 in the environment overrides both (manual runs).
+    Anything unreadable fails open (publishes), so a config typo can never
+    silently stop a channel.
+    """
+    if os.environ.get("FORCE_PUBLISH", "").strip() == "1":
+        return True, "FORCE_PUBLISH=1"
+    try:
+        publishing = (_load_channel_config(channel) or {}).get("publishing") or {}
+    except Exception as exc:  # noqa: BLE001
+        return True, f"cadence config unreadable ({exc}); publishing"
+    if publishing.get("paused"):
+        return False, "channel is paused (publishing.paused: true in its YAML)"
+    days = publishing.get("days")
+    if days:
+        today = _WEEKDAYS[(now or datetime.now(timezone.utc)).weekday()]
+        wanted = [str(d).strip().lower()[:3] for d in days]
+        if today not in wanted:
+            return False, f"not a publishing day (today={today}, days={wanted})"
+    return True, "scheduled"
+
+
+# ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
 
@@ -698,4 +746,8 @@ if __name__ == "__main__":
         help="Which channel to run the pipeline for.",
     )
     args = parser.parse_args()
-    run_pipeline(args.channel)
+    allowed, why = publish_gate(args.channel)
+    if not allowed:
+        print(f"[pipeline] Skipping {args.channel}: {why}")
+    else:
+        run_pipeline(args.channel)

@@ -22,6 +22,8 @@ from moviepy.editor import (
 )
 from PIL import Image, ImageDraw, ImageFont
 
+from media_quality import caption_chunks, plan_shots, read_words_sidecar
+
 # Pillow 10+ removed ANTIALIAS; moviepy.resize still references it
 if not hasattr(Image, "ANTIALIAS"):
     Image.ANTIALIAS = Image.LANCZOS
@@ -33,7 +35,13 @@ FORMAT_PRESETS = {
 }
 
 FPS = 30
-MUSIC_VOLUME = 0.15
+MUSIC_VOLUME = 0.12
+HOOK_CARD_SECONDS = 2.2       # bold title card over the first shot (the feed has no thumbnail)
+SHOT_SECONDS = 2.2            # cut length; was one shot per stock clip (~5 s)
+ZOOM_PER_SHOT = 0.06          # slow push-in on every shot
+END_TAIL_SECONDS = 0.4        # keep the last word whole (audio used to be trimmed 0.3 s short)
+CAPTION_Y_RATIO = 0.60        # captions just below centre, clear of the hook card and Shorts UI
+HIGHLIGHT_RGB = (255, 213, 74)
 OUTRO_DURATION = 3
 WATERMARK_TEXT = "NDCH"
 MUSIC_DIR = Path(__file__).parent.parent / "assets" / "music"
@@ -122,6 +130,101 @@ def _build_caption_clips(script: str, total_duration: float, preset: dict) -> li
     return clips
 
 
+def _make_timed_caption_frame(words: list[str], active: int, preset: dict) -> np.ndarray:
+    """2–3 words on one or two lines, the spoken word highlighted."""
+    font = _get_font(int(preset["caption_font"] * 1.35))
+    width = preset["width"] - 120
+    dummy_draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    space = dummy_draw.textlength(" ", font=font)
+    widths = [dummy_draw.textlength(w.upper(), font=font) for w in words]
+    line_h = int(font.size * 1.25)
+
+    lines: list[list[int]] = [[]]
+    cur = 0.0
+    for i, w in enumerate(widths):
+        if lines[-1] and cur + space + w > width:
+            lines.append([])
+            cur = 0.0
+        cur += (space if lines[-1] else 0) + w
+        lines[-1].append(i)
+
+    img = Image.new("RGBA", (preset["width"], line_h * len(lines) + 40), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    for row, idxs in enumerate(lines):
+        total = sum(widths[i] for i in idxs) + space * (len(idxs) - 1)
+        x = (preset["width"] - total) / 2
+        y = 20 + row * line_h
+        for i in idxs:
+            text = words[i].upper()
+            fill = HIGHLIGHT_RGB + (255,) if i == active else (255, 255, 255, 255)
+            draw.text((x, y), text, font=font, fill=fill, stroke_width=6, stroke_fill=(0, 0, 0, 230))
+            x += widths[i] + space
+    return np.array(img)
+
+
+def _build_timed_caption_clips(words: list[dict], preset: dict) -> list:
+    """One clip per spoken word, so the highlight follows the voice exactly."""
+    clips = []
+    y = int(preset["height"] * CAPTION_Y_RATIO)
+    for chunk in caption_chunks(words):
+        texts = [w["word"] for w in chunk["words"]]
+        for j, w in enumerate(chunk["words"]):
+            start = w["start"]
+            end = chunk["words"][j + 1]["start"] if j + 1 < len(chunk["words"]) else chunk["end"]
+            if end - start < 0.04:
+                continue
+            try:
+                frame = _make_timed_caption_frame(texts, j, preset)
+                clips.append(
+                    ImageClip(frame, ismask=False)
+                    .set_start(start)
+                    .set_duration(end - start)
+                    .set_position(("center", y))
+                )
+            except Exception as exc:  # noqa: BLE001
+                print(f"[generate_video] Timed caption skipped: {exc}")
+    return clips
+
+
+def _build_hook_card(hook_text: str, preset: dict) -> list:
+    """Big title card over the opening shot: the first frame is the 'thumbnail' in the feed."""
+    if not hook_text:
+        return []
+    w = preset["width"]
+    font = _get_font(int(preset["caption_font"] * 1.5))
+    wrapped = textwrap.fill(hook_text.replace(" #Shorts", "").strip(), width=16)
+    draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    bbox = draw.multiline_textbbox((0, 0), wrapped, font=font, spacing=12)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    img = Image.new("RGBA", (w, th + 120), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([(w - tw) / 2 - 40, 20, (w + tw) / 2 + 40, th + 100], radius=28, fill=(0, 0, 0, 170))
+    d.multiline_text(((w - tw) / 2, 50), wrapped, font=font, fill=(255, 255, 255, 255),
+                     align="center", spacing=12, stroke_width=3, stroke_fill=(0, 0, 0, 255))
+    card = (
+        ImageClip(np.array(img), ismask=False)
+        .set_start(0)
+        .set_duration(HOOK_CARD_SECONDS)
+        .set_position(("center", int(preset["height"] * 0.18)))
+    )
+    return [card]
+
+
+def _build_paced_background(raw_clips: list, total_duration: float, preset: dict):
+    """~2 s shots rotating through the clips, each with a slow push-in."""
+    shots = plan_shots([c.duration for c in raw_clips], total_duration, SHOT_SECONDS)
+    if not shots:
+        return None
+    tw, th = preset["width"], preset["height"]
+    pieces = []
+    for shot in shots:
+        sub = raw_clips[shot["clip"]].subclip(shot["start"], shot["end"])
+        dur = max(sub.duration, 0.01)
+        zoomed = sub.resize(lambda t, d=dur: 1.0 + ZOOM_PER_SHOT * (t / d))
+        pieces.append(zoomed.crop(x_center=zoomed.w / 2, y_center=zoomed.h / 2, width=tw, height=th))
+    return concatenate_videoclips(pieces, method="compose")
+
+
 # ---------------------------------------------------------------------------
 # Watermark
 # ---------------------------------------------------------------------------
@@ -168,10 +271,12 @@ def _build_outro(duration: float, preset: dict) -> list:
 # Background music
 # ---------------------------------------------------------------------------
 
-def _get_background_music(target_duration: float):
-    if not MUSIC_DIR.exists():
-        return None
-    music_files = list(MUSIC_DIR.glob("*.mp3")) + list(MUSIC_DIR.glob("*.wav"))
+def _get_background_music(target_duration: float, music_path: str | None = None):
+    music_files = []
+    if music_path and Path(music_path).exists():
+        music_files = [Path(music_path)]
+    elif MUSIC_DIR.exists():
+        music_files = list(MUSIC_DIR.glob("*.mp3")) + list(MUSIC_DIR.glob("*.wav"))
     if not music_files:
         return None
     try:
@@ -221,6 +326,8 @@ def generate_video(
     channel_config: dict[str, Any],
     output_path: str,
     video_format: str = "short",
+    hook_text: str = "",
+    music_path: str | None = None,
 ) -> str:
     preset = FORMAT_PRESETS.get(video_format, FORMAT_PRESETS["short"])
     tw, th = preset["width"], preset["height"]
@@ -241,14 +348,14 @@ def generate_video(
     except Exception:
         real_dur = 60.0
 
-    trim_dur = max(1.0, real_dur - 0.3)
+    trim_dur = max(1.0, real_dur)
     subprocess.run(
         ['ffmpeg', '-y', '-i', voice_path, '-t', str(trim_dur), '-acodec', 'pcm_s16le', wav_path],
         capture_output=True,
     )
 
     voice_audio = AudioFileClip(wav_path)
-    total_duration = voice_audio.duration + OUTRO_DURATION
+    total_duration = voice_audio.duration + END_TAIL_SECONDS
 
     # Load footage
     raw_clips = []
@@ -269,37 +376,44 @@ def generate_video(
         repeats = int(total_duration / total_footage) + 2
         raw_clips = raw_clips * repeats
 
-    background = concatenate_videoclips(raw_clips, method="compose").subclip(0, total_duration)
+    background = None
+    try:
+        background = _build_paced_background(raw_clips, total_duration, preset)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[generate_video] Paced cuts failed ({exc}); using straight concatenation")
+    if background is None:
+        background = concatenate_videoclips(raw_clips, method="compose")
+    background = background.subclip(0, min(total_duration, background.duration))
 
-    # Captions
-    caption_clips = _build_caption_clips(script, voice_audio.duration, preset)
+    # Captions: word-synced when the voice step saved timings, else the old even split
+    words = read_words_sidecar(voice_path)
+    caption_clips = _build_timed_caption_clips(words, preset) if words else []
+    if not caption_clips:
+        caption_clips = _build_caption_clips(script, voice_audio.duration, preset)
+    print(f"[generate_video] Captions: {'word-synced' if words else 'estimated'} ({len(caption_clips)} clips)")
 
     # Watermark
     watermark = _build_watermark(total_duration, preset)
 
-    # Outro
-    outro_start = total_duration - OUTRO_DURATION
-    outro_elements = [el.set_start(outro_start) for el in _build_outro(OUTRO_DURATION, preset)]
+    # Hook card (first ~2 s). The old "SUBSCRIBE FOR MORE" outro was cut off by the
+    # final trim and never actually showed, so it's gone.
+    hook_card = _build_hook_card(hook_text, preset) if preset["height"] > preset["width"] else []
 
     # Composite
-    layers = [background, *caption_clips, watermark, *outro_elements]
+    layers = [background, *caption_clips, *hook_card, watermark]
     final_video = CompositeVideoClip(layers, size=(tw, th))
 
     # Audio
-    bg_music = _get_background_music(total_duration)
+    bg_music = _get_background_music(total_duration, music_path)
     if bg_music:
         mixed_audio = CompositeAudioClip([voice_audio.set_start(0), bg_music.set_start(0)])
     else:
         mixed_audio = CompositeAudioClip([voice_audio.set_start(0)])
 
-    final_video = final_video.set_audio(mixed_audio).set_duration(voice_audio.duration)
+    final_video = final_video.set_audio(mixed_audio).set_duration(total_duration)
 
-    print(f"[generate_video] Exporting Ã¢â€ â€™ {out} ({total_duration:.1f}s)Ã¢â‚¬Â¦")
-    print(f"[DEBUG] final_video.duration before trim: {final_video.duration}")
-    print(f"[DEBUG] mixed_audio.duration: {mixed_audio.duration}")
-    final_video = final_video.subclip(0, mixed_audio.duration)
+    final_video = final_video.subclip(0, min(total_duration, mixed_audio.duration))
     final_video = final_video.set_audio(mixed_audio)
-    print(f"[DEBUG] final_video.duration after trim: {final_video.duration}")
 
     print(f"[generate_video] Exporting {video_format} ({tw}x{th}) -> {out} ({total_duration:.1f}s)...")
     final_video.write_videofile(
