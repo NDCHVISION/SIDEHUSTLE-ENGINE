@@ -6166,5 +6166,32 @@
     "title_used": "b",
     "uploaded_at": "2026-10-10T14:19:01.830932+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "cA-oedHRjyo",
+    "title_a": "How Superyachts Are Built: Hidden Costs Uncovered",
+    "title_b": "The True Cost of Owning a Superyacht",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-11T14:23:22.833307+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "n88_ZidRSYw",
+    "title_a": "AI Tools Freelancers Love in 2026",
+    "title_b": "Freelancers' AI Shortcut for Speedy Work",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-11T14:24:33.561837+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "logvQwJC3pQ",
+    "title_a": "Why Your Mortgage Interest Drops Slowly",
+    "title_b": "Mortgage Interest Drop: The Real Reason",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-10-11T14:23:06.462359+00:00",
+    "evaluated": false
   }
 ]
