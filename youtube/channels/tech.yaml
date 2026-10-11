@@ -2,7 +2,8 @@ channel_name: "NDCH Tech"
 niche: tech
 target_audience: "US,UK,AU,CA"
 publishing:
-  paused: true          # paused 2026-10: ~1 view/video; flip to false to resume
+  paused: false         # true = stop publishing (no API spend)
+  # days: [mon, wed, fri]  # uncomment to post only on these days
 videos_per_day: 3
 video_length_seconds: 45
 voice_id: ""  # ElevenLabs voice ID — fill after signup (env: ELEVENLABS_VOICE_ID_TECH)

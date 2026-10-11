@@ -57,9 +57,8 @@ def test_unreadable_config_fails_open(monkeypatch):
 
 
 def test_shipped_channel_configs(monkeypatch):
-    """The committed YAMLs: tech paused, finance Mon/Wed/Fri, luxury daily."""
+    """The committed YAMLs: all three channels publish daily (revamp test period)."""
     monkeypatch.delenv("FORCE_PUBLISH", raising=False)
-    assert pipeline.publish_gate("tech", MON)[0] is False
-    assert pipeline.publish_gate("finance", MON)[0] is True
-    assert pipeline.publish_gate("finance", TUE)[0] is False
-    assert pipeline.publish_gate("luxury", TUE)[0] is True
+    for ch in ("finance", "tech", "luxury"):
+        assert pipeline.publish_gate(ch, MON)[0] is True
+        assert pipeline.publish_gate(ch, TUE)[0] is True
