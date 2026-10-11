@@ -34,6 +34,7 @@ from upload_instagram import upload_to_instagram
 from upload_tiktok import upload_to_tiktok
 from upload_youtube import upload_video
 import variety
+from media_quality import generate_music_bed
 
 # Finance publish-pacing mission (2026-08-29): sys.path already has
 # youtube/ on it (this file's own directory) but not youtube/v2/ — added
@@ -544,7 +545,7 @@ def run_pipeline(channel: str) -> None:
             output_path=voice_path,
             channel=channel,
         )
-        temp_files.append(voice_path)
+        temp_files.extend([voice_path, voice_path + ".words.json"])
         print(f"[pipeline] Voice: {voice_path}")
     except Exception as exc:
         _send_discord(f"[{channel}] Step 7 FAILED (generate voice): {exc}", is_error=True)
@@ -583,6 +584,15 @@ def run_pipeline(channel: str) -> None:
             _send_discord(f"[{channel}] Step 8b FAILED (fetch footage): {exc}", is_error=True)
             raise
 
+    # ── Step 8c: Music bed (non-fatal; renders without it on failure) ─────
+    music_path = None
+    try:
+        music_path = generate_music_bed(channel, str(TEMP_DIR / f"{channel}_music_{datetime.now().strftime('%H%M%S')}.mp3"))
+        if music_path:
+            temp_files.append(music_path)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Music bed failed (non-fatal): {exc}")
+
     # ── Step 9: Generate video ────────────────────────────────────────────
     try:
         print("[pipeline] Generating video…")
@@ -594,6 +604,8 @@ def run_pipeline(channel: str) -> None:
             script=script_data["script"],
             channel_config=cfg,
             output_path=video_path,
+            hook_text=script_data.get("title_a", ""),
+            music_path=music_path,
         )
         temp_files.append(video_path)
         print(f"[pipeline] Video: {video_path}")

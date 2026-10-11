@@ -2,20 +2,26 @@
 youtube/generate_voice.py
 Text-to-speech using ElevenLabs (primary) with gTTS fallback.
 
-Uses eleven_turbo_v2_5 — ElevenLabs' best model for quality + speed.
+Uses eleven_multilingual_v2 (ElevenLabs' highest-quality narration model, the
+same one DreamForge uses) via the with-timestamps endpoint, so word-level
+timings are saved next to the audio (<voice>.mp3.words.json) for synced
+captions. Falls back to the plain endpoint, then gTTS.
 Voice settings are tuned per channel personality.
 """
 
+import base64
 import os
 from pathlib import Path
 
 import requests
 
+from media_quality import word_timings_from_alignment, write_words_sidecar
+
 ELEVENLABS_BASE = "https://api.elevenlabs.io/v1/text-to-speech"
 REQUEST_TIMEOUT = 90  # Turbo model is faster but keep generous timeout
 
-# Best current model — higher quality and faster than monolingual_v1
-ELEVENLABS_MODEL = "eleven_turbo_v2_5"
+# Highest-quality narration model (Turbo was the fast/cheap tier).
+ELEVENLABS_MODEL = "eleven_multilingual_v2"
 
 # Per-channel voice personality settings
 # stability:        0.0 (expressive/variable) → 1.0 (consistent/robotic)
@@ -61,7 +67,7 @@ def _generate_elevenlabs(
     output_path: str,
     channel: str = "",
 ) -> str:
-    """Generate voice audio using ElevenLabs Turbo v2.5."""
+    """Generate voice audio with ElevenLabs (word timings saved alongside when available)."""
     api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     if not api_key:
         raise EnvironmentError("ELEVENLABS_API_KEY not set.")
@@ -82,11 +88,30 @@ def _generate_elevenlabs(
         "voice_settings": voice_settings,
     }
 
-    resp = requests.post(url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
-    resp.raise_for_status()
-
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
+
+    # Preferred: with-timestamps → audio + character alignment for synced captions.
+    try:
+        ts_resp = requests.post(
+            f"{url}/with-timestamps",
+            json=payload,
+            headers={**headers, "Accept": "application/json"},
+            timeout=REQUEST_TIMEOUT,
+        )
+        ts_resp.raise_for_status()
+        data = ts_resp.json()
+        out.write_bytes(base64.b64decode(data["audio_base64"]))
+        words = word_timings_from_alignment(data.get("alignment") or data.get("normalized_alignment"))
+        if words:
+            write_words_sidecar(str(out), words)
+        print(f"[generate_voice] ElevenLabs ({ELEVENLABS_MODEL}) audio + {len(words)} word timings → {out}")
+        return str(out)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[generate_voice] with-timestamps failed ({exc}); using plain endpoint")
+
+    resp = requests.post(url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
+    resp.raise_for_status()
     out.write_bytes(resp.content)
     print(f"[generate_voice] ElevenLabs ({ELEVENLABS_MODEL}) audio saved → {out}")
     return str(out)
