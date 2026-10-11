@@ -1,6 +1,9 @@
 channel_name: "NDCH Finance"
 niche: finance
 target_audience: "US,UK,AU,CA"
+publishing:
+  paused: false
+  days: [mon, wed, fri] # 3x/week; remove "days" for daily
 videos_per_day: 3
 video_length_seconds: 45
 voice_id: ""  # ElevenLabs voice ID — fill after signup (env: ELEVENLABS_VOICE_ID_FINANCE)

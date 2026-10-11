@@ -686,6 +686,42 @@ def run_pipeline(channel: str) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Publishing cadence (channels/<channel>.yaml → publishing:)
+# ---------------------------------------------------------------------------
+
+_WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def publish_gate(channel: str, now: datetime | None = None) -> tuple[bool, str]:
+    """
+    Decide whether this channel publishes today, from its YAML:
+
+        publishing:
+          paused: false            # true = never publish (no API spend)
+          days: [mon, wed, fri]    # omit = every day
+
+    FORCE_PUBLISH=1 in the environment overrides both (manual runs).
+    Anything unreadable fails open (publishes), so a config typo can never
+    silently stop a channel.
+    """
+    if os.environ.get("FORCE_PUBLISH", "").strip() == "1":
+        return True, "FORCE_PUBLISH=1"
+    try:
+        publishing = (_load_channel_config(channel) or {}).get("publishing") or {}
+    except Exception as exc:  # noqa: BLE001
+        return True, f"cadence config unreadable ({exc}); publishing"
+    if publishing.get("paused"):
+        return False, "channel is paused (publishing.paused: true in its YAML)"
+    days = publishing.get("days")
+    if days:
+        today = _WEEKDAYS[(now or datetime.now(timezone.utc)).weekday()]
+        wanted = [str(d).strip().lower()[:3] for d in days]
+        if today not in wanted:
+            return False, f"not a publishing day (today={today}, days={wanted})"
+    return True, "scheduled"
+
+
+# ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
 
@@ -698,4 +734,8 @@ if __name__ == "__main__":
         help="Which channel to run the pipeline for.",
     )
     args = parser.parse_args()
-    run_pipeline(args.channel)
+    allowed, why = publish_gate(args.channel)
+    if not allowed:
+        print(f"[pipeline] Skipping {args.channel}: {why}")
+    else:
+        run_pipeline(args.channel)
