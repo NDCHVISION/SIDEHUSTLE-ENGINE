@@ -6193,5 +6193,32 @@
     "title_used": "a",
     "uploaded_at": "2026-10-11T14:23:06.462359+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "qVOc9VF4LjY",
+    "title_a": "What Michelin Inspectors Really Look For",
+    "title_b": "Inside a Michelin Inspector's Evaluation Process",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-10-12T14:32:02.208090+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "g8OHmBK0yS8",
+    "title_a": "Spotting Deepfakes: The Hidden Clues",
+    "title_b": "Deepfake Detection: How It Really Works",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-12T14:45:12.903010+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "9akQDBfv2xo",
+    "title_a": "Target-Date Funds vs. DIY Investing",
+    "title_b": "Target-Date Funds: The Pros and Cons",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-10-12T14:36:40.788450+00:00",
+    "evaluated": false
   }
 ]
