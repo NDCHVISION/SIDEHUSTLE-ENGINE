@@ -6220,5 +6220,32 @@
     "title_used": "b",
     "uploaded_at": "2026-10-12T14:36:40.788450+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "NVF972j5GD0",
+    "title_a": "How Luxury Homes Captivate Buyer's Hearts",
+    "title_b": "The Secret to Selling Luxury Real Estate",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-10-13T14:27:53.290133+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "6pa76x1vmlk",
+    "title_a": "How Price Trackers Find the Best Deals",
+    "title_b": "Secrets Behind Online Price Trackers",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-10-13T14:28:44.683817+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "AatznHYmJCM",
+    "title_a": "Checking Your Credit Score: No Impact Myth",
+    "title_b": "Why Checking Credit Won\u2019t Lower Your Score",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-10-13T14:28:02.250574+00:00",
+    "evaluated": false
   }
 ]
