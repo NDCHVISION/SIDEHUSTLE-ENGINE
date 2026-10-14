@@ -6247,5 +6247,32 @@
     "title_used": "b",
     "uploaded_at": "2026-10-13T14:28:02.250574+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "bti8qucUJH0",
+    "title_a": "The Secret to Owning Less but Enjoying More",
+    "title_b": "Why Buying Less Can Mean Living in Luxury",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-14T14:23:47.724798+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "ync2B9volcM",
+    "title_a": "Prevent SIM Swaps: Secure Your Number Now",
+    "title_b": "The Simple Trick to Stop SIM Swap Attacks",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-10-14T14:23:25.553020+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "YUeLgt3NWlw",
+    "title_a": "How Home Equity Grows in Two Surprising Ways",
+    "title_b": "Building Home Equity: Two Paths to Wealth",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-10-14T14:24:16.096850+00:00",
+    "evaluated": false
   }
 ]
