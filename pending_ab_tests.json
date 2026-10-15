@@ -6274,5 +6274,32 @@
     "title_used": "b",
     "uploaded_at": "2026-10-14T14:24:16.096850+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "sBsjrw-BS3c",
+    "title_a": "How Top Chefs Craft the Perfect Tasting Menu",
+    "title_b": "Secrets Behind a Luxurious Tasting Menu",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-15T14:26:11.515685+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "QJvYYTKFKDQ",
+    "title_a": "How Data Brokers Get Your Info",
+    "title_b": "Are Data Brokers Tracking You?",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-10-15T14:26:53.641115+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "FWcICTHGtpI",
+    "title_a": "When to Claim Social Security for Maximum Benefits",
+    "title_b": "Social Security Timing: Maximize Your Payout",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-10-15T14:24:56.346644+00:00",
+    "evaluated": false
   }
 ]
