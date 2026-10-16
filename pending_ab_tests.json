@@ -6301,5 +6301,32 @@
     "title_used": "a",
     "uploaded_at": "2026-10-15T14:24:56.346644+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "N5w5SgE1fc8",
+    "title_a": "Why Identical Diamonds Have Different Prices",
+    "title_b": "The Secret Behind Diamond Price Differences",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-16T14:31:40.807875+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "a6gib4DGKDw",
+    "title_a": "The Truth About Accepting Website Cookies",
+    "title_b": "Why 'Accept All Cookies' Isn't Harmless",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-10-16T14:25:46.967740+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "YjLalseRBPw",
+    "title_a": "Leasing vs Buying Equipment for Small Businesses",
+    "title_b": "Why Leasing Equipment Might Save Your Business",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-10-16T14:24:03.579496+00:00",
+    "evaluated": false
   }
 ]
