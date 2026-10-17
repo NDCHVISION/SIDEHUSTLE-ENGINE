@@ -6328,5 +6328,32 @@
     "title_used": "b",
     "uploaded_at": "2026-10-16T14:24:03.579496+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "pZgKImFb7sA",
+    "title_a": "Why Airport Private Terminals Are Game-Changers",
+    "title_b": "The Secret Perks of Airport Private Terminals",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-10-17T14:19:35.655848+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "jrLYnEYrmNM",
+    "title_a": "How to Backup Your Phone in 2026",
+    "title_b": "Avoid Losing Data: Smart Backup Options",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-10-17T14:19:21.691462+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "CJqj5JHvopk",
+    "title_a": "RSUs: The Tax Impact You Didn't Expect",
+    "title_b": "Why RSUs Can Cost You More Than You Think",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-10-17T14:20:46.195045+00:00",
+    "evaluated": false
   }
 ]
