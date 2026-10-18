@@ -6355,5 +6355,32 @@
     "title_used": "a",
     "uploaded_at": "2026-10-17T14:20:46.195045+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "BZGPhnBYywg",
+    "title_a": "3 Mistakes People Make with Cigars",
+    "title_b": "How to Spot a Truly Great Cigar",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-10-18T14:21:21.780284+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "h16KMv4-ynQ",
+    "title_a": "How Noise-Cancelling Headphones Really Work",
+    "title_b": "The Science Behind Noise-Cancelling Headphones",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-18T14:20:33.391778+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "OHjiBhDVpcU",
+    "title_a": "Why Money Market Funds May Beat Savings Accounts",
+    "title_b": "High-Yield Savings or Money Market: The Real Winner",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-10-18T14:19:08.632357+00:00",
+    "evaluated": false
   }
 ]
