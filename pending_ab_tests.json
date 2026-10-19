@@ -6382,5 +6382,32 @@
     "title_used": "b",
     "uploaded_at": "2026-10-18T14:19:08.632357+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "NZ6f2P7A_DY",
+    "title_a": "Why Cashmere Sweaters Command High Prices",
+    "title_b": "The Secret Value in Cashmere Sweaters",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-10-19T14:25:19.419655+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "7VuR8DGmHas",
+    "title_a": "5G Isn't Just Faster: Real Changes Unveiled",
+    "title_b": "What 5G Truly Transforms on Your Phone",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-19T14:25:45.253155+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "3XZxmmzSgQs",
+    "title_a": "How Revocable Trusts Bypass Probate Hassle",
+    "title_b": "Avoid Probate: The Revocable Trust Advantage",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-10-19T14:26:24.144694+00:00",
+    "evaluated": false
   }
 ]
