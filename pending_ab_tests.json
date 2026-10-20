@@ -6409,5 +6409,32 @@
     "title_used": "a",
     "uploaded_at": "2026-10-19T14:26:24.144694+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "sYyFNtpdEOg",
+    "title_a": "Why Handmade Leather Shoes Are Timeless",
+    "title_b": "The Secret to Decades-Long Shoe Longevity",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-20T14:25:19.417120+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "2gDTlPbfp5Y",
+    "title_a": "AI's Secret Weapon for Smarter Shopping",
+    "title_b": "AI Hacks for Savvy Shoppers: Product Comparisons",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-20T14:25:01.458612+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "wnltJh6B4Uk",
+    "title_a": "Pay Off Debt or Max 401(k) First?",
+    "title_b": "Your Best Investment: Debt or 401(k) Match?",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-10-20T14:24:18.899848+00:00",
+    "evaluated": false
   }
 ]
