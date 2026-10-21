@@ -6436,5 +6436,32 @@
     "title_used": "b",
     "uploaded_at": "2026-10-20T14:24:18.899848+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "ZQnP-d-IuU4",
+    "title_a": "What First-Class Rail Looks Like Globally",
+    "title_b": "Experience Luxury Rail Travel Worldwide",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-21T14:26:13.610871+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "UD_OQf6NhdE",
+    "title_a": "Is Your Email on a Hacker's List? Check Now",
+    "title_b": "How to Discover If Your Email Was Breached",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-21T14:28:10.416088+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "BI1JLOpX8qM",
+    "title_a": "Debt Snowball vs. Avalanche: Which Strategy Wins?",
+    "title_b": "Math vs. Motivation in Debt Payoff: Hidden Truths",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-10-21T14:26:44.171522+00:00",
+    "evaluated": false
   }
 ]
