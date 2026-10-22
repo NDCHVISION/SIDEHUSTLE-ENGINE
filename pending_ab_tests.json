@@ -6463,5 +6463,32 @@
     "title_used": "b",
     "uploaded_at": "2026-10-21T14:26:44.171522+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "r9WPND6cRWM",
+    "title_a": "How Luxury Hotels Know You Before Arrival",
+    "title_b": "Secrets Hotels Use to Personalize Your Stay",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-22T14:58:14.270609+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "NQyGfvTLBPg",
+    "title_a": "Why AI Chatbots Give Different Answers",
+    "title_b": "The Truth Behind Chatbot Inconsistencies",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-22T14:25:12.211676+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "GTaboop7TCg",
+    "title_a": "Why Higher Tax Brackets Aren't Money Drains",
+    "title_b": "Higher Tax Brackets: The Surprising Truth",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-10-22T14:24:30.275253+00:00",
+    "evaluated": false
   }
 ]
