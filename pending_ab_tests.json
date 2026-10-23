@@ -6490,5 +6490,32 @@
     "title_used": "b",
     "uploaded_at": "2026-10-22T14:24:30.275253+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "yOzXmlg6w3I",
+    "title_a": "Why Some Mattresses Cost $10,000",
+    "title_b": "The True Value of a $10,000 Mattress",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-10-23T15:03:46.294615+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "d_MKzaWUS1E",
+    "title_a": "Your Smart TV's Secret: It's Watching You",
+    "title_b": "How Smart TVs Track Your Viewing Habits",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-23T14:26:31.697118+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "SEJJHogCLoE",
+    "title_a": "What Happens to Estates Without Wills?",
+    "title_b": "No Will? Here's What Happens to Your Estate",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-10-23T14:24:58.416063+00:00",
+    "evaluated": false
   }
 ]
