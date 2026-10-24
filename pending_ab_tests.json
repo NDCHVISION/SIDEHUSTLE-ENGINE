@@ -6517,5 +6517,32 @@
     "title_used": "b",
     "uploaded_at": "2026-10-23T14:24:58.416063+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "5wnmoAPa3rA",
+    "title_a": "How Tailors Perfectly Fit a Bespoke Shirt",
+    "title_b": "The Art of Tailoring a Perfect Shirt Fit",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-10-24T14:22:36.938906+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "XFIoKZgh8UU",
+    "title_a": "Stop Your Phone From Tracking You \u2014 Here's How",
+    "title_b": "Your Phone's Location Settings You Need to Change",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-10-24T14:20:20.602807+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "CNqtZ8IJX0Q",
+    "title_a": "Your Insurance Deductible: The Hidden Truth",
+    "title_b": "How Deductibles Affect Insurance Payouts",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-10-24T14:23:29.024924+00:00",
+    "evaluated": false
   }
 ]
