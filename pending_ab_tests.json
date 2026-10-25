@@ -6544,5 +6544,32 @@
     "title_used": "a",
     "uploaded_at": "2026-10-24T14:23:29.024924+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "9CzzxjdJGsg",
+    "title_a": "Why Rolex and Patek Philippe Watches Have Waitlists",
+    "title_b": "The Secret Behind Luxury Watch Waitlists",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-25T14:22:53.888623+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "mQhqK2z6Sdw",
+    "title_a": "Spot a Fake Review Instantly \u2014 Here's How",
+    "title_b": "Fake Reviews: Three Signs to Watch For",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-10-25T14:19:18.174049+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "b-Mnpmt3RZ4",
+    "title_a": "The 5 Factors That Actually Build Your Credit Score",
+    "title_b": "Understanding Credit Scores: The 5 Key Factors",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-10-25T14:18:34.005735+00:00",
+    "evaluated": false
   }
 ]
