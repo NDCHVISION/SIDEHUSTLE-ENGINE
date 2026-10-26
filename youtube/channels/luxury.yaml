@@ -9,6 +9,7 @@ video_length_seconds: 45
 voice_id: ""  # ElevenLabs voice ID — fill after signup (env: ELEVENLABS_VOICE_ID_LUXURY)
 affiliate_file: "affiliates/luxury_affiliates.yaml"
 hooks_file: "hooks/luxury_hooks.txt"
+use_trending_topics: false  # keep topics on the status-tension angle (see docs/channel_reviews)
 topics_seed:
   - "morning routines of billionaires"
   - "things rich people never waste money on"
