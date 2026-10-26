@@ -47,6 +47,20 @@ TikTok and Instagram: accounts not created yet, so `tiktok_ok` / `instagram_ok` 
 - Upload category is `22` (People & Blogs) in `youtube/upload_youtube.py`; `27` (Education) fits Finance and Tech better.
 - **Security:** `.env.local` (Upstash Redis token) and `client_secrets.json` (Google OAuth client secret) are committed. Rotate both, remove them from git, and add them to `.gitignore`.
 
+## Finance / Tech / Luxury — public view counts (2026-10-25)
+
+| Channel | Subs | Public videos | Uploads logged in `pipeline_log.jsonl` | Recent views |
+|---|---|---|---|---|
+| NDCH Luxury | 35 | 118 | 184 | Recent explainer topics 0–12 views each |
+| NDCH Finance | 2 | 21 | 153 | Recent proof-style Shorts 40–141 views |
+| NDCH Tech | 2 | 19 | 184 | 0–8 views each |
+
+- **Missing uploads:** the log records far more successful uploads than each channel shows publicly (Finance 153 vs 21, Tech 184 vs 19). Check Studio for private, deleted or removed videos.
+- **Luxury's winners were status-tension titles:** "Things Poor People Buy That the Wealthy Avoid" (841), "Purchases Rich People Avoid" (450), "How the Rich Network Differently" (230), "Why Genuine Luxury Never Shows Its Logo" (216), "Inside a $50K Hotel Room: What They Don't Tell You" (192). Recent topics shifted to product explainers (bespoke shirts, rail travel, mattresses) and fell to near zero.
+- **Finance's newer topics (deductibles, tax brackets, debt payoff) are the best-performing engine content right now.**
+- **Tech has no clear angle.** Hook examples in `youtube/hooks/tech_hooks.txt` are money-hustle claims ("make $500 in one day") paired with consumer-tech explainers.
+- Hooks: `pipeline.py` picks an example hook from a ~50-line pool per channel and passes it in "inspiration" mode, so scripts are nudged toward the example's tone even when it doesn't fit the topic.
+
 ## Next steps (one at a time)
 
 1. NDCH Vision main channel — first-2-seconds review and the 6-week schedule. **(in progress)**
