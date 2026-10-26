@@ -1,0 +1,57 @@
+# Channel Review — 2026-10-25
+
+Snapshot of YouTube Studio data and repo findings, so a person or agent can pick up where this review left off. Numbers are from YouTube Studio on 2026-10-25 (last 28 days = Sep 27 – Oct 24, 2026) unless noted.
+
+## Channels and links
+
+| Channel | Link | Notes |
+|---|---|---|
+| NDCH Vision (main, NVS series) | Studio: https://studio.youtube.com/channel/UCEZzjIoyiGYxBpO5d5SopeA/analytics/tab-overview/period-lifetime | Philosophy/motivation Shorts. Posted manually, not by this engine. **Current focus.** |
+| NDCH Finance | Example Short: https://www.youtube.com/shorts/CNqtZ8IJX0Q | Posted by the engine on 2026-10-24 ("Your Insurance Deductible: The Hidden Truth"). Engine is posting daily. |
+| NDCH Tech | https://www.youtube.com/@NDCHTech | Posted by the engine daily. |
+| NDCH Luxury | — | Posted by the engine daily. |
+
+TikTok and Instagram: accounts not created yet, so `tiktok_ok` / `instagram_ok` = false in `pipeline_log.jsonl` is expected, not a bug.
+
+## NDCH Vision (main) — Studio findings
+
+- Last 28 days: 61 views, 25 engaged views, 0.1 watch hours, +1 subscriber (7 total). Views down 95% vs. the prior 28 days.
+- Traffic: Shorts feed 82.0%, YouTube search 9.8%, direct/unknown 4.9%.
+- Viewed vs. swiped away: **30.5% stayed, 69.5% swiped** — the main problem to fix.
+- Geography: United States 73.8% of views. Schedule in US time (not India).
+- Devices: mobile 72.4%, computer 14.1%, TV 12.0%.
+- "When your viewers are on YouTube": not enough data yet. No data-backed best posting time exists for this channel yet.
+- Newest Short, 022 | THE STATUE (Oct 23): 55 views in first 2 days, ~45–49% average viewed, 4 likes. Best retention in months; older NVS posts held 2–13% this period.
+- Lifetime top Shorts: NVS_018 GRAVITAS 1,106 · NVS_005 FOSSIL 247 · NVS_002 OUTLAST 215 · NVS_004 ANVIL 175 · 020 SECOND MOVE 137 · NVS_008 CALLUS 123.
+- The May–June stretch (a post every ~2 days) produced most winners; results fell when gaps grew to 1–4 weeks.
+- Housekeeping: NVS_011 COVENANT is published twice (Jun 13 and Aug 18). 023 AXIOM is still a draft.
+
+### Posting plan to test (6 weeks)
+
+- Tue / Thu / Sat at ~11:30 a.m. Central, scheduled in advance.
+- Every 2 weeks check Studio → Analytics → Audience → "When your viewers are on YouTube". Once it shows data, move to the darkest hour.
+- Track per Short: stayed-to-watch % and average percentage viewed.
+
+### Levers ranked above posting time
+
+1. First 2 seconds: open on the strongest image or line, not a title card.
+2. Keep the "0XX | WORD #motivation" format with a one-line caption (THE STATUE) over long NVS descriptions.
+3. Compare GRAVITAS's retention curve and stayed-to-watch rate against a weak post (e.g. NVS_016 CAGE) and reuse what its opening did.
+
+## Engine (this repo) findings
+
+- **A/B title data is unusable.** All 501 evaluated entries in `pending_ab_tests.json` show 0 views. `youtube/ab_test.py` notes that failed view lookups used to be recorded as 0, so past "winners" and reverts were blind. Re-verify the current refresh tokens include `youtube.readonly` and confirm new evaluations return real counts.
+- `pending_ab_tests.json` has no Finance entries after September even though Finance uploads daily per `pipeline_log.jsonl` — check why Finance stopped being registered for A/B tests.
+- Hook/topic mismatch example: CNqtZ8IJX0Q (insurance deductible topic) used the hook "The investing secret the banks don't want you to know...". Hooks should match the topic.
+- Cadence mismatch: `config/settings.yaml` says 3 videos/day at 09/13/18 UTC; `.github/workflows/daily_upload.yml` runs once a day at 14:00 UTC (9 a.m. Central). Decide which is intended.
+- Upload category is `22` (People & Blogs) in `youtube/upload_youtube.py`; `27` (Education) fits Finance and Tech better.
+- **Security:** `.env.local` (Upstash Redis token) and `client_secrets.json` (Google OAuth client secret) are committed. Rotate both, remove them from git, and add them to `.gitignore`.
+
+## Next steps (one at a time)
+
+1. NDCH Vision main channel — first-2-seconds review and the 6-week schedule. **(in progress)**
+2. Security: rotate and remove the committed secrets.
+3. A/B testing: confirm real view counts are read; restore Finance registration.
+4. Finance/Tech/Luxury: pull real Studio numbers per channel and pick a posting slot from each channel's own data.
+5. Cadence and category settings.
+6. TikTok/Instagram: create accounts when ready, then test cross-posting.

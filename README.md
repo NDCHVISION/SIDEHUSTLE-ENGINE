@@ -7,6 +7,8 @@ Every video is AI-written, AI-voiced, auto-edited, and cross-posted to TikTok & 
 
 ---
 
+> 📋 **Channel reviews:** Studio findings, posting plans and open action items live in [`docs/channel_reviews/`](docs/channel_reviews/). Latest: [2026-10-25](docs/channel_reviews/2026-10-25_channel_review.md).
+
 ## 💰 What This Does
 
 | Stream | How It Works | Earning Potential |
