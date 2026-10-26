@@ -44,6 +44,21 @@ def _get_credentials(channel: str) -> google.oauth2.credentials.Credentials:
     )
 
 
+def _channel_category(channel: str) -> str:
+    """YouTube category for a channel, from youtube_category_id in its channel
+    YAML (e.g. "27" Education). Defaults to "22" People & Blogs."""
+    try:
+        import yaml
+        cfg_path = Path(__file__).parent / "channels" / f"{channel}.yaml"
+        cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+        value = str(cfg.get("youtube_category_id", "")).strip()
+        if value.isdigit():
+            return value
+    except Exception:  # noqa: BLE001
+        pass
+    return "22"
+
+
 def upload_video(
     video_path: str,
     title: str,
@@ -51,6 +66,7 @@ def upload_video(
     tags: list[str],
     channel: str,
     privacy_status: str = "public",
+    category_id: str | None = None,
 ) -> str:
     """
     Upload a video to YouTube.
@@ -86,7 +102,7 @@ def upload_video(
             "title": title,
             "description": description,
             "tags": tags,
-            "categoryId": "22",  # People & Blogs
+            "categoryId": category_id or _channel_category(channel),
         },
         "status": {
             "privacyStatus": privacy_status,

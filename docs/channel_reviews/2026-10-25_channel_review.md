@@ -69,3 +69,36 @@ TikTok and Instagram: accounts not created yet, so `tiktok_ok` / `instagram_ok` 
 4. Finance/Tech/Luxury: pull real Studio numbers per channel and pick a posting slot from each channel's own data.
 5. Cadence and category settings.
 6. TikTok/Instagram: create accounts when ready, then test cross-posting.
+
+## Changes shipped (2026-10-25 / 26)
+
+- New opening-line pools for all three channels; Luxury topics back on the status-tension angle; Tech narrowed to a protect-yourself lane; trending topics off for Tech and Luxury.
+- Script prompt: first line must be concrete and recognizable (the GRAVITAS lesson); script returns five b-roll searches.
+- Stock footage: b-roll searches first, 12 candidates per search, max 2 clips per search per video, no clip reused within a channel's last 40 uploads, resolution floor, `youtube/footage_blocklist.txt`, and per-upload clip provenance in `pipeline_log.jsonl`.
+- Upload category per channel (`youtube_category_id`): Finance and Tech → 27 Education, Luxury stays 22.
+- Cadence settings now match reality: 1 Short per channel per day at 14:00 UTC.
+- "Proven winners" topic tier now maps winning keywords onto specific library topics instead of shipping one-word topics.
+- A/B Test Evaluator workflow also refreshes `analytics_<channel>.json` every 6 hours.
+
+## Owner action items (only the account owner can do these)
+
+1. **Re-authorize all three channels** (fixes A/B title tests and analytics). Confirmed cause: every view lookup returns 403 "insufficient authentication scopes" because the stored refresh tokens are upload-only.
+   - On your computer, in the repo folder with `client_secrets.json`: `python youtube/get_refresh_token.py --channel finance`
+   - Sign in, pick the NDCH Finance channel, copy the printed token.
+   - GitHub → repo Settings → Secrets and variables → Actions → update `YOUTUBE_REFRESH_TOKEN_FINANCE`.
+   - Repeat for `tech` and `luxury`. Then Actions → A/B Test Evaluator → Run workflow to confirm views are read.
+2. **Rotate exposed keys** (do this before step 1 so the new tokens use the new secret):
+   - Google Cloud Console → Credentials → the OAuth client → add a new client secret, update `YOUTUBE_CLIENT_SECRET` in GitHub and your local `client_secrets.json`, then disable the old secret.
+   - Upstash console → reset the REST token → update `UPSTASH_REDIS_REST_TOKEN` in GitHub and in the Vercel project env.
+   - Then remove `.env.local` and `client_secrets.json` from the repo (keep local copies).
+3. **Check repo access:** GitHub → repo Settings → Collaborators; remove anyone who shouldn't have write access.
+4. **Channel descriptions** (YouTube Studio → Customization → Basic info):
+   - Finance: "Money, explained in under a minute. How interest, taxes, credit, debt and insurance actually work, with the math shown and no hype. New Short every day. ndchvision.com"
+   - Tech: "Your phone, apps and smart devices are doing more than you think. One setting or habit at a time, protect your privacy and your accounts. New Short every day. ndchvision.com"
+   - Luxury: "What the wealthy do differently: how they spend, wait, network and live, and what you can take from it. New Short every day. ndchvision.com"
+5. **Playlists by series:**
+   - Luxury: Rich vs. Everyone Else · Old Money Rules · Inside the Ultra-Rich
+   - Finance: Money Math · Debt & Credit · Taxes & Insurance
+   - Tech: Lock Down Your Phone · Spot the Scam · What Your Devices Know
+6. **Pinned comment on Luxury's top Shorts:** "The wealthy don't just spend differently. They manage money differently. That side lives on @NDCHFinance."
+7. **Main NDCH channel:** unlist the duplicate NVS_011 COVENANT (Aug 18); rewrite 023 AXIOM's opening before publishing; post Tue/Thu/Sat ~11:30 a.m. Central.

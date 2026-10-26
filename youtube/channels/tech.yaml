@@ -4,7 +4,8 @@ target_audience: "US,UK,AU,CA"
 publishing:
   paused: false         # true = stop publishing (no API spend)
   # days: [mon, wed, fri]  # uncomment to post only on these days
-videos_per_day: 3
+videos_per_day: 1      # 1 strong Short/day; raise only after retention improves
+youtube_category_id: "27"   # Education
 video_length_seconds: 45
 voice_id: ""  # ElevenLabs voice ID — fill after signup (env: ELEVENLABS_VOICE_ID_TECH)
 affiliate_file: "affiliates/tech_affiliates.yaml"

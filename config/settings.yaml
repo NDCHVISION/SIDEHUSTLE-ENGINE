@@ -1,6 +1,8 @@
 posting:
-  videos_per_channel_per_day: 3
-  posting_times_utc: [9, 13, 18]
+  # Matches .github/workflows/daily_upload.yml: one run per day at 14:00 UTC
+  # (9 a.m. Central during daylight time, 8 a.m. after DST ends).
+  videos_per_channel_per_day: 1
+  posting_times_utc: [14]
   video_length_target_seconds: 45
 
 video:
