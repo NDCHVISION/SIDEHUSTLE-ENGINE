@@ -1,0 +1,21 @@
+# Stock footage blocklist for the production pipeline (youtube/fetch_footage.py).
+#
+# Pexels and Pixabay accept uploads from anyone, so a search can return a clip
+# that is off-topic, branded, or planted. Each upload logs the clips it used in
+# pipeline_log.jsonl under "footage" (id, page_url, query). If a clip shouldn't
+# appear again, add its id here; to block a whole kind of clip, add a term.
+#
+# Formats (one per line):
+#   pexels:1234567          block one Pexels clip
+#   pixabay:76543           block one Pixabay clip
+#   term:watermark          block clips whose page URL or tags contain the term
+#
+# Only people with write access to this repo can change this file.
+
+term:watermark
+term:logo-reveal
+term:green-screen
+term:greenscreen
+term:chroma-key
+term:countdown
+term:intro-template

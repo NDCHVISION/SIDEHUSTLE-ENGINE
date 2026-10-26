@@ -55,6 +55,7 @@ HOOKS_DIR = Path(__file__).parent / "hooks"
 AFFILIATES_DIR = Path(__file__).parent / "affiliates"
 
 # Topic selection probabilities (must sum to ≤ 1.0; remainder = seed topics)
+RECENT_FOOTAGE_VIDEOS = 40  # stock clips used in the last N uploads are not reused
 ANALYTICS_BIAS = 0.60   # 60%: use proven analytics winners
 TRENDING_BIAS = 0.25    # 25%: use live trending topics
 # remaining 15%: random seed topic
@@ -570,6 +571,7 @@ def run_pipeline(channel: str) -> None:
         if footage_paths:
             temp_files.extend(footage_paths)
             print(f"[pipeline] AI footage: {len(footage_paths)} clips")
+            log_entry["footage_source"] = "ai"
     except Exception as exc:  # noqa: BLE001
         print(f"[pipeline] AI footage failed (non-fatal): {exc}")
         footage_paths = []
@@ -581,7 +583,23 @@ def run_pipeline(channel: str) -> None:
             keywords = extract_keywords(script_data["script"], topic=topic, niche=channel)
             if not keywords:
                 keywords = topic.split()[:3]
-            footage_paths = fetch_footage(keywords, count=8, topic=topic)
+            # Clips used in this channel's last RECENT_FOOTAGE_VIDEOS uploads are
+            # skipped so the same stock shots don't keep reappearing.
+            recent_ids: set[str] = set()
+            for past in history[:RECENT_FOOTAGE_VIDEOS]:
+                for rec in past.get("footage") or []:
+                    if isinstance(rec, dict) and rec.get("id"):
+                        recent_ids.add(str(rec["id"]))
+            broll = [q for q in (script_data.get("broll_queries") or []) if isinstance(q, str)][:6]
+            footage_records: list[dict[str, Any]] = []
+            footage_paths = fetch_footage(
+                keywords, count=8, topic=topic,
+                priority_queries=broll,
+                exclude_ids=recent_ids,
+                records_out=footage_records,
+            )
+            log_entry["footage"] = footage_records
+            log_entry["footage_source"] = "stock"
             temp_files.extend(footage_paths)
             print(f"[pipeline] Stock footage clips: {len(footage_paths)}")
         except Exception as exc:

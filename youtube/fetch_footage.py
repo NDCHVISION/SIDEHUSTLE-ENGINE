@@ -122,7 +122,16 @@ def _search_pexels(keyword: str, count: int, orientation: str) -> list[dict[str,
                 reverse=True,
             )
             if files:
-                results.append({"url": files[0]["link"], "source": "pexels"})
+                best = files[0]
+                results.append({
+                    "url": best["link"],
+                    "source": "pexels",
+                    "id": f"pexels:{v.get('id', '')}",
+                    "page_url": v.get("url", ""),
+                    "tags": "",
+                    "min_dim": min(best.get("width") or 0, best.get("height") or 0),
+                    "query": keyword,
+                })
         return results
     except Exception as exc:  # noqa: BLE001
         print(f"[fetch_footage] Pexels error for '{keyword}': {exc}")
@@ -145,7 +154,7 @@ def _search_pixabay(keyword: str, count: int) -> list[dict[str, Any]]:
                 "q": keyword,
                 "video_type": "film",
                 "orientation": "vertical",
-                "per_page": count,
+                "per_page": max(3, count),  # Pixabay rejects per_page < 3
             },
             timeout=REQUEST_TIMEOUT,
         )
@@ -155,13 +164,22 @@ def _search_pixabay(keyword: str, count: int) -> list[dict[str, Any]]:
         for h in hits:
             videos = h.get("videos", {})
             # Prefer medium quality for speed
-            url = (
-                videos.get("medium", {}).get("url")
-                or videos.get("small", {}).get("url")
-                or videos.get("large", {}).get("url")
-            )
+            chosen = (
+                videos.get("medium") if videos.get("medium", {}).get("url")
+                else videos.get("small") if videos.get("small", {}).get("url")
+                else videos.get("large", {})
+            ) or {}
+            url = chosen.get("url")
             if url:
-                results.append({"url": url, "source": "pixabay"})
+                results.append({
+                    "url": url,
+                    "source": "pixabay",
+                    "id": f"pixabay:{h.get('id', '')}",
+                    "page_url": h.get("pageURL", ""),
+                    "tags": h.get("tags", ""),
+                    "min_dim": min(chosen.get("width") or 0, chosen.get("height") or 0),
+                    "query": keyword,
+                })
         return results
     except Exception as exc:  # noqa: BLE001
         print(f"[fetch_footage] Pixabay error for '{keyword}': {exc}")
@@ -192,11 +210,77 @@ def _download_clip(url: str, dest: Path) -> str | None:
 # Public API
 # ---------------------------------------------------------------------------
 
+# Selection controls for the production stock path (2026-10-25 review):
+#   * no clip reused across a channel's recent videos (caller passes exclude_ids)
+#   * at most MAX_CLIPS_PER_QUERY clips from any one search, so a video's
+#     footage comes from several different searches instead of one
+#   * candidates below MIN_CLIP_DIMENSION px (short side) are skipped
+#   * youtube/footage_blocklist.txt bans specific clips or terms
+CANDIDATES_PER_QUERY = 12
+MAX_CLIPS_PER_QUERY = 2
+MIN_CLIP_DIMENSION = 540
+BLOCKLIST_PATH = Path(__file__).parent / "footage_blocklist.txt"
+
+
+def load_blocklist(path: Path | None = None) -> tuple[set[str], list[str]]:
+    """Return (blocked clip ids, blocked terms) from the blocklist file.
+
+    Lines are either a clip id ("pexels:123456", "pixabay:7890") or
+    "term:<word or phrase>", which blocks any clip whose page URL or tags
+    contain it. Blank lines and # comments are ignored.
+    """
+    path = path or BLOCKLIST_PATH
+    ids: set[str] = set()
+    terms: list[str] = []
+    try:
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if not line:
+                continue
+            if line.lower().startswith("term:"):
+                term = line[5:].strip().lower()
+                if term:
+                    terms.append(term)
+            else:
+                ids.add(line.lower())
+    except OSError:
+        pass
+    return ids, terms
+
+
+def _clip_block_reason(
+    clip: dict[str, Any],
+    exclude_ids: set[str],
+    blocked_ids: set[str],
+    blocked_terms: list[str],
+    taken_ids: set[str],
+    taken_urls: set[str],
+) -> str | None:
+    clip_id = str(clip.get("id", "")).lower()
+    if clip.get("url") in taken_urls or (clip_id and clip_id in taken_ids):
+        return "duplicate in this video"
+    if clip_id and clip_id in blocked_ids:
+        return "blocklisted clip"
+    haystack = f"{clip.get('page_url', '')} {clip.get('tags', '')}".lower()
+    for term in blocked_terms:
+        if term in haystack:
+            return f"blocklisted term '{term}'"
+    min_dim = clip.get("min_dim")
+    if min_dim is not None and 0 < min_dim < MIN_CLIP_DIMENSION:
+        return "low resolution"
+    if clip_id and clip_id in exclude_ids:
+        return "used in a recent video"
+    return None
+
+
 def fetch_footage(
     keywords: list[str],
     count: int = 8,
     orientation: str = "portrait",
     topic: str = "",
+    priority_queries: list[str] | None = None,
+    exclude_ids: set[str] | None = None,
+    records_out: list[dict[str, Any]] | None = None,
 ) -> list[str]:
     """
     Fetch royalty-free stock video clips matching the given keywords.
@@ -207,29 +291,75 @@ def fetch_footage(
         keywords: Search terms (e.g. extracted from script).
         count: Total number of clips to return.
         orientation: "portrait" or "landscape".
+        topic: The video topic, searched as a phrase.
+        priority_queries: Concrete visual searches written for this script
+            (searched first, ahead of the topic and keywords).
+        exclude_ids: Clip ids ("pexels:123") used in this channel's recent
+            videos; skipped unless nothing else is available.
+        records_out: If given, one dict per downloaded clip (id, page_url,
+            query, source) is appended so the caller can log provenance.
 
     Returns:
         List of local file paths to downloaded clips.
     """
     FOOTAGE_DIR.mkdir(parents=True, exist_ok=True)
-    candidates: list[dict[str, Any]] = []
-    # Topic phrase first - far better relevance than individual keywords
-    search_terms: list[str] = []
-    if topic:
-        search_terms.append(topic)
-    search_terms.extend([kw for kw in keywords if kw.lower() not in topic.lower()])
-    per_keyword = max(1, (count + len(search_terms) - 1) // len(search_terms)) if search_terms else count
+    exclude = {e.lower() for e in (exclude_ids or set())}
+    blocked_ids, blocked_terms = load_blocklist()
 
+    # Most specific searches first: script-written visual queries, then the
+    # topic phrase, then single keywords.
+    search_terms: list[str] = []
+    for term in (priority_queries or []) + ([topic] if topic else []) + list(keywords):
+        term = (term or "").strip()
+        if term and term.lower() not in {t.lower() for t in search_terms}:
+            if term in keywords and topic and term.lower() in topic.lower():
+                continue
+            search_terms.append(term)
+
+    pools: list[list[dict[str, Any]]] = []
     for kw in search_terms:
-        clips = _search_pexels(kw, per_keyword, orientation)
+        clips = _search_pexels(kw, CANDIDATES_PER_QUERY, orientation)
         if not clips:
-            clips = _search_pixabay(kw, per_keyword)
-        candidates.extend(clips)
-        if len(candidates) >= count:
-            break
+            clips = _search_pixabay(kw, CANDIDATES_PER_QUERY)
+        pools.append(clips)
+
+    chosen: list[dict[str, Any]] = []
+    taken_ids: set[str] = set()
+    taken_urls: set[str] = set()
+    skipped: Counter = Counter()
+
+    def _take(per_query_cap: int, allow_recent: bool) -> None:
+        for pool in pools:
+            used_here = sum(1 for c in chosen if c.get("_pool") is pool)
+            for clip in pool:
+                if len(chosen) >= count or used_here >= per_query_cap:
+                    break
+                reason = _clip_block_reason(
+                    clip, set() if allow_recent else exclude, blocked_ids,
+                    blocked_terms, taken_ids, taken_urls,
+                )
+                if reason:
+                    skipped[reason] += 1
+                    continue
+                clip = dict(clip, _pool=pool)
+                chosen.append(clip)
+                taken_urls.add(clip["url"])
+                if clip.get("id"):
+                    taken_ids.add(str(clip["id"]).lower())
+                used_here += 1
+            if len(chosen) >= count:
+                return
+
+    _take(MAX_CLIPS_PER_QUERY, allow_recent=False)
+    if len(chosen) < count:      # thin results: allow more per search
+        _take(count, allow_recent=False)
+    if len(chosen) < count:      # last resort: reuse older clips over failing
+        _take(count, allow_recent=True)
+    if skipped:
+        print(f"[fetch_footage] Skipped candidates: {dict(skipped)}")
 
     paths: list[str] = []
-    for clip in candidates[:count]:
+    for clip in chosen[:count]:
         ext = ".mp4"
         # Confirmed real defect (2026-07-15 validation render, GitHub
         # Actions run 29459845835): this filename used to be built from
@@ -237,19 +367,21 @@ def fetch_footage(
         # list — every SEPARATE call to fetch_footage() (one per scene,
         # for any multi-scene video) restarted that index at 0, so each
         # scene's downloaded clip silently overwrote the PREVIOUS scene's
-        # file on disk at the identical path. A scene's own recorded
-        # provenance (query, page_url) could correctly describe a real,
-        # distinct download that had already been overwritten by the
-        # time the compositor actually read the file — confirmed via a
-        # real extracted frame showing a later scene's footage where an
-        # earlier scene's was expected. uuid4 guarantees a unique
+        # file on disk at the identical path. uuid4 guarantees a unique
         # filename regardless of call count or order.
         dest = FOOTAGE_DIR / f"clip_{uuid.uuid4().hex[:12]}_{clip['source']}{ext}"
         result = _download_clip(clip["url"], dest)
         if result:
             paths.append(result)
+            if records_out is not None:
+                records_out.append({
+                    "id": clip.get("id", ""),
+                    "source": clip.get("source", ""),
+                    "page_url": clip.get("page_url", ""),
+                    "query": clip.get("query", ""),
+                })
 
-    print(f"[fetch_footage] Fetched {len(paths)}/{count} clips.")
+    print(f"[fetch_footage] Fetched {len(paths)}/{count} clips from {len({c.get('query') for c in chosen})} searches.")
     return paths
 
 
