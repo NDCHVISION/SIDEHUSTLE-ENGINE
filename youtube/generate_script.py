@@ -62,8 +62,14 @@ Return ONLY a JSON object with these exact keys (no markdown fences, no extra te
   "description": "<2–3 sentences with the core value prop + affiliate CTA with URL + 5 relevant hashtags>",
   "script": "<full voiceover script as plain text — write exactly as spoken>",
   "tags": ["<tag1>", ..., "<tag10>"],
+  "broll_queries": ["<shot 1>", "<shot 2>", "<shot 3>", "<shot 4>", "<shot 5>"],
   "word_count": <integer>
-}"""
+}
+
+broll_queries: five stock-footage searches, 2–4 words each, in script order. Each names a \
+DIFFERENT concrete shot that literally shows what is being said at that point \
+(e.g. "hand tapping phone screen", "luxury watch close up", "credit card bill on table"). \
+No abstract words like success, wealth, or technology on their own."""
 
 
 SYSTEM_PROMPT_LONG = """You are an expert scriptwriter for educational faceless YouTube channels. \

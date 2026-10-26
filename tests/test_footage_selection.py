@@ -1,0 +1,63 @@
+"""Stock footage selection: dedupe across videos, per-search cap, blocklist, resolution floor."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "youtube"))
+
+import fetch_footage as ff  # noqa: E402
+
+
+def _clips(query, n, start=0, min_dim=1080, tags=""):
+    return [
+        {"url": f"https://cdn/{query}/{i}.mp4", "source": "pexels", "id": f"pexels:{query}{i}",
+         "page_url": f"https://www.pexels.com/video/{query}-{i}/", "tags": tags,
+         "min_dim": min_dim, "query": query}
+        for i in range(start, start + n)
+    ]
+
+
+def _run(monkeypatch, tmp_path, pools, blocklist="", **kwargs):
+    monkeypatch.setattr(ff, "_search_pexels", lambda kw, count, orient: pools.get(kw, []))
+    monkeypatch.setattr(ff, "_search_pixabay", lambda kw, count: [])
+    monkeypatch.setattr(ff, "_download_clip", lambda url, dest: str(dest))
+    monkeypatch.setattr(ff, "FOOTAGE_DIR", tmp_path)
+    bl = tmp_path / "blocklist.txt"
+    bl.write_text(blocklist)
+    monkeypatch.setattr(ff, "BLOCKLIST_PATH", bl)
+    records = []
+    paths = ff.fetch_footage(records_out=records, **kwargs)
+    return paths, records
+
+
+def test_caps_clips_per_search(monkeypatch, tmp_path):
+    pools = {q: _clips(q, 6) for q in ["a", "b", "c", "d"]}
+    _, recs = _run(monkeypatch, tmp_path, pools, keywords=[], priority_queries=["a", "b", "c", "d"], count=8)
+    per_query = {}
+    for r in recs:
+        per_query[r["query"]] = per_query.get(r["query"], 0) + 1
+    assert len(recs) == 8
+    assert max(per_query.values()) <= ff.MAX_CLIPS_PER_QUERY
+
+
+def test_skips_recently_used_clips(monkeypatch, tmp_path):
+    pools = {"a": _clips("a", 6)}
+    _, recs = _run(monkeypatch, tmp_path, pools, keywords=[], priority_queries=["a"], count=2,
+                   exclude_ids={"pexels:a0", "pexels:a1"})
+    assert [r["id"] for r in recs] == ["pexels:a2", "pexels:a3"]
+
+
+def test_blocklist_ids_terms_and_low_res(monkeypatch, tmp_path):
+    pools = {"a": _clips("a", 2) + _clips("a", 1, start=2, tags="watermark sample")
+             + _clips("a", 1, start=3, min_dim=360) + _clips("a", 2, start=4)}
+    _, recs = _run(monkeypatch, tmp_path, pools, blocklist="pexels:a0\nterm:watermark\n",
+                   keywords=[], priority_queries=["a"], count=3)
+    ids = [r["id"] for r in recs]
+    assert "pexels:a0" not in ids and "pexels:a2" not in ids and "pexels:a3" not in ids
+    assert ids == ["pexels:a1", "pexels:a4", "pexels:a5"]
+
+
+def test_falls_back_to_recent_clips_rather_than_failing(monkeypatch, tmp_path):
+    pools = {"a": _clips("a", 2)}
+    paths, recs = _run(monkeypatch, tmp_path, pools, keywords=[], priority_queries=["a"], count=2,
+                       exclude_ids={"pexels:a0", "pexels:a1"})
+    assert len(paths) == 2
