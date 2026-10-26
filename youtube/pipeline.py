@@ -116,6 +116,7 @@ def _select_topic(
     niche: str,
     seed_topics: list[str],
     history: list[dict[str, Any]] | None = None,
+    allow_trending: bool = True,
 ) -> str:
     """
     Select a topic that hasn't shipped recently (see youtube/variety.py):
@@ -140,7 +141,7 @@ def _select_topic(
             preferred = []
 
     # ── Tier 2: Trending topics ───────────────────────────────────────────
-    elif roll < ANALYTICS_BIAS + TRENDING_BIAS:
+    elif allow_trending and roll < ANALYTICS_BIAS + TRENDING_BIAS:
         try:
             from trending_topics import get_trending_topics
             preferred = list(get_trending_topics(niche, count=5) or [])
@@ -484,7 +485,10 @@ def run_pipeline(channel: str) -> None:
     seed_topics = cfg.get("topics_seed", ["general tips"])
     niche = cfg.get("niche", channel)
     history = variety.load_history(channel)
-    topic = _select_topic(channel, niche, seed_topics, history)
+    topic = _select_topic(
+        channel, niche, seed_topics, history,
+        allow_trending=cfg.get("use_trending_topics", True),
+    )
     print(f"[pipeline] Topic: {topic}")
     log_entry["topic"] = topic
 

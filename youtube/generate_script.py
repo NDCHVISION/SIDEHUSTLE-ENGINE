@@ -37,6 +37,10 @@ a counterintuitive claim, or a common mistake most people make. Start with the I
 not the product. Examples: "67% of people with savings accounts are actually losing money." \
 / "The budgeting method financial advisors won't tell you about..." \
 / "Here's why working harder is making you poorer."
+   The first sentence must be about THIS topic and instantly recognizable: a concrete \
+moment, object, number, or setting the viewer has seen or lived. Never open with an \
+abstract metaphor the viewer has to decode, a generic "secret they don't want you to know", \
+or a money promise the video does not deliver.
 
 2. VALUE DELIVERY (4–38 sec): Teach something genuinely useful. Use the research facts provided. \
 Short punchy sentences. Sound like a smart friend, not a textbook. The viewer should feel \

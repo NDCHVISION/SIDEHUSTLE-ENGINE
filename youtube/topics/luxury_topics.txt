@@ -1,62 +1,65 @@
 # NDCH Luxury topic library. One topic per line. Specific > vague.
+# Angle (2026-10-25 review): status tension — what the wealthy do differently and why,
+# and what a viewer can take from it. Avoid neutral product explainers
+# ("how X is made"); frame every topic as a contrast or an insider rule.
 # The pipeline will not reuse a topic until 45 other videos have shipped.
-Why a Swiss mechanical watch can cost more than a car
-How first-class airline seats are designed
-What makes a hotel earn five stars
-How private jet charter pricing actually works
-Why some handbags go up in value after you buy them
-How a superyacht is built and what it costs to run
-What really makes Japanese wagyu so expensive
-How fine wine is stored and why storage changes its price
-Why bespoke suits are made in dozens of fittings
-How luxury brands keep their products scarce on purpose
-What a Michelin inspector actually looks for
-How diamonds are graded and why two similar stones differ in price
-Why old-money style avoids visible logos
-How a supercar is hand-assembled
-What a butler service at a luxury hotel really includes
-How auction houses decide what a painting is worth
-Why some whiskies cost thousands of dollars a bottle
-How private members' clubs choose who gets in
-The design tricks luxury hotels use to make rooms feel calm
-How haute couture differs from designer ready-to-wear
-Why luxury cars hold or lose their value
-How truffles are found and why they are so pricey
-What an airport private terminal experience looks like
-How a luxury perfume is composed
-Why handmade leather shoes last decades
-How caviar is graded
-What goes into a luxury train journey
-How concierge medicine and travel services work for the wealthy
-Why certain watch brands have waiting lists
-How luxury real estate is marketed to buyers
-What makes a mattress cost ten thousand dollars
-How the rich use trusts and family offices, in plain English
-Why fine jewelry houses still hand-set stones
-How a Formula 1 team spends its budget
-What a world-class sommelier knows that you don't
-How luxury brands repair and restore their own products
-Why hand-tied Persian rugs are so valuable
-How the most expensive hotel suites in the world are designed
-What makes a fountain pen a collector's item
-How collectible sneakers became an asset class
-Why quiet luxury became a trend
-How luxury yachts are crewed and staffed
-What a private island rental actually includes
-How a classic car is restored to concours condition
-Why some coffee beans sell for hundreds of dollars a pound
-How porcelain from famous manufacturers is made by hand
-How luxury hotels personalize your stay before you arrive
-Why craftsmanship takes years to learn in luxury workshops
-How tailors measure a body for a bespoke shirt
-What separates a good cigar from a great one
-How high-end chefs plan a tasting menu
-Why luxury watches are serviced every few years
-How champagne gets its bubbles and why vintage matters
-What first-class rail travel looks like around the world
-How a luxury ski chalet operates in season
-Why luxury brands rarely discount
-How art is insured and transported between museums
-What makes a cashmere sweater worth the price
-How to tell real luxury quality from marketing
+Things poor people buy that the wealthy quietly avoid
+Purchases rich people avoid and what they buy instead
+Why genuine luxury never shows its logo
+How old money spots new money in seconds
+How the rich network differently from everyone else
+Why billionaires drive the same car for years
+Why the wealthiest person in the room wears the plainest watch
+What a $50,000 hotel night buys that a normal room never will
+Why the rich wait five years for a watch they could buy used tomorrow
+How luxury brands keep products scarce on purpose so you want them more
+Why lottery winners buy what rich people avoid
+What a $5 million club membership actually buys
+How exclusive clubs decide who gets in
+Why the wealthy fly private to save time, not to show off
+What the wealthy never waste money on
+Why rich people buy fewer things and keep them for decades
+How wealthy families pass down rules, not just money
+Why quiet luxury is how old money has always dressed
+How the rich use trusts so their families skip probate
+Why the ultra-wealthy pay for privacy more than for things
+How rich people hide their wealth for safety
+What a great hotel knows about you before you arrive
+Why the rich buy experiences and never post them
+The one question wealthy people ask before every purchase
+Why a $10,000 mattress makes sense to someone who values sleep
+What separates a $20 wine from a $2,000 one, and whether you can taste it
+Why some handbags go up in value after you buy them and most cars never do
+How the wealthy treat staff and service workers differently
+Why rich people tip the people nobody else notices
+What billionaires actually do on weekends
+Why the wealthy read more than they watch
+How private airport terminals keep the rich out of regular airports
+Why wealthy people stay calm when others panic
+Why bespoke clothing takes months and why the rich are fine waiting
+What new money gets wrong about luxury
+Why rich people rent some things everyone else buys
+How the wealthy think about time differently from money
+What a private island lifestyle is really like day to day
+Why luxury brands rarely discount, and what it tells you
+Why the rich repair expensive things instead of replacing them
+What a Michelin inspector notices that diners never do
+How luxury hotels make a room feel calm without you noticing
+Why the wealthy choose understated homes over flashy ones
+What rich people never say out loud about money
+Why the ultra-wealthy avoid first-class flights
+How the wealthy pick friends and advisors
+What a concierge for the ultra-rich will and won't do
+Why collectors buy art and watches as stores of value
 The everyday habits of people who buy less but buy better
+How to tell real luxury quality from marketing
+Why rich kids are taught to delay gratification
+What the wealthy do in the first hour of their day
+How the rich decide what's worth paying full price for
+Why superyacht owners say it's the worst purchase they ever made
+What wealthy people do with a windfall that lottery winners don't
+Why real luxury feels effortless and fake luxury tries hard
+How the rich avoid lifestyle inflation as their income rises
+Why the most exclusive restaurants have no sign outside
+What old-money families teach about spending in public
+Why the wealthy invest in health before anything else
