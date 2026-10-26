@@ -6571,5 +6571,32 @@
     "title_used": "a",
     "uploaded_at": "2026-10-25T14:18:34.005735+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "zZLyZYjaRtw",
+    "title_a": "Why the Rich Prefer Understated Homes",
+    "title_b": "The Surprising Preference of Billionaire Homes",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-10-26T15:15:35.576531+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "JnBlSn7RsJA",
+    "title_a": "Why Passkeys Will Replace Passwords Soon",
+    "title_b": "Passkeys: The Future of Password Security",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-10-26T15:32:51.838108+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "HvUOx2jZ89U",
+    "title_a": "How Business Taxes Reach Your Wallet",
+    "title_b": "The Tax Flow in Small Businesses Explained",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-10-26T15:10:19.282395+00:00",
+    "evaluated": false
   }
 ]
