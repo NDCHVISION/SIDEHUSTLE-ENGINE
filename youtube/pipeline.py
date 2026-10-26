@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import random
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -137,7 +138,15 @@ def _select_topic(
             if analytics_path.exists():
                 with analytics_path.open() as f:
                     summary = json.load(f)
-                preferred = list(summary.get("top_topics", []))
+                # top_topics holds winning *keywords* ("rich", "credit"), not
+                # full topics. Using them directly would ship one-word topics,
+                # so pick library topics that contain a winning keyword.
+                winners = [str(k).lower() for k in summary.get("top_topics", []) if str(k).strip()]
+                library = variety.load_topic_library(channel, seed_topics)
+                preferred = [
+                    t for t in library
+                    if any(re.search(rf"\b{re.escape(k)}\b", t.lower()) for k in winners)
+                ]
         except Exception:  # noqa: BLE001
             preferred = []
 

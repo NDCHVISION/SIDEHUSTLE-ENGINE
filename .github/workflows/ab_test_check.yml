@@ -31,6 +31,17 @@ jobs:
         run: python youtube/ab_test.py --check-pending
         continue-on-error: true
 
+      # Refresh per-channel analytics (top topics/titles) that pipeline.py's
+      # "proven winners" topic tier reads. Needs refresh tokens minted with
+      # youtube/get_refresh_token.py (read + analytics scopes); with an
+      # upload-only token it fails harmlessly and writes nothing.
+      - name: Refresh channel analytics
+        run: |
+          for ch in finance tech luxury; do
+            python youtube/analytics_loop.py "$ch" || echo "analytics refresh failed for $ch (non-fatal)"
+          done
+        continue-on-error: true
+
       - name: Commit updated A/B test results
         run: |
           git config user.name "github-actions[bot]"
