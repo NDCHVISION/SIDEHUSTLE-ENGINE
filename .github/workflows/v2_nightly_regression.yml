@@ -25,7 +25,9 @@ on:
   schedule:
     # 09:00 UTC daily — off-hours for this project's US-based operation,
     # clear of any manual daytime dispatch of v2_live_generation.yml.
-    - cron: '0 9 * * *'
+    # Weekly (Sundays 09:00 UTC) instead of daily: the full suite takes
+    # 25-60 min per run. Still runnable on demand via workflow_dispatch.
+    - cron: '0 9 * * 0'
   workflow_dispatch: {}
 
 permissions:
