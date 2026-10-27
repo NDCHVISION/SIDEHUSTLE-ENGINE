@@ -2,7 +2,9 @@ name: Bandwidth Health Check
 
 on:
   schedule:
-    - cron: '*/30 * * * *'  # Every 30 minutes
+    # Was every 30 min (~1,440 billed minutes/month, the largest share of the
+    # Actions allowance). Every 6 hours is enough to catch a down container.
+    - cron: '15 */6 * * *'
   workflow_dispatch:         # Allow manual trigger
 
 permissions:

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Optional
@@ -199,9 +200,53 @@ def select_topic(
     return pick_fresh(library, recent, TOPIC_COOLDOWN, rng) or random.choice(list(seed_topics) or ["general tips"])
 
 
-def select_hook(hooks: list[str], history: list[dict[str, Any]], rng: random.Random | None = None) -> str:
+_HOOK_STOP = {
+    "the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "is", "are",
+    "it", "its", "you", "your", "how", "why", "what", "when", "that", "this", "they",
+    "their", "do", "does", "can", "be", "from", "by", "at", "as", "not", "more", "most",
+    "than", "into", "over", "one", "actually", "really", "people", "here", "s", "t",
+    "before", "after", "about", "just", "only", "every", "some", "will", "would", "could",
+    "so", "if", "up", "no", "my", "me", "we", "us", "all", "get", "use", "work", "works",
+    "make", "makes", "know", "need", "want", "right", "now", "today", "real", "explained",
+}
+
+
+def _hook_words(text: str) -> set[str]:
+    words = set()
+    for w in re.findall(r"[a-z0-9$]+", (text or "").lower()):
+        if w in _HOOK_STOP or len(w) < 2:
+            continue
+        # crude stem so "taxes"/"tax", "homes"/"home", "passwords"/"password" match
+        for suffix in ("ies", "es", "s"):
+            if w.endswith(suffix) and len(w) - len(suffix) >= 3:
+                w = w[: -len(suffix)] + ("y" if suffix == "ies" else "")
+                break
+        words.add(w)
+    return words
+
+
+def select_hook(
+    hooks: list[str],
+    history: list[dict[str, Any]],
+    rng: random.Random | None = None,
+    topic: str = "",
+) -> str:
+    """
+    Pick an example opener that is off cooldown. When a topic is given, prefer
+    the hooks that share the most words with it, so the example points the
+    script toward this topic instead of an unrelated one; ties are random.
+    """
     recent = [h.get("hook", "") or "" for h in history]
-    return pick_fresh(hooks, recent, HOOK_COOLDOWN, rng) or (rng or random).choice(hooks)
+    rng = rng or random
+    if topic:
+        blocked = {_norm(v) for v in recent[:HOOK_COOLDOWN]}
+        fresh = [h for h in hooks if _norm(h) not in blocked] or list(hooks)
+        topic_words = _hook_words(topic)
+        scored = [(len(topic_words & _hook_words(h)), h) for h in fresh]
+        best = max((s for s, _ in scored), default=0)
+        if best > 0:
+            return rng.choice([h for s, h in scored if s == best])
+    return pick_fresh(hooks, recent, HOOK_COOLDOWN, rng) or rng.choice(hooks)
 
 
 def select_format(history: list[dict[str, Any]], rng: random.Random | None = None) -> str:

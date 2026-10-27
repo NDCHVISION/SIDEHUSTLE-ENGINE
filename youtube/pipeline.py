@@ -521,7 +521,7 @@ def run_pipeline(channel: str) -> None:
     # ── Step 4: Select hook ───────────────────────────────────────────────
     try:
         hooks = _load_hooks(channel)
-        hook = variety.select_hook(hooks, history)
+        hook = variety.select_hook(hooks, history, topic=topic)
         print(f"[pipeline] Hook: {hook[:80]}…")
         log_entry["hook"] = hook
     except Exception as exc:
