@@ -102,3 +102,19 @@ TikTok and Instagram: accounts not created yet, so `tiktok_ok` / `instagram_ok` 
    - Tech: Lock Down Your Phone · Spot the Scam · What Your Devices Know
 6. **Pinned comment on Luxury's top Shorts:** "The wealthy don't just spend differently. They manage money differently. That side lives on @NDCHFinance."
 7. **Main NDCH channel:** unlist the duplicate NVS_011 COVENANT (Aug 18); rewrite 023 AXIOM's opening before publishing; post Tue/Thu/Sat ~11:30 a.m. Central.
+
+## Check-in 2026-10-27 (first uploads with new hooks/topics/footage)
+
+Public views about 24 hours after the Oct 26 uploads:
+
+| Channel | Oct 26 Short | Views | Recent comparison |
+|---|---|---|---|
+| Finance | The Tax Flow in Small Businesses Explained | 21 | Oct 25: 2 · Oct 24: 147 · earlier: 40–91 |
+| Tech | Why Passkeys Will Replace Passwords Soon | 12 | Oct 25: 7 · best recent: 21 · several at 0–2 |
+| Luxury | The Surprising Preference of Billionaire Homes | 1 | Oct 25: 2 · recent explainers: 0–7 |
+
+- Tech is up from its usual 0–7; Finance is in its normal range; Luxury hasn't moved yet.
+- Luxury's title was the weaker A/B variant ("The Surprising Preference of Billionaire Homes"); vague titles like this are a likely drag.
+- The Oct 26 example openers were unrelated to their topics; fixed on Oct 27 (topic-matched opener selection).
+- Oct 27 Daily Upload did not run: GitHub Actions blocked by account billing/spending limit. No new Shorts until billing is fixed or minutes reset Nov 1.
+- Studio retention data was not available (Studio is blocked to the browser tools).
