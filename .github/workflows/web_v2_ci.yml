@@ -43,9 +43,13 @@ concurrency:
   group: web-v2-ci
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   web-ci:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 20
     defaults:
       run:

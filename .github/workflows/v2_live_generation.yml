@@ -114,9 +114,13 @@ env:
   # providers plus (as of the production-throughput fix) the durable
   # asset-pool store; it never uploads or touches the notification path.
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   live-generate:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     # Raised from 60 (NDCH Finance stop-paid-render-retry-loop mission,
     # 2026-07-27): the asset-qualification fix (PR #9) adds real ffmpeg
     # subprocess calls to every finance-channel test that exercises the
@@ -138,7 +142,11 @@ jobs:
           cache: pip
 
       - name: System deps
+        if: runner.environment == 'github-hosted'
         run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Check ffmpeg (self-hosted)
+        if: runner.environment != 'github-hosted'
+        run: ffmpeg -version
 
       - name: Python deps
         # requirements-dev.txt chains requirements.txt (-r requirements.txt)

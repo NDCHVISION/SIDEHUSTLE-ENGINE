@@ -65,9 +65,13 @@ env:
   # durable asset-pool store; it never generates a script, a voice
   # track, or a rendered video, and never uploads or notifies.
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   footage-qualification-preview:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -78,7 +82,11 @@ jobs:
           cache: pip
 
       - name: System deps
+        if: runner.environment == 'github-hosted'
         run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Check ffmpeg (self-hosted)
+        if: runner.environment != 'github-hosted'
+        run: ffmpeg -version
 
       - name: Python deps
         run: pip install -r requirements-dev.txt

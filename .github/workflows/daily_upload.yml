@@ -64,10 +64,14 @@ env:
   DISCORD_WEBHOOK_URL:        ${{ secrets.DISCORD_WEBHOOK_URL }}
 
 # ── Parallel channel jobs ─────────────────────────────────────────────────────
+defaults:
+  run:
+    shell: bash
+
 jobs:
 
   finance:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -76,7 +80,11 @@ jobs:
           python-version: '3.11'
           cache: pip
       - name: System deps
+        if: runner.environment == 'github-hosted'
         run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Check ffmpeg (self-hosted)
+        if: runner.environment != 'github-hosted'
+        run: ffmpeg -version
       - name: Python deps
         run: pip install -r requirements.txt
       # Finance publish-pacing mission (2026-08-29): GH_TOKEN lets
@@ -99,7 +107,7 @@ jobs:
             youtube/v2/config/upload_queue.json
 
   tech:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -108,7 +116,11 @@ jobs:
           python-version: '3.11'
           cache: pip
       - name: System deps
+        if: runner.environment == 'github-hosted'
         run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Check ffmpeg (self-hosted)
+        if: runner.environment != 'github-hosted'
+        run: ffmpeg -version
       - name: Python deps
         run: pip install -r requirements.txt
       - name: Run Tech pipeline
@@ -123,7 +135,7 @@ jobs:
             pending_ab_tests.json
 
   luxury:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -132,7 +144,11 @@ jobs:
           python-version: '3.11'
           cache: pip
       - name: System deps
+        if: runner.environment == 'github-hosted'
         run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Check ffmpeg (self-hosted)
+        if: runner.environment != 'github-hosted'
+        run: ffmpeg -version
       - name: Python deps
         run: pip install -r requirements.txt
       - name: Run Luxury pipeline
@@ -148,7 +164,7 @@ jobs:
 
   # ── Merge logs back to repo ───────────────────────────────────────────────
   commit-logs:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     needs: [finance, tech, luxury]
     if: always()
     steps:

@@ -37,9 +37,13 @@ concurrency:
   group: v2-nightly-regression
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   full-regression:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +54,11 @@ jobs:
           cache: pip
 
       - name: System deps
+        if: runner.environment == 'github-hosted'
         run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Check ffmpeg (self-hosted)
+        if: runner.environment != 'github-hosted'
+        run: ffmpeg -version
 
       - name: Python deps
         run: pip install -r requirements-dev.txt
