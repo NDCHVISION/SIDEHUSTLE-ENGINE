@@ -44,3 +44,9 @@ node_modules/
 web/node_modules/
 web/.next/
 web/.env.local
+
+# Local secrets (never commit)
+.env
+.env.local
+.env.*.local
+client_secrets.json
