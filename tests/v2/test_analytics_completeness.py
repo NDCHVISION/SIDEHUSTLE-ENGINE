@@ -21,7 +21,7 @@ from v2.analytics import (
 from v2.schema import DataState, PerformanceSnapshot, VideoRecord
 from v2.storage import LocalFileStorageAdapter
 
-NOW = datetime(2026, 7, 11, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime.now(timezone.utc)
 
 
 @pytest.fixture
