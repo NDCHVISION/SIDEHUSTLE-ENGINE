@@ -28,7 +28,7 @@ defaults:
 
 jobs:
   v2-tests-and-dry-run:
-    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
