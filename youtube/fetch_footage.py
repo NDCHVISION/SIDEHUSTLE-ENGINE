@@ -163,12 +163,12 @@ def _search_pixabay(keyword: str, count: int) -> list[dict[str, Any]]:
         results = []
         for h in hits:
             videos = h.get("videos", {})
-            # Prefer medium quality for speed
-            chosen = (
-                videos.get("medium") if videos.get("medium", {}).get("url")
-                else videos.get("small") if videos.get("small", {}).get("url")
-                else videos.get("large", {})
-            ) or {}
+            # Prefer the sharpest file: Shorts are 1080x1920, and "medium" (~720p)
+            # gets upscaled and looks soft.
+            chosen = next(
+                (videos[k] for k in ("large", "medium", "small") if videos.get(k, {}).get("url")),
+                {},
+            )
             url = chosen.get("url")
             if url:
                 results.append({
