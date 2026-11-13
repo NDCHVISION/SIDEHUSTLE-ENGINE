@@ -2,11 +2,79 @@ name: YouTube OAuth Diagnostic
 
 on:
   workflow_dispatch:
+    inputs:
+      expected_client_id_sha256_sidehustle:
+        description: "Full SHA-256 (hex) of client_id from C:\\Users\\nkrum\\sidehustle-engine\\client_secrets.json (optional)"
+        required: false
+        default: ""
+      expected_client_id_sha256_happy_ptolemy:
+        description: "Full SHA-256 (hex) of client_id from .claude\\worktrees\\happy-ptolemy\\client_secrets.json (optional)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
+  client-id-check:
+    # Temporary: compares the YOUTUBE_CLIENT_ID secret against locally computed
+    # SHA-256 hashes. Prints only MATCH / MISMATCH labels; never prints the
+    # client ID, client secret, refresh tokens, or any hash.
+    if: ${{ inputs.expected_client_id_sha256_sidehustle != '' || inputs.expected_client_id_sha256_happy_ptolemy != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Mask supplied hashes
+        shell: bash
+        env:
+          EXP_A: ${{ inputs.expected_client_id_sha256_sidehustle }}
+          EXP_B: ${{ inputs.expected_client_id_sha256_happy_ptolemy }}
+        run: |
+          [ -n "$EXP_A" ] && echo "::add-mask::$EXP_A"
+          [ -n "$EXP_B" ] && echo "::add-mask::$EXP_B"
+          true
+
+      - name: Compare YOUTUBE_CLIENT_ID hash
+        shell: bash
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          EXP_A: ${{ inputs.expected_client_id_sha256_sidehustle }}
+          EXP_B: ${{ inputs.expected_client_id_sha256_happy_ptolemy }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import hmac
+          import os
+          import re
+
+          secret = os.environ.get("YOUTUBE_CLIENT_ID", "")
+          if not secret:
+              print("CLIENT_ID: MISSING_CREDENTIAL")
+              raise SystemExit(1)
+
+          exact = hashlib.sha256(secret.encode("utf-8")).hexdigest()
+          trimmed = hashlib.sha256(secret.strip().encode("utf-8")).hexdigest()
+
+          def compare(label, expected):
+              expected = expected.strip().lower()
+              if not expected:
+                  print(f"{label}: NOT_PROVIDED")
+                  return
+              if not re.fullmatch(r"[0-9a-f]{64}", expected):
+                  print(f"{label}: INVALID_INPUT_FORMAT")
+                  return
+              if hmac.compare_digest(exact, expected):
+                  print(f"{label}: MATCH")
+              elif hmac.compare_digest(trimmed, expected):
+                  print(f"{label}: MATCH_AFTER_TRIM (secret has leading/trailing whitespace)")
+              else:
+                  print(f"{label}: MISMATCH")
+
+          compare("SIDEHUSTLE_ENGINE_COPY", os.environ.get("EXP_A", ""))
+          compare("HAPPY_PTOLEMY_COPY", os.environ.get("EXP_B", ""))
+          PY
+
   finance-oauth:
     runs-on: ubuntu-latest
     timeout-minutes: 5
