@@ -421,6 +421,12 @@ def generate_video(
         fps=FPS,
         codec="libx264",
         audio_codec="aac",
+        audio_bitrate="192k",
+        preset="slow",  # better compression at the same quality; render time is not the bottleneck
+        # CRF 18 is visually lossless; YouTube re-encodes everything, so a clean master
+        # keeps captions and footage sharp after its compression. yuv420p + faststart
+        # match YouTube's recommended upload settings.
+        ffmpeg_params=["-crf", "18", "-pix_fmt", "yuv420p", "-profile:v", "high", "-movflags", "+faststart"],
         temp_audiofile=str(out.with_suffix(".temp.m4a")),
         remove_temp=True,
         logger=None,
