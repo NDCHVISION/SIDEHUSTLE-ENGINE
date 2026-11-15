@@ -6129,7 +6129,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-10-09T14:26:19.361306+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:39.726101+00:00",
+    "views": null,
+    "decision": "views_unavailable",
+    "winning_title": "Wealthy Secrets: Uncommon Essentials"
   },
   {
     "video_id": "0aGl41wtd8s",
@@ -6138,7 +6142,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-10-09T14:26:13.167611+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:40.398962+00:00",
+    "views": 1,
+    "decision": "reverted_to_a",
+    "winning_title": "Earn Money Walking: Free AI App for 2025"
   },
   {
     "video_id": "sagfZ7uBAmE",
@@ -6147,7 +6155,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-10-10T14:20:02.436332+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:42.379413+00:00",
+    "views": 5,
+    "decision": "reverted_to_a",
+    "winning_title": "How F1 Teams Really Spend Their Millions"
   },
   {
     "video_id": "-X6-WzNTptc",
@@ -6156,7 +6168,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-10-10T14:24:18.819571+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:42.929400+00:00",
+    "views": 2,
+    "decision": "reverted_to_a",
+    "winning_title": "What End-to-End Encryption Really Means"
   },
   {
     "video_id": "cctR7xvBOqE",
@@ -6165,7 +6181,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-10-10T14:19:01.830932+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:44.047667+00:00",
+    "views": 2,
+    "decision": "reverted_to_a",
+    "winning_title": "Emergency Fund Duration: The Real Numbers"
   },
   {
     "video_id": "cA-oedHRjyo",
@@ -6174,7 +6194,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-10-11T14:23:22.833307+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:45.250632+00:00",
+    "views": 1,
+    "decision": "reverted_to_a",
+    "winning_title": "How Superyachts Are Built: Hidden Costs Uncovered"
   },
   {
     "video_id": "n88_ZidRSYw",
@@ -6183,7 +6207,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-10-11T14:24:33.561837+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:45.836758+00:00",
+    "views": 2,
+    "decision": "reverted_to_a",
+    "winning_title": "AI Tools Freelancers Love in 2026"
   },
   {
     "video_id": "logvQwJC3pQ",
@@ -6192,7 +6220,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-10-11T14:23:06.462359+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:46.928868+00:00",
+    "views": 3,
+    "decision": "kept",
+    "winning_title": "Why Your Mortgage Interest Drops Slowly"
   },
   {
     "video_id": "qVOc9VF4LjY",
@@ -6201,7 +6233,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-10-12T14:32:02.208090+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:47.389047+00:00",
+    "views": 11,
+    "decision": "kept",
+    "winning_title": "What Michelin Inspectors Really Look For"
   },
   {
     "video_id": "g8OHmBK0yS8",
@@ -6210,7 +6246,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-10-12T14:45:12.903010+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:47.900757+00:00",
+    "views": 3,
+    "decision": "reverted_to_a",
+    "winning_title": "Spotting Deepfakes: The Hidden Clues"
   },
   {
     "video_id": "9akQDBfv2xo",
@@ -6219,7 +6259,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-10-12T14:36:40.788450+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:49.208656+00:00",
+    "views": 7,
+    "decision": "reverted_to_a",
+    "winning_title": "Target-Date Funds vs. DIY Investing"
   },
   {
     "video_id": "NVF972j5GD0",
@@ -6228,7 +6272,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-10-13T14:27:53.290133+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:50.479075+00:00",
+    "views": 1,
+    "decision": "kept",
+    "winning_title": "How Luxury Homes Captivate Buyer's Hearts"
   },
   {
     "video_id": "6pa76x1vmlk",
@@ -6237,7 +6285,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-10-13T14:28:44.683817+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:50.881216+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "How Price Trackers Find the Best Deals"
   },
   {
     "video_id": "AatznHYmJCM",
@@ -6246,7 +6298,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-10-13T14:28:02.250574+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:51.449684+00:00",
+    "views": 25,
+    "decision": "reverted_to_a",
+    "winning_title": "Checking Your Credit Score: No Impact Myth"
   },
   {
     "video_id": "bti8qucUJH0",
@@ -6255,7 +6311,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-10-14T14:23:47.724798+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:52.558621+00:00",
+    "views": 1,
+    "decision": "reverted_to_a",
+    "winning_title": "The Secret to Owning Less but Enjoying More"
   },
   {
     "video_id": "ync2B9volcM",
@@ -6264,7 +6324,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-10-14T14:23:25.553020+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:53.253068+00:00",
+    "views": 18,
+    "decision": "kept",
+    "winning_title": "Prevent SIM Swaps: Secure Your Number Now"
   },
   {
     "video_id": "YUeLgt3NWlw",
@@ -6273,7 +6337,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-10-14T14:24:16.096850+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:53.691620+00:00",
+    "views": 84,
+    "decision": "kept",
+    "winning_title": "Building Home Equity: Two Paths to Wealth"
   },
   {
     "video_id": "sBsjrw-BS3c",
@@ -6282,7 +6350,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-10-15T14:26:11.515685+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:54.242206+00:00",
+    "views": 4,
+    "decision": "reverted_to_a",
+    "winning_title": "How Top Chefs Craft the Perfect Tasting Menu"
   },
   {
     "video_id": "QJvYYTKFKDQ",
@@ -6291,7 +6363,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-10-15T14:26:53.641115+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:54.801001+00:00",
+    "views": 4,
+    "decision": "kept",
+    "winning_title": "How Data Brokers Get Your Info"
   },
   {
     "video_id": "FWcICTHGtpI",
@@ -6300,7 +6376,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-10-15T14:24:56.346644+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:55.225141+00:00",
+    "views": 61,
+    "decision": "kept",
+    "winning_title": "When to Claim Social Security for Maximum Benefits"
   },
   {
     "video_id": "N5w5SgE1fc8",
@@ -6309,7 +6389,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-10-16T14:31:40.807875+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:55.662249+00:00",
+    "views": 11,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Identical Diamonds Have Different Prices"
   },
   {
     "video_id": "a6gib4DGKDw",
@@ -6318,7 +6402,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-10-16T14:25:46.967740+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:56.246896+00:00",
+    "views": 4,
+    "decision": "kept",
+    "winning_title": "The Truth About Accepting Website Cookies"
   },
   {
     "video_id": "YjLalseRBPw",
@@ -6327,7 +6415,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-10-16T14:24:03.579496+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:56.707952+00:00",
+    "views": 126,
+    "decision": "kept",
+    "winning_title": "Why Leasing Equipment Might Save Your Business"
   },
   {
     "video_id": "pZgKImFb7sA",
@@ -6336,7 +6428,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-10-17T14:19:35.655848+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:57.113354+00:00",
+    "views": 10,
+    "decision": "kept",
+    "winning_title": "Why Airport Private Terminals Are Game-Changers"
   },
   {
     "video_id": "jrLYnEYrmNM",
@@ -6345,7 +6441,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-10-17T14:19:21.691462+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:57.564405+00:00",
+    "views": 30,
+    "decision": "kept",
+    "winning_title": "How to Backup Your Phone in 2026"
   },
   {
     "video_id": "CJqj5JHvopk",
@@ -6354,7 +6454,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-10-17T14:20:46.195045+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:58.008849+00:00",
+    "views": 163,
+    "decision": "kept",
+    "winning_title": "RSUs: The Tax Impact You Didn't Expect"
   },
   {
     "video_id": "BZGPhnBYywg",
@@ -6363,7 +6467,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-10-18T14:21:21.780284+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:58.440530+00:00",
+    "views": 2,
+    "decision": "kept",
+    "winning_title": "3 Mistakes People Make with Cigars"
   },
   {
     "video_id": "h16KMv4-ynQ",
@@ -6372,7 +6480,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-10-18T14:20:33.391778+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:01:58.886699+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "How Noise-Cancelling Headphones Really Work"
   },
   {
     "video_id": "OHjiBhDVpcU",
@@ -6381,7 +6493,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-10-18T14:19:08.632357+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:00.019251+00:00",
+    "views": 52,
+    "decision": "kept",
+    "winning_title": "High-Yield Savings or Money Market: The Real Winner"
   },
   {
     "video_id": "NZ6f2P7A_DY",
@@ -6390,7 +6506,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-10-19T14:25:19.419655+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:00.448508+00:00",
+    "views": 13,
+    "decision": "kept",
+    "winning_title": "Why Cashmere Sweaters Command High Prices"
   },
   {
     "video_id": "7VuR8DGmHas",
@@ -6399,7 +6519,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-10-19T14:25:45.253155+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:00.905404+00:00",
+    "views": 27,
+    "decision": "reverted_to_a",
+    "winning_title": "5G Isn't Just Faster: Real Changes Unveiled"
   },
   {
     "video_id": "3XZxmmzSgQs",
@@ -6408,7 +6532,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-10-19T14:26:24.144694+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:02.380423+00:00",
+    "views": 43,
+    "decision": "kept",
+    "winning_title": "How Revocable Trusts Bypass Probate Hassle"
   },
   {
     "video_id": "sYyFNtpdEOg",
@@ -6417,7 +6545,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-10-20T14:25:19.417120+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:02.794314+00:00",
+    "views": 7,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Handmade Leather Shoes Are Timeless"
   },
   {
     "video_id": "2gDTlPbfp5Y",
@@ -6426,7 +6558,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-10-20T14:25:01.458612+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:03.478481+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "AI's Secret Weapon for Smarter Shopping"
   },
   {
     "video_id": "wnltJh6B4Uk",
@@ -6435,7 +6571,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-10-20T14:24:18.899848+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:04.415196+00:00",
+    "views": 63,
+    "decision": "kept",
+    "winning_title": "Your Best Investment: Debt or 401(k) Match?"
   },
   {
     "video_id": "ZQnP-d-IuU4",
@@ -6444,7 +6584,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-10-21T14:26:13.610871+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:04.991820+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "What First-Class Rail Looks Like Globally"
   },
   {
     "video_id": "UD_OQf6NhdE",
@@ -6453,7 +6597,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-10-21T14:28:10.416088+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:05.506897+00:00",
+    "views": 7,
+    "decision": "reverted_to_a",
+    "winning_title": "Is Your Email on a Hacker's List? Check Now"
   },
   {
     "video_id": "BI1JLOpX8qM",
@@ -6462,7 +6610,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-10-21T14:26:44.171522+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:06.834551+00:00",
+    "views": 91,
+    "decision": "kept",
+    "winning_title": "Math vs. Motivation in Debt Payoff: Hidden Truths"
   },
   {
     "video_id": "r9WPND6cRWM",
@@ -6471,7 +6623,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-10-22T14:58:14.270609+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:07.283001+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "How Luxury Hotels Know You Before Arrival"
   },
   {
     "video_id": "NQyGfvTLBPg",
@@ -6480,7 +6636,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-10-22T14:25:12.211676+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:07.825646+00:00",
+    "views": 0,
+    "decision": "reverted_to_a",
+    "winning_title": "Why AI Chatbots Give Different Answers"
   },
   {
     "video_id": "GTaboop7TCg",
@@ -6489,7 +6649,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-10-22T14:24:30.275253+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:08.834897+00:00",
+    "views": 65,
+    "decision": "kept",
+    "winning_title": "Higher Tax Brackets: The Surprising Truth"
   },
   {
     "video_id": "yOzXmlg6w3I",
@@ -6498,7 +6662,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-10-23T15:03:46.294615+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:09.292553+00:00",
+    "views": 5,
+    "decision": "kept",
+    "winning_title": "Why Some Mattresses Cost $10,000"
   },
   {
     "video_id": "d_MKzaWUS1E",
@@ -6507,7 +6675,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-10-23T14:26:31.697118+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:09.689764+00:00",
+    "views": 1,
+    "decision": "reverted_to_a",
+    "winning_title": "Your Smart TV's Secret: It's Watching You"
   },
   {
     "video_id": "SEJJHogCLoE",
@@ -6516,7 +6688,11 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-10-23T14:24:58.416063+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:11.102939+00:00",
+    "views": 40,
+    "decision": "reverted_to_a",
+    "winning_title": "What Happens to Estates Without Wills?"
   },
   {
     "video_id": "5wnmoAPa3rA",
@@ -6525,7 +6701,11 @@
     "channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-10-24T14:22:36.938906+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:12.416104+00:00",
+    "views": 7,
+    "decision": "kept",
+    "winning_title": "How Tailors Perfectly Fit a Bespoke Shirt"
   },
   {
     "video_id": "XFIoKZgh8UU",
@@ -6534,7 +6714,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-10-24T14:20:20.602807+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:12.807999+00:00",
+    "views": 21,
+    "decision": "reverted_to_a",
+    "winning_title": "Stop Your Phone From Tracking You \u2014 Here's How"
   },
   {
     "video_id": "CNqtZ8IJX0Q",
@@ -6543,7 +6727,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-10-24T14:23:29.024924+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:14.058875+00:00",
+    "views": 147,
+    "decision": "kept",
+    "winning_title": "Your Insurance Deductible: The Hidden Truth"
   },
   {
     "video_id": "9CzzxjdJGsg",
@@ -6552,7 +6740,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-10-25T14:22:53.888623+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:14.531573+00:00",
+    "views": 2,
+    "decision": "reverted_to_a",
+    "winning_title": "Why Rolex and Patek Philippe Watches Have Waitlists"
   },
   {
     "video_id": "mQhqK2z6Sdw",
@@ -6561,7 +6753,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-10-25T14:19:18.174049+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:15.170723+00:00",
+    "views": 8,
+    "decision": "kept",
+    "winning_title": "Spot a Fake Review Instantly \u2014 Here's How"
   },
   {
     "video_id": "b-Mnpmt3RZ4",
@@ -6570,7 +6766,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-10-25T14:18:34.005735+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:15.545411+00:00",
+    "views": 2,
+    "decision": "kept",
+    "winning_title": "The 5 Factors That Actually Build Your Credit Score"
   },
   {
     "video_id": "zZLyZYjaRtw",
@@ -6579,7 +6779,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-10-26T15:15:35.576531+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:16.037393+00:00",
+    "views": 2,
+    "decision": "reverted_to_a",
+    "winning_title": "Why the Rich Prefer Understated Homes"
   },
   {
     "video_id": "JnBlSn7RsJA",
@@ -6588,7 +6792,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-10-26T15:32:51.838108+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:16.570335+00:00",
+    "views": 14,
+    "decision": "kept",
+    "winning_title": "Why Passkeys Will Replace Passwords Soon"
   },
   {
     "video_id": "HvUOx2jZ89U",
@@ -6597,6 +6805,10 @@
     "channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-10-26T15:10:19.282395+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-15T07:02:16.948520+00:00",
+    "views": 25,
+    "decision": "reverted_to_a",
+    "winning_title": "How Business Taxes Reach Your Wallet"
   }
 ]
