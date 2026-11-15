@@ -6810,5 +6810,32 @@
     "views": 25,
     "decision": "reverted_to_a",
     "winning_title": "How Business Taxes Reach Your Wallet"
+  },
+  {
+    "video_id": "vZNavNScfjw",
+    "title_a": "Why Free VPNs Might Be Riskier Than None",
+    "title_b": "Are Free VPNs Really Protecting Your Data?",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-11-15T19:45:59.083226+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "gsukwXgtitU",
+    "title_a": "New Car Depreciation: The Real Cost",
+    "title_b": "Why New Cars Lose Value Instantly",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-11-15T19:45:42.564846+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "rrtOQUK0jCM",
+    "title_a": "Why Art and Watches Are Value Stores",
+    "title_b": "Mistakes Collectors Make with Art and Watches",
+    "channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-11-15T19:45:58.277074+00:00",
+    "evaluated": false
   }
 ]
