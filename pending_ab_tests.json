@@ -6849,5 +6849,32 @@
     "views": 379,
     "decision": "kept",
     "winning_title": "Why Art and Watches Are Value Stores"
+  },
+  {
+    "video_id": "d_xKYnjs-jo",
+    "title_a": "Spotting Fake Shopping Sites Instantly",
+    "title_b": "How to Identify Fake Online Stores",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-11-16T23:23:13.851203+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "9qh2_TUfafo",
+    "title_a": "Why Signing Bonuses Aren't Free Money",
+    "title_b": "The Hidden Cost of Accepting Signing Bonuses",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-11-16T23:21:07.626773+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "QU4_PSCZz5M",
+    "title_a": "Why Some Handbags Appreciate in Value",
+    "title_b": "Luxury Handbags vs. Cars: Value Growth Explained",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-11-16T23:20:58.731511+00:00",
+    "evaluated": false
   }
 ]
