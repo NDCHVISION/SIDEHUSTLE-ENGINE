@@ -6876,5 +6876,32 @@
     "title_used": "b",
     "uploaded_at": "2026-11-16T23:20:58.731511+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "bJYR3g9GRhc",
+    "title_a": "Three Mistakes Letting Sites Track Your Data",
+    "title_b": "How Streaming Sites Know What You Watch",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-11-17T22:15:57.106338+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "RJFHfySvcXs",
+    "title_a": "LLC: Your Shield Against Personal Risk",
+    "title_b": "Why You Need an LLC for Protection",
+    "channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-11-17T22:12:05.883278+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "JDVV5G2xCkE",
+    "title_a": "Why the Wealthy Tip Unseen Workers",
+    "title_b": "The Secret Tipping Habits of the Rich",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-11-17T22:16:23.482003+00:00",
+    "evaluated": false
   }
 ]
