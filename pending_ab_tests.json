@@ -6857,7 +6857,11 @@
     "channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-11-16T23:23:13.851203+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-18T07:51:41.358305+00:00",
+    "views": 7,
+    "decision": "reverted_to_a",
+    "winning_title": "Spotting Fake Shopping Sites Instantly"
   },
   {
     "video_id": "9qh2_TUfafo",
@@ -6866,7 +6870,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-11-16T23:21:07.626773+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-18T07:51:42.340310+00:00",
+    "views": 40,
+    "decision": "kept",
+    "winning_title": "Why Signing Bonuses Aren't Free Money"
   },
   {
     "video_id": "QU4_PSCZz5M",
@@ -6875,7 +6883,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-11-16T23:20:58.731511+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-18T07:51:42.699731+00:00",
+    "views": 546,
+    "decision": "kept",
+    "winning_title": "Luxury Handbags vs. Cars: Value Growth Explained"
   },
   {
     "video_id": "bJYR3g9GRhc",
