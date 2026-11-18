@@ -6915,5 +6915,32 @@
     "title_used": "b",
     "uploaded_at": "2026-11-17T22:16:23.482003+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "p9psDyiwfEE",
+    "title_a": "How Scammers Fake Your Bank's Phone Number",
+    "title_b": "Why Your Bank's Caller ID Might Be a Scam",
+    "channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-11-18T21:49:36.182886+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "_OTMeP6Lgos",
+    "title_a": "How Credit Card Debt Lingers Longer Than You Think",
+    "title_b": "The Real Timeline to Clear Your Credit Card Debt",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-11-18T21:51:20.267734+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "K0OdhYeRkF0",
+    "title_a": "What Michelin Inspectors Notice That You Don't",
+    "title_b": "The Hidden Details Michelin Inspectors Catch",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-11-18T21:51:18.194425+00:00",
+    "evaluated": false
   }
 ]
