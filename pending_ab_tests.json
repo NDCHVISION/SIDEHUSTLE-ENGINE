@@ -6954,5 +6954,32 @@
     "title_used": "b",
     "uploaded_at": "2026-11-18T21:51:18.194425+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "PDQsPlRNqHI",
+    "title_a": "Erase Photo Location Data Before Posting",
+    "title_b": "Keep Your Photo Locations Private \u2014 Here's How",
+    "channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-11-19T22:09:24.925968+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "PznEeABxBxc",
+    "title_a": "How Banks Profit from Your Deposits",
+    "title_b": "Where Your Banked Money Really Goes",
+    "channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-11-19T22:09:04.481211+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "hzVblL3_lPs",
+    "title_a": "3 Lies Luxury Brands Sell You",
+    "title_b": "Spotting True Luxury: Avoid These Mistakes",
+    "channel": "luxury",
+    "title_used": "b",
+    "uploaded_at": "2026-11-19T22:09:13.796782+00:00",
+    "evaluated": false
   }
 ]
