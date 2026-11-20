@@ -6935,7 +6935,11 @@
     "channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-11-18T21:49:36.182886+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-20T07:40:09.330336+00:00",
+    "views": 44,
+    "decision": "kept",
+    "winning_title": "How Scammers Fake Your Bank's Phone Number"
   },
   {
     "video_id": "_OTMeP6Lgos",
@@ -6944,7 +6948,11 @@
     "channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-11-18T21:51:20.267734+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-20T07:40:09.807689+00:00",
+    "views": 34,
+    "decision": "kept",
+    "winning_title": "How Credit Card Debt Lingers Longer Than You Think"
   },
   {
     "video_id": "K0OdhYeRkF0",
@@ -6953,7 +6961,11 @@
     "channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-11-18T21:51:18.194425+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-20T07:40:10.244492+00:00",
+    "views": 108,
+    "decision": "kept",
+    "winning_title": "The Hidden Details Michelin Inspectors Catch"
   },
   {
     "video_id": "PDQsPlRNqHI",
