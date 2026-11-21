@@ -11,7 +11,7 @@ Gracefully returns empty string if PERPLEXITY_API_KEY is not set.
 import os
 import requests
 
-PERPLEXITY_BASE = "https://api.perplexity.ai/chat/completions"
+PERPLEXITY_BASE = "https://api.perplexity.ai/v1/sonar"  # chat/completions ended Sep 27, 2026
 REQUEST_TIMEOUT = 30
 
 # Research prompt tuned per niche — extracts the most scroll-stopping facts
@@ -52,7 +52,7 @@ def research_topic(topic: str, niche: str) -> str:
     }
 
     payload = {
-        "model": "llama-3.1-sonar-small-128k-online",
+        "model": "sonar",
         "messages": [
             {
                 "role": "user",
