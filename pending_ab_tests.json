@@ -7032,5 +7032,25 @@
     "title_used": "a",
     "uploaded_at": "2026-11-20T21:48:45.744495+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "5fNk9pgEkZY",
+    "title_a": "Fix Your Home Wi-Fi\u2019s Outdated Security Setting",
+    "title_b": "The Wi-Fi Security Setting That Can Disconnect Devices",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "title_used": "b",
+    "uploaded_at": "2026-11-21T20:35:35.144468+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "b8voK8GtOoc",
+    "title_a": "The One-Day Rule for Long-Term Capital Gains",
+    "title_b": "When an Investment Gain May Get a Lower Tax Rate",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "title_used": "a",
+    "uploaded_at": "2026-11-21T20:33:34.082779+00:00",
+    "evaluated": false
   }
 ]
