@@ -33,7 +33,8 @@ from generate_voice import generate_voice
 from research import research_topic
 from upload_instagram import upload_to_instagram
 from upload_tiktok import upload_to_tiktok
-from upload_youtube import upload_video
+from upload_youtube import upload_video, token_channel
+from rotation import upload_channel_for
 import variety
 from media_quality import generate_music_bed
 
@@ -97,6 +98,33 @@ def _load_channel_config(channel: str) -> dict[str, Any]:
     if env_voice:
         cfg["voice_id"] = env_voice
     return cfg
+
+
+def _resolve_upload_channel(niche: str) -> tuple[str, dict[str, Any]]:
+    """
+    Where this niche's Short is posted today (youtube/experiment.yaml), after
+    checking that channel's token really posts to that channel.
+
+    Returns (upload_channel, info) where info holds the YouTube channel id and
+    title the token is bound to (empty if it could not be checked). Raises
+    if the token is bound to a different channel than its name says, so a
+    mis-picked brand account can never silently misroute uploads again.
+    """
+    target = upload_channel_for(niche)
+    expected = str(_load_channel_config(target).get("channel_name", "")).strip()
+    bound = token_channel(target)
+    info: dict[str, Any] = {}
+    if bound:
+        info = {"youtube_channel_id": bound[0], "youtube_channel_title": bound[1]}
+        if expected and bound[1].strip().lower() != expected.lower():
+            raise RuntimeError(
+                f"YOUTUBE_REFRESH_TOKEN_{target.upper()} posts to '{bound[1]}', not '{expected}'. "
+                f"Re-make it with: python youtube/get_refresh_token.py --channel {target} "
+                f"and pick '{expected}' at the choose-an-account prompt."
+            )
+    if target != niche:
+        print(f"[pipeline] Rotation: {niche} Short posts to {expected or target} today.")
+    return target, info
 
 
 def _load_hooks(channel: str) -> list[str]:
@@ -177,6 +205,7 @@ def _register_pending_ab_test(
     title_b: str,
     channel: str,
     title_used: str,
+    upload_channel: str | None = None,
 ) -> None:
     """
     Write a pending A/B test entry to pending_ab_tests.json.
@@ -189,6 +218,7 @@ def _register_pending_ab_test(
         "title_a": title_a,
         "title_b": title_b,
         "channel": channel,
+        "upload_channel": upload_channel or channel,
         "title_used": title_used,
         "uploaded_at": datetime.now(timezone.utc).isoformat(),
         "evaluated": False,
@@ -309,12 +339,14 @@ def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
             "title": chosen_title, "description": entry.get("description", ""), "tags": list(entry.get("tags", [])),
         })
 
+        upload_channel, bound = _resolve_upload_channel(channel)
         video_id = upload_video(
             video_path=video_path,
             title=stripped["title"],
             description=stripped["description"],
             tags=stripped["tags"],
-            channel=channel,
+            channel=upload_channel,
+            category_id=str(_load_channel_config(channel).get("youtube_category_id") or "") or None,
         )
         print(f"[pipeline] Queue: YouTube video_id={video_id}")
         complete_upload_attempt(storage, intent, succeeded=True, youtube_video_id=video_id)
@@ -333,6 +365,8 @@ def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
     log_entry: dict[str, Any] = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "channel": channel,
+        "upload_channel": upload_channel,
+        **bound,
         "status": "success",
         "source": "v2_queue",
         "topic": entry.get("topic_id"),
@@ -343,14 +377,14 @@ def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
     }
 
     try:
-        tiktok_ok = upload_to_tiktok(video_path=video_path, description=entry.get("description", chosen_title), channel=channel)
+        tiktok_ok = upload_to_tiktok(video_path=video_path, description=entry.get("description", chosen_title), channel=upload_channel)
         log_entry["tiktok_ok"] = tiktok_ok
     except Exception as exc:  # noqa: BLE001
         print(f"[pipeline] Queue: TikTok upload failed (non-fatal): {exc}")
         log_entry["tiktok_ok"] = False
 
     try:
-        ig_ok = upload_to_instagram(video_path=video_path, caption=entry.get("description", chosen_title), channel=channel)
+        ig_ok = upload_to_instagram(video_path=video_path, caption=entry.get("description", chosen_title), channel=upload_channel)
         log_entry["instagram_ok"] = ig_ok
     except Exception as exc:  # noqa: BLE001
         print(f"[pipeline] Queue: Instagram upload failed (non-fatal): {exc}")
@@ -371,7 +405,7 @@ def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
     try:
         _register_pending_ab_test(
             video_id=video_id, title_a=entry["title_a"], title_b=entry["title_b"],
-            channel=channel, title_used=title_choice,
+            channel=channel, title_used=title_choice, upload_channel=upload_channel,
         )
     except Exception as exc:  # noqa: BLE001
         print(f"[pipeline] Queue: registering A/B test failed (non-fatal, video already live): {exc}")
@@ -482,6 +516,16 @@ def run_pipeline(channel: str) -> None:
         print(f"[pipeline] Channel: {cfg.get('channel_name')}")
     except Exception as exc:
         _send_discord(f"[{channel}] Step 1 FAILED (load config): {exc}", is_error=True)
+        raise
+
+    # ── Step 1b: Where this Short posts today + token check ──────────────
+    # Runs before any paid generation, so a wrong token costs nothing.
+    try:
+        upload_channel, bound = _resolve_upload_channel(channel)
+        log_entry["upload_channel"] = upload_channel
+        log_entry.update(bound)
+    except Exception as exc:
+        _send_discord(f"[{channel}] Step 1b FAILED (upload channel check): {exc}", is_error=True)
         raise
 
     # ── Step 2: Load analytics ────────────────────────────────────────────
@@ -655,7 +699,8 @@ def run_pipeline(channel: str) -> None:
             title=chosen_title,
             description=script_data.get("description", ""),
             tags=script_data.get("tags", cfg.get("seo_tags", [])),
-            channel=channel,
+            channel=upload_channel,
+            category_id=str(cfg.get("youtube_category_id") or "") or None,
         )
         print(f"[pipeline] YouTube video_id: {video_id}")
         log_entry["youtube_video_id"] = video_id
@@ -670,7 +715,7 @@ def run_pipeline(channel: str) -> None:
         tiktok_ok = upload_to_tiktok(
             video_path=video_path,
             description=script_data.get("description", chosen_title),
-            channel=channel,
+            channel=upload_channel,
         )
         log_entry["tiktok_ok"] = tiktok_ok
     except Exception as exc:  # noqa: BLE001
@@ -683,7 +728,7 @@ def run_pipeline(channel: str) -> None:
         ig_ok = upload_to_instagram(
             video_path=video_path,
             caption=script_data.get("description", chosen_title),
-            channel=channel,
+            channel=upload_channel,
         )
         log_entry["instagram_ok"] = ig_ok
     except Exception as exc:  # noqa: BLE001
@@ -710,11 +755,13 @@ def run_pipeline(channel: str) -> None:
         title_b=script_data["title_b"],
         channel=channel,
         title_used=title_choice,
+        upload_channel=upload_channel,
     )
 
     # ── Step 15: Discord success notification ─────────────────────────────
     _send_discord(
-        f"**[{channel.upper()}]** Video uploaded ✅\n"
+        f"**[{channel.upper()}]** Video uploaded ✅"
+        f"{'' if upload_channel == channel else f' → posted to {upload_channel.upper()} (rotation)'}\n"
         f"Title: {chosen_title[:80]}\n"
         f"Topic: {topic}\n"
         f"YouTube: https://youtu.be/{video_id}\n"
