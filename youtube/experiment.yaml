@@ -1,0 +1,17 @@
+# Cross-channel topic rotation experiment (Nov 2026).
+#
+# Question: do views depend on the CHANNEL a Short is posted to, the TOPIC, or both?
+# Luxury Shorts accidentally posted to NDCH Tech (Nov 15-20) got 52-546 views,
+# while the same kind of Short on NDCH Luxury in October got 0-13.
+#
+# Each niche's pipeline (topics, script, voice, footage, music, category, tags)
+# stays exactly as it is. Only the channel it is uploaded to rotates daily, so
+# over `days` days every niche lands on every channel the same number of times
+# (15 days -> 5 videos per niche x channel pair). Outside the window every niche
+# posts to its own channel.
+#
+# Results: python youtube/experiment_report.py
+enabled: true
+start_date: "2026-11-22"   # first day of the rotation (UTC)
+days: 15
+order: [finance, tech, luxury]

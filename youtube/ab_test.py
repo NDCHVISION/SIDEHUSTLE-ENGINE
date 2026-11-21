@@ -197,7 +197,8 @@ def _evaluate_test(entry: dict[str, Any]) -> dict[str, Any]:
     }
 
     try:
-        credentials = _get_credentials(channel)
+        # Rotation experiment: the token is the channel the Short was posted to.
+        credentials = _get_credentials(entry.get("upload_channel") or channel)
         youtube = build("youtube", "v3", credentials=credentials)
 
         views = _get_video_views(youtube, video_id)
