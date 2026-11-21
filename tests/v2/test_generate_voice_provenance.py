@@ -16,6 +16,7 @@ in this suite.
 Run: python -m pytest tests/v2/test_generate_voice_provenance.py -v
 """
 
+import pytest
 from unittest.mock import patch
 
 import generate_voice
@@ -97,11 +98,35 @@ class TestGenerateVoiceWithProvenance:
 
     def test_does_not_modify_existing_generate_voice_function(self, monkeypatch):
         """generate_voice() itself (production's entry point) must remain
-        completely unaffected by this addition."""
+        unaffected by this addition. Outside premium mode it still uses gTTS
+        when ElevenLabs is unavailable."""
         monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+        monkeypatch.setenv("VOICE_MODE", "free")
         with patch.object(generate_voice, "_generate_gtts", return_value="/fake/out.mp3") as mock_gtts:
             result = generate_voice.generate_voice(
                 script="test script", voice_id="voice_123", output_path="/fake/out.mp3", channel="finance",
             )
         assert result == "/fake/out.mp3"
         mock_gtts.assert_called_once()
+
+
+class TestPremiumNeverUsesGtts:
+    """Quality rule: premium runs never publish a gTTS voice."""
+
+    def test_missing_key_raises_in_premium(self, monkeypatch):
+        monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+        monkeypatch.setenv("VOICE_MODE", "premium")
+        with patch.object(generate_voice, "_generate_gtts") as mock_gtts:
+            with pytest.raises(RuntimeError):
+                generate_voice.generate_voice("s", "voice_123", "/fake/out.mp3", "finance")
+        mock_gtts.assert_not_called()
+
+    def test_elevenlabs_failure_raises_in_premium(self, monkeypatch):
+        monkeypatch.setenv("ELEVENLABS_API_KEY", "k")
+        monkeypatch.setenv("VOICE_MODE", "premium")
+        with patch.object(generate_voice, "_generate_elevenlabs", side_effect=Exception("down")), \
+             patch.object(generate_voice, "_generate_gtts") as mock_gtts:
+            with pytest.raises(RuntimeError):
+                generate_voice.generate_voice("s", "voice_123", "/fake/out.mp3", "finance")
+        mock_gtts.assert_not_called()
+

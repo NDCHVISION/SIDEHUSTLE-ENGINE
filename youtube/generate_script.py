@@ -18,6 +18,11 @@ from typing import Any
 import openai
 
 MAX_RETRIES = 3
+# GPT-4o is removed from the API on 2027-01-14; gpt-6-luna is OpenAI's named successor.
+# Override with SCRIPT_MODEL. If the new model errors, the run falls back to gpt-4o
+# (until it is retired) so a day's upload is never lost to the switch.
+SCRIPT_MODEL = os.environ.get("SCRIPT_MODEL", "gpt-6-luna").strip() or "gpt-6-luna"
+FALLBACK_SCRIPT_MODEL = "gpt-4o"
 BACKOFF_BASE = 2
 
 
@@ -184,6 +189,35 @@ def _build_user_prompt(
 # Main generator
 # ---------------------------------------------------------------------------
 
+def _create_script_completion(client, system_prompt: str, user_prompt: str, max_tokens: int):
+    """Call the script model; adapt to newer models' parameters, then fall back to gpt-4o."""
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+    if SCRIPT_MODEL == FALLBACK_SCRIPT_MODEL:
+        return client.chat.completions.create(
+            model=FALLBACK_SCRIPT_MODEL, messages=messages, temperature=0.85,
+            max_tokens=max_tokens, response_format={"type": "json_object"},
+        )
+    try:
+        # Newer (reasoning) models take max_completion_tokens, count reasoning toward it,
+        # and may reject a custom temperature, so give headroom and omit temperature.
+        return client.chat.completions.create(
+            model=SCRIPT_MODEL, messages=messages,
+            max_completion_tokens=max_tokens * 4,
+            response_format={"type": "json_object"},
+        )
+    except openai.RateLimitError:
+        raise
+    except (openai.BadRequestError, openai.NotFoundError, openai.PermissionDeniedError) as exc:
+        print(f"[generate_script] {SCRIPT_MODEL} unavailable ({exc}); using {FALLBACK_SCRIPT_MODEL}.")
+        return client.chat.completions.create(
+            model=FALLBACK_SCRIPT_MODEL, messages=messages, temperature=0.85,
+            max_tokens=max_tokens, response_format={"type": "json_object"},
+        )
+
+
 def generate_script(
     channel_config: dict[str, Any],
     hook: str,
@@ -246,16 +280,7 @@ def generate_script(
     last_error: Exception | None = None
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            response = client.chat.completions.create(
-                model="gpt-4o",
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                temperature=0.85,
-                max_tokens=max_tokens,
-                response_format={"type": "json_object"},
-            )
+            response = _create_script_completion(client, system_prompt, user_prompt, max_tokens)
             raw = response.choices[0].message.content or ""
             result: dict[str, Any] = json.loads(raw)
             result["affiliate"] = affiliate or {}

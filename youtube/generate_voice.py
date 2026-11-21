@@ -151,12 +151,21 @@ def generate_voice(
         Absolute path to the generated MP3 file.
     """
     api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    premium = os.environ.get("VOICE_MODE", "premium").strip().lower() == "premium"
 
     if api_key and voice_id:
         try:
             return _generate_elevenlabs(script, voice_id, output_path, channel)
         except Exception as exc:  # noqa: BLE001
+            if premium:
+                # Quality rule: in premium mode a robotic gTTS voice is never published.
+                # Failing here skips this channel's upload for the day instead.
+                raise RuntimeError(
+                    f"ElevenLabs failed in premium mode; not falling back to gTTS: {exc}"
+                ) from exc
             print(f"[generate_voice] ElevenLabs failed: {exc}. Falling back to gTTS…")
+    elif premium and voice_id:
+        raise RuntimeError("ELEVENLABS_API_KEY not set in premium mode; not falling back to gTTS.")
 
     return _generate_gtts(script, output_path)
 
