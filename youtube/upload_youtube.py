@@ -44,6 +44,34 @@ def _get_credentials(channel: str) -> google.oauth2.credentials.Credentials:
     )
 
 
+def token_channel(channel: str) -> tuple[str, str] | None:
+    """
+    (channel_id, channel_title) of the YouTube channel that channel's refresh
+    token is actually bound to, or None if it can't be checked (for example a
+    token minted with the upload scope only). Brand-account tokens are bound to
+    whichever channel was picked at the "choose an account" prompt, which is
+    how Luxury's Shorts ended up on NDCH Tech in Nov 2026.
+    """
+    try:
+        creds = _get_credentials(channel)
+        creds = google.oauth2.credentials.Credentials(
+            token=None,
+            refresh_token=creds.refresh_token,
+            token_uri=creds.token_uri,
+            client_id=creds.client_id,
+            client_secret=creds.client_secret,
+            scopes=["https://www.googleapis.com/auth/youtube"],
+        )
+        youtube = build(YOUTUBE_API_SERVICE, YOUTUBE_API_VERSION, credentials=creds, cache_discovery=False)
+        items = youtube.channels().list(part="snippet", mine=True).execute().get("items") or []
+        if not items:
+            return None
+        return items[0]["id"], items[0]["snippet"]["title"]
+    except Exception as exc:  # noqa: BLE001
+        print(f"[upload_youtube] Could not check which channel the {channel} token posts to: {exc}")
+        return None
+
+
 def _channel_category(channel: str) -> str:
     """YouTube category for a channel, from youtube_category_id in its channel
     YAML (e.g. "27" Education). Defaults to "22" People & Blogs."""
