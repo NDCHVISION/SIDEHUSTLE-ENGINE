@@ -145,3 +145,145 @@ jobs:
               print("FINANCE: NETWORK_ERROR")
               raise SystemExit(1)
           PY
+
+  tech-oauth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Test Tech token refresh
+        shell: bash
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN_TECH: ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+          import urllib.parse
+          import urllib.request
+          import urllib.error
+
+          names = (
+              "YOUTUBE_CLIENT_ID",
+              "YOUTUBE_CLIENT_SECRET",
+              "YOUTUBE_REFRESH_TOKEN_TECH",
+          )
+
+          if any(not os.environ.get(name) for name in names):
+              print("TECH: MISSING_CREDENTIAL")
+              raise SystemExit(1)
+
+          payload = urllib.parse.urlencode({
+              "client_id": os.environ["YOUTUBE_CLIENT_ID"],
+              "client_secret": os.environ["YOUTUBE_CLIENT_SECRET"],
+              "refresh_token": os.environ["YOUTUBE_REFRESH_TOKEN_TECH"],
+              "grant_type": "refresh_token",
+          }).encode()
+
+          request = urllib.request.Request(
+              "https://oauth2.googleapis.com/token",
+              data=payload,
+              method="POST",
+          )
+
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  result = json.load(response)
+              if result.get("access_token"):
+                  print("TECH: SUCCESS")
+              else:
+                  print("TECH: NO_ACCESS_TOKEN")
+                  raise SystemExit(1)
+          except urllib.error.HTTPError as exc:
+              try:
+                  error = json.loads(exc.read().decode()).get("error", "unknown")
+              except (ValueError, UnicodeError):
+                  error = "unknown"
+              allowed = {
+                  "invalid_client",
+                  "invalid_grant",
+                  "unauthorized_client",
+                  "invalid_request",
+                  "unsupported_grant_type",
+              }
+              if error not in allowed:
+                  error = "other_oauth_error"
+              print("TECH: " + error)
+              raise SystemExit(1)
+          except (urllib.error.URLError, TimeoutError):
+              print("TECH: NETWORK_ERROR")
+              raise SystemExit(1)
+          PY
+
+  luxury-oauth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Test Luxury token refresh
+        shell: bash
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN_LUXURY: ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+          import urllib.parse
+          import urllib.request
+          import urllib.error
+
+          names = (
+              "YOUTUBE_CLIENT_ID",
+              "YOUTUBE_CLIENT_SECRET",
+              "YOUTUBE_REFRESH_TOKEN_LUXURY",
+          )
+
+          if any(not os.environ.get(name) for name in names):
+              print("LUXURY: MISSING_CREDENTIAL")
+              raise SystemExit(1)
+
+          payload = urllib.parse.urlencode({
+              "client_id": os.environ["YOUTUBE_CLIENT_ID"],
+              "client_secret": os.environ["YOUTUBE_CLIENT_SECRET"],
+              "refresh_token": os.environ["YOUTUBE_REFRESH_TOKEN_LUXURY"],
+              "grant_type": "refresh_token",
+          }).encode()
+
+          request = urllib.request.Request(
+              "https://oauth2.googleapis.com/token",
+              data=payload,
+              method="POST",
+          )
+
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  result = json.load(response)
+              if result.get("access_token"):
+                  print("LUXURY: SUCCESS")
+              else:
+                  print("LUXURY: NO_ACCESS_TOKEN")
+                  raise SystemExit(1)
+          except urllib.error.HTTPError as exc:
+              try:
+                  error = json.loads(exc.read().decode()).get("error", "unknown")
+              except (ValueError, UnicodeError):
+                  error = "unknown"
+              allowed = {
+                  "invalid_client",
+                  "invalid_grant",
+                  "unauthorized_client",
+                  "invalid_request",
+                  "unsupported_grant_type",
+              }
+              if error not in allowed:
+                  error = "other_oauth_error"
+              print("LUXURY: " + error)
+              raise SystemExit(1)
+          except (urllib.error.URLError, TimeoutError):
+              print("LUXURY: NETWORK_ERROR")
+              raise SystemExit(1)
+          PY
