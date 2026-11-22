@@ -19,9 +19,9 @@ print("The token is bound to whichever channel you choose there.\n")
 flow = InstalledAppFlow.from_client_secrets_file("client_secrets.json", SCOPES)
 # prompt="consent" forces Google to issue a NEW refresh token with the full scope set.
 creds = flow.run_local_server(port=0, prompt="consent", access_type="offline")
-# Print only — never write the token to disk. youtube/token_<channel>.json used
+# Print only â€” never write the token to disk. youtube/token_<channel>.json used
 # to be written here, but those paths were tracked by git, so a routine
 # `git add` could have committed a live refresh token.
 print()
-print(f"Refresh token for {args.channel} (paste into GitHub secret YOUTUBE_REFRESH_TOKEN_{args.channel.upper()}):")
-print(creds.refresh_token)
+print("OAuth authorization completed.")
+# SECURITY: Never print OAuth refresh tokens.
