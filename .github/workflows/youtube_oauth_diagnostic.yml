@@ -7,17 +7,27 @@ permissions:
   contents: read
 
 jobs:
-  finance-oauth:
+  oauth-diagnostic:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - channel: FINANCE
+          - channel: TECH
+          - channel: LUXURY
 
     steps:
-      - name: Test Finance token refresh
+      - name: Test OAuth token refresh
         shell: bash
         env:
+          CHANNEL: ${{ matrix.channel }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN_FINANCE: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FINANCE }}
+          YOUTUBE_REFRESH_TOKEN_TECH: ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
+          YOUTUBE_REFRESH_TOKEN_LUXURY: ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
         run: |
           python3 - <<'PY'
           import os
@@ -26,20 +36,19 @@ jobs:
           import urllib.request
           import urllib.error
 
-          names = (
-              "YOUTUBE_CLIENT_ID",
-              "YOUTUBE_CLIENT_SECRET",
-              "YOUTUBE_REFRESH_TOKEN_FINANCE",
-          )
+          channel = os.environ["CHANNEL"]
+          token = os.environ.get("YOUTUBE_REFRESH_TOKEN_" + channel)
+          client_id = os.environ.get("YOUTUBE_CLIENT_ID")
+          client_secret = os.environ.get("YOUTUBE_CLIENT_SECRET")
 
-          if any(not os.environ.get(name) for name in names):
-              print("FINANCE: MISSING_CREDENTIAL")
+          if not all((token, client_id, client_secret)):
+              print(channel + ": MISSING_CREDENTIAL")
               raise SystemExit(1)
 
           payload = urllib.parse.urlencode({
-              "client_id": os.environ["YOUTUBE_CLIENT_ID"],
-              "client_secret": os.environ["YOUTUBE_CLIENT_SECRET"],
-              "refresh_token": os.environ["YOUTUBE_REFRESH_TOKEN_FINANCE"],
+              "client_id": client_id,
+              "client_secret": client_secret,
+              "refresh_token": token,
               "grant_type": "refresh_token",
           }).encode()
 
@@ -52,16 +61,19 @@ jobs:
           try:
               with urllib.request.urlopen(request, timeout=20) as response:
                   result = json.load(response)
+
               if result.get("access_token"):
-                  print("FINANCE: SUCCESS")
+                  print(channel + ": SUCCESS")
               else:
-                  print("FINANCE: NO_ACCESS_TOKEN")
+                  print(channel + ": NO_ACCESS_TOKEN")
                   raise SystemExit(1)
+
           except urllib.error.HTTPError as exc:
               try:
                   error = json.loads(exc.read().decode()).get("error", "unknown")
               except (ValueError, UnicodeError):
                   error = "unknown"
+
               allowed = {
                   "invalid_client",
                   "invalid_grant",
@@ -69,11 +81,14 @@ jobs:
                   "invalid_request",
                   "unsupported_grant_type",
               }
+
               if error not in allowed:
                   error = "other_oauth_error"
-              print("FINANCE: " + error)
+
+              print(channel + ": " + error)
               raise SystemExit(1)
+
           except (urllib.error.URLError, TimeoutError):
-              print("FINANCE: NETWORK_ERROR")
+              print(channel + ": NETWORK_ERROR")
               raise SystemExit(1)
           PY
