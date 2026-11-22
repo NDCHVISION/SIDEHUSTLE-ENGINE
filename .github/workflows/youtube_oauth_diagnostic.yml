@@ -122,6 +122,18 @@ jobs:
                   result = json.load(response)
               if result.get("access_token"):
                   print("FINANCE: SUCCESS")
+                  # Read-only: which channel this token posts to (title only).
+                  try:
+                      req = urllib.request.Request(
+                          "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
+                          headers={"Authorization": "Bearer " + result["access_token"]},
+                      )
+                      with urllib.request.urlopen(req, timeout=20) as ch:
+                          items = json.load(ch).get("items") or []
+                      title = items[0]["snippet"]["title"] if items else "NO_CHANNEL"
+                      print("FINANCE: BOUND_TO " + "".join(c for c in title if c.isprintable())[:80])
+                  except Exception:
+                      print("FINANCE: BOUND_TO UNKNOWN")
               else:
                   print("FINANCE: NO_ACCESS_TOKEN")
                   raise SystemExit(1)
@@ -193,6 +205,18 @@ jobs:
                   result = json.load(response)
               if result.get("access_token"):
                   print("TECH: SUCCESS")
+                  # Read-only: which channel this token posts to (title only).
+                  try:
+                      req = urllib.request.Request(
+                          "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
+                          headers={"Authorization": "Bearer " + result["access_token"]},
+                      )
+                      with urllib.request.urlopen(req, timeout=20) as ch:
+                          items = json.load(ch).get("items") or []
+                      title = items[0]["snippet"]["title"] if items else "NO_CHANNEL"
+                      print("TECH: BOUND_TO " + "".join(c for c in title if c.isprintable())[:80])
+                  except Exception:
+                      print("TECH: BOUND_TO UNKNOWN")
               else:
                   print("TECH: NO_ACCESS_TOKEN")
                   raise SystemExit(1)
@@ -264,6 +288,18 @@ jobs:
                   result = json.load(response)
               if result.get("access_token"):
                   print("LUXURY: SUCCESS")
+                  # Read-only: which channel this token posts to (title only).
+                  try:
+                      req = urllib.request.Request(
+                          "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
+                          headers={"Authorization": "Bearer " + result["access_token"]},
+                      )
+                      with urllib.request.urlopen(req, timeout=20) as ch:
+                          items = json.load(ch).get("items") or []
+                      title = items[0]["snippet"]["title"] if items else "NO_CHANNEL"
+                      print("LUXURY: BOUND_TO " + "".join(c for c in title if c.isprintable())[:80])
+                  except Exception:
+                      print("LUXURY: BOUND_TO UNKNOWN")
               else:
                   print("LUXURY: NO_ACCESS_TOKEN")
                   raise SystemExit(1)
