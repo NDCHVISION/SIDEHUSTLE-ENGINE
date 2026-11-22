@@ -5,7 +5,7 @@ AI script generator powered by GPT-4o (OpenAI).
 Produces value-first, education-led scripts where the affiliate is
 the TOOL that solves the problem — not the subject of the video.
 
-Supports YouTube Shorts (45s) and long-form (4-min) formats.
+Supports YouTube Shorts (~30s) and long-form (4-min) formats.
 Generates A/B title variants, SEO description, and tags.
 """
 
@@ -36,8 +36,8 @@ at the very end as the tool that makes the solution easy.
 
 The #1 rule: if someone stripped out the last 5 seconds, the video should STILL be worth watching.
 
-STRUCTURE (45 seconds total):
-1. HOOK (0–4 sec): One sentence that creates instant curiosity using a surprising fact, \
+STRUCTURE (about 30 seconds total):
+1. HOOK (0–3 sec): One sentence that creates instant curiosity using a surprising fact, \
 a counterintuitive claim, or a common mistake most people make. Start with the INSIGHT, \
 not the product. Examples: "67% of people with savings accounts are actually losing money." \
 / "The budgeting method financial advisors won't tell you about..." \
@@ -47,18 +47,22 @@ moment, object, number, or setting the viewer has seen or lived. Never open with
 abstract metaphor the viewer has to decode, a generic "secret they don't want you to know", \
 or a money promise the video does not deliver.
 
-2. VALUE DELIVERY (4–38 sec): Teach something genuinely useful. Use the research facts provided. \
+2. VALUE DELIVERY (3–25 sec): Teach something genuinely useful. Use the research facts provided. \
 Short punchy sentences. Sound like a smart friend, not a textbook. The viewer should feel \
 they learned something real — even if they never click the link.
 
-3. SOFT CTA (38–45 sec): One sentence naturally connecting the insight to the affiliate tool. \
+3. SOFT CTA (25–28 sec): One sentence naturally connecting the insight to the affiliate tool. \
 "The app I use to actually do this is [name] — link in bio." NOT a sales pitch. Just a tip.
+
+4. LOOP LINE (28–30 sec): The final sentence leads straight back into the opening line, \
+so when the Short replays it sounds continuous (e.g. it ends on a setup that the first \
+sentence answers). Never end on "link in bio" or "follow for more"; those go before the loop line.
 
 STYLE:
 - Write exactly as spoken aloud — conversational, direct, zero jargon.
 - "You" language — talk TO the viewer, not at them.
 - Every sentence must make the viewer feel stupid to stop watching.
-- 100–130 words total (~45 sec at 160 wpm).
+- 70–90 words total (~30 sec at 160 wpm). Shorter Shorts get watched to the end more often; cut anything that doesn't earn its second.
 
 Return ONLY a JSON object with these exact keys (no markdown fences, no extra text):
 {
@@ -189,6 +193,47 @@ def _build_user_prompt(
 # Main generator
 # ---------------------------------------------------------------------------
 
+EDITOR_PROMPT_SHORT = """You are a tough editor for viral faceless YouTube Shorts. You receive a \
+draft as JSON and return an improved version as JSON with exactly the same keys.
+
+Check and fix, in this order:
+1. First sentence: it must be about THIS topic and stop the scroll (a concrete moment, number, \
+or mistake the viewer recognizes). Rewrite it if it is generic, abstract, or off-topic.
+2. Every sentence earns its place. Cut filler, repetition, throat-clearing and hedging.
+3. Facts: keep only claims that are accurate and stated with appropriate certainty. Remove or \
+soften anything you cannot stand behind. Never invent numbers.
+4. Payoff: the viewer must learn one specific, usable thing.
+5. Loop: the last sentence must lead naturally back into the first.
+6. Length: 70–90 words. Write exactly as spoken.
+
+Keep broll_queries in script order and matching what is said; adjust them if you changed the script. \
+Keep titles under 60 characters. Return ONLY the JSON object."""
+
+EDITOR_REQUIRED_KEYS = ("title_a", "title_b", "description", "script", "tags", "broll_queries")
+EDITOR_WORD_RANGE = (55, 110)  # outside this, keep the draft rather than a broken edit
+
+
+def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: int) -> dict[str, Any]:
+    """One editor pass over a Short draft. Returns the draft unchanged on any problem."""
+    try:
+        payload = {k: draft.get(k) for k in EDITOR_REQUIRED_KEYS}
+        user = f"Topic: {topic}\n\nDraft:\n{json.dumps(payload, ensure_ascii=False)}"
+        response = _create_script_completion(client, EDITOR_PROMPT_SHORT, user, max_tokens)
+        edited = json.loads(response.choices[0].message.content or "")
+        if not all(edited.get(k) for k in EDITOR_REQUIRED_KEYS):
+            raise ValueError("editor output missing keys")
+        words = len(str(edited["script"]).split())
+        lo, hi = EDITOR_WORD_RANGE
+        if not lo <= words <= hi:
+            raise ValueError(f"editor output is {words} words")
+        merged = {**draft, **{k: edited[k] for k in EDITOR_REQUIRED_KEYS}}
+        print(f"[generate_script] Editor pass: {len(str(draft.get('script','')).split())} -> {words} words")
+        return merged
+    except Exception as exc:  # noqa: BLE001
+        print(f"[generate_script] Editor pass skipped ({exc}); using the draft.")
+        return draft
+
+
 def _create_script_completion(client, system_prompt: str, user_prompt: str, max_tokens: int):
     """Call the script model; adapt to newer models' parameters, then fall back to gpt-4o."""
     messages = [
@@ -237,7 +282,7 @@ def generate_script(
         topic:           The video topic.
         affiliates:      List of affiliate dicts.
         research_brief:  Optional Perplexity research brief to ground the script in facts.
-        video_format:    "short" (45s) or "long" (4min).
+        video_format:    "short" (~30s) or "long" (4min).
         style_guidance:  Optional additional style direction appended to the
                          user prompt (e.g. tone/ending/CTA guidance for a
                          specific channel's editorial pass). Empty by
@@ -283,6 +328,8 @@ def generate_script(
             response = _create_script_completion(client, system_prompt, user_prompt, max_tokens)
             raw = response.choices[0].message.content or ""
             result: dict[str, Any] = json.loads(raw)
+            if video_format == "short" and os.environ.get("SCRIPT_EDITOR", "on").strip().lower() != "off":
+                result = _edit_short_script(client, result, topic, max_tokens)
             result["affiliate"] = affiliate or {}
             result["video_format"] = video_format
             result["word_count"] = len(result.get("script", "").split())
