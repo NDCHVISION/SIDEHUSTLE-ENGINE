@@ -63,6 +63,28 @@ jobs:
                   result = json.load(response)
 
               if result.get("access_token"):
+                  access_token = result["access_token"]
+
+                  channel_request = urllib.request.Request(
+                      "https://www.googleapis.com/youtube/v3/channels?part=id%2Csnippet&mine=true",
+                      headers={"Authorization": "Bearer " + access_token},
+                  )
+
+                  with urllib.request.urlopen(channel_request, timeout=20) as response:
+                      channel_data = json.load(response)
+
+                  items = channel_data.get("items", [])
+
+                  if len(items) != 1:
+                      print(channel + ": CHANNEL_IDENTITY_UNVERIFIED")
+                      raise SystemExit(1)
+
+                  identity = items[0]
+                  channel_id = identity.get("id", "")
+                  channel_title = identity.get("snippet", {}).get("title", "")
+
+                  print(channel + ": CHANNEL_ID=" + channel_id)
+                  print(channel + ": CHANNEL_TITLE=" + channel_title)
                   print(channel + ": SUCCESS")
               else:
                   print(channel + ": NO_ACCESS_TOKEN")
