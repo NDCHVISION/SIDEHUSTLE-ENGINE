@@ -7074,5 +7074,35 @@
     "title_used": "b",
     "uploaded_at": "2026-11-22T20:45:10.153487+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "Lhn_wKMThuI",
+    "title_a": "Your Car-App Score Could Reach Insurers",
+    "title_b": "Check What Driving Data May Be on File",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "title_used": "a",
+    "uploaded_at": "2026-11-22T23:33:45.853988+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "o4mYhREvHE4",
+    "title_a": "What a Luxury Concierge Can't Make Happen",
+    "title_b": "Three Rules Behind Ultra-Rich Concierge Access",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "title_used": "a",
+    "uploaded_at": "2026-11-22T23:31:26.663818+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "okev5NK_Vuo",
+    "title_a": "Why Same-Day ACH Can Still Arrive Tomorrow",
+    "title_b": "Wire vs. ACH: What Makes a Transfer Same-Day?",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "title_used": "b",
+    "uploaded_at": "2026-11-22T23:32:25.483555+00:00",
+    "evaluated": false
   }
 ]
