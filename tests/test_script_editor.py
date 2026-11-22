@@ -40,3 +40,28 @@ def test_short_prompt_targets_30s_and_loop():
     assert "70–90 words" in gs.SYSTEM_PROMPT_SHORT
     assert "LOOP LINE" in gs.SYSTEM_PROMPT_SHORT
     assert "100–130" not in gs.SYSTEM_PROMPT_SHORT
+
+
+def _choice_resp(content, finish="stop"):
+    r = MagicMock()
+    r.choices[0].message.content = content
+    r.choices[0].finish_reason = finish
+    return r
+
+
+def test_empty_reply_from_new_model_falls_back_to_gpt4o():
+    client = MagicMock()
+    client.chat.completions.create.side_effect = [_choice_resp("", "length"), _choice_resp('{"ok": 1}')]
+    out = gs._create_script_completion(client, "sys", "user", 900)
+    assert out.choices[0].message.content == '{"ok": 1}'
+    calls = client.chat.completions.create.call_args_list
+    assert calls[0].kwargs["model"] == gs.SCRIPT_MODEL
+    assert calls[0].kwargs["max_completion_tokens"] == 900 * gs.REASONING_TOKEN_MULTIPLIER
+    assert calls[1].kwargs["model"] == gs.FALLBACK_SCRIPT_MODEL
+
+
+def test_non_empty_reply_is_used_directly():
+    client = MagicMock()
+    client.chat.completions.create.return_value = _choice_resp('{"script": "x"}')
+    gs._create_script_completion(client, "sys", "user", 900)
+    assert client.chat.completions.create.call_count == 1
