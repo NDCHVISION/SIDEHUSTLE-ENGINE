@@ -39,7 +39,7 @@ HOOK_COOLDOWN = 25
 FORMAT_COOLDOWN = 2
 RECENT_TITLES_IN_PROMPT = 30
 
-# Rotating structures. Each one is a different 45-second shape, so a
+# Rotating structures. Each one is a different ~30-second shape, so a
 # viewer who watches three in a row sees three different kinds of video.
 FORMATS: dict[str, str] = {
     "myth_vs_fact": (
