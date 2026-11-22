@@ -105,7 +105,10 @@ def get_analytics_summary(channel: str) -> dict[str, Any]:
             ids=f"channel=={channel_id}",
             startDate=start_date,
             endDate=end_date,
-            metrics="views,averageViewDuration,clickThroughRate",
+            # clickThroughRate is not a YouTube Analytics API metric (the 400 that broke
+            # this loop). averageViewPercentage is: how much of each Short people watch,
+            # the retention signal that matters most for Shorts.
+            metrics="views,averageViewDuration,averageViewPercentage",
             dimensions="video",
             sort="-views",
             maxResults=TOP_N,
@@ -119,7 +122,7 @@ def get_analytics_summary(channel: str) -> dict[str, Any]:
         video_ids = [row[0] for row in rows]
         views_list = [row[1] for row in rows]
         avg_view_durations = [row[2] for row in rows]
-        ctrs = [row[3] for row in rows] if len(rows[0]) > 3 else []
+        view_pcts = [row[3] for row in rows] if len(rows[0]) > 3 else []
 
         # Get video titles
         videos_resp = youtube.videos().list(
@@ -139,11 +142,12 @@ def get_analytics_summary(channel: str) -> dict[str, Any]:
             all_keywords.extend(_extract_keywords(title))
 
         avg_vd = sum(avg_view_durations) / len(avg_view_durations) if avg_view_durations else 0.0
-        avg_ctr = sum(ctrs) / len(ctrs) if ctrs else 0.0
+        avg_view_pct = sum(view_pcts) / len(view_pcts) if view_pcts else 0.0
 
         summary: dict[str, Any] = {
             "top_topics": list(dict.fromkeys(all_keywords)),  # deduplicated
-            "avg_ctr": round(avg_ctr, 4),
+            "avg_ctr": 0.0,  # impressions CTR is not available from the Analytics API
+            "avg_view_percentage": round(avg_view_pct, 2),
             "avg_view_duration": round(avg_vd, 2),
             "top_video_titles": top_titles,
         }
