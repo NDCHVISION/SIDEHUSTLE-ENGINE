@@ -23,6 +23,8 @@ MAX_RETRIES = 3
 # (until it is retired) so a day's upload is never lost to the switch.
 SCRIPT_MODEL = os.environ.get("SCRIPT_MODEL", "gpt-6-luna").strip() or "gpt-6-luna"
 FALLBACK_SCRIPT_MODEL = "gpt-4o"
+# Headroom for reasoning tokens on top of the visible JSON (empty replies fall back anyway).
+REASONING_TOKEN_MULTIPLIER = 8
 BACKOFF_BASE = 2
 
 
@@ -235,32 +237,45 @@ def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: in
 
 
 def _create_script_completion(client, system_prompt: str, user_prompt: str, max_tokens: int):
-    """Call the script model; adapt to newer models' parameters, then fall back to gpt-4o."""
+    """Call the script model; adapt to newer models' parameters, then fall back to gpt-4o.
+
+    Reasoning models count their thinking toward max_completion_tokens. If they run
+    out, they return an empty message (finish_reason "length") instead of an error,
+    so an empty reply also falls back. That cost Finance and Tech their 2026-11-22
+    uploads.
+    """
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_prompt},
     ]
-    if SCRIPT_MODEL == FALLBACK_SCRIPT_MODEL:
+
+    def _fallback():
         return client.chat.completions.create(
             model=FALLBACK_SCRIPT_MODEL, messages=messages, temperature=0.85,
             max_tokens=max_tokens, response_format={"type": "json_object"},
         )
+
+    if SCRIPT_MODEL == FALLBACK_SCRIPT_MODEL:
+        return _fallback()
     try:
-        # Newer (reasoning) models take max_completion_tokens, count reasoning toward it,
-        # and may reject a custom temperature, so give headroom and omit temperature.
-        return client.chat.completions.create(
+        response = client.chat.completions.create(
             model=SCRIPT_MODEL, messages=messages,
-            max_completion_tokens=max_tokens * 4,
+            max_completion_tokens=max_tokens * REASONING_TOKEN_MULTIPLIER,
             response_format={"type": "json_object"},
         )
     except openai.RateLimitError:
         raise
     except (openai.BadRequestError, openai.NotFoundError, openai.PermissionDeniedError) as exc:
         print(f"[generate_script] {SCRIPT_MODEL} unavailable ({exc}); using {FALLBACK_SCRIPT_MODEL}.")
-        return client.chat.completions.create(
-            model=FALLBACK_SCRIPT_MODEL, messages=messages, temperature=0.85,
-            max_tokens=max_tokens, response_format={"type": "json_object"},
+        return _fallback()
+    choice = response.choices[0]
+    if not (choice.message.content or "").strip():
+        print(
+            f"[generate_script] {SCRIPT_MODEL} returned no text "
+            f"(finish_reason={getattr(choice, 'finish_reason', '?')}); using {FALLBACK_SCRIPT_MODEL}."
         )
+        return _fallback()
+    return response
 
 
 def generate_script(
