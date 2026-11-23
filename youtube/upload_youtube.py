@@ -95,6 +95,7 @@ def upload_video(
     channel: str,
     privacy_status: str = "public",
     category_id: str | None = None,
+    publish_at: str | None = None,
 ) -> str:
     """
     Upload a video to YouTube.
@@ -112,9 +113,15 @@ def upload_video(
             (youtube/pipeline.py) omits this argument and keeps uploading
             public, exactly as before.
 
+        publish_at: RFC 3339 UTC time ("2026-11-23T22:00:00Z"). When set, the
+            video uploads as private and YouTube makes it public at that time,
+            so processing and copyright/ad-suitability checks finish first.
+
     Returns:
         YouTube video_id string.
     """
+    if publish_at:
+        privacy_status = "private"  # YouTube requires private for a scheduled publish
     if privacy_status not in ("public", "unlisted", "private"):
         raise ValueError(f"privacy_status must be 'public', 'unlisted', or 'private', got {privacy_status!r}")
 
@@ -138,12 +145,15 @@ def upload_video(
             "selfDeclaredMadeForKids": False,
         },
     }
+    if publish_at:
+        body["status"]["publishAt"] = publish_at
 
     media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
     insert_request = youtube.videos().insert(part=",".join(body.keys()), body=body, media_body=media)
 
     video_id = _resumable_upload(insert_request)
-    print(f"[upload_youtube] Uploaded video_id={video_id} to channel={channel}")
+    when = f" (scheduled public at {publish_at})" if publish_at else ""
+    print(f"[upload_youtube] Uploaded video_id={video_id} to channel={channel}{when}")
     return video_id
 
 
@@ -183,3 +193,20 @@ if __name__ == "__main__":
 
     print("upload_youtube.py — called from pipeline.py")
     sys.exit(0)
+
+
+def scheduled_publish_time(delay_minutes: int, now: "datetime | None" = None) -> str | None:
+    """RFC 3339 UTC publish time `delay_minutes` from now, or None for immediate."""
+    from datetime import datetime, timedelta, timezone
+    if delay_minutes <= 0:
+        return None
+    now = now or datetime.now(timezone.utc)
+    return (now + timedelta(minutes=delay_minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def keyword_filename(title: str, fallback: str = "short") -> str:
+    """'Why New Cars Lose Value Instantly #Shorts' -> 'why-new-cars-lose-value-instantly.mp4'."""
+    import re
+    slug = re.sub(r"#\w+", "", title.lower())
+    slug = re.sub(r"[^a-z0-9]+", "-", slug).strip("-")[:80].rstrip("-")
+    return f"{slug or fallback}.mp4"

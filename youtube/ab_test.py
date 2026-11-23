@@ -271,7 +271,8 @@ def check_pending_tests() -> None:
         if entry.get("evaluated"):
             continue
         try:
-            uploaded_at = datetime.fromisoformat(entry["uploaded_at"])
+            # Scheduled Shorts go public later than they upload; time the test from public_at.
+            uploaded_at = datetime.fromisoformat((entry.get("public_at") or entry["uploaded_at"]).replace("Z", "+00:00"))
         except (KeyError, ValueError):
             continue
 
