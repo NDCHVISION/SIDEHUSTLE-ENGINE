@@ -7053,7 +7053,11 @@
     "upload_channel": "tech",
     "title_used": "b",
     "uploaded_at": "2026-11-21T20:35:35.144468+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-23T08:03:14.653505+00:00",
+    "views": 61,
+    "decision": "kept",
+    "winning_title": "The Wi-Fi Security Setting That Can Disconnect Devices"
   },
   {
     "video_id": "b8voK8GtOoc",
@@ -7063,7 +7067,11 @@
     "upload_channel": "finance",
     "title_used": "a",
     "uploaded_at": "2026-11-21T20:33:34.082779+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-23T08:03:15.863537+00:00",
+    "views": 13,
+    "decision": "kept",
+    "winning_title": "The One-Day Rule for Long-Term Capital Gains"
   },
   {
     "video_id": "y9GYTDojgTM",
