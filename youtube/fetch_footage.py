@@ -142,7 +142,7 @@ def _search_pexels(keyword: str, count: int, orientation: str) -> list[dict[str,
 # Pixabay
 # ---------------------------------------------------------------------------
 
-def _search_pixabay(keyword: str, count: int) -> list[dict[str, Any]]:
+def _search_pixabay(keyword: str, count: int, orientation: str = "vertical") -> list[dict[str, Any]]:
     api_key = os.environ.get("PIXABAY_API_KEY", "").strip()
     if not api_key:
         return []
@@ -153,7 +153,7 @@ def _search_pixabay(keyword: str, count: int) -> list[dict[str, Any]]:
                 "key": api_key,
                 "q": keyword,
                 "video_type": "film",
-                "orientation": "vertical",
+                "orientation": orientation,  # "vertical" for Shorts, "horizontal" for long-form
                 "per_page": max(3, count),  # Pixabay rejects per_page < 3
             },
             timeout=REQUEST_TIMEOUT,
@@ -320,7 +320,7 @@ def fetch_footage(
     for kw in search_terms:
         clips = _search_pexels(kw, CANDIDATES_PER_QUERY, orientation)
         if not clips:
-            clips = _search_pixabay(kw, CANDIDATES_PER_QUERY)
+            clips = _search_pixabay(kw, CANDIDATES_PER_QUERY, "horizontal" if orientation == "landscape" else "vertical")
         pools.append(clips)
 
     chosen: list[dict[str, Any]] = []
