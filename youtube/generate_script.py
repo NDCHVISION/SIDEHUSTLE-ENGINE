@@ -70,12 +70,18 @@ Return ONLY a JSON object with these exact keys (no markdown fences, no extra te
 {
   "title_a": "<hook-first SEO title, under 60 chars, no clickbait words like 'SHOCKING'>",
   "title_b": "<same topic, different angle — curiosity-driven, under 60 chars>",
-  "description": "<2–3 sentences with the core value prop + affiliate CTA with URL + 5 relevant hashtags>",
+  "description": "<see DESCRIPTION below>",
   "script": "<full voiceover script as plain text — write exactly as spoken>",
   "tags": ["<tag1>", ..., "<tag10>"],
   "broll_queries": ["<shot 1>", "<shot 2>", "<shot 3>", "<shot 4>", "<shot 5>"],
   "word_count": <integer>
 }
+
+DESCRIPTION: 60–120 words. Line 1 restates the hook using the main search phrase. \
+Then 2–4 short sentences on what the viewer learns, naturally using 3–5 phrases people \
+actually type into YouTube search about this topic (no keyword stuffing). Then the affiliate \
+CTA with URL if there is one, otherwise "Follow for more". End with 3–5 relevant hashtags \
+including #Shorts.
 
 broll_queries: five stock-footage searches, 2–4 words each, in script order. Each names a \
 DIFFERENT concrete shot that literally shows what is being said at that point \
