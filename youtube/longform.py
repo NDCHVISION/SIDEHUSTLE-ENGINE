@@ -44,8 +44,8 @@ TOPICS_FILE = Path(__file__).parent / "longform_topics.yaml"
 LOG_FILE = ROOT / "longform_log.jsonl"
 WORK_DIR = ROOT / "temp" / "longform"
 
-TARGET_WORDS = (1250, 1450)          # ~8–10 min at ~150 wpm
-ACCEPT_WORDS = (1050, 1700)          # outside this, regenerate
+TARGET_WORDS = (1400, 1600)          # 8:00+ is needed for mid-roll ads; voice runs ~165 wpm
+ACCEPT_WORDS = (1330, 1800)          # outside this, regenerate
 SHOT_SECONDS_LONG = 4.5              # visual change every few seconds, not frantic
 CLIPS_PER_SECTION = 6
 MUSIC_VOLUME_LONG = 0.07
@@ -61,14 +61,14 @@ THUMB_PALETTE = {
 SYSTEM_PROMPT_LONGFORM = """You write 8–10 minute faceless YouTube explainers that people \
 watch to the end. Educational first; every section must teach something specific.
 
-LENGTH: 1,250–1,450 words of narration in total (~150 words per minute).
+LENGTH: 1,400–1,600 words of narration in total. The video MUST run past 8 minutes, so never go under 1,400 words.
 
 STRUCTURE:
 1. Opening section (about 30 seconds, 70–90 words). No greeting, no channel intro, no \
 "in this video". Open with the most surprising concrete specific about the topic. Then \
 state the promise: what the viewer will be able to do or understand by the end. Then \
 plant one open loop: something specific you will reveal later in the video.
-2. Five to seven body sections, 150–250 words each. Each opens with a mini-hook (a \
+2. Six or seven body sections, 180–260 words each. Each opens with a mini-hook (a \
 question or tension), delivers one clear mini-payoff (a fact, a worked example with real \
 numbers, or a named real-world example), and ends with one sentence that pulls into the \
 next section. Pay off the open loop in the last body section.
@@ -92,7 +92,7 @@ Return ONLY a JSON object with these keys:
   "sections": [
     {"title": "<chapter title, under 40 characters>", "text": "<narration for this section>", "broll": ["<6 concrete stock-footage searches, 2–4 words each, in the order they're mentioned>"]}
   ],
-  "thumbnail_texts": ["<3 options, 2–5 words each, each a different angle, not a copy of the title>"],
+  "thumbnail_texts": ["<3 options, 2–4 words each, each a different angle, not a copy of the title. Each must carry a concrete stake: a dollar figure, percentage or number from the script (e.g. '$27,500 GONE'), or a sharp contrast ('$0 DOWN = TRAP'). Never vague phrases like 'where the value goes'.>"],
   "thumbnail_query": "<a stock PHOTO search showing a person with a clear, honest emotion tied to the topic, e.g. 'worried man looking at car invoice'>"
 }"""
 
@@ -495,7 +495,7 @@ def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
         video = generate_video(
             footage_paths=clips, voice_path=voice, script=sec["text"], channel_config=cfg,
             output_path=str(work / f"s{i:02d}.mp4"), video_format="long", hook_text="",
-            shot_seconds=SHOT_SECONDS_LONG, use_music=False, encode_preset="medium",
+            shot_seconds=SHOT_SECONDS_LONG, use_music=False, encode_preset="veryfast",
         )
         section_videos.append(video)
         durations.append(probe_duration(video))
