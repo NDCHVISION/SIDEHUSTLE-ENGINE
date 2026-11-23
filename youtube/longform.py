@@ -1,0 +1,549 @@
+"""
+youtube/longform.py
+8–10 minute widescreen explainers: the watch-hours side of the funnel.
+
+Shorts don't count toward YouTube's watch-hour threshold; public long-form
+videos do, and they earn far more per view. This module makes one long video
+for a channel, built from the same parts as the Shorts engine but shaped for
+long-form retention:
+
+  * script: no channel intro, value in the first 30 seconds, an open loop that
+    pays off near the end, 5–7 sections with a mini-payoff each, real specifics
+  * one render per section (its own footage + voice), ~4.5 s shots, joined, then
+    one music bed under the whole video
+  * chapters (timestamps) written into the description automatically
+  * three high-contrast thumbnails with the channel logo (variant A is set on
+    the video; all three are saved for YouTube Studio's Test & Compare)
+  * uploaded PRIVATE: a person reviews it before it goes public
+
+Usage:
+    python youtube/longform.py --channel finance [--topic "..."]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import textwrap
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import requests
+import yaml
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+ROOT = Path(__file__).parent.parent
+CHANNELS_DIR = Path(__file__).parent / "channels"
+TOPICS_FILE = Path(__file__).parent / "longform_topics.yaml"
+LOG_FILE = ROOT / "longform_log.jsonl"
+WORK_DIR = ROOT / "temp" / "longform"
+
+TARGET_WORDS = (1250, 1450)          # ~8–10 min at ~150 wpm
+ACCEPT_WORDS = (1050, 1700)          # outside this, regenerate
+SHOT_SECONDS_LONG = 4.5              # visual change every few seconds, not frantic
+CLIPS_PER_SECTION = 6
+MUSIC_VOLUME_LONG = 0.07
+THUMB_SIZE = (1280, 720)
+
+# Per-channel thumbnail palette: (panel colour, accent text colour)
+THUMB_PALETTE = {
+    "finance": ((11, 31, 58), (255, 212, 0)),     # deep navy + electric yellow
+    "luxury": ((10, 10, 10), (232, 194, 107)),    # black + gold
+    "tech": ((8, 12, 20), (0, 229, 255)),         # near-black + cyan
+}
+
+SYSTEM_PROMPT_LONGFORM = """You write 8–10 minute faceless YouTube explainers that people \
+watch to the end. Educational first; every section must teach something specific.
+
+LENGTH: 1,250–1,450 words of narration in total (~150 words per minute).
+
+STRUCTURE:
+1. Opening section (about 30 seconds, 70–90 words). No greeting, no channel intro, no \
+"in this video". Open with the most surprising concrete specific about the topic. Then \
+state the promise: what the viewer will be able to do or understand by the end. Then \
+plant one open loop: something specific you will reveal later in the video.
+2. Five to seven body sections, 150–250 words each. Each opens with a mini-hook (a \
+question or tension), delivers one clear mini-payoff (a fact, a worked example with real \
+numbers, or a named real-world example), and ends with one sentence that pulls into the \
+next section. Pay off the open loop in the last body section.
+3. Closing section (60–90 words): the three takeaways in one line each, then one call \
+to action to subscribe for the next deep-dive. No "link in bio".
+
+RULES:
+- Write exactly as spoken: conversational, direct, "you" language, varied sentence length.
+- Use the research facts provided. Never invent statistics, quotes or studies; if a number \
+is an illustration, say so ("say you earn $60,000").
+- No stock filler: no "did you know", "here's the thing", "the secret", "game-changer", \
+"let's dive in", "without further ado", "smash that like button".
+- Follow the channel point of view.
+
+Return ONLY a JSON object with these keys:
+{
+  "title_a": "<searchable, keyword-first title under 70 characters; no clickbait words like SECRET or SHOCKING>",
+  "title_b": "<a different angle on the same topic, under 70 characters>",
+  "description": "<150–250 words. First two lines summarise the video using the main search phrase. Then what they'll learn, using 4–6 phrases people actually search. End with 3 hashtags. Do NOT write timestamps; they are added automatically.>",
+  "tags": ["<15 search tags>"],
+  "sections": [
+    {"title": "<chapter title, under 40 characters>", "text": "<narration for this section>", "broll": ["<6 concrete stock-footage searches, 2–4 words each, in the order they're mentioned>"]}
+  ],
+  "thumbnail_texts": ["<3 options, 2–5 words each, each a different angle, not a copy of the title>"],
+  "thumbnail_query": "<a stock PHOTO search showing a person with a clear, honest emotion tied to the topic, e.g. 'worried man looking at car invoice'>"
+}"""
+
+
+# ---------------------------------------------------------------------------
+# Config, topics, log
+# ---------------------------------------------------------------------------
+
+def load_channel_config(channel: str) -> dict[str, Any]:
+    cfg = yaml.safe_load((CHANNELS_DIR / f"{channel}.yaml").read_text(encoding="utf-8")) or {}
+    env_voice = os.environ.get(f"ELEVENLABS_VOICE_ID_{channel.upper()}", "").strip()
+    if env_voice:
+        cfg["voice_id"] = env_voice
+    return cfg
+
+
+def read_log(path: Path = LOG_FILE) -> list[dict[str, Any]]:
+    try:
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    except OSError:
+        return []
+
+
+def next_topic(channel: str, topics_file: Path = TOPICS_FILE, log: list[dict[str, Any]] | None = None) -> str:
+    """First topic in longform_topics.yaml this channel hasn't made yet."""
+    topics = (yaml.safe_load(topics_file.read_text(encoding="utf-8")) or {}).get(channel) or []
+    done = {e.get("topic") for e in (log if log is not None else read_log()) if e.get("channel") == channel}
+    for t in topics:
+        if t not in done:
+            return t
+    raise RuntimeError(f"No unused long-form topics left for {channel}; add more to {topics_file.name}.")
+
+
+# ---------------------------------------------------------------------------
+# Script
+# ---------------------------------------------------------------------------
+
+def script_words(data: dict[str, Any]) -> int:
+    return sum(len(str(s.get("text", "")).split()) for s in data.get("sections") or [])
+
+
+def validate_script(data: dict[str, Any]) -> list[str]:
+    """Problems that make a script unusable (empty list = OK)."""
+    problems = []
+    sections = data.get("sections") or []
+    if len(sections) < 5:
+        problems.append(f"only {len(sections)} sections")
+    for i, s in enumerate(sections):
+        if not str(s.get("text", "")).strip():
+            problems.append(f"section {i + 1} has no text")
+        if not s.get("title"):
+            problems.append(f"section {i + 1} has no title")
+    words = script_words(data)
+    if not ACCEPT_WORDS[0] <= words <= ACCEPT_WORDS[1]:
+        problems.append(f"{words} words (want {TARGET_WORDS[0]}–{TARGET_WORDS[1]})")
+    for key in ("title_a", "description"):
+        if not data.get(key):
+            problems.append(f"missing {key}")
+    if len(data.get("thumbnail_texts") or []) < 1:
+        problems.append("no thumbnail_texts")
+    return problems
+
+
+def write_script(channel: str, cfg: dict[str, Any], topic: str, research: str) -> dict[str, Any]:
+    import openai
+    import generate_script as gs
+
+    client = openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY", ""))
+    recent = [e.get("title") for e in read_log() if e.get("channel") == channel and e.get("title")]
+    user = (
+        f"Channel niche: {cfg.get('niche', channel)}\n"
+        f"CHANNEL POINT OF VIEW: {cfg.get('point_of_view', '')}\n"
+        f"Topic: {topic}\n"
+        + (f"\nRESEARCH BRIEF (use these facts):\n{research}\n" if research else "")
+        + ("\nLong videos already published on this channel (don't repeat their angles):\n"
+           + "\n".join(f"- {t}" for t in recent[-15:]) + "\n" if recent else "")
+        + f"\nToday's date: {datetime.now(timezone.utc):%B %Y}. Write the script now."
+    )
+    last: list[str] = []
+    for attempt in range(1, 4):
+        resp = gs._create_script_completion(client, SYSTEM_PROMPT_LONGFORM, user, 6000)
+        try:
+            data = json.loads(resp.choices[0].message.content or "")
+        except ValueError as exc:
+            last = [f"bad JSON: {exc}"]
+            continue
+        last = validate_script(data)
+        if not last:
+            print(f"[longform] Script: {len(data['sections'])} sections, {script_words(data)} words")
+            return data
+        print(f"[longform] Script attempt {attempt} rejected: {'; '.join(last)}")
+        user += f"\n\nYour previous draft was rejected: {'; '.join(last)}. Fix that."
+    raise RuntimeError(f"Long-form script failed after 3 attempts: {'; '.join(last)}")
+
+
+# ---------------------------------------------------------------------------
+# Media helpers
+# ---------------------------------------------------------------------------
+
+def probe_duration(path: str) -> float:
+    out = subprocess.run(
+        ["ffprobe", "-v", "quiet", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+        capture_output=True, text=True,
+    ).stdout.strip()
+    return float(out or 0)
+
+
+def format_timestamp(seconds: float) -> str:
+    s = int(round(seconds))
+    h, m, sec = s // 3600, (s % 3600) // 60, s % 60
+    return f"{h}:{m:02d}:{sec:02d}" if h else f"{m}:{sec:02d}"
+
+
+def build_chapters(titles: list[str], durations: list[float]) -> str:
+    """YouTube chapter block: first at 0:00, one line per section."""
+    lines, t = [], 0.0
+    for title, dur in zip(titles, durations):
+        lines.append(f"{format_timestamp(t)} {title}")
+        t += dur
+    return "Chapters:\n" + "\n".join(lines)
+
+
+def concat_videos(paths: list[str], out: str) -> str:
+    listing = Path(out).with_suffix(".txt")
+    listing.write_text("".join(f"file '{Path(p).resolve()}'\n" for p in paths))
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
+                    "-c", "copy", "-movflags", "+faststart", out], check=True)
+    return out
+
+
+def mix_music(video: str, music: str | None, out: str) -> str:
+    if not music or not Path(music).exists():
+        return video
+    try:
+        subprocess.run([
+            "ffmpeg", "-y", "-v", "error", "-i", video, "-stream_loop", "-1", "-i", music,
+            "-filter_complex",
+            f"[1:a]volume={MUSIC_VOLUME_LONG}[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]",
+            "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+            "-movflags", "+faststart", out,
+        ], check=True)
+        return out
+    except subprocess.CalledProcessError as exc:
+        print(f"[longform] Music mix failed ({exc}); keeping narration only")
+        return video
+
+
+def pick_music(channel: str, work: Path) -> str | None:
+    try:
+        from media_quality import generate_music_bed
+        path = generate_music_bed(channel, str(work / "music.mp3"))
+        if path:
+            return path
+    except Exception as exc:  # noqa: BLE001
+        print(f"[longform] Music bed failed ({exc})")
+    from generate_video import MUSIC_DIR
+    files = sorted(MUSIC_DIR.glob("*.mp3")) + sorted(MUSIC_DIR.glob("*.wav"))
+    return str(files[0]) if files else None
+
+
+# ---------------------------------------------------------------------------
+# Thumbnails
+# ---------------------------------------------------------------------------
+
+def _font(size: int):
+    from PIL import ImageFont
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                 "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+                 "C:/Windows/Fonts/arialbd.ttf"):
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+def _fit_text(draw, text: str, box_w: int, box_h: int, max_size: int = 210, min_size: int = 56):
+    """Largest font + whole-word wrap (max 3 lines) that fits the box."""
+    for size in range(max_size, min_size - 1, -4):
+        font = _font(size)
+        for width in range(len(text), 3, -1):
+            lines = textwrap.wrap(text, width=width, break_long_words=False)
+            if len(lines) > 3:
+                break
+            w = max(draw.textlength(line, font=font) for line in lines)
+            h = len(lines) * int(size * 1.08)
+            if w <= box_w and h <= box_h:
+                return font, lines, size
+    font = _font(min_size)
+    return font, textwrap.wrap(text, width=14, break_long_words=False)[:3], min_size
+
+
+def _cover(img, size):
+    from PIL import Image
+    w, h = img.size
+    scale = max(size[0] / w, size[1] / h)
+    img = img.resize((int(w * scale) + 1, int(h * scale) + 1), Image.LANCZOS)
+    left, top = (img.width - size[0]) // 2, (img.height - size[1]) // 3
+    return img.crop((left, top, left + size[0], top + size[1]))
+
+
+def render_thumbnail(photo_path: str | None, text: str, variant: str, channel: str,
+                     out_path: str, logo_path: str | None = None) -> str:
+    """
+    1280x720 high-contrast thumbnail. Variants (for Test & Compare):
+      A: photo + dark gradient on the left + accent-colour text
+      B: solid brand panel on the left, photo on the right, white text
+      C: darkened full photo, centred white text, last word in the accent colour
+    Logo sits top-right (YouTube's duration badge covers bottom-right).
+    """
+    from PIL import Image, ImageDraw, ImageFilter
+
+    panel, accent = THUMB_PALETTE.get(channel, ((15, 15, 15), (255, 212, 0)))
+    W, H = THUMB_SIZE
+    base = Image.new("RGB", (W, H), panel)
+    photo = None
+    if photo_path and Path(photo_path).exists():
+        try:
+            photo = Image.open(photo_path).convert("RGB")
+        except OSError:
+            photo = None
+    text = text.upper().strip()
+    draw = ImageDraw.Draw(base)
+
+    if variant == "B":
+        if photo:
+            base.paste(_cover(photo, (int(W * 0.58), H)), (int(W * 0.42), 0))
+        draw = ImageDraw.Draw(base)
+        draw.rectangle([0, 0, int(W * 0.45), H], fill=panel)
+        font, lines, size = _fit_text(draw, text, int(W * 0.39), int(H * 0.80))
+        y = (H - len(lines) * int(size * 1.08)) // 2
+        for line in lines:
+            draw.text((48, y), line, font=font, fill=(255, 255, 255), stroke_width=4, stroke_fill=(0, 0, 0))
+            y += int(size * 1.08)
+    elif variant == "C":
+        if photo:
+            base = _cover(photo, (W, H))
+            base = Image.blend(base, Image.new("RGB", (W, H), (0, 0, 0)), 0.45)
+        draw = ImageDraw.Draw(base)
+        font, lines, size = _fit_text(draw, text, int(W * 0.90), int(H * 0.70))
+        y = (H - len(lines) * int(size * 1.08)) // 2
+        for i, line in enumerate(lines):
+            x = (W - draw.textlength(line, font=font)) // 2
+            colour = accent if i == len(lines) - 1 else (255, 255, 255)
+            draw.text((x, y), line, font=font, fill=colour, stroke_width=6, stroke_fill=(0, 0, 0))
+            y += int(size * 1.08)
+    else:  # "A"
+        if photo:
+            base = _cover(photo, (W, H))
+        grad = Image.new("L", (W, 1))
+        for x in range(W):
+            grad.putpixel((x, 0), int(235 * max(0.0, 1 - x / (W * 0.7))))
+        shade = Image.new("RGB", (W, H), (0, 0, 0))
+        base = Image.composite(shade, base, grad.resize((W, H)))
+        draw = ImageDraw.Draw(base)
+        font, lines, size = _fit_text(draw, text, int(W * 0.60), int(H * 0.80))
+        y = (H - len(lines) * int(size * 1.08)) // 2
+        for line in lines:
+            draw.text((52, y), line, font=font, fill=accent, stroke_width=7, stroke_fill=(0, 0, 0))
+            y += int(size * 1.08)
+
+    if logo_path and Path(logo_path).exists():
+        try:
+            d = 116
+            logo = _cover(Image.open(logo_path).convert("RGB"), (d, d))
+            mask = Image.new("L", (d, d), 0)
+            ImageDraw.Draw(mask).ellipse([0, 0, d - 1, d - 1], fill=255)
+            ring = Image.new("RGB", (d + 8, d + 8), (255, 255, 255))
+            ring_mask = Image.new("L", (d + 8, d + 8), 0)
+            ImageDraw.Draw(ring_mask).ellipse([0, 0, d + 7, d + 7], fill=255)
+            base.paste(ring, (W - d - 36, 28), ring_mask)
+            base.paste(logo, (W - d - 32, 32), mask)
+        except OSError:
+            pass
+
+    base = base.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=3))
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    base.save(out_path, "JPEG", quality=90, optimize=True)  # YouTube limit: 2 MB
+    return out_path
+
+
+def fetch_thumbnail_photo(query: str, out_path: str) -> str | None:
+    key = os.environ.get("PEXELS_API_KEY", "").strip()
+    if not key or not query:
+        return None
+    try:
+        r = requests.get("https://api.pexels.com/v1/search", headers={"Authorization": key},
+                         params={"query": query, "orientation": "landscape", "size": "large", "per_page": 5},
+                         timeout=30)
+        r.raise_for_status()
+        photos = r.json().get("photos") or []
+        if not photos:
+            return None
+        img = requests.get(photos[0]["src"].get("large2x") or photos[0]["src"]["original"], timeout=60)
+        img.raise_for_status()
+        Path(out_path).write_bytes(img.content)
+        return out_path
+    except Exception as exc:  # noqa: BLE001
+        print(f"[longform] Thumbnail photo search failed ({exc})")
+        return None
+
+
+def frame_from_video(video: str, at: float, out_path: str) -> str | None:
+    try:
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{at:.2f}", "-i", video,
+                        "-frames:v", "1", "-q:v", "2", out_path], check=True)
+        return out_path
+    except subprocess.CalledProcessError:
+        return None
+
+
+def _youtube(channel: str):
+    import google.oauth2.credentials
+    from googleapiclient.discovery import build
+    from upload_youtube import _get_credentials
+    c = _get_credentials(channel)
+    creds = google.oauth2.credentials.Credentials(
+        token=None, refresh_token=c.refresh_token, token_uri=c.token_uri,
+        client_id=c.client_id, client_secret=c.client_secret,
+        scopes=["https://www.googleapis.com/auth/youtube"],
+    )
+    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+
+def fetch_channel_logo(channel: str, out_path: str) -> str | None:
+    """The channel's own avatar (its logo), via the API."""
+    try:
+        items = _youtube(channel).channels().list(part="snippet", mine=True).execute().get("items") or []
+        thumbs = items[0]["snippet"]["thumbnails"]
+        url = (thumbs.get("high") or thumbs.get("medium") or thumbs.get("default"))["url"]
+        r = requests.get(url, timeout=30)
+        r.raise_for_status()
+        Path(out_path).write_bytes(r.content)
+        return out_path
+    except Exception as exc:  # noqa: BLE001
+        print(f"[longform] Could not fetch channel logo ({exc})")
+        return None
+
+
+def set_thumbnail(channel: str, video_id: str, path: str) -> bool:
+    try:
+        from googleapiclient.http import MediaFileUpload
+        _youtube(channel).thumbnails().set(videoId=video_id, media_body=MediaFileUpload(path, mimetype="image/jpeg")).execute()
+        return True
+    except Exception as exc:  # noqa: BLE001
+        print(f"[longform] Could not set thumbnail ({exc}); custom thumbnails need a phone-verified channel")
+        return False
+
+
+def notify(message: str) -> None:
+    url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    if url:
+        try:
+            requests.post(url, json={"content": message}, timeout=15)
+        except requests.RequestException:
+            pass
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
+    from fetch_footage import fetch_footage
+    from generate_video import generate_video
+    from generate_voice import generate_voice
+    from research import research_topic
+    from upload_youtube import token_channel, upload_video, keyword_filename
+
+    cfg = load_channel_config(channel)
+    expected = str(cfg.get("channel_name", "")).strip()
+    bound = token_channel(channel)
+    if bound and expected and bound[1].strip().lower() != expected.lower():
+        raise RuntimeError(f"YOUTUBE_REFRESH_TOKEN_{channel.upper()} posts to '{bound[1]}', not '{expected}'.")
+
+    topic = topic or next_topic(channel)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    work = WORK_DIR / f"{channel}_{stamp}"
+    work.mkdir(parents=True, exist_ok=True)
+    print(f"[longform] {expected or channel}: {topic}")
+
+    research = research_topic(topic, cfg.get("niche", channel)) or ""
+    data = write_script(channel, cfg, topic, research)
+    (work / "script.json").write_text(json.dumps(data, indent=2, ensure_ascii=False))
+
+    voice_id = cfg.get("voice_id", "")
+    used_ids: set[str] = set()
+    section_videos, durations, titles = [], [], []
+    for i, sec in enumerate(data["sections"]):
+        print(f"[longform] Section {i + 1}/{len(data['sections'])}: {sec['title']}")
+        voice = generate_voice(sec["text"], voice_id, str(work / f"s{i:02d}_voice.mp3"), channel)
+        records: list[dict[str, Any]] = []
+        clips = fetch_footage(
+            keywords=[], count=CLIPS_PER_SECTION, orientation="landscape",
+            topic=sec["title"], priority_queries=[q for q in sec.get("broll") or [] if isinstance(q, str)][:6],
+            exclude_ids=used_ids, records_out=records,
+        )
+        used_ids |= {r.get("id", "") for r in records}
+        if not clips:
+            clips = fetch_footage(keywords=topic.split()[:4], count=CLIPS_PER_SECTION, orientation="landscape",
+                                  topic=topic, exclude_ids=used_ids)
+        video = generate_video(
+            footage_paths=clips, voice_path=voice, script=sec["text"], channel_config=cfg,
+            output_path=str(work / f"s{i:02d}.mp4"), video_format="long", hook_text="",
+            shot_seconds=SHOT_SECONDS_LONG, use_music=False, encode_preset="medium",
+        )
+        section_videos.append(video)
+        durations.append(probe_duration(video))
+        titles.append(sec["title"])
+
+    joined = concat_videos(section_videos, str(work / "joined.mp4"))
+    final_name = keyword_filename(data["title_a"], fallback=f"{channel}_{stamp}")
+    final = mix_music(joined, pick_music(channel, work), str(work / final_name))
+    total = sum(durations)
+    print(f"[longform] Final video: {final} ({format_timestamp(total)})")
+
+    chapters = build_chapters(titles, durations)
+    description = f"{data['description'].strip()}\n\n{chapters}"
+
+    photo = fetch_thumbnail_photo(data.get("thumbnail_query", ""), str(work / "thumb_photo.jpg")) \
+        or frame_from_video(section_videos[0], min(3.0, durations[0] / 2), str(work / "thumb_frame.jpg"))
+    logo = fetch_channel_logo(channel, str(work / "logo.jpg"))
+    texts = (data.get("thumbnail_texts") or [data["title_a"]])
+    thumbs = [render_thumbnail(photo, texts[min(i, len(texts) - 1)], v, channel, str(work / f"thumbnail_{v}.jpg"), logo)
+              for i, v in enumerate(("A", "B", "C"))]
+
+    video_id = upload_video(
+        video_path=final, title=data["title_a"], description=description,
+        tags=data.get("tags") or cfg.get("seo_tags", []), channel=channel,
+        privacy_status="private", category_id=str(cfg.get("youtube_category_id") or "") or None,
+        is_short=False,
+    )
+    thumb_set = set_thumbnail(channel, video_id, thumbs[0])
+
+    entry = {
+        "timestamp": datetime.now(timezone.utc).isoformat(), "channel": channel, "topic": topic,
+        "video_id": video_id, "title": data["title_a"], "title_b": data.get("title_b"),
+        "duration_s": round(total), "words": script_words(data), "sections": titles,
+        "thumbnail_texts": texts, "thumbnail_set": thumb_set, "status": "private_for_review",
+    }
+    with LOG_FILE.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    notify(
+        f"**[{channel.upper()}] Long video ready for review (private)** — {data['title_a']} "
+        f"({format_timestamp(total)})\nhttps://studio.youtube.com/video/{video_id}/edit"
+    )
+    print(f"[longform] Uploaded PRIVATE for review: https://studio.youtube.com/video/{video_id}/edit")
+    return entry
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Make one 8–10 minute long-form video (uploads private).")
+    parser.add_argument("--channel", required=True, choices=["finance", "tech", "luxury"])
+    parser.add_argument("--topic", default="", help="Defaults to the next unused topic in longform_topics.yaml")
+    args = parser.parse_args()
+    make_long_video(args.channel, args.topic.strip() or None)

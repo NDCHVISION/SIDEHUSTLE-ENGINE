@@ -210,9 +210,9 @@ def _build_hook_card(hook_text: str, preset: dict) -> list:
     return [card]
 
 
-def _build_paced_background(raw_clips: list, total_duration: float, preset: dict):
+def _build_paced_background(raw_clips: list, total_duration: float, preset: dict, shot_seconds: float | None = None):
     """~2 s shots rotating through the clips, each with a slow push-in."""
-    shots = plan_shots([c.duration for c in raw_clips], total_duration, SHOT_SECONDS)
+    shots = plan_shots([c.duration for c in raw_clips], total_duration, shot_seconds or SHOT_SECONDS)
     if not shots:
         return None
     tw, th = preset["width"], preset["height"]
@@ -328,7 +328,13 @@ def generate_video(
     video_format: str = "short",
     hook_text: str = "",
     music_path: str | None = None,
+    shot_seconds: float | None = None,
+    use_music: bool = True,
+    encode_preset: str = "slow",
 ) -> str:
+    """Render one video. shot_seconds / use_music / encode_preset default to the
+    Shorts behaviour; the long-form builder renders sections with longer shots,
+    no per-section music (one bed is mixed over the joined video) and a faster preset."""
     preset = FORMAT_PRESETS.get(video_format, FORMAT_PRESETS["short"])
     tw, th = preset["width"], preset["height"]
 
@@ -378,7 +384,7 @@ def generate_video(
 
     background = None
     try:
-        background = _build_paced_background(raw_clips, total_duration, preset)
+        background = _build_paced_background(raw_clips, total_duration, preset, shot_seconds)
     except Exception as exc:  # noqa: BLE001
         print(f"[generate_video] Paced cuts failed ({exc}); using straight concatenation")
     if background is None:
@@ -404,7 +410,7 @@ def generate_video(
     final_video = CompositeVideoClip(layers, size=(tw, th))
 
     # Audio
-    bg_music = _get_background_music(total_duration, music_path)
+    bg_music = _get_background_music(total_duration, music_path) if use_music else None
     if bg_music:
         mixed_audio = CompositeAudioClip([voice_audio.set_start(0), bg_music.set_start(0)])
     else:
@@ -422,7 +428,7 @@ def generate_video(
         codec="libx264",
         audio_codec="aac",
         audio_bitrate="192k",
-        preset="slow",  # better compression at the same quality; render time is not the bottleneck
+        preset=encode_preset,  # "slow" for Shorts: better compression at the same quality; render time is not the bottleneck
         # CRF 18 is visually lossless; YouTube re-encodes everything, so a clean master
         # keeps captions and footage sharp after its compression. yuv420p + faststart
         # match YouTube's recommended upload settings.

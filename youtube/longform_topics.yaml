@@ -1,0 +1,20 @@
+# Long-form (8–10 min) topics, in the order they'll be made when no topic is given.
+# Chosen from each channel's best-performing Shorts (Nov 2026) and evergreen
+# search demand. Finance first: highest-paying long-form niche.
+finance:
+  - "Why new cars lose value the moment you drive off the lot: the full depreciation math, and how to buy smarter"
+  - "RSUs explained: how restricted stock units are taxed when they vest and when you sell"
+  - "Insurance deductibles explained: how to choose the right deductible and what it really costs you"
+  - "How banks make money from your deposits, and how to get more of that interest yourself"
+  - "Debt avalanche vs. snowball: the math, the psychology, and which to pick"
+  - "High-yield savings vs. money market funds: where your emergency fund should live"
+luxury:
+  - "Luxury handbags vs. cars: which luxury purchases hold value and which lose it"
+  - "Why art and fine watches work as stores of value for the wealthy"
+  - "The tipping and service habits of the very wealthy, and what they reveal"
+  - "What Michelin inspectors actually look for, from the first bite to the bill"
+  - "Why the ultra-wealthy avoid logos: quiet luxury and the signals only insiders read"
+tech:
+  - "How to stop apps and websites from tracking you: a complete privacy setup for your phone"
+  - "Passkeys explained: why they replace passwords and how to switch safely"
+  - "How scammers spoof your bank's phone number, and how to verify any call"
