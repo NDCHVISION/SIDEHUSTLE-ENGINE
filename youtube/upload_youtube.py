@@ -96,6 +96,7 @@ def upload_video(
     privacy_status: str = "public",
     category_id: str | None = None,
     publish_at: str | None = None,
+    is_short: bool = True,
 ) -> str:
     """
     Upload a video to YouTube.
@@ -125,7 +126,7 @@ def upload_video(
     if privacy_status not in ("public", "unlisted", "private"):
         raise ValueError(f"privacy_status must be 'public', 'unlisted', or 'private', got {privacy_status!r}")
 
-    if "#Shorts" not in title and "#shorts" not in title:
+    if is_short and "#Shorts" not in title and "#shorts" not in title:
         title = f"{title} #Shorts"
     title = title[:100]  # YouTube limit
 
