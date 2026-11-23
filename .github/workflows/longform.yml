@@ -64,7 +64,7 @@ jobs:
           name: longform-${{ inputs.channel }}
           path: |
             temp/longform/**/script.json
-            temp/longform/**/thumbnail_*.jpg
+            temp/longform/**/*thumbnail*.jpg
           if-no-files-found: ignore
       - name: Commit long-form log
         if: success()
