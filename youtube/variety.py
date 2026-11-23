@@ -213,6 +213,11 @@ _HOOK_STOP = {
     "before", "after", "about", "just", "only", "every", "some", "will", "would", "could",
     "so", "if", "up", "no", "my", "me", "we", "us", "all", "get", "use", "work", "works",
     "make", "makes", "know", "need", "want", "right", "now", "today", "real", "explained",
+    # Filler that matched unrelated hooks (e.g. "same-day" ACH topic -> "same salary"
+    # retirement hook) and words every video in a niche shares.
+    "same", "two", "three", "day", "days", "year", "years", "new", "way", "ways", "thing",
+    "things", "time", "much", "many", "other", "still", "even", "never", "first", "last",
+    "money", "tech",
 }
 
 
@@ -235,11 +240,16 @@ def select_hook(
     history: list[dict[str, Any]],
     rng: random.Random | None = None,
     topic: str = "",
+    fallback: bool = True,
 ) -> str:
     """
     Pick an example opener that is off cooldown. When a topic is given, prefer
     the hooks that share the most words with it, so the example points the
     script toward this topic instead of an unrelated one; ties are random.
+
+    With fallback=False, a topic that shares no words with any hook gets ""
+    (no example) instead of a random unrelated one, so an off-topic example
+    can't pull the opening line away from the topic.
     """
     recent = [h.get("hook", "") or "" for h in history]
     rng = rng or random
@@ -251,6 +261,8 @@ def select_hook(
         best = max((s for s, _ in scored), default=0)
         if best > 0:
             return rng.choice([h for s, h in scored if s == best])
+        if not fallback:
+            return ""
     return pick_fresh(hooks, recent, HOOK_COOLDOWN, rng) or rng.choice(hooks)
 
 

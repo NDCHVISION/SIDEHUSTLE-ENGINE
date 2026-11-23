@@ -147,6 +147,13 @@ def _resolve_upload_channel(niche: str) -> tuple[str, dict[str, Any]]:
     return target, info
 
 
+def _first_sentence(script: str) -> str:
+    """First sentence of the narration, for the log (max 200 chars)."""
+    text = " ".join((script or "").split())
+    m = re.match(r"(.+?[.!?])(\s|$)", text)
+    return (m.group(1) if m else text)[:200]
+
+
 def _load_hooks(channel: str) -> list[str]:
     path = HOOKS_DIR / f"{channel}_hooks.txt"
     with path.open() as f:
@@ -592,8 +599,9 @@ def run_pipeline(channel: str) -> None:
     # ── Step 4: Select hook ───────────────────────────────────────────────
     try:
         hooks = _load_hooks(channel)
-        hook = variety.select_hook(hooks, history, topic=topic)
-        print(f"[pipeline] Hook: {hook[:80]}…")
+        # Style example only (hook_mode="inspiration"); "" when no hook fits the topic.
+        hook = variety.select_hook(hooks, history, topic=topic, fallback=False)
+        print(f"[pipeline] Hook reference: {hook[:80] or '(none fits this topic)'}…")
         log_entry["hook"] = hook
     except Exception as exc:
         _send_discord(f"[{channel}] Step 4 FAILED (load hooks): {exc}", is_error=True)
@@ -616,6 +624,8 @@ def run_pipeline(channel: str) -> None:
         print(f"[pipeline] Script generated ({script_data.get('word_count', 0)} words)")
         log_entry["title_a"] = script_data.get("title_a")
         log_entry["title_b"] = script_data.get("title_b")
+        # What the video actually says first (the "hook" field is only the style example).
+        log_entry["opening_line"] = _first_sentence(script_data.get("script", ""))
     except Exception as exc:
         _send_discord(f"[{channel}] Step 6 FAILED (generate script): {exc}", is_error=True)
         raise

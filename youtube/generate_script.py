@@ -176,7 +176,13 @@ def _build_user_prompt(
             "The video should be 100% educational with no commercial angle.\n"
         )
 
-    if hook_mode == "inspiration":
+    if hook_mode == "inspiration" and not hook:
+        hook_line = (
+            "Opening line: write a fresh hook specific to THIS topic. Name the concrete "
+            "situation the viewer is in within the first sentence; no generic money or "
+            "retirement opener that could sit on any video.\n"
+        )
+    elif hook_mode == "inspiration":
         hook_line = (
             f"Hook style reference (do NOT copy it; write a fresh opening line that is "
             f"specific to THIS topic and stronger than this example): {hook}\n"
