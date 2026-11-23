@@ -1,5 +1,8 @@
 channel_name: "NDCH Tech"
 niche: tech
+# The channel's consistent angle, injected into every script prompt (keeps
+# videos distinct, not template-like; see YouTube's inauthentic-content policy).
+point_of_view: "Practical, everyday tech: privacy, security and tools that save time or money for normal people. Show exactly what to tap or change. Skeptical of hype; no 'make money with AI' claims."
 target_audience: "US,UK,AU,CA"
 publishing:
   paused: false         # true = stop publishing (no API spend)
