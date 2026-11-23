@@ -20,6 +20,7 @@ pipeline; any failure falls back to the old behaviour.
 
 from __future__ import annotations
 
+import collections
 import json
 import random
 import re
@@ -38,6 +39,10 @@ TOPIC_COOLDOWN = 45
 HOOK_COOLDOWN = 25
 FORMAT_COOLDOWN = 2
 RECENT_TITLES_IN_PROMPT = 30
+# Title openings: look at this many recent titles; ban an opening once it
+# repeats. Plus words that read as clickbait/template on every channel.
+OPENER_WINDOW = 15
+ALWAYS_BANNED_TITLE_WORDS = ("secret", "secrets", "shocking", "you won't believe", "nobody tells you")
 
 # Rotating structures. Each one is a different ~30-second shape, so a
 # viewer who watches three in a row sees three different kinds of video.
@@ -258,10 +263,22 @@ def select_format(history: list[dict[str, Any]], rng: random.Random | None = Non
 # Prompt guidance
 # ---------------------------------------------------------------------------
 
+def overused_openers(history: list[dict[str, Any]], window: int = OPENER_WINDOW) -> list[str]:
+    """Two-word title openings used 2+ times, or first words used 4+ times, in recent titles."""
+    titles = [h.get("title_a") or "" for h in history][:window]
+    words = [re.findall(r"[a-z0-9$']+", t.lower()) for t in titles]
+    words = [w for w in words if len(w) >= 2]
+    two = collections.Counter(" ".join(w[:2]) for w in words)
+    one = collections.Counter(w[0] for w in words)
+    banned = [k for k, n in two.items() if n >= 2] + [k for k, n in one.items() if n >= 4]
+    return sorted(set(banned))
+
+
 def build_style_guidance(
     format_key: str,
     history: list[dict[str, Any]],
     now: datetime | None = None,
+    point_of_view: str = "",
 ) -> str:
     """Format instructions + recent titles to avoid + integrity rules."""
     now = now or datetime.now(timezone.utc)
@@ -271,6 +288,15 @@ def build_style_guidance(
         "instead: myth vs. fact, a worked example with numbers, a head-to-head comparison, "
         "three mistakes, how it works, or one actionable move."
     ]
+
+    if point_of_view:
+        parts.append("CHANNEL POINT OF VIEW (every video should feel like it comes from this "
+                     "specific channel, not a generic template):\n" + point_of_view)
+
+    openers = overused_openers(history)
+    banned = ", ".join(f'"{o}"' for o in openers + list(ALWAYS_BANNED_TITLE_WORDS))
+    parts.append(f"TITLES: do not start a title with, or use, any of: {banned}. "
+                 "Vary title structure from the recent titles below.")
 
     titles: list[str] = []
     for h in history:

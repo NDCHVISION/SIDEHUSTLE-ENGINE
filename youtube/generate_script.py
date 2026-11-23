@@ -211,8 +211,13 @@ or mistake the viewer recognizes). Rewrite it if it is generic, abstract, or off
 3. Facts: keep only claims that are accurate and stated with appropriate certainty. Remove or \
 soften anything you cannot stand behind. Never invent numbers.
 4. Payoff: the viewer must learn one specific, usable thing.
-5. Loop: the last sentence must lead naturally back into the first.
-6. Length: 70–90 words. Write exactly as spoken.
+5. Specific, not generic: the script must contain at least one concrete specific a viewer \
+could verify (a real number, a named law, product, place, brand or process step). If the \
+draft has none, add one from what you can state accurately; never invent one.
+6. No template filler: remove "did you know", "here's the thing", "the secret", "in today's \
+world", "let's dive in", "game-changer" and similar stock phrases. Titles must not use "secret".
+7. Loop: the last sentence must lead naturally back into the first.
+8. Length: 70–90 words. Write exactly as spoken.
 
 Keep broll_queries in script order and matching what is said; adjust them if you changed the script. \
 Keep titles under 60 characters. Return ONLY the JSON object."""
