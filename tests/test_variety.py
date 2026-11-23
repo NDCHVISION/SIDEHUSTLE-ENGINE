@@ -189,3 +189,36 @@ class TestAbTestViewsUnavailable:
         monkeypatch.setenv("YOUTUBE_REFRESH_TOKEN_TECH", "rt")
         creds = ab_test._get_credentials("tech")
         assert not creds.scopes
+
+
+class TestHookTopicMatch:
+    def test_no_match_without_fallback_returns_empty(self):
+        hooks = ["Two people earn the same salary. One retires at 55."]
+        assert variety.select_hook(hooks, [], topic="How a wire transfer moves money same-day", fallback=False) == ""
+
+    def test_no_match_with_fallback_keeps_old_behaviour(self):
+        hooks = ["Two people earn the same salary. One retires at 55."]
+        assert variety.select_hook(hooks, [], topic="wire transfer timing") == hooks[0]
+
+    def test_match_is_preferred(self):
+        hooks = ["Your wire transfer can arrive today.", "Two people earn the same salary."]
+        assert variety.select_hook(hooks, [], topic="wire transfer timing", fallback=False) == hooks[0]
+
+
+class TestEmptyHookPrompt:
+    def test_empty_inspiration_hook_asks_for_topic_specific_opener(self):
+        import generate_script as gs
+        prompt = gs._build_user_prompt({"niche": "finance"}, "", "wire vs ACH", None, hook_mode="inspiration")
+        assert "specific to THIS topic" in prompt
+        assert "Hook style reference" not in prompt
+
+    def test_inspiration_hook_still_passed_when_present(self):
+        import generate_script as gs
+        prompt = gs._build_user_prompt({"niche": "finance"}, "Example hook.", "wire vs ACH", None, hook_mode="inspiration")
+        assert "Hook style reference" in prompt and "Example hook." in prompt
+
+
+class TestFirstSentence:
+    def test_first_sentence(self):
+        assert pipeline._first_sentence("Wires settle today.  ACH waits. Here's why.") == "Wires settle today."
+        assert pipeline._first_sentence("") == ""
