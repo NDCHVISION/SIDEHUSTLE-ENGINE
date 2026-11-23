@@ -514,7 +514,9 @@ def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
         or frame_from_video(section_videos[0], min(3.0, durations[0] / 2), str(work / "thumb_frame.jpg"))
     logo = fetch_channel_logo(channel, str(work / "logo.jpg"))
     texts = (data.get("thumbnail_texts") or [data["title_a"]])
-    thumbs = [render_thumbnail(photo, texts[min(i, len(texts) - 1)], v, channel, str(work / f"thumbnail_{v}.jpg"), logo)
+    thumb_stem = Path(final_name).stem  # keyword filename, same as the video's
+    thumbs = [render_thumbnail(photo, texts[min(i, len(texts) - 1)], v, channel,
+                               str(work / f"{thumb_stem}-thumbnail-{v.lower()}.jpg"), logo)
               for i, v in enumerate(("A", "B", "C"))]
 
     video_id = upload_video(
