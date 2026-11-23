@@ -574,7 +574,9 @@ def run_pipeline(channel: str) -> None:
     # ── Step 3a: Pick a video format (rotates; never the last two) ────────
     format_style = variety.select_format(history)
     log_entry["video_format_style"] = format_style
-    style_guidance = variety.build_style_guidance(format_style, history)
+    style_guidance = variety.build_style_guidance(
+        format_style, history, point_of_view=str(cfg.get("point_of_view") or "")
+    )
     print(f"[pipeline] Format: {format_style}")
 
     # ── Step 3b: Research topic (non-fatal) ───────────────────────────────
