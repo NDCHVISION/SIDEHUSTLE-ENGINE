@@ -33,7 +33,7 @@ from generate_voice import generate_voice
 from research import research_topic
 from upload_instagram import upload_to_instagram
 from upload_tiktok import upload_to_tiktok
-from upload_youtube import upload_video, token_channel
+from upload_youtube import upload_video, token_channel, scheduled_publish_time, keyword_filename
 from rotation import upload_channel_for
 import variety
 from media_quality import generate_music_bed
@@ -98,6 +98,26 @@ def _load_channel_config(channel: str) -> dict[str, Any]:
     if env_voice:
         cfg["voice_id"] = env_voice
     return cfg
+
+
+def _publish_delay_minutes() -> int:
+    """Minutes between upload and going public (PUBLISH_DELAY_MINUTES, default 120)."""
+    try:
+        return max(0, int(os.environ.get("PUBLISH_DELAY_MINUTES", "120")))
+    except ValueError:
+        return 120
+
+
+def _rename_for_upload(video_path: str, title: str) -> str:
+    """Give the final file a keyword name from the title before upload."""
+    target = Path(video_path).with_name(keyword_filename(title, fallback=Path(video_path).stem))
+    try:
+        if target != Path(video_path):
+            Path(video_path).replace(target)
+        return str(target)
+    except OSError as exc:
+        print(f"[pipeline] Could not rename video for upload ({exc}); keeping {video_path}")
+        return video_path
 
 
 def _resolve_upload_channel(niche: str) -> tuple[str, dict[str, Any]]:
@@ -206,6 +226,7 @@ def _register_pending_ab_test(
     channel: str,
     title_used: str,
     upload_channel: str | None = None,
+    public_at: str | None = None,
 ) -> None:
     """
     Write a pending A/B test entry to pending_ab_tests.json.
@@ -219,6 +240,7 @@ def _register_pending_ab_test(
         "title_b": title_b,
         "channel": channel,
         "upload_channel": upload_channel or channel,
+        "public_at": public_at,
         "title_used": title_used,
         "uploaded_at": datetime.now(timezone.utc).isoformat(),
         "evaluated": False,
@@ -340,6 +362,8 @@ def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
         })
 
         upload_channel, bound = _resolve_upload_channel(channel)
+        public_at = scheduled_publish_time(_publish_delay_minutes())
+        video_path = _rename_for_upload(video_path, stripped["title"])
         video_id = upload_video(
             video_path=video_path,
             title=stripped["title"],
@@ -347,6 +371,7 @@ def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
             tags=stripped["tags"],
             channel=upload_channel,
             category_id=str(_load_channel_config(channel).get("youtube_category_id") or "") or None,
+            publish_at=public_at,
         )
         print(f"[pipeline] Queue: YouTube video_id={video_id}")
         complete_upload_attempt(storage, intent, succeeded=True, youtube_video_id=video_id)
@@ -405,7 +430,7 @@ def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
     try:
         _register_pending_ab_test(
             video_id=video_id, title_a=entry["title_a"], title_b=entry["title_b"],
-            channel=channel, title_used=title_choice, upload_channel=upload_channel,
+            channel=channel, title_used=title_choice, upload_channel=upload_channel, public_at=public_at,
         )
     except Exception as exc:  # noqa: BLE001
         print(f"[pipeline] Queue: registering A/B test failed (non-fatal, video already live): {exc}")
@@ -693,6 +718,9 @@ def run_pipeline(channel: str) -> None:
         print("[pipeline] Uploading to YouTube…")
         title_choice = random.choice(["a", "b"])
         chosen_title = script_data["title_a"] if title_choice == "a" else script_data["title_b"]
+        public_at = scheduled_publish_time(_publish_delay_minutes())
+        video_path = _rename_for_upload(video_path, chosen_title)
+        temp_files.append(video_path)
 
         video_id = upload_video(
             video_path=video_path,
@@ -701,6 +729,7 @@ def run_pipeline(channel: str) -> None:
             tags=script_data.get("tags", cfg.get("seo_tags", [])),
             channel=upload_channel,
             category_id=str(cfg.get("youtube_category_id") or "") or None,
+            publish_at=public_at,
         )
         print(f"[pipeline] YouTube video_id: {video_id}")
         log_entry["youtube_video_id"] = video_id
@@ -756,6 +785,7 @@ def run_pipeline(channel: str) -> None:
         channel=channel,
         title_used=title_choice,
         upload_channel=upload_channel,
+        public_at=public_at,
     )
 
     # ── Step 15: Discord success notification ─────────────────────────────
