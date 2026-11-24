@@ -7161,5 +7161,38 @@
     "title_used": "a",
     "uploaded_at": "2026-11-24T02:51:56.709556+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "GK_RhvUoUx0",
+    "title_a": "What Kids\u2019 Apps Track\u2014and What You Can Turn Off",
+    "title_b": "Check Location Access in Your Child\u2019s Apps",
+    "channel": "tech",
+    "upload_channel": "finance",
+    "public_at": "2026-11-25T01:13:48Z",
+    "title_used": "b",
+    "uploaded_at": "2026-11-24T23:13:54.059993+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "JhDk_QkbVng",
+    "title_a": "Why Long-Lasting Buyers Check the Repairs",
+    "title_b": "Before You Buy That Coat, Check Its Zipper",
+    "channel": "luxury",
+    "upload_channel": "tech",
+    "public_at": "2026-11-25T01:15:25Z",
+    "title_used": "a",
+    "uploaded_at": "2026-11-24T23:15:29.376229+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "6UNB1Qc3ln0",
+    "title_a": "The \u00a3105 Cost Hidden in a UK Energy Bill",
+    "title_b": "How Subsidies Can Shift What You Pay",
+    "channel": "finance",
+    "upload_channel": "luxury",
+    "public_at": "2026-11-25T01:14:59Z",
+    "title_used": "b",
+    "uploaded_at": "2026-11-24T23:15:01.176677+00:00",
+    "evaluated": false
   }
 ]
