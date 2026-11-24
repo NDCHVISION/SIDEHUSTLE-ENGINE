@@ -14,6 +14,9 @@ long-form retention:
   * chapters (timestamps) written into the description automatically
   * three high-contrast thumbnails with the channel logo (variant A is set on
     the video; all three are saved for YouTube Studio's Test & Compare)
+  * narration measured after voicing; if it's under ~8:20, the thinnest body
+    sections are deepened with one more researched specific and re-voiced, and
+    a video under 8:00 (YouTube's mid-roll line) is never uploaded
   * uploaded PRIVATE: a person reviews it before it goes public
 
 Usage:
@@ -44,8 +47,12 @@ TOPICS_FILE = Path(__file__).parent / "longform_topics.yaml"
 LOG_FILE = ROOT / "longform_log.jsonl"
 WORK_DIR = ROOT / "temp" / "longform"
 
-TARGET_WORDS = (1400, 1600)          # 8:00+ is needed for mid-roll ads; voice runs ~165 wpm
+TARGET_WORDS = (1400, 1600)          # 8:00+ is needed for mid-roll ads; voice runs ~150-165 wpm
 ACCEPT_WORDS = (1330, 1800)          # outside this, regenerate
+MIN_SECONDS = 480                    # YouTube's mid-roll line; a shorter video never uploads
+TARGET_SECONDS = 500                 # narration aim after voicing (margin for rounding and the music tail)
+MAX_EXPAND_ROUNDS = 2                # deepen-and-revoice passes before giving up
+MAX_ADD_WORDS_PER_SECTION = 140      # one worked example or case, not padding
 SHOT_SECONDS_LONG = 4.5              # visual change every few seconds, not frantic
 CLIPS_PER_SECTION = 6
 MUSIC_VOLUME_LONG = 0.07
@@ -186,6 +193,105 @@ def write_script(channel: str, cfg: dict[str, Any], topic: str, research: str) -
         print(f"[longform] Script attempt {attempt} rejected: {'; '.join(last)}")
         user += f"\n\nYour previous draft was rejected: {'; '.join(last)}. Fix that."
     raise RuntimeError(f"Long-form script failed after 3 attempts: {'; '.join(last)}")
+
+
+# ---------------------------------------------------------------------------
+# Length: reach 8:00 by deepening sections, never by padding
+# ---------------------------------------------------------------------------
+#
+# Word counts don't fix length: each channel's voice reads at its own pace
+# (Finance ~163 wpm, Tech ~153), so the Nov 22 Finance (1,218 words, 7:29) and
+# Luxury (1,221 words, 7:37) videos came in under 8:00. The narration is now
+# measured after voicing. If it's short, the thinnest body sections get one
+# more concrete specific from the research (a worked example, a named case, a
+# common mistake), only those sections are re-voiced, and a final check stops
+# any video under 8:00 from uploading.
+
+EXPAND_PROMPT = """You deepen one section of a long-form YouTube explainer script. \
+The video is a little short, and the fix must make it better, not longer for its own sake.
+
+Add about {add} words to this section by adding ONE of these, whichever the research supports best:
+- a worked example with real numbers, step by step,
+- a named real-world case with what happened and why it matters,
+- a common mistake people make here and exactly how to avoid it.
+
+RULES:
+- Keep the section's opening mini-hook and its last sentence (the pull into the next section) as they are.
+- Use only facts from the research brief or the section itself. Never invent statistics, quotes or studies; \
+label illustrations ("say you earn $60,000").
+- Don't repeat anything the other sections already cover (their titles are listed).
+- No filler, no restating, no "let's", "here's the thing", "did you know".
+- Written exactly as spoken, same voice as the rest.
+
+Return ONLY a JSON object: {{"text": "<the full new section narration>", \
+"broll": ["<6 concrete stock-footage searches, 2-4 words each, in the order mentioned>"]}}"""
+
+
+def narration_wps(words: int, seconds: float) -> float:
+    """Measured words per second of this channel's voice (falls back to 160 wpm)."""
+    return words / seconds if words > 0 and seconds > 0 else 160 / 60
+
+
+def plan_expansion(
+    sections: list[dict[str, Any]], seconds: list[float], target: float = TARGET_SECONDS,
+) -> list[tuple[int, int]]:
+    """[(section index, words to add)] to bring the narration up to target.
+
+    Only body sections (not the opening or closing) are deepened, the thinnest
+    first, at most MAX_ADD_WORDS_PER_SECTION each. Empty list = long enough.
+    """
+    total = sum(seconds)
+    if total >= target or len(sections) < 3:
+        return []
+    words = [len(str(s.get("text", "")).split()) for s in sections]
+    wps = narration_wps(sum(words), total)
+    need = int((target - total) * wps * 1.1) + 1
+    body = sorted(range(1, len(sections) - 1), key=lambda i: words[i])
+    plan = []
+    for i in body:
+        if need <= 0:
+            break
+        add = min(MAX_ADD_WORDS_PER_SECTION, max(need, 40))
+        plan.append((i, add))
+        need -= add
+    return plan
+
+
+def expand_section(
+    client, data: dict[str, Any], index: int, add: int, research: str,
+) -> dict[str, Any] | None:
+    """The section with one more concrete specific, or None if the model's draft isn't usable."""
+    import generate_script as gs
+
+    sec = data["sections"][index]
+    others = [s.get("title", "") for j, s in enumerate(data["sections"]) if j != index]
+    user = (
+        f"SECTION TITLE: {sec.get('title', '')}\nSECTION TEXT:\n{sec.get('text', '')}\n\n"
+        "OTHER SECTIONS (don't repeat them):\n" + "\n".join(f"- {t}" for t in others)
+        + (f"\n\nRESEARCH BRIEF:\n{research}" if research else "")
+    )
+    old_words = len(str(sec.get("text", "")).split())
+    try:
+        resp = gs._create_script_completion(client, EXPAND_PROMPT.format(add=add), user, 2500)
+        new = json.loads(resp.choices[0].message.content or "")
+        text = str(new.get("text", "")).strip()
+        grew = len(text.split()) - old_words
+        if grew < add * 0.6 or grew > add * 1.8:
+            raise ValueError(f"grew by {grew} words, asked for {add}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[longform] Couldn't deepen section {index + 1} ({exc}).")
+        return None
+    broll = [q for q in new.get("broll") or [] if isinstance(q, str)] or sec.get("broll") or []
+    print(f"[longform] Deepened section {index + 1} '{sec.get('title')}': +{grew} words")
+    return {**sec, "text": text, "broll": broll[:6]}
+
+
+def length_problem(total_seconds: float) -> str | None:
+    """Why a finished video must not upload (None = long enough)."""
+    if total_seconds < MIN_SECONDS:
+        return (f"runs {format_timestamp(total_seconds)}, under the "
+                f"{format_timestamp(MIN_SECONDS)} needed for mid-roll ads")
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -518,11 +624,45 @@ def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
     (work / "script.json").write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
     voice_id = cfg.get("voice_id", "")
+
+    # Voice every section first, then measure: the voice's own pace decides the length.
+    voices = [generate_voice(sec["text"], voice_id, str(work / f"s{i:02d}_voice.mp3"), channel)
+              for i, sec in enumerate(data["sections"])]
+    seconds = [probe_duration(v) for v in voices]
+    print(f"[longform] Narration: {format_timestamp(sum(seconds))}")
+    client = None
+    for rnd in range(1, MAX_EXPAND_ROUNDS + 1):
+        plan = plan_expansion(data["sections"], seconds)
+        if not plan:
+            break
+        if client is None:
+            import openai
+            client = openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY", ""))
+        print(f"[longform] Narration short of {format_timestamp(TARGET_SECONDS)}; deepening "
+              f"{len(plan)} section(s) (round {rnd})")
+        changed = False
+        for i, add in plan:
+            new = expand_section(client, data, i, add, research)
+            if new is None:
+                continue
+            data["sections"][i] = new
+            voices[i] = generate_voice(new["text"], voice_id, str(work / f"s{i:02d}_voice_r{rnd}.mp3"), channel)
+            seconds[i] = probe_duration(voices[i])
+            changed = True
+        if not changed:
+            break
+        print(f"[longform] Narration now {format_timestamp(sum(seconds))}")
+    (work / "script.json").write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    if sum(seconds) < MIN_SECONDS:
+        why = length_problem(sum(seconds))
+        notify(f"**[{channel.upper()}] Long video NOT made**: narration {why}, even after deepening ({topic})")
+        raise RuntimeError(f"Long-form narration too short: {why}")
+
     used_ids: set[str] = set()
     section_videos, durations, titles = [], [], []
     for i, sec in enumerate(data["sections"]):
         print(f"[longform] Section {i + 1}/{len(data['sections'])}: {sec['title']}")
-        voice = generate_voice(sec["text"], voice_id, str(work / f"s{i:02d}_voice.mp3"), channel)
+        voice = voices[i]
         records: list[dict[str, Any]] = []
         clips = fetch_footage(
             keywords=[], count=CLIPS_PER_SECTION, orientation="landscape",
@@ -545,8 +685,12 @@ def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
     joined = concat_videos(section_videos, str(work / "joined.mp4"))
     final_name = keyword_filename(data["title_a"], fallback=f"{channel}_{stamp}")
     final = mix_music(joined, pick_music(channel, work), str(work / final_name))
-    total = sum(durations)
+    total = probe_duration(final) or sum(durations)
     print(f"[longform] Final video: {final} ({format_timestamp(total)})")
+    problem = length_problem(total)
+    if problem:  # hard floor: never upload a long video under 8:00
+        notify(f"**[{channel.upper()}] Long video NOT uploaded**: it {problem} ({topic})")
+        raise RuntimeError(f"Long-form video not uploaded: {problem}")
 
     chapters = build_chapters(titles, durations)
     description = f"{data['description'].strip()}\n\n{chapters}"
