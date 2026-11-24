@@ -7128,5 +7128,38 @@
     "views": 62,
     "decision": "kept",
     "winning_title": "Wire vs. ACH: What Makes a Transfer Same-Day?"
+  },
+  {
+    "video_id": "2n9ZlfDmpqY",
+    "title_a": "\u201cAllow While Using\u201d Isn\u2019t the Whole Story",
+    "title_b": "See Which Apps Can Access Your Location",
+    "channel": "tech",
+    "upload_channel": "luxury",
+    "public_at": "2026-11-24T04:49:57Z",
+    "title_used": "a",
+    "uploaded_at": "2026-11-24T02:49:59.834805+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "UDNo5vbpMA0",
+    "title_a": "How Private-Jet Passengers Use an FBO",
+    "title_b": "Private Terminal, Same Security Rules",
+    "channel": "luxury",
+    "upload_channel": "finance",
+    "public_at": "2026-11-24T04:51:43Z",
+    "title_used": "b",
+    "uploaded_at": "2026-11-24T02:51:45.438370+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "2zwYJuksgic",
+    "title_a": "How UK CPIH Measures Inflation",
+    "title_b": "Why Your Inflation Rate Feels Different",
+    "channel": "finance",
+    "upload_channel": "tech",
+    "public_at": "2026-11-24T04:51:53Z",
+    "title_used": "a",
+    "uploaded_at": "2026-11-24T02:51:56.709556+00:00",
+    "evaluated": false
   }
 ]
