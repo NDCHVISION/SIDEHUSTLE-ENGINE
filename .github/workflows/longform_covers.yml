@@ -1,0 +1,44 @@
+name: Place Long-form Covers
+
+# Custom thumbnails only work once a channel is phone-verified (youtube.com/verify).
+# This retries every long video whose cover didn't take, daily, until it does.
+# It never changes privacy: videos stay private.
+on:
+  schedule:
+    - cron: '37 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  YOUTUBE_CLIENT_ID:             ${{ secrets.YOUTUBE_CLIENT_ID }}
+  YOUTUBE_CLIENT_SECRET:         ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+  YOUTUBE_REFRESH_TOKEN_FINANCE: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FINANCE }}
+  YOUTUBE_REFRESH_TOKEN_TECH:    ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
+  YOUTUBE_REFRESH_TOKEN_LUXURY:  ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
+
+jobs:
+  place:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python youtube/longform.py --place-covers
+      - name: Commit log
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add longform_log.jsonl
+          git commit -m "longform: covers placed [skip ci]" || exit 0
+          # Several runs can append at once; .gitattributes merges this log by union.
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -q && git push -q; then exit 0; fi
+            git rebase --abort 2>/dev/null || true; sleep $((i * 5))
+          done
+          echo "::error::Could not save the long-form log"; exit 1
