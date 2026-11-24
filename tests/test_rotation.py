@@ -56,3 +56,17 @@ def test_matching_or_uncheckable_token_passes(monkeypatch):
     with patch.object(pipeline, "upload_channel_for", return_value="finance"), \
          patch.object(pipeline, "token_channel", return_value=None):
         assert pipeline._resolve_upload_channel("finance") == ("finance", {})
+
+
+def test_rotation_day_follows_central_time(monkeypatch):
+    from datetime import datetime as real_dt, timezone as tz
+    from zoneinfo import ZoneInfo
+
+    class FakeDT(real_dt):
+        @classmethod
+        def now(cls, zone=None):
+            t = real_dt(2026, 11, 24, 1, 0, tzinfo=tz.utc)  # 7 pm Nov 23 in Chicago
+            return t.astimezone(zone) if zone else t
+
+    monkeypatch.setattr(rotation, "datetime", FakeDT)
+    assert rotation.local_today().isoformat() == "2026-11-23"
