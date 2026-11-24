@@ -9,6 +9,7 @@ Gracefully returns empty string if PERPLEXITY_API_KEY is not set.
 """
 
 import os
+import time
 import requests
 
 PERPLEXITY_BASE = "https://api.perplexity.ai/v1/sonar"  # chat/completions ended Sep 27, 2026
@@ -64,9 +65,17 @@ def research_topic(topic: str, niche: str) -> str:
     }
 
     try:
-        resp = requests.post(
-            PERPLEXITY_BASE, json=payload, headers=headers, timeout=REQUEST_TIMEOUT
-        )
+        # The three channel jobs start together, so Perplexity can answer 429
+        # (rate limit); wait and retry rather than writing without research.
+        for attempt in range(4):
+            resp = requests.post(
+                PERPLEXITY_BASE, json=payload, headers=headers, timeout=REQUEST_TIMEOUT
+            )
+            if resp.status_code != 429 or attempt == 3:
+                break
+            wait = float(resp.headers.get("Retry-After") or 0) or 5 * 2 ** attempt
+            print(f"[research] Perplexity rate-limited; retrying in {wait:.0f}s")
+            time.sleep(min(wait, 60))
         resp.raise_for_status()
         brief = resp.json()["choices"][0]["message"]["content"].strip()
         print(f"[research] Brief generated ({len(brief)} chars)")
