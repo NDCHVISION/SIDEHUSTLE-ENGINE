@@ -7081,7 +7081,11 @@
     "upload_channel": "luxury",
     "title_used": "b",
     "uploaded_at": "2026-11-22T20:45:10.153487+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-24T00:15:03.473582+00:00",
+    "views": 5,
+    "decision": "reverted_to_a",
+    "winning_title": "Why the Plainest Watch May Be the Most Valuable"
   },
   {
     "video_id": "Lhn_wKMThuI",
@@ -7091,7 +7095,11 @@
     "upload_channel": "tech",
     "title_used": "a",
     "uploaded_at": "2026-11-22T23:33:45.853988+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-24T00:15:05.440041+00:00",
+    "views": 12,
+    "decision": "kept",
+    "winning_title": "Your Car-App Score Could Reach Insurers"
   },
   {
     "video_id": "o4mYhREvHE4",
@@ -7101,7 +7109,11 @@
     "upload_channel": "luxury",
     "title_used": "a",
     "uploaded_at": "2026-11-22T23:31:26.663818+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-24T00:15:05.977239+00:00",
+    "views": 4,
+    "decision": "kept",
+    "winning_title": "What a Luxury Concierge Can't Make Happen"
   },
   {
     "video_id": "okev5NK_Vuo",
@@ -7111,6 +7123,10 @@
     "upload_channel": "finance",
     "title_used": "b",
     "uploaded_at": "2026-11-22T23:32:25.483555+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-24T00:15:06.442769+00:00",
+    "views": 62,
+    "decision": "kept",
+    "winning_title": "Wire vs. ACH: What Makes a Transfer Same-Day?"
   }
 ]
