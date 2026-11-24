@@ -511,7 +511,9 @@ def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
     work.mkdir(parents=True, exist_ok=True)
     print(f"[longform] {expected or channel}: {topic}")
 
-    research = research_topic(topic, cfg.get("niche", channel)) or ""
+    research = research_topic(topic, cfg.get("niche", channel), depth="long") or ""
+    if not research:
+        notify(f"**[{channel.upper()}] Long video: Perplexity research failed**, script written without it ({topic})")
     data = write_script(channel, cfg, topic, research)
     (work / "script.json").write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
