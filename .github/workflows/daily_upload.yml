@@ -2,7 +2,7 @@ name: Daily Upload
 
 on:
   schedule:
-    - cron: '0 14 * * *'   # 10:00 AM EDT / 9:00 AM EST — peak upload window
+    - cron: '23 13 * * *'  # ~7:23 AM CT; off the top of the hour, which GitHub delays or drops most
   workflow_dispatch:         # Manual trigger
 
 permissions:
