@@ -43,10 +43,20 @@ def experiment_day(today: date, cfg: dict[str, Any]) -> int | None:
     return offset if 0 <= offset < days else None
 
 
+def local_today() -> date:
+    """The experiment's calendar day in Central time (the channels' home time zone),
+    so a run GitHub starts late in the evening still counts for that day."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("America/Chicago")).date()
+    except Exception:  # noqa: BLE001  (no tz database: fall back to UTC)
+        return datetime.now(timezone.utc).date()
+
+
 def upload_channel_for(niche: str, today: date | None = None, cfg: dict[str, Any] | None = None) -> str:
     """The channel this niche's Short goes to today."""
     cfg = load_experiment() if cfg is None else cfg
-    today = today or datetime.now(timezone.utc).date()
+    today = today or local_today()
     day = experiment_day(today, cfg)
     order = [str(c).lower() for c in (cfg.get("order") or [])]
     if day is None or niche not in order or len(set(order)) != len(order):
