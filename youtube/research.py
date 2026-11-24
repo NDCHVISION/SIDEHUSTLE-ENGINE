@@ -31,7 +31,26 @@ Rules:
 - No generic advice — be specific"""
 
 
-def research_topic(topic: str, niche: str) -> str:
+RESEARCH_PROMPT_LONG = """Research this topic for an 8–10 minute educational YouTube explainer: "{topic}" in the {niche} space.
+
+Return 12–16 bullet points, grouped under these plain-text labels (no markdown headers):
+FACTS: the most surprising, specific facts, each with a number, date or named source
+HOW IT WORKS: the mechanism, step by step, in plain language
+WORKED EXAMPLE: one realistic scenario with real numbers a viewer can follow
+REAL CASES: named real-world examples, companies, products or events
+MISTAKES: what people commonly get wrong, and what it costs them
+WHAT TO DO: concrete, actionable steps
+LATEST: anything that changed in the last 12 months (rules, prices, rates, products)
+
+Rules:
+- Every number must come from a real source; name the source in brackets, e.g. [Kelley Blue Book 2025]
+- Prioritise US relevance; note when something differs by country or state
+- No generic advice; if a fact is uncertain, say so"""
+
+RETRY_STATUSES = {429, 500, 502, 503, 504}
+
+
+def research_topic(topic: str, niche: str, depth: str = "short") -> str:
     """
     Use Perplexity to research a topic and return a factual brief.
 
@@ -57,27 +76,41 @@ def research_topic(topic: str, niche: str) -> str:
         "messages": [
             {
                 "role": "user",
-                "content": RESEARCH_PROMPT.format(topic=topic, niche=niche),
+                "content": (RESEARCH_PROMPT_LONG if depth == "long" else RESEARCH_PROMPT)
+                .format(topic=topic, niche=niche),
             }
         ],
         "temperature": 0.2,
-        "max_tokens": 400,
+        "max_tokens": 1800 if depth == "long" else 400,
     }
+    timeout = 90 if depth == "long" else REQUEST_TIMEOUT
 
     try:
-        # The three channel jobs start together, so Perplexity can answer 429
-        # (rate limit); wait and retry rather than writing without research.
+        # The channel jobs start together, so Perplexity can answer 429 (rate limit);
+        # it can also time out or return a 5xx. Wait and retry rather than writing
+        # the script without research.
+        resp = None
         for attempt in range(4):
-            resp = requests.post(
-                PERPLEXITY_BASE, json=payload, headers=headers, timeout=REQUEST_TIMEOUT
-            )
-            if resp.status_code != 429 or attempt == 3:
+            last = attempt == 3
+            try:
+                resp = requests.post(PERPLEXITY_BASE, json=payload, headers=headers, timeout=timeout)
+            except (requests.Timeout, requests.ConnectionError) as exc:
+                if last:
+                    raise
+                print(f"[research] Perplexity {type(exc).__name__}; retrying")
+                time.sleep(5 * 2 ** attempt)
+                continue
+            if resp.status_code not in RETRY_STATUSES or last:
                 break
             wait = float(resp.headers.get("Retry-After") or 0) or 5 * 2 ** attempt
-            print(f"[research] Perplexity rate-limited; retrying in {wait:.0f}s")
+            print(f"[research] Perplexity HTTP {resp.status_code}; retrying in {wait:.0f}s")
             time.sleep(min(wait, 60))
         resp.raise_for_status()
         brief = resp.json()["choices"][0]["message"]["content"].strip()
+        citations = resp.json().get("citations") or resp.json().get("search_results") or []
+        if depth == "long" and citations:
+            urls = [c if isinstance(c, str) else c.get("url", "") for c in citations][:12]
+            brief += "\n\nSOURCES:\n" + "\n".join(f"- {u}" for u in urls if u)
         print(f"[research] Brief generated ({len(brief)} chars)")
         return brief
     except Exception as exc:  # noqa: BLE001

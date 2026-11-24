@@ -1,0 +1,20 @@
+name: Research Check
+
+# Live check that Perplexity research works for Finance, Tech and Luxury Shorts and
+# for long videos. Costs a few cents. Run from Actions -> "Run workflow".
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python youtube/research_check.py
