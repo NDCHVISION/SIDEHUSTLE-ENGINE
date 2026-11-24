@@ -61,3 +61,26 @@ def test_topics_file_has_every_channel():
     import yaml
     data = yaml.safe_load(lf.TOPICS_FILE.read_text())
     assert all(len(data[c]) >= 3 for c in ("finance", "luxury", "tech"))
+
+
+def test_weekly_schedule():
+    assert [lf.channel_for_weekday(d) for d in range(7)] == ["finance", None, "tech", None, "luxury", None, None]
+
+
+def test_place_pending_covers_retries_only_unset(tmp_path, monkeypatch):
+    from unittest.mock import patch
+    monkeypatch.setattr(lf, "ROOT", tmp_path)
+    (tmp_path / "c.jpg").write_bytes(b"x")
+    log = tmp_path / "log.jsonl"
+    rows = [{"channel": "finance", "video_id": "a", "covers": ["c.jpg"], "thumbnail_set": False},
+            {"channel": "tech", "video_id": "b", "covers": ["c.jpg"], "thumbnail_set": True}]
+    log.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    with patch.object(lf, "set_thumbnail", return_value=True) as st:
+        assert lf.place_pending_covers(log) == 1
+    st.assert_called_once()
+    assert all(r["thumbnail_set"] for r in lf.read_log(log))
+
+
+def test_long_videos_always_upload_private():
+    src = Path(lf.__file__).read_text()
+    assert 'privacy_status="private"' in src and "publish_at" not in src
