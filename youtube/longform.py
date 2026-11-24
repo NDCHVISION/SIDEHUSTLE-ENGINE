@@ -440,6 +440,45 @@ def set_thumbnail(channel: str, video_id: str, path: str) -> bool:
         return False
 
 
+COVERS_DIR = ROOT / "longform_covers"
+
+
+def save_covers(video_id: str, thumbs: list[str]) -> list[str]:
+    """Copy the cover options into the repo (committed by the workflow) so they can
+    be placed on the video later, e.g. once the channel is phone-verified."""
+    import shutil
+    COVERS_DIR.mkdir(exist_ok=True)
+    saved = []
+    for t in thumbs:
+        dest = COVERS_DIR / f"{video_id}__{Path(t).name}"
+        shutil.copyfile(t, dest)
+        saved.append(str(dest.relative_to(ROOT)))
+    return saved
+
+
+def place_pending_covers(log_path: Path = LOG_FILE) -> int:
+    """Try again to set cover A on every long video whose cover didn't take.
+    Rewrites the log with thumbnail_set updated. Returns how many were placed."""
+    entries = read_log(log_path)
+    placed = 0
+    for e in entries:
+        if e.get("thumbnail_set") or not e.get("covers") or not e.get("video_id"):
+            continue
+        cover = ROOT / e["covers"][0]
+        if cover.exists() and set_thumbnail(e["channel"], e["video_id"], str(cover)):
+            e["thumbnail_set"] = True
+            placed += 1
+            print(f"[longform] Cover placed on {e['video_id']} ({e.get('title')})")
+    if placed:
+        log_path.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in entries), encoding="utf-8")
+    return placed
+
+
+def channel_for_weekday(weekday: int) -> str | None:
+    """Weekly long-form schedule (Central time): Mon Finance, Wed Tech, Fri Luxury."""
+    return {0: "finance", 2: "tech", 4: "luxury"}.get(weekday)
+
+
 def notify(message: str) -> None:
     url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     if url:
@@ -526,12 +565,13 @@ def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
         is_short=False,
     )
     thumb_set = set_thumbnail(channel, video_id, thumbs[0])
+    saved = save_covers(video_id, thumbs)
 
     entry = {
         "timestamp": datetime.now(timezone.utc).isoformat(), "channel": channel, "topic": topic,
         "video_id": video_id, "title": data["title_a"], "title_b": data.get("title_b"),
         "duration_s": round(total), "words": script_words(data), "sections": titles,
-        "thumbnail_texts": texts, "thumbnail_set": thumb_set, "status": "private_for_review",
+        "thumbnail_texts": texts, "thumbnail_set": thumb_set, "covers": saved, "status": "private_for_review",
     }
     with LOG_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
@@ -545,7 +585,19 @@ def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Make one 8–10 minute long-form video (uploads private).")
-    parser.add_argument("--channel", required=True, choices=["finance", "tech", "luxury"])
+    parser.add_argument("--channel", default="", choices=["", "finance", "tech", "luxury", "scheduled"],
+                        help="'scheduled' picks today's channel (Mon Finance, Wed Tech, Fri Luxury)")
     parser.add_argument("--topic", default="", help="Defaults to the next unused topic in longform_topics.yaml")
+    parser.add_argument("--place-covers", action="store_true", help="Only retry covers that didn't take")
     args = parser.parse_args()
-    make_long_video(args.channel, args.topic.strip() or None)
+    if args.place_covers:
+        print(f"[longform] Covers placed: {place_pending_covers()}")
+        sys.exit(0)
+    channel = args.channel
+    if channel in ("", "scheduled"):
+        from zoneinfo import ZoneInfo
+        channel = channel_for_weekday(datetime.now(ZoneInfo("America/Chicago")).weekday()) or ""
+        if not channel:
+            print("[longform] No long-form video scheduled today.")
+            sys.exit(0)
+    make_long_video(channel, args.topic.strip() or None)
