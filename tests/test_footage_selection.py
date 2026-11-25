@@ -61,3 +61,12 @@ def test_falls_back_to_recent_clips_rather_than_failing(monkeypatch, tmp_path):
     paths, recs = _run(monkeypatch, tmp_path, pools, keywords=[], priority_queries=["a"], count=2,
                        exclude_ids={"pexels:a0", "pexels:a1"})
     assert len(paths) == 2
+
+
+def test_every_search_gets_a_clip_before_seconds_and_order_is_kept(monkeypatch, tmp_path):
+    qs = ["a", "b", "c", "d", "e", "f"]
+    pools = {q: _clips(q, 6) for q in qs}
+    _, recs = _run(monkeypatch, tmp_path, pools, keywords=[], priority_queries=qs, count=8)
+    assert {r["query"] for r in recs} == set(qs)
+    order = [qs.index(r["query"]) for r in recs]
+    assert order == sorted(order)
