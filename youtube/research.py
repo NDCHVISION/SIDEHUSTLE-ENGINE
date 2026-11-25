@@ -44,7 +44,7 @@ LATEST: anything that changed in the last 12 months (rules, prices, rates, produ
 
 Rules:
 - Every number must come from a real source; name the source in brackets, e.g. [Kelley Blue Book 2025]
-- Prioritise US relevance; note when something differs by country or state
+- US only: US dollars, US rules, agencies and data; never UK, AU or CA figures or programs. Note when something differs by state
 - No generic advice; if a fact is uncertain, say so"""
 
 RETRY_STATUSES = {429, 500, 502, 503, 504}

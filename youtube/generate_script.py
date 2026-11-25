@@ -17,6 +17,8 @@ from typing import Any
 
 import openai
 
+from locale_us import US_AUDIENCE_RULES, find_non_us_markers
+
 MAX_RETRIES = 3
 # GPT-4o is removed from the API on 2027-01-14; gpt-6-luna is OpenAI's named successor.
 # Override with SCRIPT_MODEL. If the new model errors, the run falls back to gpt-4o
@@ -93,7 +95,7 @@ including #Shorts.
 broll_queries: five stock-footage searches, 2–4 words each, in script order. Each names a \
 DIFFERENT concrete shot that literally shows what is being said at that point \
 (e.g. "hand tapping phone screen", "luxury watch close up", "credit card bill on table"). \
-No abstract words like success, wealth, or technology on their own."""
+No abstract words like success, wealth, or technology on their own.""" + US_AUDIENCE_RULES
 
 
 SYSTEM_PROMPT_LONG = """You are an expert scriptwriter for educational faceless YouTube channels. \
@@ -136,7 +138,7 @@ Return ONLY a JSON object with these exact keys (no markdown fences):
   "script": "<full voiceover script as plain text>",
   "tags": ["<tag1>", ..., "<tag15>"],
   "word_count": <integer>
-}"""
+}""" + US_AUDIENCE_RULES
 
 
 # ---------------------------------------------------------------------------
@@ -228,7 +230,8 @@ world", "let's dive in", "game-changer" and similar stock phrases. Titles must n
 
 Keep broll_queries in script order and matching what is said; adjust them if you changed the script. \
 Keep on_screen_hook to 3–6 words that match the first sentence; rewrite it if you changed that sentence. \
-Keep titles under 60 characters. Return ONLY the JSON object."""
+Keep titles under 60 characters. Replace any non-US framing (pounds, UK programs, British spelling) \
+with the US equivalent. Return ONLY the JSON object.""" + US_AUDIENCE_RULES
 
 EDITOR_REQUIRED_KEYS = ("title_a", "title_b", "description", "script", "tags", "broll_queries")
 EDITOR_OPTIONAL_KEYS = ("on_screen_hook",)
@@ -368,6 +371,10 @@ def generate_script(
             result: dict[str, Any] = json.loads(raw)
             if video_format == "short" and os.environ.get("SCRIPT_EDITOR", "on").strip().lower() != "off":
                 result = _edit_short_script(client, result, topic, max_tokens)
+            markers = find_non_us_markers(result)
+            if markers:
+                # US channels only: never ship UK/AU/CA framing; ask again.
+                raise ValueError(f"script has non-US content: {', '.join(markers)}")
             result["affiliate"] = affiliate or {}
             result["video_format"] = video_format
             result["word_count"] = len(result.get("script", "").split())
