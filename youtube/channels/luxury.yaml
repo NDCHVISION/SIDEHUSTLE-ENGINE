@@ -3,7 +3,7 @@ niche: luxury
 # The channel's consistent angle, injected into every script prompt (keeps
 # videos distinct, not template-like; see YouTube's inauthentic-content policy).
 point_of_view: "Decode why the wealthy and luxury makers do what they do: value, scarcity, craftsmanship and quiet signals. Observant and specific, admiring craft without flaunting wealth or mocking anyone."
-target_audience: "US,UK,AU,CA"
+target_audience: "US"
 publishing:
   paused: false         # true = stop publishing (no API spend)
   # days: [mon, wed, fri]  # uncomment to post only on these days

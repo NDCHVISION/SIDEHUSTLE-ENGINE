@@ -41,6 +41,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from locale_us import US_AUDIENCE_RULES  # noqa: E402
+
 ROOT = Path(__file__).parent.parent
 CHANNELS_DIR = Path(__file__).parent / "channels"
 TOPICS_FILE = Path(__file__).parent / "longform_topics.yaml"
@@ -101,7 +103,7 @@ Return ONLY a JSON object with these keys:
   ],
   "thumbnail_texts": ["<3 options, 2–4 words each, each a different angle, not a copy of the title. Each must carry a concrete stake: a dollar figure, percentage or number from the script (e.g. '$27,500 GONE'), or a sharp contrast ('$0 DOWN = TRAP'). Never vague phrases like 'where the value goes'.>"],
   "thumbnail_query": "<a stock PHOTO search showing a person with a clear, honest emotion tied to the topic, e.g. 'worried man looking at car invoice'>"
-}"""
+}""" + US_AUDIENCE_RULES
 
 
 # ---------------------------------------------------------------------------
@@ -224,7 +226,7 @@ label illustrations ("say you earn $60,000").
 - Written exactly as spoken, same voice as the rest.
 
 Return ONLY a JSON object: {{"text": "<the full new section narration>", \
-"broll": ["<6 concrete stock-footage searches, 2-4 words each, in the order mentioned>"]}}"""
+"broll": ["<6 concrete stock-footage searches, 2-4 words each, in the order mentioned>"]}}""" + US_AUDIENCE_RULES
 
 
 def narration_wps(words: int, seconds: float) -> float:
