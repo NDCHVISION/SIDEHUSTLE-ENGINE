@@ -16,6 +16,10 @@ defaults:
 
 jobs:
   health-check:
+    # The money4band containers live on the self-hosted machine, never on a
+    # GitHub-hosted runner, so only run where RUNNER_LABEL points there.
+    # Without it the job is skipped (no false "all 7 down" alert, no minutes).
+    if: ${{ vars.RUNNER_LABEL != '' && vars.RUNNER_LABEL != 'ubuntu-latest' }}
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
 
     steps:

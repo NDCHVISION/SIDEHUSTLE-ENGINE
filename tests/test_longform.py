@@ -84,3 +84,63 @@ def test_place_pending_covers_retries_only_unset(tmp_path, monkeypatch):
 def test_long_videos_always_upload_private():
     src = Path(lf.__file__).read_text()
     assert 'privacy_status="private"' in src and "publish_at" not in src
+
+
+# --- 8:00 floor -------------------------------------------------------------
+
+def _sections(words):
+    return [{"title": f"S{i}", "text": " ".join(["w"] * n), "broll": ["x"]} for i, n in enumerate(words)]
+
+
+def test_no_expansion_when_long_enough():
+    assert lf.plan_expansion(_sections([80, 220, 220, 220, 220, 220, 70]), [35, 88, 88, 88, 88, 88, 35]) == []
+
+
+def test_finance_nov22_case_gets_deepened_body_sections_only():
+    # Nov 22 Finance: 1,218 words read in 449 s (7:29).
+    words = [80, 170, 190, 160, 200, 180, 168, 70]
+    secs = [w / sum(words) * 449 for w in words]
+    plan = lf.plan_expansion(_sections(words), secs)
+    idx = [i for i, _ in plan]
+    assert 0 not in idx and len(words) - 1 not in idx           # opening and closing untouched
+    assert idx[0] == 3                                           # thinnest body section first
+    assert all(add <= lf.MAX_ADD_WORDS_PER_SECTION for _, add in plan)
+    wps = sum(words) / 449
+    added_s = sum(add for _, add in plan) / wps
+    assert 449 + added_s >= lf.TARGET_SECONDS                   # enough to clear the target
+
+
+def test_length_floor():
+    assert lf.length_problem(479.9) and "8:00" in lf.length_problem(479.9)
+    assert lf.length_problem(480) is None
+
+
+class _Resp:
+    def __init__(self, content):
+        self.choices = [type("C", (), {"message": type("M", (), {"content": content})()})()]
+
+
+def test_expand_section_accepts_a_real_addition(monkeypatch):
+    import generate_script as gs
+    data = {"sections": _sections([80, 150, 70])}
+    new_text = " ".join(["w"] * 230)
+    monkeypatch.setattr(gs, "_create_script_completion",
+                        lambda *a, **k: _Resp(json.dumps({"text": new_text, "broll": ["a", "b"]})))
+    out = lf.expand_section(None, data, 1, 80, "facts")
+    assert out["text"] == new_text and out["broll"] == ["a", "b"] and out["title"] == "S1"
+
+
+def test_expand_section_rejects_padding_or_no_growth(monkeypatch):
+    import generate_script as gs
+    data = {"sections": _sections([80, 150, 70])}
+    for words in (160, 500):   # barely grew / ballooned
+        monkeypatch.setattr(gs, "_create_script_completion",
+                            lambda *a, _w=words, **k: _Resp(json.dumps({"text": " ".join(["w"] * _w)})))
+        assert lf.expand_section(None, data, 1, 80, "") is None
+    monkeypatch.setattr(gs, "_create_script_completion", lambda *a, **k: _Resp("not json"))
+    assert lf.expand_section(None, data, 1, 80, "") is None
+
+
+def test_upload_is_guarded_by_length_floor():
+    src = Path(lf.__file__).read_text()
+    assert src.index("length_problem(total)") < src.index("video_id = upload_video(")

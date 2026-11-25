@@ -3,6 +3,10 @@ bandwidth/health_check.py
 Checks that money4band docker containers are running.
 Sends a Discord alert if any are down.
 Exits with code 1 if any container is down (for CI gates).
+
+The containers run on the machine where money4band was set up, never on a
+fresh GitHub-hosted runner. On a GitHub-hosted runner there is nothing to
+check, so the script says so and exits 0 instead of raising a false alarm.
 """
 
 import json
@@ -97,8 +101,21 @@ def send_discord_alert(stopped: list[str]) -> None:
         print(f"[health_check] WARNING: failed to send Discord alert: {exc}")
 
 
+def on_github_hosted_runner() -> bool:
+    """True on a GitHub-hosted runner (GitHub sets RUNNER_ENVIRONMENT there)."""
+    return os.environ.get("RUNNER_ENVIRONMENT", "").strip().lower() == "github-hosted"
+
+
 def main() -> None:
     """Entry point — check containers and exit 1 if any are down."""
+    if on_github_hosted_runner():
+        print(
+            "[health_check] Skipped: this is a GitHub-hosted runner, which never has the "
+            "money4band containers. Run this on the machine that hosts them (set the "
+            "RUNNER_LABEL repo variable to that self-hosted runner)."
+        )
+        sys.exit(0)
+
     running, stopped = check_containers()
 
     print()
