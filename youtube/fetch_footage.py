@@ -315,7 +315,13 @@ def fetch_footage(
     for term in (priority_queries or []) + ([topic] if topic else []) + list(keywords):
         term = (term or "").strip()
         if term and term.lower() not in {t.lower() for t in search_terms}:
-            if term in keywords and topic and term.lower() in topic.lower():
+            # Skip a keyword already covered by the topic phrase, but never the topic itself.
+            if (
+                term in keywords
+                and topic
+                and term.lower() != topic.strip().lower()
+                and term.lower() in topic.lower()
+            ):
                 continue
             search_terms.append(term)
 
