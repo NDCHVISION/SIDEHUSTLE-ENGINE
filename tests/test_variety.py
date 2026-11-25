@@ -151,27 +151,26 @@ class TestAbTestViewsUnavailable:
         with patch.object(ab_test, "_get_credentials", return_value=MagicMock()), \
              patch.object(ab_test, "build", return_value=MagicMock()), \
              patch.object(ab_test, "_get_video_views", return_value=None), \
-             patch.object(ab_test, "_update_video_title") as mock_update, \
              patch.object(ab_test, "_inject_winning_keywords") as mock_inject, \
              patch.object(ab_test, "_send_discord"), \
              patch.object(ab_test, "AB_LOG", tmp_path / "ab.jsonl"):
             result = ab_test._evaluate_test(self._entry())
         assert result["views"] is None
         assert result["decision"] == "views_unavailable"
-        mock_update.assert_not_called()
         mock_inject.assert_not_called()
 
-    def test_real_low_views_still_revert(self, tmp_path):
+    def test_low_views_are_recorded_and_the_title_is_left_alone(self, tmp_path):
+        yt = MagicMock()
         with patch.object(ab_test, "_get_credentials", return_value=MagicMock()), \
-             patch.object(ab_test, "build", return_value=MagicMock()), \
+             patch.object(ab_test, "build", return_value=yt), \
              patch.object(ab_test, "_get_video_views", return_value=3), \
-             patch.object(ab_test, "_update_video_title") as mock_update, \
              patch.object(ab_test, "_inject_winning_keywords"), \
              patch.object(ab_test, "_send_discord"), \
              patch.object(ab_test, "AB_LOG", tmp_path / "ab.jsonl"):
             result = ab_test._evaluate_test(self._entry())
-        assert result["decision"] == "reverted_to_a"
-        mock_update.assert_called_once()
+        assert result["decision"] == "kept" and result["views"] == 3
+        assert result["winning_title"] == "B"
+        yt.videos.return_value.update.assert_not_called()
 
     def test_get_video_views_returns_none_on_error(self):
         yt = MagicMock()

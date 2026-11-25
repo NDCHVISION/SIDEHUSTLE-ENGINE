@@ -50,9 +50,17 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pending_ab_tests.json ab_test_log.jsonl analytics_*.json || true
+          # ab_test_log.jsonl and analytics_*.json are gitignored, so a plain
+          # `git add` refused them and every run's results were thrown away
+          # (the pipeline's "proven winners" topics never had data). -f keeps them.
+          git add pending_ab_tests.json
+          git add -f ab_test_log.jsonl 2>/dev/null || true
+          for f in analytics_*.json; do [ -f "$f" ] && git add -f "$f"; done
           git diff --cached --quiet || git commit -m "chore: a/b test results $(date -u '+%Y-%m-%d %H:%M UTC') [skip ci]"
-          git push || echo "Nothing to push."
+          for i in 1 2 3; do
+            git push && break
+            git pull --rebase origin "${{ github.event.repository.default_branch }}" || break
+          done
 
     env:
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}

@@ -13,6 +13,8 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 
+from yt_metadata import clean_description, clean_tags, clean_title
+
 YOUTUBE_API_SERVICE = "youtube"
 YOUTUBE_API_VERSION = "v3"
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
@@ -126,9 +128,11 @@ def upload_video(
     if privacy_status not in ("public", "unlisted", "private"):
         raise ValueError(f"privacy_status must be 'public', 'unlisted', or 'private', got {privacy_status!r}")
 
-    if is_short and "#Shorts" not in title and "#shorts" not in title:
-        title = f"{title} #Shorts"
-    title = title[:100]  # YouTube limit
+    # YouTube rejects the whole upload over bad metadata (angle brackets,
+    # over-long title or tags), so clean it here for every caller.
+    title = clean_title(title, is_short=is_short)
+    description = clean_description(description)
+    tags = clean_tags(tags)
 
     credentials = _get_credentials(channel)
     youtube = build(YOUTUBE_API_SERVICE, YOUTUBE_API_VERSION, credentials=credentials)
