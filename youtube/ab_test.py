@@ -8,7 +8,12 @@ Design:
         python youtube/ab_test.py --check-pending
   - For every entry that is 24+ hours old and not yet evaluated, this module:
       1. Fetches the current view count from the YouTube Data API.
-      2. Optionally reverts a low-performing title_b back to title_a.
+      2. Records the views against the title style used (a or b); the
+         pipeline reads these results (youtube/title_test.py) to decide how
+         often each style is used. Titles are no longer changed after upload:
+         the old rule reverted title b whenever it had under 50 views, which
+         threw away the test (most Shorts have under 50 views at 24 h, under
+         either title) and dropped #Shorts from the title.
       3. Extracts winning-title keywords and injects them into analytics_{channel}.json
          so the 60% analytics bias in pipeline.py starts picking them up immediately.
       4. Marks the entry evaluated=True and writes the result to ab_test_log.jsonl.
@@ -31,7 +36,6 @@ PENDING_AB_TESTS = Path(__file__).parent.parent / "pending_ab_tests.json"
 ANALYTICS_DIR = Path(__file__).parent.parent
 
 TEST_DURATION_HOURS = 24
-MIN_VIEWS_TO_KEEP_B = 50        # If title_b gets fewer views, revert to title_a
 MAX_WINNER_KEYWORDS = 5         # Keywords per winning title injected into analytics
 
 SCOPES = ["https://www.googleapis.com/auth/youtube"]
@@ -84,25 +88,6 @@ def _get_video_views(youtube: Any, video_id: str) -> Optional[int]:
     except Exception as exc:  # noqa: BLE001
         print(f"[ab_test] Could not fetch views for {video_id}: {exc}")
     return None
-
-
-def _update_video_title(youtube: Any, video_id: str, new_title: str) -> bool:
-    try:
-        resp = youtube.videos().list(part="snippet", id=video_id).execute()
-        items = resp.get("items", [])
-        if not items:
-            return False
-        snippet = items[0]["snippet"]
-        snippet["title"] = new_title[:100]
-        youtube.videos().update(
-            part="snippet",
-            body={"id": video_id, "snippet": snippet},
-        ).execute()
-        print(f"[ab_test] Updated title → '{new_title[:60]}'")
-        return True
-    except Exception as exc:  # noqa: BLE001
-        print(f"[ab_test] Failed to update title: {exc}")
-        return False
 
 
 # ---------------------------------------------------------------------------
@@ -208,11 +193,6 @@ def _evaluate_test(entry: dict[str, Any]) -> dict[str, Any]:
             print(f"[ab_test] Views unavailable for {video_id} — leaving the title as is. "
                   f"If this repeats, re-authorize the {channel} channel (see youtube/get_refresh_token.py).")
             result["decision"] = "views_unavailable"
-        elif title_used == "b" and views < MIN_VIEWS_TO_KEEP_B:
-            print(f"[ab_test] Low views ({views}) for {video_id}. Reverting to title_a.")
-            _update_video_title(youtube, video_id, title_a)
-            result["decision"] = "reverted_to_a"
-            result["winning_title"] = title_a
         else:
             current_title = title_b if title_used == "b" else title_a
             result["decision"] = "kept"

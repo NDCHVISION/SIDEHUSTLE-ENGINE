@@ -27,7 +27,7 @@ Return EXACTLY 4 bullet points — no headers, no preamble:
 Rules:
 - Each bullet must be under 25 words
 - Focus on facts that would make someone STOP scrolling
-- Prioritise US/UK/AU/CA relevance
+- Use US figures, dollars and US rules (accounts, taxes, laws); never mix in UK, AU or CA-only products
 - No generic advice — be specific"""
 
 

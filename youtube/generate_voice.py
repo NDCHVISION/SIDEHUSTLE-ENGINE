@@ -143,7 +143,8 @@ def generate_voice(
 
     Args:
         script:       Plain-text script to convert to speech.
-        voice_id:     ElevenLabs voice ID (empty triggers gTTS fallback).
+        voice_id:     ElevenLabs voice ID (empty means gTTS, allowed only when
+                      VOICE_MODE is not premium).
         output_path:  Destination file path for the MP3.
         channel:      Channel name for per-channel voice tuning ("finance", "tech", "luxury").
 
@@ -164,8 +165,12 @@ def generate_voice(
                     f"ElevenLabs failed in premium mode; not falling back to gTTS: {exc}"
                 ) from exc
             print(f"[generate_voice] ElevenLabs failed: {exc}. Falling back to gTTS…")
-    elif premium and voice_id:
-        raise RuntimeError("ELEVENLABS_API_KEY not set in premium mode; not falling back to gTTS.")
+    elif premium:
+        # Same rule when the setup is incomplete: a missing key or a missing
+        # voice id (e.g. an unset ELEVENLABS_VOICE_<CHANNEL> secret) used to
+        # drop silently to gTTS and publish a robotic voice.
+        missing = "ELEVENLABS_API_KEY" if not api_key else f"voice id for channel '{channel or '?'}'"
+        raise RuntimeError(f"{missing} not set in premium mode; not falling back to gTTS.")
 
     return _generate_gtts(script, output_path)
 

@@ -33,6 +33,7 @@ from generate_voice import generate_voice
 from research import research_topic
 from upload_instagram import upload_to_instagram
 from upload_tiktok import upload_to_tiktok
+from yt_metadata import hook_card_text
 from upload_youtube import upload_video, token_channel, scheduled_publish_time, keyword_filename
 from rotation import upload_channel_for
 import variety
@@ -69,8 +70,48 @@ REQUEST_TIMEOUT = 10
 # Discord notifications
 # ---------------------------------------------------------------------------
 
+# The run in progress, so a failure can be logged with how far it got.
+_ACTIVE_RUN: dict[str, Any] | None = None
+_LAST_FAILED_STEP: str | None = None
+_STEP_FAILED = re.compile(r"Step\s+(\w+)\s+FAILED\s+\(([^)]*)\)")
+
+
+def failure_row(entry: dict[str, Any] | None, exc: BaseException, step: str | None) -> dict[str, Any] | None:
+    """The log row for a run that raised, or None when nothing should be written.
+
+    Readers (variety, daily_guard, the dashboard) only count status
+    "success", so a "failed" row never blocks a retry; it records which
+    step broke and why. A run that already uploaded (it has a video id) is
+    logged as "success" with the error, because the video shipped and the
+    daily guard must not post the channel twice.
+    """
+    if not entry or entry.get("status") == "success":
+        return None
+    row = dict(entry)
+    row["error"] = f"{type(exc).__name__}: {exc}"[:500]
+    if step:
+        row["failed_step"] = step
+    row["status"] = "success" if row.get("youtube_video_id") else "failed"
+    return row
+
+
+def _log_failure(exc: BaseException) -> None:
+    try:
+        row = failure_row(_ACTIVE_RUN, exc, _LAST_FAILED_STEP)
+        if row:
+            with PIPELINE_LOG.open("a") as fh:
+                fh.write(json.dumps(row) + "\n")
+    except Exception as log_exc:  # noqa: BLE001
+        print(f"[pipeline] Could not log the failure (non-fatal): {log_exc}")
+
+
 def _send_discord(message: str, is_error: bool = False) -> None:
     """Post a message to Discord via webhook. Non-fatal."""
+    global _LAST_FAILED_STEP
+    if is_error:
+        m = _STEP_FAILED.search(message)
+        if m:
+            _LAST_FAILED_STEP = f"{m.group(1)} {m.group(2)}".strip()
     webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     if not webhook_url:
         return
@@ -219,6 +260,19 @@ def _cleanup_temp(paths: list[str]) -> None:
             pass
 
 
+def _pick_title_arm(upload_channel: str) -> str:
+    """'a' or 'b' for this Short, leaning toward the style that has been reaching viewers."""
+    try:
+        from title_test import choose_arm
+        entries = json.loads(PENDING_AB_TESTS.read_text()) if PENDING_AB_TESTS.exists() else []
+        arm, share = choose_arm(entries, upload_channel)
+        print(f"[pipeline] Title test: b share {share:.0%} on {upload_channel}; using title {arm}")
+        return arm
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] Title test stats unavailable ({exc}); picking 50/50.")
+        return random.choice(["a", "b"])
+
+
 def _register_pending_ab_test(
     video_id: str,
     title_a: str,
@@ -350,7 +404,7 @@ def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
         video_path = download_queued_asset(entry, TEMP_DIR / "queue_download")
         print(f"[pipeline] Queue: downloaded {video_path}")
 
-        title_choice = random.choice(["a", "b"])
+        title_choice = _pick_title_arm(channel)
         chosen_title = entry["title_a"] if title_choice == "a" else entry["title_b"]
 
         # Defense in depth (matches canary.py's own established pattern):
@@ -529,6 +583,8 @@ def run_pipeline(channel: str) -> None:
         "channel": channel,
         "status": "started",
     }
+    global _ACTIVE_RUN
+    _ACTIVE_RUN = log_entry
 
     print(f"\n{'='*60}")
     print(f"  NDCH PIPELINE — Channel: {channel.upper()}")
@@ -696,6 +752,11 @@ def run_pipeline(channel: str) -> None:
         print(f"[pipeline] Music bed failed (non-fatal): {exc}")
 
     # ── Step 9: Generate video ────────────────────────────────────────────
+    # The title is picked first so the hook card can fall back to it.
+    title_choice = _pick_title_arm(upload_channel)
+    chosen_title = script_data["title_a"] if title_choice == "a" else script_data["title_b"]
+    hook_text = hook_card_text(script_data.get("on_screen_hook"), chosen_title)
+    log_entry["on_screen_hook"] = hook_text
     try:
         print("[pipeline] Generating video…")
         video_filename = f"{channel}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.mp4"
@@ -706,7 +767,7 @@ def run_pipeline(channel: str) -> None:
             script=script_data["script"],
             channel_config=cfg,
             output_path=video_path,
-            hook_text=script_data.get("title_a", ""),
+            hook_text=hook_text,
             music_path=music_path,
         )
         temp_files.append(video_path)
@@ -715,11 +776,21 @@ def run_pipeline(channel: str) -> None:
         _send_discord(f"[{channel}] Step 9 FAILED (generate video): {exc}", is_error=True)
         raise
 
+    # ── Step 9b: Loudness + final check (blocks a broken file) ────────────
+    try:
+        from final_qa import finish as final_check
+        video_path, qa, qa_warnings = final_check(video_path, "short")
+        log_entry["qa"] = {k: qa.get(k) for k in ("duration", "integrated_lufs", "true_peak", "opening_motion", "first_frame_luma")}
+        if qa_warnings:
+            log_entry["qa_warnings"] = qa_warnings
+            print(f"[pipeline] Final check warnings: {qa_warnings}")
+    except Exception as exc:
+        _send_discord(f"[{channel}] Step 9b FAILED (final check): {exc}", is_error=True)
+        raise
+
     # ── Step 10: Upload to YouTube ────────────────────────────────────────
     try:
         print("[pipeline] Uploading to YouTube…")
-        title_choice = random.choice(["a", "b"])
-        chosen_title = script_data["title_a"] if title_choice == "a" else script_data["title_b"]
         public_at = scheduled_publish_time(_publish_delay_minutes())
         video_path = _rename_for_upload(video_path, chosen_title)
         temp_files.append(video_path)
@@ -860,4 +931,8 @@ if __name__ == "__main__":
     if not allowed:
         print(f"[pipeline] Skipping {args.channel}: {why}")
     else:
-        run_pipeline(args.channel)
+        try:
+            run_pipeline(args.channel)
+        except Exception as exc:  # noqa: BLE001
+            _log_failure(exc)
+            raise
