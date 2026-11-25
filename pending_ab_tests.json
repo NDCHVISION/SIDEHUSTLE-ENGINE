@@ -7138,7 +7138,11 @@
     "public_at": "2026-11-24T04:49:57Z",
     "title_used": "a",
     "uploaded_at": "2026-11-24T02:49:59.834805+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-25T09:00:18.533169+00:00",
+    "views": 3,
+    "decision": "kept",
+    "winning_title": "\u201cAllow While Using\u201d Isn\u2019t the Whole Story"
   },
   {
     "video_id": "UDNo5vbpMA0",
@@ -7149,7 +7153,11 @@
     "public_at": "2026-11-24T04:51:43Z",
     "title_used": "b",
     "uploaded_at": "2026-11-24T02:51:45.438370+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-25T09:00:19.219283+00:00",
+    "views": 843,
+    "decision": "kept",
+    "winning_title": "Private Terminal, Same Security Rules"
   },
   {
     "video_id": "2zwYJuksgic",
@@ -7160,7 +7168,11 @@
     "public_at": "2026-11-24T04:51:53Z",
     "title_used": "a",
     "uploaded_at": "2026-11-24T02:51:56.709556+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-25T09:00:19.862670+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "How UK CPIH Measures Inflation"
   },
   {
     "video_id": "GK_RhvUoUx0",
