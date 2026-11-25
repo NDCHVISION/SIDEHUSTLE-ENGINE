@@ -79,3 +79,21 @@ def clean_tags(tags: list[str] | str | None) -> list[str]:
         seen.add(key)
         used += cost
     return out
+
+
+HOOK_MAX_WORDS = 7
+HOOK_MAX_CHARS = 42
+
+
+def hook_card_text(on_screen_hook: str | None, title: str) -> str:
+    """Text for the big card over the first ~2 s of a Short.
+
+    The script writes a short on-screen hook (the stakes or the open
+    question, a few words). Use it when it is short enough to read at a
+    glance; otherwise fall back to the chosen title without hashtags.
+    """
+    hook = _SPACES.sub(" ", _ANGLE.sub("", on_screen_hook or "")).strip().strip('"')
+    hook = re.sub(r"\s*#\w+", "", hook).strip()
+    if hook and len(hook.split()) <= HOOK_MAX_WORDS and len(hook) <= HOOK_MAX_CHARS:
+        return hook
+    return re.sub(r"\s*#\w+", "", _ANGLE.sub("", title or "")).strip()

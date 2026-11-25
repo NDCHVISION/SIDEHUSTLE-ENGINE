@@ -40,7 +40,7 @@ class TestQueueShortCircuit:
         fake_storage = MagicMock()
         fake_reconciliation = ReconciliationResult(decision="proceed", reason="no prior attempt")
 
-        with patch("pipeline.random.choice", return_value="a"), \
+        with patch("pipeline._pick_title_arm", return_value="a"), \
              patch("upload_queue.pop_next_queued_video", return_value=entry), \
              patch("upload_queue.download_queued_asset", return_value="/tmp/vid_1.mp4"), \
              patch("upload_queue.mark_uploaded") as mock_mark_uploaded, \
@@ -67,7 +67,7 @@ class TestQueueShortCircuit:
         mock_footage.assert_not_called()
         mock_begin.assert_called_once()  # in_progress persisted BEFORE the real call
         mock_upload.assert_called_once()
-        assert mock_upload.call_args.kwargs["title"] == "A"  # title_a, since random.choice patched to "a"
+        assert mock_upload.call_args.kwargs["title"] == "A"  # title_a, since the title pick is patched to "a"
         assert mock_upload.call_args.kwargs["video_path"] == "/tmp/vid_1.mp4"
         mock_complete.assert_called_once()
         assert mock_complete.call_args.kwargs["succeeded"] is True
@@ -136,7 +136,7 @@ class TestQueueShortCircuit:
         entry = _entry()
         fake_reconciliation = ReconciliationResult(decision="proceed", reason="no prior attempt")
 
-        with patch("pipeline.random.choice", return_value="a"), \
+        with patch("pipeline._pick_title_arm", return_value="a"), \
              patch("upload_queue.pop_next_queued_video", return_value=entry), \
              patch("upload_queue.download_queued_asset", return_value="/tmp/vid_1.mp4"), \
              patch("upload_queue.mark_uploaded") as mock_mark_uploaded, \

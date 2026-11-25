@@ -34,3 +34,10 @@ def test_tags_accept_comma_string_and_none():
 def test_description_capped_in_bytes():
     d = md.clean_description("é" * 4000 + "<b>")
     assert len(d.encode()) <= md.DESCRIPTION_MAX_BYTES and "<" not in d
+
+
+def test_hook_card_prefers_short_on_screen_hook():
+    assert md.hook_card_text("Your savings are shrinking", "Why savings lose value #Shorts") == "Your savings are shrinking"
+    long = "This is a very long hook that nobody could read in two seconds flat"
+    assert md.hook_card_text(long, "Savings lose value #Shorts") == "Savings lose value"
+    assert md.hook_card_text(None, "Cash vs credit #Shorts #money") == "Cash vs credit"
