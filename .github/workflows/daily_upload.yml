@@ -2,11 +2,24 @@ name: Daily Upload
 
 on:
   schedule:
-    - cron: '23 13 * * *'  # ~7:23 AM CT; off the top of the hour, which GitHub delays or drops most
-  workflow_dispatch:         # Manual trigger
+    # GitHub delays scheduled runs by hours and sometimes drops them (none
+    # started on Nov 23 or Nov 24, 2026). Four slots, all off the top of the
+    # hour; the decide job below posts each channel once per Central day, so
+    # the later slots only catch up a run that was dropped or failed.
+    - cron: '23 13 * * *'  # ~7:23 AM CT (main slot)
+    - cron: '47 16 * * *'  # ~10:47 AM CT (backup)
+    - cron: '11 20 * * *'  # ~2:11 PM CT (backup)
+    - cron: '37 23 * * *'  # ~5:37 PM CT (backup)
+  workflow_dispatch:         # Manual trigger: always posts every channel
 
 permissions:
   contents: write
+  actions: read            # decide job: count earlier attempts today
+
+# One run at a time, so a backup slot sees the log the previous run committed.
+concurrency:
+  group: daily-upload
+  cancel-in-progress: false
 
 # ── Shared environment ────────────────────────────────────────────────────────
 # All three channel jobs use identical secrets — defined once here.
@@ -70,11 +83,34 @@ defaults:
 
 jobs:
 
+  # ── Which channels still need today's Short (youtube/daily_guard.py) ──────
+  decide:
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    outputs:
+      finance: ${{ steps.guard.outputs.finance }}
+      tech:    ${{ steps.guard.outputs.tech }}
+      luxury:  ${{ steps.guard.outputs.luxury }}
+      any:     ${{ steps.guard.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}   # latest log, not the trigger commit
+      - id: guard
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" youtube/daily_guard.py --event "${{ github.event_name }}" --log pipeline_log.jsonl
+
   finance:
+    needs: decide
+    if: needs.decide.outputs.finance == 'true'
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}   # a queued backup slot needs the latest log
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -107,10 +143,14 @@ jobs:
             youtube/v2/config/upload_queue.json
 
   tech:
+    needs: decide
+    if: needs.decide.outputs.tech == 'true'
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}   # a queued backup slot needs the latest log
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -135,10 +175,14 @@ jobs:
             pending_ab_tests.json
 
   luxury:
+    needs: decide
+    if: needs.decide.outputs.luxury == 'true'
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}   # a queued backup slot needs the latest log
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -165,10 +209,12 @@ jobs:
   # ── Merge logs back to repo ───────────────────────────────────────────────
   commit-logs:
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
-    needs: [finance, tech, luxury]
-    if: always()
+    needs: [decide, finance, tech, luxury]
+    if: always() && needs.decide.outputs.any == 'true'
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       - name: Download all log artifacts
         uses: actions/download-artifact@v4
         with:
@@ -225,5 +271,12 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f pipeline_log.jsonl pending_ab_tests.json youtube/v2/config/upload_queue.json
-          git diff --cached --quiet || git commit -m "chore: pipeline logs [skip ci]"
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: pipeline logs [skip ci]"
+          # The once-a-day guard reads this log, so a lost push would mean a
+          # double post at the next slot: retry on a moved main.
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -q && git push -q; then exit 0; fi
+            git rebase --abort 2>/dev/null || true; sleep $((i * 5))
+          done
+          echo "::error::Could not save the pipeline log"; exit 1
