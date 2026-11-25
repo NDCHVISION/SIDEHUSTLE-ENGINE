@@ -69,6 +69,22 @@ class TestPlanShots:
         assert all(s["end"] - s["start"] <= 2.2 + 1e-6 for s in shots)
         assert all(a["clip"] != b["clip"] for a, b in zip(shots, shots[1:]))
 
+    def test_follows_clip_order_without_cycling_back(self):
+        durs = [6.0] * 8
+        shots = mq.plan_shots(durs, total=40.0, shot_len=2.2)
+        firsts = {}
+        for n, s in enumerate(shots):
+            firsts.setdefault(s["clip"], n)
+        assert [c for c, _ in sorted(firsts.items(), key=lambda kv: kv[1])] == list(range(8))
+        # the opening clips never return in the last quarter of the video
+        assert all(s["clip"] >= 6 for s in shots[-4:])
+        assert all(a["clip"] != b["clip"] for a, b in zip(shots, shots[1:]))
+
+    def test_odd_clip_count_uses_every_clip(self):
+        shots = mq.plan_shots([5.0] * 5, total=30.0, shot_len=2.2)
+        assert {s["clip"] for s in shots} == set(range(5))
+        assert all(a["clip"] != b["clip"] for a, b in zip(shots, shots[1:]))
+
     def test_short_clips_wrap_instead_of_overrunning(self):
         shots = mq.plan_shots([3.0], total=10.0, shot_len=2.2)
         assert all(0 <= s["start"] < s["end"] <= 3.0 for s in shots)

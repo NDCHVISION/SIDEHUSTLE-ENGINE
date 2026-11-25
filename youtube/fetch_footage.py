@@ -214,6 +214,9 @@ def _download_clip(url: str, dest: Path) -> str | None:
 #   * no clip reused across a channel's recent videos (caller passes exclude_ids)
 #   * at most MAX_CLIPS_PER_QUERY clips from any one search, so a video's
 #     footage comes from several different searches instead of one
+#   * the first pass takes ONE clip per search, so every script-written
+#     visual query gets a clip before any search gets a second one, and the
+#     returned clips stay in search order (= script order) for the renderer
 #   * candidates below MIN_CLIP_DIMENSION px (short side) are skipped
 #   * youtube/footage_blocklist.txt bans specific clips or terms
 CANDIDATES_PER_QUERY = 12
@@ -350,13 +353,19 @@ def fetch_footage(
             if len(chosen) >= count:
                 return
 
-    _take(MAX_CLIPS_PER_QUERY, allow_recent=False)
+    _take(1, allow_recent=False)                     # one per search first
+    if len(chosen) < count:
+        _take(MAX_CLIPS_PER_QUERY, allow_recent=False)
     if len(chosen) < count:      # thin results: allow more per search
         _take(count, allow_recent=False)
     if len(chosen) < count:      # last resort: reuse older clips over failing
         _take(count, allow_recent=True)
     if skipped:
         print(f"[fetch_footage] Skipped candidates: {dict(skipped)}")
+    # Keep clips in search order (script order); later passes appended
+    # extras from earlier searches at the end. sorted() is stable.
+    pool_rank = {id(pool): i for i, pool in enumerate(pools)}
+    chosen.sort(key=lambda c: pool_rank.get(id(c.get("_pool")), len(pools)))
 
     paths: list[str] = []
     for clip in chosen[:count]:

@@ -69,8 +69,48 @@ REQUEST_TIMEOUT = 10
 # Discord notifications
 # ---------------------------------------------------------------------------
 
+# The run in progress, so a failure can be logged with how far it got.
+_ACTIVE_RUN: dict[str, Any] | None = None
+_LAST_FAILED_STEP: str | None = None
+_STEP_FAILED = re.compile(r"Step\s+(\w+)\s+FAILED\s+\(([^)]*)\)")
+
+
+def failure_row(entry: dict[str, Any] | None, exc: BaseException, step: str | None) -> dict[str, Any] | None:
+    """The log row for a run that raised, or None when nothing should be written.
+
+    Readers (variety, daily_guard, the dashboard) only count status
+    "success", so a "failed" row never blocks a retry; it records which
+    step broke and why. A run that already uploaded (it has a video id) is
+    logged as "success" with the error, because the video shipped and the
+    daily guard must not post the channel twice.
+    """
+    if not entry or entry.get("status") == "success":
+        return None
+    row = dict(entry)
+    row["error"] = f"{type(exc).__name__}: {exc}"[:500]
+    if step:
+        row["failed_step"] = step
+    row["status"] = "success" if row.get("youtube_video_id") else "failed"
+    return row
+
+
+def _log_failure(exc: BaseException) -> None:
+    try:
+        row = failure_row(_ACTIVE_RUN, exc, _LAST_FAILED_STEP)
+        if row:
+            with PIPELINE_LOG.open("a") as fh:
+                fh.write(json.dumps(row) + "\n")
+    except Exception as log_exc:  # noqa: BLE001
+        print(f"[pipeline] Could not log the failure (non-fatal): {log_exc}")
+
+
 def _send_discord(message: str, is_error: bool = False) -> None:
     """Post a message to Discord via webhook. Non-fatal."""
+    global _LAST_FAILED_STEP
+    if is_error:
+        m = _STEP_FAILED.search(message)
+        if m:
+            _LAST_FAILED_STEP = f"{m.group(1)} {m.group(2)}".strip()
     webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     if not webhook_url:
         return
@@ -529,6 +569,8 @@ def run_pipeline(channel: str) -> None:
         "channel": channel,
         "status": "started",
     }
+    global _ACTIVE_RUN
+    _ACTIVE_RUN = log_entry
 
     print(f"\n{'='*60}")
     print(f"  NDCH PIPELINE — Channel: {channel.upper()}")
@@ -860,4 +902,8 @@ if __name__ == "__main__":
     if not allowed:
         print(f"[pipeline] Skipping {args.channel}: {why}")
     else:
-        run_pipeline(args.channel)
+        try:
+            run_pipeline(args.channel)
+        except Exception as exc:  # noqa: BLE001
+            _log_failure(exc)
+            raise

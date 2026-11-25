@@ -137,20 +137,37 @@ def plan_shots(
     shot_len: float = 2.2,
 ) -> list[dict[str, Any]]:
     """
-    Cut list covering `total` seconds with ~shot_len shots, rotating through
-    the clips so consecutive shots never come from the same clip (when there
-    are 2+). Each clip is consumed from where it was last cut, wrapping back
-    to the start once exhausted.
+    Cut list covering `total` seconds with ~shot_len shots that follow the
+    clips in order. Clips arrive in script order (fetch_footage keeps search
+    order), so the timeline is split into consecutive groups of two clips
+    (three for an odd tail) and each group's shots alternate between its
+    clips. Footage for the end of the script plays at the end instead of
+    the opening clips cycling back in; consecutive shots still never come
+    from the same clip when there are 2+. Each clip is consumed from where
+    it was last cut, wrapping back to the start once exhausted.
     [{"clip": 0, "start": 0.0, "end": 2.2}, {"clip": 1, ...}, ...]
     """
     usable = [i for i, d in enumerate(clip_durations) if d and d > 0.3]
     if not usable or total <= 0:
         return []
+    groups: list[list[int]] = [usable[g:g + 2] for g in range(0, len(usable), 2)]
+    if len(groups) > 1 and len(groups[-1]) == 1:
+        groups[-2].extend(groups.pop())
+    span = total / len(groups)
     cursor = {i: 0.0 for i in usable}
     shots: list[dict[str, Any]] = []
-    t, k = 0.0, 0
+    t, k, last, cur = 0.0, 0, None, -1
     while t < total - 1e-6:
-        idx = usable[k % len(usable)]
+        gi = min(int((t + 1e-6) / span), len(groups) - 1)
+        if gi != cur:                            # new group: start at its first clip
+            cur, k = gi, 0
+        g = groups[gi]
+        idx = g[k % len(g)]
+        if idx == last and len(usable) > 1:      # group boundary repeat
+            k += 1
+            idx = g[k % len(g)]
+            if idx == last:
+                idx = next(i for i in usable if i != last)
         length = min(shot_len, total - t, clip_durations[idx])
         start = cursor[idx]
         if start + length > clip_durations[idx]:
@@ -159,6 +176,7 @@ def plan_shots(
         cursor[idx] = start + length
         t += length
         k += 1
+        last = idx
     return shots
 
 

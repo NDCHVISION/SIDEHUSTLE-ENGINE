@@ -130,3 +130,11 @@ class TestPremiumNeverUsesGtts:
                 generate_voice.generate_voice("s", "voice_123", "/fake/out.mp3", "finance")
         mock_gtts.assert_not_called()
 
+
+    def test_missing_voice_id_raises_in_premium(self, monkeypatch):
+        monkeypatch.setenv("ELEVENLABS_API_KEY", "k")
+        monkeypatch.setenv("VOICE_MODE", "premium")
+        with patch.object(generate_voice, "_generate_gtts") as mock_gtts:
+            with pytest.raises(RuntimeError, match="voice id"):
+                generate_voice.generate_voice("s", "", "/fake/out.mp3", "luxury")
+        mock_gtts.assert_not_called()
