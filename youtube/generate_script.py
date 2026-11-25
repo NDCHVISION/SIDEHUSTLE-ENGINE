@@ -70,12 +70,19 @@ Return ONLY a JSON object with these exact keys (no markdown fences, no extra te
 {
   "title_a": "<hook-first SEO title, under 60 chars, no clickbait words like 'SHOCKING'>",
   "title_b": "<same topic, different angle — curiosity-driven, under 60 chars>",
+  "on_screen_hook": "<see ON-SCREEN HOOK below>",
   "description": "<see DESCRIPTION below>",
   "script": "<full voiceover script as plain text — write exactly as spoken>",
   "tags": ["<tag1>", ..., "<tag10>"],
   "broll_queries": ["<shot 1>", "<shot 2>", "<shot 3>", "<shot 4>", "<shot 5>"],
   "word_count": <integer>
 }
+
+ON-SCREEN HOOK: 3–6 words shown big on screen for the first two seconds, while the first \
+sentence is spoken. It states the stakes or opens the question the first sentence answers, \
+so a viewer who reads it before hearing anything wants the answer (e.g. "Your savings are shrinking", \
+"This fee costs you $400"). Not the title, no hashtags, no emoji, no question words like "did you know", \
+and never promise anything the script doesn't deliver.
 
 DESCRIPTION: 60–120 words. Line 1 restates the hook using the main search phrase. \
 Then 2–4 short sentences on what the viewer learns, naturally using 3–5 phrases people \
@@ -220,16 +227,18 @@ world", "let's dive in", "game-changer" and similar stock phrases. Titles must n
 8. Length: 70–90 words. Write exactly as spoken.
 
 Keep broll_queries in script order and matching what is said; adjust them if you changed the script. \
+Keep on_screen_hook to 3–6 words that match the first sentence; rewrite it if you changed that sentence. \
 Keep titles under 60 characters. Return ONLY the JSON object."""
 
 EDITOR_REQUIRED_KEYS = ("title_a", "title_b", "description", "script", "tags", "broll_queries")
+EDITOR_OPTIONAL_KEYS = ("on_screen_hook",)
 EDITOR_WORD_RANGE = (55, 110)  # outside this, keep the draft rather than a broken edit
 
 
 def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: int) -> dict[str, Any]:
     """One editor pass over a Short draft. Returns the draft unchanged on any problem."""
     try:
-        payload = {k: draft.get(k) for k in EDITOR_REQUIRED_KEYS}
+        payload = {k: draft.get(k) for k in EDITOR_REQUIRED_KEYS + EDITOR_OPTIONAL_KEYS}
         user = f"Topic: {topic}\n\nDraft:\n{json.dumps(payload, ensure_ascii=False)}"
         response = _create_script_completion(client, EDITOR_PROMPT_SHORT, user, max_tokens)
         edited = json.loads(response.choices[0].message.content or "")
@@ -240,6 +249,9 @@ def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: in
         if not lo <= words <= hi:
             raise ValueError(f"editor output is {words} words")
         merged = {**draft, **{k: edited[k] for k in EDITOR_REQUIRED_KEYS}}
+        for k in EDITOR_OPTIONAL_KEYS:
+            if isinstance(edited.get(k), str) and edited[k].strip():
+                merged[k] = edited[k].strip()
         print(f"[generate_script] Editor pass: {len(str(draft.get('script','')).split())} -> {words} words")
         return merged
     except Exception as exc:  # noqa: BLE001

@@ -685,6 +685,14 @@ def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
     joined = concat_videos(section_videos, str(work / "joined.mp4"))
     final_name = keyword_filename(data["title_a"], fallback=f"{channel}_{stamp}")
     final = mix_music(joined, pick_music(channel, work), str(work / final_name))
+    try:  # loudness to -14 LUFS / -1 dBTP, then stop on a broken file
+        from final_qa import finish as final_check
+        final, qa, qa_warnings = final_check(final, "long")
+    except RuntimeError as exc:
+        notify(f"**[{channel.upper()}] Long video NOT uploaded**: {exc} ({topic})")
+        raise
+    if qa_warnings:
+        notify(f"**[{channel.upper()}] Long video check**: {'; '.join(qa_warnings)} ({topic})")
     total = probe_duration(final) or sum(durations)
     print(f"[longform] Final video: {final} ({format_timestamp(total)})")
     problem = length_problem(total)
