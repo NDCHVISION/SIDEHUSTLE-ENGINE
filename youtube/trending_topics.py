@@ -26,8 +26,8 @@ NICHE_SEED_KEYWORDS: dict[str, list[str]] = {
     ],
 }
 
-# Target geographies (rotated randomly for variety)
-GEO_TARGETS = ["US", "GB", "AU", "CA"]
+# NDCH channels serve a US audience; pulling GB/AU/CA trends produced UK-framed videos.
+GEO_TARGETS = ["US"]
 
 # Simple in-process cache: {niche: [topics]}
 _cache: dict[str, list[str]] = {}
@@ -38,8 +38,7 @@ def get_trending_topics(niche: str, count: int = 5) -> list[str]:
     Return trending search queries related to the given niche.
 
     Pulls from Google Trends "related queries" for a randomly-chosen seed
-    keyword in the niche, using a random target geo from the four main
-    English-speaking markets. Results are cached in-process to avoid
+    keyword in the niche, using US Google Trends data. Results are cached in-process to avoid
     hammering the Trends API when multiple channels run back-to-back.
 
     Args:
