@@ -7251,5 +7251,38 @@
     "title_used": "a",
     "uploaded_at": "2026-11-25T22:44:54.124025+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "44qt6_Fy97M",
+    "title_a": "Check Every Device Logged Into Your Accounts",
+    "title_b": "Why One Sign-Out May Not Log You Out",
+    "channel": "tech",
+    "upload_channel": "luxury",
+    "public_at": "2026-11-27T00:36:08Z",
+    "title_used": "b",
+    "uploaded_at": "2026-11-26T22:36:11.649188+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "EoCwdkDXYW0",
+    "title_a": "What Luxury Buyers Pay Full Price For",
+    "title_b": "When a Designer Bag Is Worth Retail",
+    "channel": "luxury",
+    "upload_channel": "finance",
+    "public_at": "2026-11-27T00:35:47Z",
+    "title_used": "a",
+    "uploaded_at": "2026-11-26T22:35:50.710855+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "nXcAi3xfV4Q",
+    "title_a": "The Real Breakeven: Debt or 401(k) Match",
+    "title_b": "When to Claim Your 401(k) Match First",
+    "channel": "finance",
+    "upload_channel": "tech",
+    "public_at": "2026-11-27T00:33:33Z",
+    "title_used": "a",
+    "uploaded_at": "2026-11-26T22:33:36.499866+00:00",
+    "evaluated": false
   }
 ]
