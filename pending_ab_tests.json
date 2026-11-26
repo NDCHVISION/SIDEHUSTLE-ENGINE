@@ -7183,7 +7183,11 @@
     "public_at": "2026-11-25T01:13:48Z",
     "title_used": "b",
     "uploaded_at": "2026-11-24T23:13:54.059993+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-26T08:47:51.223715+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Check Location Access in Your Child\u2019s Apps"
   },
   {
     "video_id": "JhDk_QkbVng",
@@ -7194,7 +7198,11 @@
     "public_at": "2026-11-25T01:15:25Z",
     "title_used": "a",
     "uploaded_at": "2026-11-24T23:15:29.376229+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-26T08:47:51.974653+00:00",
+    "views": 197,
+    "decision": "kept",
+    "winning_title": "Why Long-Lasting Buyers Check the Repairs"
   },
   {
     "video_id": "6UNB1Qc3ln0",
@@ -7205,7 +7213,11 @@
     "public_at": "2026-11-25T01:14:59Z",
     "title_used": "b",
     "uploaded_at": "2026-11-24T23:15:01.176677+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-26T08:47:52.398703+00:00",
+    "views": null,
+    "decision": "views_unavailable",
+    "winning_title": "How Subsidies Can Shift What You Pay"
   },
   {
     "video_id": "vJUztKyPfoA",
