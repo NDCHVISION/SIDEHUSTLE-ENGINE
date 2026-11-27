@@ -7228,7 +7228,11 @@
     "public_at": "2026-11-26T00:45:41Z",
     "title_used": "b",
     "uploaded_at": "2026-11-25T22:45:44.747424+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-27T08:58:19.809685+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Facebook Still Knows It\u2019s You"
   },
   {
     "video_id": "T7pPOnu2DHc",
@@ -7239,7 +7243,11 @@
     "public_at": "2026-11-26T00:45:54Z",
     "title_used": "b",
     "uploaded_at": "2026-11-25T22:45:56.109317+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-27T08:58:20.338865+00:00",
+    "views": 2,
+    "decision": "kept",
+    "winning_title": "Check These 4 Luxury Details"
   },
   {
     "video_id": "fh7Q2FJz9Lg",
@@ -7250,7 +7258,11 @@
     "public_at": "2026-11-26T00:44:51Z",
     "title_used": "a",
     "uploaded_at": "2026-11-25T22:44:54.124025+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-27T08:58:20.755817+00:00",
+    "views": 40,
+    "decision": "kept",
+    "winning_title": "ARM vs. Fixed Mortgage: Check the Lifetime Cap"
   },
   {
     "video_id": "44qt6_Fy97M",
