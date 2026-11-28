@@ -7296,5 +7296,38 @@
     "title_used": "a",
     "uploaded_at": "2026-11-26T22:33:36.499866+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "ABhRJVWuUMU",
+    "title_a": "Public USB Charging: The Data Risk",
+    "title_b": "What to Do at a Public USB Port",
+    "channel": "tech",
+    "upload_channel": "finance",
+    "public_at": "2026-11-28T02:21:23Z",
+    "title_used": "b",
+    "uploaded_at": "2026-11-28T00:21:25.746200+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "j63_8l9RvJI",
+    "title_a": "Why the Rich Keep Luxury Trips Private",
+    "title_b": "The Travel Flex You Won\u2019t See Online",
+    "channel": "luxury",
+    "upload_channel": "tech",
+    "public_at": "2026-11-28T02:24:06Z",
+    "title_used": "b",
+    "uploaded_at": "2026-11-28T00:24:08.920153+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "O5rQOHdyafk",
+    "title_a": "What $100 a Month Could Grow Into",
+    "title_b": "IRA vs. Taxable: Where $100 Goes",
+    "channel": "finance",
+    "upload_channel": "luxury",
+    "public_at": "2026-11-28T02:24:48Z",
+    "title_used": "b",
+    "uploaded_at": "2026-11-28T00:24:51.019605+00:00",
+    "evaluated": false
   }
 ]
