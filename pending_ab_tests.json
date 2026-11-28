@@ -7273,7 +7273,11 @@
     "public_at": "2026-11-27T00:36:08Z",
     "title_used": "b",
     "uploaded_at": "2026-11-26T22:36:11.649188+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-28T08:19:07.605914+00:00",
+    "views": 1,
+    "decision": "kept",
+    "winning_title": "Why One Sign-Out May Not Log You Out"
   },
   {
     "video_id": "EoCwdkDXYW0",
@@ -7284,7 +7288,11 @@
     "public_at": "2026-11-27T00:35:47Z",
     "title_used": "a",
     "uploaded_at": "2026-11-26T22:35:50.710855+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-28T08:19:08.196137+00:00",
+    "views": 50,
+    "decision": "kept",
+    "winning_title": "What Luxury Buyers Pay Full Price For"
   },
   {
     "video_id": "nXcAi3xfV4Q",
@@ -7295,7 +7303,11 @@
     "public_at": "2026-11-27T00:33:33Z",
     "title_used": "a",
     "uploaded_at": "2026-11-26T22:33:36.499866+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-28T08:19:09.733791+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "The Real Breakeven: Debt or 401(k) Match"
   },
   {
     "video_id": "ABhRJVWuUMU",
