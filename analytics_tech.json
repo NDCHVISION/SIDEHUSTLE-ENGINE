@@ -5,6 +5,11 @@
     "cars",
     "value",
     "growth",
+    "long",
+    "lasting",
+    "buyers",
+    "check",
+    "repairs",
     "watches",
     "stores",
     "shorts",
@@ -12,11 +17,6 @@
     "tipping",
     "habits",
     "rich",
-    "long",
-    "lasting",
-    "buyers",
-    "check",
-    "repairs",
     "erase",
     "photo",
     "location",
@@ -24,13 +24,13 @@
     "before"
   ],
   "avg_ctr": 0.0,
-  "avg_view_percentage": 45.35,
-  "avg_view_duration": 17.0,
+  "avg_view_percentage": 45.2,
+  "avg_view_duration": 16.8,
   "top_video_titles": [
     "Luxury Handbags vs. Cars: Value Growth Explained #Shorts",
+    "Why Long-Lasting Buyers Check the Repairs #Shorts",
     "Why Art and Watches Are Value Stores #Shorts",
     "The Secret Tipping Habits of the Rich #Shorts",
-    "Why Long-Lasting Buyers Check the Repairs #Shorts",
     "Erase Photo Location Data Before Posting"
   ]
 }
