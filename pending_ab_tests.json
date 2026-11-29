@@ -7318,7 +7318,11 @@
     "public_at": "2026-11-28T02:21:23Z",
     "title_used": "b",
     "uploaded_at": "2026-11-28T00:21:25.746200+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-29T06:41:25.195779+00:00",
+    "views": 1185,
+    "decision": "kept",
+    "winning_title": "What to Do at a Public USB Port"
   },
   {
     "video_id": "j63_8l9RvJI",
@@ -7329,7 +7333,11 @@
     "public_at": "2026-11-28T02:24:06Z",
     "title_used": "b",
     "uploaded_at": "2026-11-28T00:24:08.920153+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-29T06:41:25.698188+00:00",
+    "views": 21,
+    "decision": "kept",
+    "winning_title": "The Travel Flex You Won\u2019t See Online"
   },
   {
     "video_id": "O5rQOHdyafk",
@@ -7340,7 +7348,11 @@
     "public_at": "2026-11-28T02:24:48Z",
     "title_used": "b",
     "uploaded_at": "2026-11-28T00:24:51.019605+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-11-29T06:41:26.145003+00:00",
+    "views": 1,
+    "decision": "kept",
+    "winning_title": "IRA vs. Taxable: Where $100 Goes"
   },
   {
     "video_id": "J2tyL0z6oUg",
