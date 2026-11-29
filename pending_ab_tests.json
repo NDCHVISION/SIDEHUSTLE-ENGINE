@@ -7386,5 +7386,38 @@
     "title_used": "b",
     "uploaded_at": "2026-11-28T16:56:28.876622+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "k2mx0OZmf5k",
+    "title_a": "That Unexpected MFA Prompt? Deny It",
+    "title_b": "How MFA Stops Stolen Passwords",
+    "channel": "tech",
+    "upload_channel": "luxury",
+    "public_at": "2026-11-29T15:35:47Z",
+    "title_used": "b",
+    "uploaded_at": "2026-11-29T13:35:49.848391+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "tEUiS5_5EDs",
+    "title_a": "Turn a Logo Jacket Inside Out",
+    "title_b": "How to Judge Clothing Beyond the Label",
+    "channel": "luxury",
+    "upload_channel": "finance",
+    "public_at": "2026-11-29T15:33:48Z",
+    "title_used": "b",
+    "uploaded_at": "2026-11-29T13:33:50.571178+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "jQDJdfCqMS0",
+    "title_a": "20 Funds Can Still Be One Bet",
+    "title_b": "Check Holdings, Not Fund Count",
+    "channel": "finance",
+    "upload_channel": "tech",
+    "public_at": "2026-11-29T15:34:04Z",
+    "title_used": "b",
+    "uploaded_at": "2026-11-29T13:34:07.722913+00:00",
+    "evaluated": false
   }
 ]
