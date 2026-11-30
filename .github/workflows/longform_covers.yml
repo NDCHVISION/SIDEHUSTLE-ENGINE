@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install --prefer-binary -r requirements.txt
       - run: python youtube/longform.py --place-covers
       - name: Commit log
         run: |
