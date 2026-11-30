@@ -26,8 +26,11 @@ jobs:
           python-version: '3.11'
           cache: pip
 
+      # Both report scripts (and youtube/kv_sync.py) only need requests.
+      # Installing the full requirements.txt pulled in pytrends -> lxml, and on
+      # Nov 29 a fresh lxml release with no Linux wheel yet broke this step.
       - name: Install Python dependencies
-        run: pip install -r requirements.txt
+        run: pip install --prefer-binary 'requests>=2.31.0'
 
       - name: Poll bandwidth app APIs
         run: python bandwidth/earnings_monitor.py
