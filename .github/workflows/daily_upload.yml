@@ -122,7 +122,7 @@ jobs:
         if: runner.environment != 'github-hosted'
         run: ffmpeg -version
       - name: Python deps
-        run: pip install -r requirements.txt
+        run: pip install --prefer-binary -r requirements.txt
       # Finance publish-pacing mission (2026-08-29): GH_TOKEN lets
       # youtube/v2/upload_queue.py's `gh release download` authenticate
       # against this private repo's v2-finance-upload-queue release —
@@ -162,7 +162,7 @@ jobs:
         if: runner.environment != 'github-hosted'
         run: ffmpeg -version
       - name: Python deps
-        run: pip install -r requirements.txt
+        run: pip install --prefer-binary -r requirements.txt
       - name: Run Tech pipeline
         run: python youtube/pipeline.py --channel tech
       - name: Upload log artifact
@@ -194,7 +194,7 @@ jobs:
         if: runner.environment != 'github-hosted'
         run: ffmpeg -version
       - name: Python deps
-        run: pip install -r requirements.txt
+        run: pip install --prefer-binary -r requirements.txt
       - name: Run Luxury pipeline
         run: python youtube/pipeline.py --channel luxury
       - name: Upload log artifact
