@@ -1,0 +1,30 @@
+{
+  "for_date": "2026-12-01",
+  "topic": "How QR code scams work and how to check a code before you scan",
+  "video_format_style": "one_move",
+  "source": "Written in ChatGPT with the pipeline's own script and editor prompts, while the OpenAI API had no credits.",
+  "title_a": "QR Code Scams: Check Before You Tap",
+  "title_b": "That QR Code Sticker Could Be a Trap",
+  "on_screen_hook": "One Sticker Steals Payments",
+  "description": "QR code scams can turn an ordinary parking meter into a trap for your credit card information.\n\nLearn how QR code phishing works, how to spot suspicious stickers, and how to check a QR code link before opening it. These simple smartphone security tips can help you avoid fake payment websites and protect your financial information. Remember that a professional-looking payment page does not guarantee legitimacy.\n\nSource: Federal Trade Commission, https://consumer.ftc.gov/consumer-alerts/2023/12/scammers-hide-harmful-links-qr-codes-steal-your-information\n\nFollow for more practical cybersecurity tips.\n\n#Shorts #Tech #Cybersecurity #QRCode #Privacy",
+  "script": "A sticker on a parking meter can redirect your payment straight to a scammer. Criminals cover legitimate QR codes with their own, sending you to fake payment pages that collect your card details. Before scanning, check for overlapping stickers. Then point your camera at the code without tapping the link. Compare the previewed website address with the official parking operator's website. If you can't verify it, pay through the official website instead. Follow for more security tips. Remember, appearances can be deceiving.",
+  "tags": [
+    "tech",
+    "AItools",
+    "artificialintelligence",
+    "privacy",
+    "automation",
+    "QR code scams",
+    "QR code phishing",
+    "cybersecurity",
+    "smartphone security",
+    "online scam prevention"
+  ],
+  "broll_queries": [
+    "parking meter sticker",
+    "mobile payment form",
+    "overlapping QR stickers",
+    "smartphone QR scanning",
+    "mobile browser address bar"
+  ]
+}
