@@ -7509,5 +7509,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-01T18:48:19.266032+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "fnLEu8tQSzw",
+    "title_a": "QR Code Scams: Check Before You Tap",
+    "title_b": "That QR Code Sticker Could Be a Trap",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-02T00:27:23Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-01T22:27:26.230670+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "gF3xhTWpGF4",
+    "title_a": "Luxury Hotel Lighting: Calm by Design",
+    "title_b": "One Ceiling Light Can Ruin a Luxury Room",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-02T00:25:30Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-01T22:25:33.022698+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "8X6pMUVkwgQ",
+    "title_a": "$1,000 Tax Credit vs. $1,000 Tax Deduction",
+    "title_b": "Equal Tax Breaks, Unequal Savings",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-02T00:23:52Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-01T22:23:55.606601+00:00",
+    "evaluated": false
   }
 ]
