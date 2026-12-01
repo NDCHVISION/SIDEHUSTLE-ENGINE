@@ -37,6 +37,7 @@ from yt_metadata import hook_card_text
 from upload_youtube import upload_video, token_channel, scheduled_publish_time, keyword_filename
 from rotation import upload_channel_for
 import variety
+import handmade_scripts
 from media_quality import generate_music_bed
 
 # Finance publish-pacing mission (2026-08-29): sys.path already has
@@ -623,11 +624,22 @@ def run_pipeline(channel: str) -> None:
         print(f"[pipeline] Analytics unavailable: {exc} — using seed topics.")
         analytics = {"top_topics": [], "avg_ctr": 0.0, "avg_view_duration": 0.0, "top_video_titles": []}
 
+    # ── Step 2b: Script written by hand in ChatGPT for today? ────────────
+    # (youtube/handmade_scripts.py: used when the OpenAI API can't be.)
+    try:
+        handmade = handmade_scripts.load_for_today(channel)
+    except Exception as exc:
+        _send_discord(f"[{channel}] Hand-written script is unusable: {exc}", is_error=True)
+        raise
+    if handmade:
+        print(f"[pipeline] Using today's hand-written script for {channel} (no OpenAI call).")
+        log_entry["script_source"] = "chatgpt_by_hand"
+
     # ── Step 3: Select topic ──────────────────────────────────────────────
     seed_topics = cfg.get("topics_seed", ["general tips"])
     niche = cfg.get("niche", channel)
     history = variety.load_history(channel)
-    topic = _select_topic(
+    topic = handmade["topic"] if handmade else _select_topic(
         channel, niche, seed_topics, history,
         allow_trending=cfg.get("use_trending_topics", True),
     )
@@ -635,7 +647,7 @@ def run_pipeline(channel: str) -> None:
     log_entry["topic"] = topic
 
     # ── Step 3a: Pick a video format (rotates; never the last two) ────────
-    format_style = variety.select_format(history)
+    format_style = (handmade or {}).get("video_format_style") or variety.select_format(history)
     log_entry["video_format_style"] = format_style
     style_guidance = variety.build_style_guidance(
         format_style, history, point_of_view=str(cfg.get("point_of_view") or "")
@@ -645,10 +657,11 @@ def run_pipeline(channel: str) -> None:
     # ── Step 3b: Research topic (non-fatal) ───────────────────────────────
     research_brief = ""
     try:
-        print("[pipeline] Researching topic with Perplexity…")
-        research_brief = research_topic(topic, niche)
-        if research_brief:
-            print(f"[pipeline] Research brief ready ({len(research_brief)} chars)")
+        if not handmade:
+            print("[pipeline] Researching topic with Perplexity…")
+            research_brief = research_topic(topic, niche)
+            if research_brief:
+                print(f"[pipeline] Research brief ready ({len(research_brief)} chars)")
     except Exception as exc:  # noqa: BLE001
         print(f"[pipeline] Research step failed (non-fatal): {exc}")
 
@@ -672,11 +685,14 @@ def run_pipeline(channel: str) -> None:
 
     # ── Step 6: Generate script ───────────────────────────────────────────
     try:
-        print("[pipeline] Generating script…")
-        script_data = generate_script(
-            cfg, hook, topic, affiliates, research_brief=research_brief,
-            style_guidance=style_guidance, hook_mode="inspiration",
-        )
+        if handmade:
+            script_data = handmade_scripts.as_script_data(handmade)
+        else:
+            print("[pipeline] Generating script…")
+            script_data = generate_script(
+                cfg, hook, topic, affiliates, research_brief=research_brief,
+                style_guidance=style_guidance, hook_mode="inspiration",
+            )
         print(f"[pipeline] Script generated ({script_data.get('word_count', 0)} words)")
         log_entry["title_a"] = script_data.get("title_a")
         log_entry["title_b"] = script_data.get("title_b")
