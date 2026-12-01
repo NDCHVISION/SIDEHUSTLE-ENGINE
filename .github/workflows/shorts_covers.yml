@@ -88,7 +88,7 @@ jobs:
           git checkout -- pipeline_log.jsonl 2>/dev/null || true
           # Several runs can append at once; .gitattributes merges this log by union.
           for i in 1 2 3 4 5; do
-            if git pull --rebase -q && git push -q; then exit 0; fi
+            if git pull --rebase --autostash && git push; then exit 0; fi
             git rebase --abort 2>/dev/null || true; sleep $((i * 5))
           done
           echo "::error::Could not save the Shorts covers log"; exit 1

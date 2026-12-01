@@ -220,6 +220,14 @@ def images_today(log_rows: list[dict[str, Any]], now: datetime | None = None) ->
 
 # ── OpenAI ───────────────────────────────────────────────────────────────────
 
+class NoCredits(RuntimeError):
+    """The OpenAI account is out of credits: nothing else will work this run."""
+
+
+def _out_of_credits(exc: BaseException) -> bool:
+    t = str(exc).lower()
+    return "insufficient_quota" in t or "no credits" in t or "exceeded your current quota" in t
+
 def _client():
     from openai import OpenAI
     return OpenAI()
@@ -241,6 +249,8 @@ def _chat_json(client, messages: list[dict[str, Any]], max_tokens: int = 600) ->
                 return json.loads(text)
             last = RuntimeError(f"{model} returned no text")
         except Exception as exc:  # noqa: BLE001
+            if _out_of_credits(exc):
+                raise NoCredits(str(exc)) from exc
             last = exc
             print(f"[shorts_covers] {model} failed ({exc}); trying the next model")
     raise RuntimeError(f"No text model worked: {last}")
@@ -289,6 +299,8 @@ def draw(client, template: str, prompt: str) -> bytes:
                     resp = client.images.edit(**kw)
                 return base64.b64decode(resp.data[0].b64_json)
             except Exception as exc:  # noqa: BLE001
+                if _out_of_credits(exc):
+                    raise NoCredits(str(exc)) from exc
                 last = exc
                 print(f"[shorts_covers] {model} (fidelity={fidelity}) failed ({exc})")
     raise RuntimeError(f"No image model worked: {last}")
@@ -479,6 +491,10 @@ def run(items: list[dict[str, Any]], dry_run: bool = False) -> list[dict[str, An
             client = client or _client()
             try:
                 row = make_cover(client, item)
+            except NoCredits:
+                print("::error::The OpenAI account has no credits left; add credits on OpenAI's billing page and the next run catches up")
+                results.append({"video_id": item["video_id"], "status": "error", "error": "no_credits"})
+                break
             except Exception as exc:  # noqa: BLE001
                 print(f"[shorts_covers] {item['video_id']}: cover failed ({exc})")
                 row = {"video_id": item["video_id"], "template": item["template"], "status": "error",
