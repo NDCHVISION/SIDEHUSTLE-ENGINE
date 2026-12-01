@@ -1,0 +1,93 @@
+name: Shorts Covers
+
+# A custom cover for every new Short, in its channel's look, with the NDCH emblem
+# placed inside the Shorts grid crop. Runs about 40 minutes after each upload slot.
+# A cover that hits YouTube's daily thumbnail limit is kept and set on a later run.
+on:
+  schedule:
+    - cron: '3 14 * * *'
+    - cron: '27 17 * * *'
+    - cron: '51 20 * * *'
+    - cron: '17 0 * * *'
+  # TEMPORARY: first live test on one Luxury Short. Removed before this PR leaves draft.
+  push:
+    branches: [claude/shorts-auto-covers]
+    paths: ['.github/workflows/shorts_covers.yml', 'youtube/shorts_covers.py']
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: 'One video id (leave empty for every new Short)'
+        required: false
+      channel:
+        description: 'Channel for that video: luxury, finance or tech'
+        required: false
+      dry_run:
+        description: 'List what would be done without drawing or setting'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shorts-covers
+  cancel-in-progress: false
+
+env:
+  OPENAI_API_KEY:                ${{ secrets.OPENAI_API_KEY }}
+  YOUTUBE_CLIENT_ID:             ${{ secrets.YOUTUBE_CLIENT_ID }}
+  YOUTUBE_CLIENT_SECRET:         ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+  YOUTUBE_REFRESH_TOKEN_FINANCE: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FINANCE }}
+  YOUTUBE_REFRESH_TOKEN_TECH:    ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
+  YOUTUBE_REFRESH_TOKEN_LUXURY:  ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
+
+jobs:
+  covers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install --prefer-binary -r requirements.txt
+      # pipeline_log.jsonl lives on main (the upload workflow commits it there)
+      - name: Latest upload log
+        if: github.ref != 'refs/heads/main'
+        run: |
+          git fetch -q origin main
+          git show origin/main:pipeline_log.jsonl > pipeline_log.jsonl
+      - name: Make and set covers
+        run: |
+          set -o pipefail
+          if [ "${{ github.event_name }}" = "push" ]; then
+            ARGS="--video Y14YUeGttts --channel luxury"
+          elif [ -n "${{ inputs.video_id }}" ]; then
+            ARGS="--video ${{ inputs.video_id }} --channel ${{ inputs.channel }}"
+          else
+            ARGS="--pending"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python youtube/shorts_covers.py $ARGS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shorts-covers
+          path: shorts_covers/
+          if-no-files-found: ignore
+      - name: Commit log and covers
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f shorts_covers_log.jsonl 2>/dev/null || true
+          git add -A shorts_covers/ 2>/dev/null || true
+          git commit -m "shorts: covers [skip ci]" || exit 0
+          git checkout -- pipeline_log.jsonl 2>/dev/null || true
+          # Several runs can append at once; .gitattributes merges this log by union.
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true; sleep $((i * 5))
+          done
+          echo "::error::Could not save the Shorts covers log"; exit 1
