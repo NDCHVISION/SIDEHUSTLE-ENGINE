@@ -1,0 +1,30 @@
+{
+  "for_date": "2026-12-01",
+  "topic": "Why a tax credit is worth more than a tax deduction of the same size",
+  "video_format_style": "the_math",
+  "source": "Written in ChatGPT with the pipeline's own script and editor prompts, while the OpenAI API had no credits.",
+  "title_a": "$1,000 Tax Credit vs. $1,000 Tax Deduction",
+  "title_b": "Equal Tax Breaks, Unequal Savings",
+  "on_screen_hook": "Same Amount, Different Savings",
+  "description": "A $1,000 tax credit can save you significantly more than a $1,000 tax deduction.\n\nLearn the difference between tax credits and tax deductions using a simple calculation based on the 22% federal income tax bracket. Understand how taxable income, marginal tax rates, and federal tax liability determine your actual tax savings. This hypothetical example assumes full eligibility, sufficient tax liability, and a deduction entirely within the 22% bracket.\n\nIRS reference: https://www.irs.gov/credits-and-deductions\n\nFollow for more practical personal finance and tax tips.\n\n#Shorts #Finance #TaxTips #PersonalFinance #Money",
+  "script": "A thousand-dollar tax credit and a thousand-dollar tax deduction can save you dramatically different amounts. Say you're in the twenty-two percent tax bracket. A deduction reduces your taxable income. Multiply one thousand dollars by twenty-two percent. You save two hundred twenty dollars. A fully usable tax credit reduces your actual tax bill by one thousand dollars. That's seven hundred eighty dollars more in savings. Follow for more practical money tips. Because when you're comparing tax breaks, remember this.",
+  "tags": [
+    "finance",
+    "passiveincome",
+    "investing",
+    "money",
+    "financetips",
+    "tax credit vs deduction",
+    "federal income tax",
+    "tax savings",
+    "personal finance",
+    "tax brackets"
+  ],
+  "broll_queries": [
+    "1040 tax form",
+    "federal tax bracket chart",
+    "calculator multiplication closeup",
+    "tax return calculation",
+    "tax savings comparison"
+  ]
+}
