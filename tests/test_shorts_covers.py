@@ -87,3 +87,19 @@ def test_title_of_reads_the_ab_arm():
     assert sc.title_of({"title_used": "b", "title_a": "A", "title_b": "B"}) == "B"
     assert sc.title_of({"title_used": "Real Title"}) == "Real Title"
     assert sc.title_of({"topic": "T"}) == "T"
+
+
+def test_out_of_credits_stops_the_run(monkeypatch, tmp_path):
+    monkeypatch.setattr(sc, "COVERS_LOG", tmp_path / "log.jsonl")
+    monkeypatch.setattr(sc, "WORK_DIR", tmp_path / "w")
+    monkeypatch.setattr(sc, "_client", lambda: object())
+    calls = []
+
+    def boom(client, item):
+        calls.append(item["video_id"])
+        raise sc.NoCredits("Error code: 429 - You have no credits remaining.")
+    monkeypatch.setattr(sc, "make_cover", boom)
+    items = [{"video_id": v, "template": "luxury", "upload_channel": "luxury"} for v in ("a", "b")]
+    out = sc.run(items)
+    assert calls == ["a"] and out[0]["error"] == "no_credits"
+    assert sc._out_of_credits(Exception("Error code: 429 - You have no credits remaining."))
