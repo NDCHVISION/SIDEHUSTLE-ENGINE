@@ -58,7 +58,6 @@ jobs:
         run: |
           git fetch -q origin main
           git show origin/main:pipeline_log.jsonl > pipeline_log.jsonl
-          git show origin/main:shorts_covers_log.jsonl > shorts_covers_log.jsonl 2>/dev/null || true
       - name: Make and set covers
         run: |
           set -o pipefail
