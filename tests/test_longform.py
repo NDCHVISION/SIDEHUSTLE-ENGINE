@@ -164,3 +164,19 @@ def test_handmade_script_loads_and_checks(tmp_path):
     f.write_text(json.dumps(bad))
     with pytest.raises(ValueError):
         lf.load_handmade_script(f, "finance")  # not US
+
+
+def test_next_handmade_script_skips_made_ones(tmp_path, monkeypatch):
+    import longform
+    folder = tmp_path / "finance"
+    folder.mkdir()
+    for name in ("b-second.json", "a-first.json", "c-third.json"):
+        (folder / name).write_text("{}")
+    monkeypatch.setattr(longform, "HANDMADE_DIR", tmp_path)
+    log = [{"channel": "finance", "script_file": "youtube/handmade_longform/finance/a-first.json"},
+           {"channel": "tech", "script_file": "youtube/handmade_longform/tech/b-second.json"}]
+    assert longform.next_handmade_script("finance", log).name == "b-second.json"
+    log.append({"channel": "finance", "script_file": "b-second.json"})
+    log.append({"channel": "finance", "script_file": "c-third.json"})
+    assert longform.next_handmade_script("finance", log) is None
+    assert longform.next_handmade_script("luxury", log) is None
