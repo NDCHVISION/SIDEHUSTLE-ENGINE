@@ -7554,5 +7554,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-01T22:23:55.606601+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "KNaMzISC1Wc",
+    "title_a": "Deleting an App Doesn\u2019t Delete Your Account",
+    "title_b": "What Uninstalling an App Leaves Behind",
+    "channel": "tech",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-02T23:37:23Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-02T21:37:26.477235+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "EM8ZTuoh7as",
+    "title_a": "The Wealthy Math Behind Buying Back Time",
+    "title_b": "$100 for Two Hours: Worth It?",
+    "channel": "luxury",
+    "upload_channel": "finance",
+    "public_at": "2026-12-02T23:37:32Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-02T21:37:35.412112+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "QwMTHsScXNM",
+    "title_a": "Extended Warranty Math: Self-Insure or Pay?",
+    "title_b": "The 40% Warranty Break-Even Test",
+    "channel": "finance",
+    "upload_channel": "tech",
+    "public_at": "2026-12-02T23:39:37Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-02T21:39:38.941754+00:00",
+    "evaluated": false
   }
 ]
