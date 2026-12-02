@@ -1,0 +1,74 @@
+{
+  "channel": "finance",
+  "topic": "Tax credit vs tax deduction: why a $1,000 credit beats a $1,000 deduction, how marginal tax brackets really work, and how to check the math on your own return",
+  "source": "Drafted in ChatGPT (Medium thinking) with the long-form prompt, Dec 2026, then edited and fact-checked against the IRS tax year 2026 inflation adjustments (Rev. Proc. 2025-32): single brackets 10% to $12,400, 12% to $50,400, 22% to $105,700, 24% above; standard deduction $16,100 single, $32,200 joint. 2026 non-itemizer cash charitable deduction up to $1,000 single / $2,000 joint (One Big Beautiful Bill). AOTC up to $2,500, 40% refundable. All bracket math re-run by hand.",
+  "title_a": "Tax Credit vs Tax Deduction: How Much Do You Really Save?",
+  "title_b": "Why a $1,000 Tax Credit Beats a $1,000 Tax Deduction",
+  "description": "Tax credit vs tax deduction, explained with the real 2026 federal tax brackets and dollar amounts you can check yourself.\nWhy a $1,000 tax credit can save you $1,000 while a $1,000 deduction might save you $220, and how to prove it on your own return.\n\nMost people guess at what a tax break is worth. The math is simple once you see where each one enters the calculation.\n\nIn this video you'll learn:\n\n- How marginal tax brackets work, layer by layer, with 2026 numbers.\n- Marginal tax rate vs effective tax rate, and why a raise never taxes all your income at the higher rate.\n- Standard deduction vs itemized deductions, and the new 2026 charitable deduction for people who don't itemize.\n- Refundable vs nonrefundable tax credits.\n- Why a bigger tax refund doesn't mean you paid less tax.\n- How to check the numbers on IRS Form 1040.\n\nKnow what every dollar is worth before you chase it. That's how you keep more of what you earn. 💪\n\n#NDCHFinance #TaxCredits #TaxDeductions #TaxBrackets #PersonalFinance #TaxPlanning #MoneyTips",
+  "tags": [
+    "tax credit vs tax deduction",
+    "tax deductions explained",
+    "tax credits explained",
+    "2026 tax brackets",
+    "marginal tax rate",
+    "effective tax rate",
+    "how tax brackets work",
+    "standard deduction 2026",
+    "itemized deductions",
+    "refundable tax credits",
+    "nonrefundable tax credits",
+    "charitable deduction 2026",
+    "IRS Form 1040",
+    "tax refund explained",
+    "personal finance"
+  ],
+  "sections": [
+    {
+      "title": "Same Amount, Different Savings",
+      "text": "A $1,000 tax deduction can save you $220. A $1,000 tax credit can save you the full $1,000. Same number on paper, completely different money in your pocket. Using the real 2026 federal tax brackets, you'll learn how to put an exact dollar value on either one, what really happens when a raise pushes you into a higher bracket, and how to check it all on your own return. And later you'll see why three people claiming the exact same deduction walk away with three different savings.",
+      "broll": ["American hundred dollar bills", "calculator tax calculation", "federal tax paperwork", "laptop tax software", "income bracket spreadsheet", "comparing financial statements"]
+    },
+    {
+      "title": "Where Your Tax Savings Begin",
+      "text": "Why would two tax breaks with the same dollar amount be worth such different money? Because they hit your return at different stages. Start with your income. Certain adjustments trim it down to your adjusted gross income, or AGI. Then deductions come off that to give you taxable income. The tax rates apply to taxable income, and that produces your tax. Credits come in after that, and they come straight off the tax itself. Picture a simple return. Taxable income of $70,000, and a calculated tax of $10,112. Your last dollars of income sit in the 22 percent bracket. Take a $1,000 deduction. Taxable income drops to $69,000, and your tax drops by 22 percent of $1,000, which is $220. You now owe $9,892. Now skip the deduction and take a $1,000 credit you can fully use. Taxable income stays at $70,000, but the tax drops straight from $10,112 to $9,112. That's $1,000 saved, $780 more than the deduction. Put simply, a deduction shrinks the income that gets taxed. A credit shrinks the tax. To value any deduction, you need to know exactly which rate applies to the income it removes. And that's where most people get brackets wrong.",
+      "broll": ["employee reviewing paycheck", "adjusted gross income form", "federal tax calculator", "taxable income spreadsheet", "counting dollar bills", "income tax comparison"]
+    },
+    {
+      "title": "How Tax Brackets Actually Work",
+      "text": "Does a raise that pushes you into a higher bracket mean all your income gets taxed at the higher rate? No. Federal income tax is stacked in layers, and each layer has its own rate. For a single filer in 2026, the first $12,400 of taxable income is taxed at 10 percent. Income above that, up to $50,400, is taxed at 12 percent. The next layer, up to $105,700, is taxed at 22 percent. Now run it. Say you're single with $70,000 of taxable income. The first $12,400 costs $1,240. The next $38,000 costs $4,560. The last $19,600, the part above $50,400, costs $4,312. Add them up and your federal income tax is $10,112. Your marginal rate, the rate on your last dollar, is 22 percent. But your effective rate on taxable income is about 14.4 percent. Those are two very different numbers. The classic mistake is taking the whole $70,000 times 22 percent and expecting a $15,400 bill. That ignores every lower layer underneath. It's also why a raise never makes you take home less from the federal income tax side. Only the new dollars in the higher layer pay the higher rate. Once you see the layers, you can figure out what pulling income off the top really saves.",
+      "broll": ["employee receiving promotion", "stacked financial blocks", "federal tax rate chart", "calculator number entry", "accountant reviewing spreadsheet", "personal budget worksheet"]
+    },
+    {
+      "title": "When Deductions Cross Brackets",
+      "text": "What if one deduction pulls income out of two different brackets? Then multiplying the whole thing by your top rate gives you the wrong answer. Say you're single with $50,900 of taxable income in 2026. You're only $500 into the 22 percent bracket, since it starts above $50,400. Now you qualify for a $2,000 deduction. Your taxable income falls to $48,900. The first $500 it removes was taxed at 22 percent, so that part saves $110. The other $1,500 was taxed at 12 percent, so that part saves $180. Your total savings: $290. If you'd just multiplied $2,000 by 22 percent, you'd have expected $440, and overestimated by $150. The same logic works in reverse. When a raise carries you over a bracket line, only the dollars above the line pay the new rate. Everything below stays exactly where it was. Brackets aren't the whole story, because some credits and benefits shrink as income rises. But the ordinary federal tax calculation always follows these layers. Before you value any deduction, though, you have to answer an earlier question: does it actually lower your taxable income at all?",
+      "broll": ["tax bracket spreadsheet", "calculator subtraction closeup", "accountant writing calculations", "dollar bills stacked", "employee salary statement", "tax deduction paperwork"]
+    },
+    {
+      "title": "Standard Versus Itemized Deductions",
+      "text": "Can a deductible expense save you nothing at all? Yes, because most personal deductions don't stack on top of the standard deduction. They compete with it. For 2026, the standard deduction is $16,100 for single filers and $32,200 for married couples filing jointly. You either take that, or you itemize on Schedule A: things like mortgage interest, some state and local taxes, charitable gifts, and medical costs above a threshold. You pick whichever is bigger. Say you're single with $15,800 of itemized deductions. That's less than $16,100, so you'd take the standard deduction. Now you give $1,000 in cash to charity. Itemizing would get you to $16,800, only $700 more than the standard deduction. But 2026 brings a new rule. People who take the standard deduction can also deduct cash gifts to qualifying charities, up to $1,000 for single filers and $2,000 for joint filers. So the standard route gets you $16,100 plus $1,000, which is $17,100. That beats itemizing by $300. Same gift, and the better choice flipped. At a 22 percent rate, taking the standard deduction plus the new charity deduction saves you $220 on that gift, versus $154 if you itemized. Never assume an expense saves you money. Compare the options. Credits come with their own catch.",
+      "broll": ["American suburban house", "mortgage interest statement", "medical expense receipts", "charitable donation receipt", "IRS Schedule A form", "tax filing comparison"]
+    },
+    {
+      "title": "Refundable Versus Nonrefundable",
+      "text": "Can a $1,000 tax credit be worth less than $1,000? Yes, if you can't use all of it. A nonrefundable credit can cut your tax down to zero, but not below. Whatever's left over doesn't come back to you as a check, unless that specific credit lets you carry it forward. Say your tax before credits is $600, and you have a $1,000 nonrefundable credit. Your tax drops to zero. The other $400 disappears. Now swap in a fully refundable $1,000 credit. It wipes out the $600 tax, and the remaining $400 comes back to you, as long as nothing else offsets it. Some credits are part of each. The American Opportunity Tax Credit for college costs is worth up to $2,500 per eligible student, and up to 40 percent of it is refundable. That means up to $1,000 can come back to you even if you owe no tax at all. This is why the maximum credit in the headline isn't always what you get. Eligibility, income limits, how much tax you owe and whether it's refundable decide the real number. And even when you value a credit correctly, one number on your return can make your savings look totally different: your refund.",
+      "broll": ["federal tax credit form", "calculator zero balance", "American college campus", "university tuition invoice", "student reviewing expenses", "federal tax refund"]
+    },
+    {
+      "title": "Refunds Are Not Tax Savings",
+      "text": "Does a bigger refund mean you paid less tax? No. Your refund just settles the gap between what you owed and what you already paid. Take two employees. Each owes $8,000 in federal tax for the year. The first had $10,000 withheld from paychecks. The second had $7,000 withheld. With no other payments or refundable credits, the first gets a $2,000 refund. The second owes $1,000 more. One celebrates, the other groans, and they paid exactly the same tax. Now give the second employee a $1,000 credit they can fully use. Their tax drops from $8,000 to $7,000. Their withholding was $7,000. So they owe nothing and get nothing back. No refund at all, and they still saved $1,000 in tax. That matters when you compare this year's return to last year's, switch tax software, or change your withholding. A refund can grow because you overpaid all year. It can shrink because you kept more of each paycheck. Neither one tells you whether your tax went up or down. To measure real savings, compare your total tax, and treat withholding, estimated payments and refundable credits as a separate settlement. Your own return already lays all of this out, if you know where to look.",
+      "broll": ["American employee paystub", "payroll withholding statement", "bank account deposit", "federal tax payment", "employee checking finances", "completed tax return"]
+    },
+    {
+      "title": "Check Your Own Tax Return",
+      "text": "You don't need to memorize the tax code to see what a deduction or credit did for you. Pull up your Form 1040. Find your adjusted gross income. Then your deductions and your taxable income. Then the tax on that income, your nonrefundable credits, your total tax, and finally the payments section with withholding and refundable credits. If you use tax software, make a copy of your return. Remove only the one benefit you're testing and leave everything else alone. Recalculate, and compare the total tax and refundable credits between the two versions. Never file the test copy. Now the payoff from the start: why identical deductions produce different savings. Say three single filers have taxable incomes of $40,000, $70,000 and $120,000 in 2026. Each gets an extra $1,000 deduction that stays inside their top bracket. The first saves $120 at 12 percent. The second saves $220 at 22 percent. The third saves $240 at 24 percent. Give each of them a $1,000 credit they can fully use instead, and all three save the same $1,000. That's the whole difference in one picture. For exact numbers at filing time, use the IRS tax tables or worksheets, because special income types and overlapping benefits can shift the result.",
+      "broll": ["IRS Form 1040", "tax preparation software", "dual computer monitors", "income comparison spreadsheet", "calculator percentage buttons", "organized tax documents"]
+    },
+    {
+      "title": "Know What You Actually Save",
+      "text": "Three things to remember. A deduction lowers your taxable income, so it's worth your bracket rate on the income it removes. A credit lowers your tax directly, but refundability and eligibility decide how much of it you actually get. And your refund settles your account, it doesn't measure your savings. Subscribe for the next deep-dive, where we take another money rule apart so you can check the math yourself.",
+      "broll": ["tax deduction worksheet", "federal tax credit form", "calculator final balance", "bank statement review", "financial planning notebook", "organized home office"]
+    }
+  ],
+  "thumbnail_texts": ["$220 OR $1,000?", "SAME $1,000, 4X MORE", "22% VS 100%"],
+  "thumbnail_query": "surprised American man comparing two tax calculations at desk with calculator and tax forms"
+}
