@@ -280,3 +280,20 @@ jobs:
             git rebase --abort 2>/dev/null || true; sleep $((i * 5))
           done
           echo "::error::Could not save the pipeline log"; exit 1
+      - name: Rebuild the YouTube schedule (docs/YOUTUBE_SCHEDULE.md)
+        # Separate from the log commit so a clash here can never cost the log.
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q || { git rebase --abort 2>/dev/null; sleep $((i * 5)); continue; }
+            python3 youtube/channel_catalog.py --write
+            git add docs/YOUTUBE_SCHEDULE.md
+            git diff --cached --quiet && exit 0
+            git commit -q -m "chore: YouTube schedule [skip ci]"
+            git push -q && exit 0
+            git reset -q --hard origin/HEAD 2>/dev/null || git reset -q --hard HEAD~1; sleep $((i * 5))
+          done
+          echo "::warning::Could not update docs/YOUTUBE_SCHEDULE.md"

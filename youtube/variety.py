@@ -97,7 +97,7 @@ INTEGRITY_RULES = (
 # History
 # ---------------------------------------------------------------------------
 
-def load_history(channel: str, path: Path = PIPELINE_LOG, limit: int = 200) -> list[dict[str, Any]]:
+def load_history(channel: str, path: Path = PIPELINE_LOG, limit: int = 2000) -> list[dict[str, Any]]:
     """Most recent successful uploads for `channel`, newest first."""
     rows: list[dict[str, Any]] = []
     try:
@@ -198,10 +198,19 @@ def select_topic(
     """
     recent = [h.get("topic", "") for h in history]
     blocked = {_norm(r) for r in recent[:TOPIC_COOLDOWN]}
+    ever = {_norm(r) for r in recent}
+    pick = (rng or random).choice
+    # Never-published topics first (owner's rule: don't repeat), then the cooldown fallback.
+    never_preferred = [p for p in preferred if p and _norm(p) not in ever]
+    if never_preferred:
+        return pick(never_preferred)
+    library = load_topic_library(channel, seed_topics)
+    never = [t for t in library if _norm(t) not in ever]
+    if never:
+        return pick(never)
     fresh_preferred = [p for p in preferred if p and _norm(p) not in blocked]
     if fresh_preferred:
-        return (rng or random).choice(fresh_preferred)
-    library = load_topic_library(channel, seed_topics)
+        return pick(fresh_preferred)
     return pick_fresh(library, recent, TOPIC_COOLDOWN, rng) or random.choice(list(seed_topics) or ["general tips"])
 
 

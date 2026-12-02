@@ -20,6 +20,8 @@ Holds (each one keeps the video private):
   * a frozen picture of FREEZE_MIN_SECONDS or more
   * a script outside MIN_WORDS..MAX_WORDS words
   * fewer than MIN_CLIPS distinct footage clips
+  * the same topic or title already went out on this YouTube channel
+    (youtube/channel_catalog.py, listed in docs/YOUTUBE_SCHEDULE.md)
 Notes (reported, do not hold):
   * stock footage only (AI footage not generated)
   * the topic came from the fallback generator because the v2 queue was empty
@@ -72,7 +74,8 @@ def assess(qa: dict[str, Any], qa_warnings: list[str], ctx: dict[str, Any]) -> t
     """(holds, notes) for a finished Short.
 
     qa: final_qa measurements plus optional 'black' / 'freeze' lists of (start, duration).
-    ctx: word_count, clip_count, footage_source ('ai'|'stock'), topic_fallback (bool).
+    ctx: word_count, clip_count, footage_source ('ai'|'stock'), topic_fallback (bool),
+    repeat_of (earlier uploads of this topic/title on the same YouTube channel).
     """
     holds: list[str] = [f"final check: {w}" for w in qa_warnings]
     notes: list[str] = []
@@ -98,6 +101,10 @@ def assess(qa: dict[str, Any], qa_warnings: list[str], ctx: dict[str, Any]) -> t
     clips = ctx.get("clip_count")
     if isinstance(clips, int) and clips < MIN_CLIPS:
         holds.append(f"only {clips} footage clip(s), needs at least {MIN_CLIPS}")
+
+    repeat = ctx.get("repeat_of") or []
+    if repeat:
+        holds.append(f"already published on this channel: {', '.join(repeat[:3])}")
 
     if ctx.get("footage_source") == "stock":
         notes.append("stock footage only (AI footage not generated)")
