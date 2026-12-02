@@ -1,0 +1,141 @@
+{
+  "channel": "finance",
+  "topic": "FDIC deposit insurance explained: how the $250,000 limit works per depositor, per bank, per ownership category, how to insure more than $250,000 at one bank, and what FDIC does not cover",
+  "source": "Drafted in ChatGPT (Medium thinking) with the long-form prompt, Dec 2026, then edited and fact-checked: FDIC 'Deposit Insurance At A Glance' and 'Your Insured Deposits' brochure: $250,000 per depositor, per insured bank, for each ownership category; branches not separately insured; joint $250,000 per co-owner (equal shares assumed, living persons, equal withdrawal rights); certain retirement accounts incl. traditional/Roth/SEP/SIMPLE IRAs $250,000 per owner combined; trust accounts $250,000 x distinct beneficiaries, max $1,250,000 per owner (rule effective April 1, 2024); not insured: stocks, bonds, mutual funds, crypto, life insurance, annuities, municipal securities, safe deposit boxes, Treasuries; 'Since 1934, no depositor has lost a penny of FDIC-insured funds'; EDIE and BankFind. Synapse: NBC News and Wikipedia (2024 bankruptcy; Yotta and Juno; trustee shortfall estimate $65M to $96M; FDIC said its fund doesn't cover nonbank failures).",
+  "title_a": "FDIC Insurance Explained: How the $250,000 Limit Really Works",
+  "title_b": "How to Keep More Than $250,000 Insured at One Bank",
+  "description": "FDIC insurance explained: how the $250,000 limit really works per depositor, per bank and per ownership category, with real numbers you can check.\nSee how one couple can keep $1.5 million fully insured at a single bank, and how one person with $300,000 can leave $50,000 exposed.\n\nThe number of accounts you open doesn't matter. Who legally owns them does.\n\nIn this video you'll learn:\n\n- How the FDIC insurance limit works, step by step.\n- FDIC joint account coverage and how couples reach $500,000 in one account.\n- How IRA deposits get their own FDIC coverage.\n- FDIC trust account rules and payable-on-death beneficiaries, up to $1.25 million per owner.\n- What FDIC does not cover, from stocks and crypto to fintech apps that aren't banks.\n- How to check your FDIC coverage with BankFind and EDIE.\n\nA bank failure doesn't care how you labeled your accounts. Set them up right before you ever need it. 💪\n\n#NDCHFinance #FDIC #Banking #PersonalFinance #MoneyTips #SavingsAccount #FinancialLiteracy",
+  "tags": [
+    "FDIC insurance explained",
+    "FDIC insurance limit",
+    "FDIC deposit insurance",
+    "250000 FDIC limit",
+    "how FDIC insurance works",
+    "FDIC joint account coverage",
+    "FDIC trust account rules",
+    "payable on death account FDIC",
+    "FDIC IRA coverage",
+    "what FDIC does not cover",
+    "fintech FDIC insurance",
+    "Synapse bankruptcy",
+    "FDIC EDIE calculator",
+    "bank failure protection",
+    "personal finance"
+  ],
+  "sections": [
+    {
+      "title": "The $250,000 Misunderstanding",
+      "text": "A married couple can keep $1.5 million at one bank with every dollar federally insured. Meanwhile, one person with just $300,000 at that same bank can have $50,000 exposed if the bank fails. The difference isn't wealth, and it isn't a premium account. It's how the accounts are legally owned. By the end of this video, you'll know the federal deposit insurance formula well enough to check your own coverage. And before we're done, we'll build that fully insured $1.5 million setup from scratch, one account at a time.",
+      "broll": [
+        "American bank exterior",
+        "large savings balance",
+        "online savings account",
+        "worried bank customer",
+        "account ownership paperwork",
+        "calculator closeup"
+      ]
+    },
+    {
+      "title": "What FDIC Insurance Protects",
+      "text": "What happens to your savings if your bank collapses? The Federal Deposit Insurance Corporation, the FDIC, is an independent federal agency that protects deposits when an insured bank fails. It's backed by the full faith and credit of the United States government, and the FDIC says that since 1934, no depositor has lost a penny of FDIC-insured funds. You don't buy a policy or sign up. Coverage is automatic for deposits at an insured bank: checking, savings, money market deposit accounts and CDs. Your interest counts too, up to the day the bank fails. Say you have $245,000 in savings and it earns $8,000 in interest. Your balance is now $253,000. If that's your only money in that ownership category at that bank, $3,000 is over the line. When a bank fails, the FDIC usually moves insured deposits to another bank or pays depositors directly. Money above the limit goes into the failed bank's wind-down. You might get some of it back. You might not, and you could wait. So FDIC insurance covers one specific disaster: an insured bank failing. It doesn't cover every way to lose money, and it doesn't cover anything that isn't a deposit. To know exactly what's protected, you need the three parts of the coverage rule.",
+      "broll": [
+        "closed bank doors",
+        "FDIC insured sign",
+        "checking account statement",
+        "savings interest calculator",
+        "bank transfer screen",
+        "federal government building"
+      ]
+    },
+    {
+      "title": "The Three-Part Coverage Rule",
+      "text": "Does opening another savings account get you another $250,000 of protection? No. The FDIC's standard limit is $250,000 per depositor, per insured bank, for each account ownership category. All three parts matter. Picture this. You have $100,000 in checking, $150,000 in savings and $75,000 in a CD. All three are in your name alone, at the same bank. That's $325,000. Since it's all in the single ownership category, only $250,000 is insured. The other $75,000 is exposed. Opening another account at a different branch of the same bank changes nothing. The FDIC is clear that separate branches of one bank are not separately insured. Naming your accounts emergency fund, vacation fund and house fund changes nothing either. The FDIC looks at legal ownership, not your budget. Now move that $75,000 CD to a separately chartered insured bank. You have $250,000 at the first bank and $75,000 at the second. Every dollar is covered, as long as nothing else is sitting at either bank in your name. Watch out for banks that run several online brands under one charter. Different logos don't always mean different banks. Look up the bank's FDIC certificate number to be sure. But moving money to another bank isn't the only way to raise your coverage. Changing who legally owns the account can do it too.",
+      "broll": [
+        "multiple savings accounts",
+        "bank statements on desk",
+        "certificate of deposit form",
+        "suburban bank branch",
+        "online money transfer",
+        "bank lookup on laptop"
+      ]
+    },
+    {
+      "title": "How Joint Accounts Work",
+      "text": "How can two people protect $500,000 in a single account when the limit is $250,000? A qualifying joint account is insured up to $250,000 per co-owner. Say a married couple has $500,000 in a joint savings account. The FDIC assumes equal shares unless the bank's records say otherwise, so each spouse owns $250,000. Both shares are covered, and so is the whole account. Now they open a second joint account at the same bank with $100,000 more. Their joint money totals $600,000, so each spouse owns $300,000. That leaves $50,000 uninsured for each of them, $100,000 total. A second joint account doesn't create a second joint category. It all gets added together. But each spouse can also hold money in their own name at that bank. Give each one $250,000 in an individual savings account. Add their $500,000 joint account, and the couple now has $1 million insured at one bank. The rules are strict about what counts as joint. Every co-owner has to be a living person with equal rights to withdraw. And power of attorney over someone's account doesn't make that person a co-owner. Remember, adding someone as a real co-owner gives them real legal rights to your money. Use it for the right reasons. Retirement money opens another category, and it doesn't need a second owner.",
+      "broll": [
+        "married couple at bank",
+        "joint account application",
+        "household savings calculator",
+        "couple reviewing statements",
+        "bank signature card",
+        "retirement paperwork"
+      ]
+    },
+    {
+      "title": "Retirement Account Protection",
+      "text": "Is your IRA insured separately from your everyday savings? It can be, if the money is in deposits. Certain retirement accounts have their own FDIC category, insured up to $250,000 per owner at each bank. That includes traditional IRAs, Roth IRAs, SEP and SIMPLE IRAs, and some self-directed plans. Say you have $200,000 in personal savings and a $150,000 IRA CD at the same bank. That's $350,000, and all of it is covered, because the two sit in different categories. Now add a $125,000 Roth IRA CD at that bank. Your retirement deposits there total $275,000. That's $25,000 over the limit. Having a traditional IRA and a Roth IRA doesn't give you two allowances. The FDIC adds all your qualifying retirement deposits at that bank together. And here's the part people miss. An IRA is a tax wrapper, not an investment. If your IRA holds stocks, mutual funds or ETFs, those are not FDIC insured, even if you opened the IRA at a bank. FDIC insurance follows what's inside the account. Only deposits count. And none of this changes the IRS limits on what you can put into an IRA. Extra insurance coverage doesn't mean extra room to contribute. The next category is the most generous, because it counts the people you name.",
+      "broll": [
+        "retirement planning desk",
+        "IRA account statement",
+        "bank CD application",
+        "retirement calculator",
+        "stock portfolio screen",
+        "beneficiary designation form"
+      ]
+    },
+    {
+      "title": "Trusts and Beneficiaries",
+      "text": "Can naming beneficiaries raise the insurance on your savings? Under the FDIC's trust rules, yes. Since April 1, 2024, payable-on-death accounts, revocable trusts and irrevocable trusts all fall into one trust category. For each owner, coverage is $250,000 times the number of distinct eligible beneficiaries, capped at five. One beneficiary covers up to $250,000. Two cover up to $500,000. Three cover up to $750,000. Five or more top out at $1.25 million per owner, per bank. Say you open a payable-on-death savings account, name three eligible beneficiaries, and deposit $700,000. That fits under the $750,000 of coverage. Eligible beneficiaries include living people, charities and other nonprofits. Naming the same person on several trust accounts at one bank doesn't stack. The FDIC adds up all your trust deposits there and counts each distinct beneficiary once. A beneficiary is also not a co-owner. A payable-on-death beneficiary generally gets the money after you die, not while you're alive. That's a real estate decision, not an insurance trick. Make sure the names match your actual plans before you use them to stretch coverage. Even with all these categories, some money sits completely outside the FDIC's protection.",
+      "broll": [
+        "estate planning documents",
+        "bank account beneficiary form",
+        "family financial planning",
+        "trust agreement signing",
+        "bank advisor meeting",
+        "charity donation office"
+      ]
+    },
+    {
+      "title": "What FDIC Does Not Cover",
+      "text": "If you buy an investment at an FDIC-insured bank, is it insured? No. Where you buy it doesn't matter. What you buy does. The FDIC does not insure stocks, bonds, mutual funds, crypto assets, annuities, life insurance, municipal securities or the contents of a safe deposit box. A money market deposit account at a bank is insured. A money market mutual fund is not. Same words, different products. Then there are fintech apps. A company that isn't a bank can't give you FDIC insurance on its own. It can place your money at partner banks, where pass-through coverage can apply, but only if the money actually lands there and the records show it's yours. And FDIC insurance never covers the app company itself going under. That happened in 2024. A fintech middleman called Synapse went bankrupt. Customers of apps built on it, including Yotta and Juno, lost access to their money, and the bankruptcy trustee estimated a gap of $65 million to $96 million between what customers were owed and what could be found. The FDIC made clear its insurance fund doesn't cover the failure of a nonbank. So before you park serious money in an app, find out which bank holds it and how your ownership is recorded. Now let's build that $1.5 million.",
+      "broll": [
+        "bank investment office",
+        "stock trading screen",
+        "cryptocurrency app",
+        "money market documents",
+        "mobile banking app",
+        "frustrated app customer"
+      ]
+    },
+    {
+      "title": "Building $1.5 Million in Coverage",
+      "text": "How do you prove a big balance is fully covered, without trusting a teller's guess? Split it by legal ownership. Picture two spouses at one FDIC-insured bank. Spouse one has $250,000 in savings in their own name. Spouse two has the same. Together they have $500,000 in a qualifying joint account. And each spouse has $250,000 in IRA deposits at that bank. Add it up. Individual accounts: $500,000 insured. Joint account: $500,000 insured. Retirement deposits: $500,000 insured. That's $1.5 million fully covered at one bank, as long as every account meets its category's rules and no balance creeps over its limit. Interest counts, so leave yourself some room. Now check your own setup with the FDIC's free tools. Start with BankFind. Search your bank and confirm it's FDIC insured, and note its certificate number. Then open the Electronic Deposit Insurance Estimator, called EDIE. Enter each account, its balance, its owners and any beneficiaries. EDIE shows what's insured and what's over the limit. Repeat for every bank you use, and count money that an app holds for you at a partner bank. Run it again after a big deposit, a bank merger or any change in who owns what. Your coverage should rest on records you've checked, not on how many accounts you have.",
+      "broll": [
+        "couple reviewing finances",
+        "multiple bank statements",
+        "IRA deposit statement",
+        "household balance spreadsheet",
+        "FDIC BankFind website",
+        "FDIC EDIE calculator"
+      ]
+    },
+    {
+      "title": "Protect Every Eligible Dollar",
+      "text": "Three things to remember. The $250,000 limit follows the depositor, the bank and the ownership category, not the number of accounts. Joint accounts, retirement deposits and properly set up trust accounts can each add protection at the same bank. And check your bank and your actual coverage with the FDIC's own tools, especially when an app is holding your money. Subscribe for the next deep-dive into the money rules that decide how much of your money you actually keep.",
+      "broll": [
+        "American bank exterior",
+        "joint savings statement",
+        "IRA deposit documents",
+        "signed trust paperwork",
+        "FDIC calculator screen",
+        "organized financial records"
+      ]
+    }
+  ],
+  "thumbnail_texts": [
+    "$1.5M FULLY INSURED",
+    "$300K, $50K EXPOSED",
+    "APP FAILED, NO FDIC"
+  ],
+  "thumbnail_query": "concerned American man studying large savings account balance on laptop at home"
+}
