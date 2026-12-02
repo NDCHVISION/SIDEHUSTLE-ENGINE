@@ -1,0 +1,74 @@
+{
+  "channel": "finance",
+  "topic": "Debt avalanche vs debt snowball: which pays off debt faster and cheaper, with real numbers",
+  "source": "Written in ChatGPT with the long-form prompt, Dec 2026. All worked numbers re-run in a month-by-month simulation (avalanche 26 months, $2,559 interest; snowball 27 months, $3,171; snowball at $550, 24 months, $2,795). Card APR figure from the Fed G.19 release of Nov 6, 2026.",
+  "title_a": "Debt Avalanche vs Debt Snowball: Which Saves More Money?",
+  "title_b": "How to Pay Off $10,000 in Debt Faster and With Less Interest",
+  "description": "Debt avalanche vs debt snowball: which debt payoff strategy gets you out of debt faster and costs less in interest?\nWe run both methods on the same $10,000 of debt, the same $500 a month and the same interest rates, so you can see exactly what payment order is worth.\n\nPaying off debt isn't only about how much you send your lenders. The order you clear your balances in changes your total interest, your payoff date and how much breathing room you have along the way.\n\nIn this video you'll learn:\n\n- How the debt avalanche method targets your most expensive debt first.\n- How the debt snowball method builds momentum with quick wins.\n- How to calculate credit card interest from your APR.\n- How to build a debt payoff plan you can actually stick to.\n- When a deferred interest promo or a thin emergency fund should change your order.\n- Why an extra $50 a month can matter more than the method you pick.\n\nWrite down every balance, rate and minimum payment, run both plans, and pick the one you'll keep paying. Every balance you kill is income you get back. 💪\n\n#NDCHFinance #DebtPayoff #DebtAvalanche #DebtSnowball #CreditCardDebt #PersonalFinance #MoneyTips",
+  "tags": [
+    "debt avalanche vs debt snowball",
+    "debt avalanche method",
+    "debt snowball method",
+    "how to pay off debt",
+    "credit card debt",
+    "debt payoff strategy",
+    "debt repayment plan",
+    "how to pay off credit card debt",
+    "credit card interest explained",
+    "personal finance",
+    "financial literacy",
+    "debt free journey",
+    "debt payoff calculator",
+    "high interest debt",
+    "money management"
+  ],
+  "sections": [
+    {
+      "title": "Same Debt, Different Price",
+      "text": "Two people owe exactly $10,000. Both put $500 a month toward it. Neither borrows another dollar. Yet one finishes a month earlier and pays about $612 less in interest. The only difference is which balance gets their extra money first. By the end of this video, you'll know how to calculate that difference for your own debts and choose between the avalanche and the snowball. You'll also see how an extra $50 a month can flip which borrower finishes first.",
+      "broll": ["credit card statements", "calculator counting dollars", "monthly household budget", "online loan payment", "financial spreadsheet comparison", "fifty dollar bill"]
+    },
+    {
+      "title": "Why Payment Order Matters",
+      "text": "Why should the order of your payments matter if you're sending the same amount every month? Because different debts charge different prices for borrowing money. According to the Federal Reserve's latest consumer credit data, the average interest rate on credit card accounts that actually get charged interest is above 22 percent. At rates like that, carrying a balance gets expensive fast. Imagine you owe $5,000 on a card charging 24 percent a year. Divide that annual percentage rate, or APR, by twelve, and you get roughly 2 percent a month. That's about $100 in interest in the first month. If you pay $150, only $50 actually reduces what you owe. Now imagine another $5,000 debt at 8 percent. That one costs about $33 a month in interest. Same balance, very different price. Extra money sent to the 24 percent debt cuts future interest much faster than the same money sent to the 8 percent debt. Real credit cards calculate interest on your daily balance, so your statement will differ slightly. But the relationship holds. Every dollar of expensive principal you wipe out stops charging you expensive interest. Now watch what happens when three different balances compete for the same monthly budget.",
+      "broll": ["Federal Reserve building", "American credit cards", "calculator interest rate", "credit card bill", "personal loan paperwork", "three payment statements"]
+    },
+    {
+      "title": "Build the Debt Experiment",
+      "text": "To compare these strategies fairly, both borrowers need identical starting conditions. Take three made-up debts totaling $10,000. Account A has a $1,000 balance, a 10 percent APR and a required payment of $30 a month. Account B has a $3,000 balance, an 18 percent APR and a required payment of $90. Account C has a $6,000 balance, a 28 percent APR and a required payment of $180. Together, the required payments take $300 every month. Say your budget lets you put $500 toward debt. That leaves $200 extra above the minimums. Both strategies start the same way: pay the required amount on every account. Neither one tells you to skip a bill because another debt matters more. The only difference is where that extra $200 goes. We'll assume fixed interest rates, fixed required payments until each balance is gone, monthly interest calculated as APR divided by twelve, and no new borrowing or fees. Any money left over after one account is paid off goes straight to the next target. Real minimum payments can shrink as balances fall, so treat this as a controlled illustration, not a forecast of your exact statements. With those rules set, we can run the first strategy without changing a single variable.",
+      "broll": ["three credit cards", "household budget notebook", "calculator dollar amounts", "bank payment screen", "monthly expense spreadsheet", "debt comparison chart"]
+    },
+    {
+      "title": "The Avalanche Calculation",
+      "text": "What happens if you attack your most expensive debt first, no matter how big it is? That's the debt avalanche. You pay $30 to Account A, $90 to Account B and $380 to Account C. That last payment is the required $180 plus your extra $200. In the first month, Account C charges $140 in interest. After your $380 payment, its balance drops from $6,000 to $5,760. Account A ends the month at about $978, and Account B at $2,955. Then the process repeats. Each cut to Account C's principal shrinks the interest it charges the next month. Eventually that account disappears, and its whole payment rolls over to Account B, the next highest rate. Once Account B is gone, everything goes to what's left. This approach puts your extra dollars where each one does the most damage to future interest. Run the math month by month to the final payment and you're debt free in 26 months. Total interest comes to about $2,559. Including the original principal, you pay about $12,559 altogether. The catch is psychological. Your first target is also your biggest balance, so you can go almost two years without fully closing out a single account. The snowball handles that frustration differently.",
+      "broll": ["high interest statement", "online banking payment", "calculator principal balance", "declining debt spreadsheet", "paid credit account", "calendar monthly pages"]
+    },
+    {
+      "title": "The Snowball Calculation",
+      "text": "What if wiping out a whole debt feels more motivating than watching a big balance slowly shrink? The debt snowball is built around that feeling. Instead of targeting the highest interest rate, you target the smallest balance. Account A gets $230 in the first month. Account B gets $90, and Account C gets $180. After interest and payments, Account A drops to about $778. Account B sits at $2,955, and Account C at $5,960. Compare that last number with the avalanche balance of $5,760. The snowball borrower has left an extra $200 sitting on the most expensive account, and that $200 keeps charging 28 percent. But the snowball borrower gets something real in month five. Account A is gone. Its payment joins the extra money aimed at Account B, so that borrower now puts $320 a month into the second balance while still covering Account C's minimum. Eventually the full $500 goes to Account C. Using the same rules, the snowball borrower is debt free in month 27 and pays about $3,171 in total interest. The original $10,000 ends up costing about $13,171. You get an earlier win on one account, but a later finish overall. To see what that early win really costs, put the two results side by side.",
+      "broll": ["small credit balance", "mobile banking transfer", "debt tracking notebook", "calendar fifth month", "paid balance screen", "household financial planner"]
+    },
+    {
+      "title": "The Price of Motivation",
+      "text": "Is paying about $612 more in interest automatically a bad decision? Under identical conditions, the avalanche is the cheaper strategy. It clears this debt in 26 months instead of 27 and costs less in interest. That follows directly from the math. The Consumer Financial Protection Bureau describes both methods the same way: going after expensive debt cuts your borrowing cost, while clearing small balances gives you visible progress. But any calculation assumes you keep making the planned payments, and real life doesn't always cooperate. Picture someone who starts the avalanche, gets discouraged, and keeps spending the extra $200 instead of sending it to the lender. Their real timeline won't look anything like the plan. Someone on the snowball might keep their full $500 commitment because watching accounts disappear keeps them going. That doesn't make the snowball cheaper under identical conditions. It means the two borrowers aren't following identical conditions anymore. Think of the $612 as the modeled cost of a different payment order, not a fixed price tag on the snowball. Your own difference depends on your balances, rates, payments and consistency. If all your debts charge similar rates, the gap can be small. When rates differ a lot, picking the wrong target gets much more expensive.",
+      "broll": ["financial comparison spreadsheet", "consumer finance paperwork", "stressed household budgeting", "shopping cart checkout", "completed debt checklist", "credit interest comparison"]
+    },
+    {
+      "title": "When the Rules Change",
+      "text": "Should a 28 percent card always come before a zero percent balance? Usually, with ordinary fixed-rate debt. But some account terms change the order. Take a made-up $2,000 purchase financed with a deferred interest promotion. The agreement says you must pay off the promo balance within twelve months. Miss that deadline, and you can be charged all the interest that built up since the day you bought it. That's different from a true zero percent intro APR, where interest generally starts only on whatever balance is left when the promo ends. Read the actual agreement before you rank either debt. Then there's the emergency problem. Say you send every spare dollar to your highest-rate card but have nothing saved for a surprise $600 car repair. If you need that car to get to your job, the repair can push you right back onto a credit card. A small cash cushion helps break that cycle. And neither method should ever come before rent, food or the minimum payments on your other accounts. If you can't cover your minimums, call your lenders and ask about hardship programs. A different payment order won't fix a cash shortage. Once your obligations and risks are covered, you can start combining the strengths of both methods. Which brings us to the extra $50 promised at the start.",
+      "broll": ["retail financing agreement", "promotional credit statement", "calendar payment deadline", "automobile repair invoice", "emergency savings envelope", "customer service phone"]
+    },
+    {
+      "title": "The Extra $50 Experiment",
+      "text": "Can the snowball actually finish before the avalanche? Yes, if you change something bigger than payment order: the amount you pay. Go back to the $10,000 example. The avalanche borrower keeps paying $500 a month and finishes in month 26, with about $2,559 in interest. Now say the snowball borrower finds another $50 in their budget, for $550 a month. They clear all three debts in month 24, two months before the original avalanche borrower. Their total interest drops to about $2,795. That's about $376 less than the original snowball, but still about $236 more than the original avalanche. So the bigger payment wins on speed, while the avalanche still wins on interest. And of course, putting $550 into the avalanche would improve its result too. That's the real lesson: payment order and payment size are two separate decisions, and size usually matters more. You can also build a hybrid. If clearing one tiny balance would keep you committed, knock it out first, then send your extra money to the highest remaining rate. To run this on your own debts, write down every balance, APR, minimum payment and your monthly budget. Compare interest and payoff dates using the same rules for both. Then choose the plan you'll actually stick to, and protect that monthly payment.",
+      "broll": ["fifty dollar bill", "monthly budget adjustment", "debt payoff spreadsheet", "calendar pages turning", "credit card checklist", "automatic payment scheduling"]
+    },
+    {
+      "title": "Your Debt Payoff Decision",
+      "text": "Remember these three things. The avalanche costs the least in interest because it attacks the highest rate first. The snowball gives you earlier wins by clearing the smallest balances first, which can keep you going. And how much you pay each month, and how consistently, can matter more than which method you choose. Start with your real statements, run both plans, and pick the one you can sustain. Subscribe for the next deep-dive into how everyday money decisions really work.",
+      "broll": ["credit card statements", "interest rate calculator", "completed payment checklist", "monthly budget planning", "zero balance screen", "household savings account"]
+    }
+  ],
+  "thumbnail_texts": ["$612 MORE INTEREST", "26 VS 27 MONTHS", "$50 FLIPS IT"],
+  "thumbnail_query": "concerned American man comparing two credit card statements at kitchen table"
+}
