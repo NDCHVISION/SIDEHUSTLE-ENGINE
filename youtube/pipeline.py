@@ -591,6 +591,8 @@ def run_pipeline(channel: str) -> None:
         "channel": channel,
         "status": "started",
     }
+    if v2_managed:
+        log_entry["topic_fallback"] = True  # the v2 queue was empty; reached only on the fallback path
     global _ACTIVE_RUN
     _ACTIVE_RUN = log_entry
 
@@ -814,10 +816,35 @@ def run_pipeline(channel: str) -> None:
         _send_discord(f"[{channel}] Step 9b FAILED (final check): {exc}", is_error=True)
         raise
 
+    # ── Step 9c: Polish gate (youtube/polish_gate.py) ─────────────────────
+    # Nothing goes public unless it is on point: a video that misses a polish
+    # check uploads as private with no publish time and waits for review.
+    held_reasons: list[str] = []
+    try:
+        import polish_gate
+        qa_all = dict(qa)
+        qa_all.update(polish_gate.measure_defects(video_path))
+        held_reasons, polish_notes = polish_gate.assess(qa_all, qa_warnings, {
+            "word_count": script_data.get("word_count") or len(str(script_data.get("script", "")).split()),
+            "clip_count": len(set(footage_paths)),
+            "footage_source": log_entry.get("footage_source"),
+            "topic_fallback": bool(log_entry.get("topic_fallback")),
+        })
+        log_entry["polish"] = {"holds": held_reasons, "notes": polish_notes, "enforced": polish_gate.enforced()}
+        print(f"[polish_gate] holds={held_reasons or 'none'} notes={polish_notes or 'none'}")
+        if held_reasons and not polish_gate.enforced():
+            print("[polish_gate] POLISH_GATE=warn: publishing anyway.")
+            held_reasons = []
+    except Exception as exc:  # noqa: BLE001
+        # A gate that cannot run must not wave a video through.
+        held_reasons = [f"polish gate could not run: {exc}"]
+        log_entry["polish"] = {"holds": held_reasons, "notes": [], "enforced": True}
+    held = bool(held_reasons)
+
     # ── Step 10: Upload to YouTube ────────────────────────────────────────
     try:
-        print("[pipeline] Uploading to YouTube…")
-        public_at = scheduled_publish_time(_publish_delay_minutes())
+        print("[pipeline] Uploading to YouTube…" + (" (held for review: private, not scheduled)" if held else ""))
+        public_at = None if held else scheduled_publish_time(_publish_delay_minutes())
         video_path = _rename_for_upload(video_path, chosen_title)
         temp_files.append(video_path)
 
@@ -827,6 +854,7 @@ def run_pipeline(channel: str) -> None:
             description=script_data.get("description", ""),
             tags=script_data.get("tags", cfg.get("seo_tags", [])),
             channel=upload_channel,
+            privacy_status="private" if held else "public",
             category_id=str(cfg.get("youtube_category_id") or "") or None,
             publish_at=public_at,
         )
@@ -836,6 +864,28 @@ def run_pipeline(channel: str) -> None:
     except Exception as exc:
         _send_discord(f"[{channel}] Step 10 FAILED (YouTube upload): {exc}", is_error=True)
         raise
+
+    if held:
+        # Held for review: no cross-posts, no A/B test; the owner publishes it after review.
+        log_entry["status"] = "held_for_review"
+        with PIPELINE_LOG.open("a") as fh:
+            fh.write(json.dumps(log_entry) + "\n")
+        try:
+            from kv_sync import push_pipeline_run
+            push_pipeline_run(log_entry)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[pipeline] KV sync failed (non-fatal): {exc}")
+        _send_discord(
+            f"**[{channel.upper()}]** HELD for review ⏸️ (uploaded private, not scheduled)"
+            f"{'' if upload_channel == channel else f' on {upload_channel.upper()} (rotation)'}\n"
+            f"Title: {chosen_title[:80]}\n"
+            "Why: " + "; ".join(held_reasons) + "\n"
+            f"Review: https://studio.youtube.com/video/{video_id}/edit",
+            is_error=True,
+        )
+        _cleanup_temp([voice_path, video_path] + footage_paths)
+        print(f"[pipeline] ⏸️ Held for review for channel={channel}: {held_reasons}")
+        return
 
     # ── Step 11: Cross-post to TikTok (non-fatal) ────────────────────────
     try:
