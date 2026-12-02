@@ -18,12 +18,16 @@ on:
         description: "Topic (blank = next unused topic in youtube/longform_topics.yaml)"
         required: false
         default: ""
+      script_file:
+        description: "Hand-written script, e.g. youtube/handmade_longform/finance/x.json (blank = write with the OpenAI API)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
 
 concurrency:
-  group: longform-${{ inputs.channel || 'scheduled' }}
+  group: longform-${{ inputs.channel || 'scheduled' }}-${{ inputs.script_file || 'api' }}
   cancel-in-progress: false
 
 env:
@@ -59,7 +63,7 @@ jobs:
       - name: Python deps
         run: pip install --prefer-binary -r requirements.txt
       - name: Make long-form video
-        run: python youtube/longform.py --channel "${{ inputs.channel || 'scheduled' }}" --topic "${{ inputs.topic }}"
+        run: python youtube/longform.py --channel "${{ inputs.channel || 'scheduled' }}" --topic "${{ inputs.topic }}" --script-file "${{ inputs.script_file }}"
       - name: Save script and thumbnails for review
         if: always()
         uses: actions/upload-artifact@v4

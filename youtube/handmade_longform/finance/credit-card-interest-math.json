@@ -1,0 +1,141 @@
+{
+  "channel": "finance",
+  "topic": "Credit card interest math: how APR turns into daily interest, how the grace period works, why minimum payments take years, and how much paying more each month saves",
+  "source": "Drafted in ChatGPT (Medium thinking) with the long-form prompt, Dec 2026, then edited and fact-checked: Federal Reserve G.19 released Nov 6, 2026, 2026 Q3 (preliminary) credit card plans 21.19% all accounts, 22.36% accounts assessed interest; OCC HelpWithMyBank: statements mailed or delivered at least 21 days before the due date; CARD Act / Reg Z: minimum payment warning and 36-month payment on statements, payments above the minimum go to the highest-APR balance first; grace periods not required. All payoff math re-run in Python: minimum (greater of $35 or 1% + interest, 2%/month) 201 months, $8,441.75 interest; fixed $150: 56 mo, $3,322; $200: 36 mo, $2,001; $250: 26 mo, $1,449; $300: 21 mo, $1,143; daily examples $98.63, $88.77, $19.73.",
+  "title_a": "Credit Card Interest Explained: APR, Minimum Payments and the Math",
+  "title_b": "How a $5,000 Credit Card Balance Becomes $13,442",
+  "description": "Credit card interest explained with real numbers: how your APR turns into a daily charge, how the grace period works, and why minimum payments take years.\nFollow one $5,000 balance through every payment plan and see exactly what paying more each month saves.\n\nYour APR is just the price tag. Your daily balance, your payment timing and your minimum payment formula decide what you actually pay.\n\nIn this video you'll learn:\n\n- How credit card interest is calculated, day by day.\n- The average credit card APR in 2026, from the Federal Reserve.\n- How the credit card grace period works, and how you lose it.\n- Why you get charged interest after paying your balance in full.\n- How long minimum payments really take on a $5,000 balance.\n- How to calculate your own credit card payoff with a simple spreadsheet.\n\nThe minimum payment is built to keep you paying. Set your own number and make the debt shrink on your schedule. 💪\n\n#NDCHFinance #CreditCardDebt #CreditCards #DebtFree #PersonalFinance #MoneyTips #FinancialLiteracy",
+  "tags": [
+    "credit card interest explained",
+    "credit card APR explained",
+    "how credit card interest works",
+    "credit card interest calculation",
+    "average credit card APR 2026",
+    "credit card minimum payment",
+    "credit card grace period",
+    "daily periodic rate",
+    "average daily balance",
+    "residual interest",
+    "trailing interest credit card",
+    "credit card payoff calculator",
+    "pay off credit card debt",
+    "statement balance vs current balance",
+    "personal finance"
+  ],
+  "sections": [
+    {
+      "title": "The $13,442 Minimum Payment",
+      "text": "A $5,000 credit card balance at 24 percent APR can cost you $13,442 to pay off. Say your card's minimum is 1 percent of the balance plus that month's interest, and you pay exactly that, on time, every month, with no new purchases. You'd be paying for 16 years and nine months. By the end of this video, you'll know how to turn your APR into a daily dollar figure, how the interest-free grace period really works, and how to estimate your own payoff. And you'll see what happens when you raise that first $150 payment by just $50.",
+      "broll": [
+        "American credit cards",
+        "credit card statement",
+        "calculator closeup",
+        "calendar pages turning",
+        "online banking balance",
+        "stack of dollar bills"
+      ]
+    },
+    {
+      "title": "What Your APR Actually Means",
+      "text": "Why can the same card charge you $98 one month and $88 the next, at the same rate? Because APR is an annual number, and your card charges you by the day. APR stands for annual percentage rate. The Federal Reserve's consumer credit release from November 6, 2026 put the average credit card rate at about 21.2 percent across all accounts for the third quarter. For accounts that actually paid interest, it was 22.36 percent. Your own rate could be lower or a lot higher, so check your statement. For our examples, say your rate is 24 percent, because it keeps the math clean. Divide 24 percent by 365 days. That's a daily rate of about 0.0658 percent. Multiply it by your balance. On $5,000, that's about $3.29 a day. Hold that balance for a 30-day cycle and the interest comes to about $98.63. A 31-day cycle costs a little more. Issuers differ on the details. Some divide by 365, some by 360, and many compound daily, which adds a little more. Your card agreement spells out which one you have. But the core rule never changes. The rate decides the price per dollar. Your balance decides how many dollars are paying it, every single day. And that balance doesn't have to sit still for the whole month.",
+      "broll": [
+        "credit card agreement",
+        "Federal Reserve building",
+        "interest rate calculator",
+        "five thousand dollars",
+        "daily calendar",
+        "banking app history"
+      ]
+    },
+    {
+      "title": "How Daily Interest Adds Up",
+      "text": "What happens if you pay halfway through the month instead of waiting for the due date? Many issuers charge interest on your average daily balance, so timing matters. Picture a 30-day billing cycle. You start with $5,000 at 24 percent. For the first 15 days, the balance sits at $5,000. Then you pay $1,000, and it sits at $4,000 for the last 15 days. Now do the math. $5,000 times 15 days is $75,000. $4,000 times 15 days is $60,000. Add them and you get $135,000. Divide by 30 days, and your average daily balance is $4,500. Run that through the daily rate for 30 days and your interest is about $88.77. Wait until the end of the cycle to pay that same $1,000, and you'd pay about $98.63. Same money, same month, about $9.86 less interest, just from paying sooner. These numbers skip daily compounding, fees and new purchases so you can see the timing effect on its own. The lesson is simple. When you're already paying interest, every day a dollar sits on the card, it's being charged. Paying early, or splitting your payment across the month, cuts the balance that's getting hit. The number of payments doesn't matter. How fast the balance drops does. But there's a way to use your card without paying any interest at all.",
+      "broll": [
+        "mobile banking payment",
+        "monthly calendar closeup",
+        "credit card balance screen",
+        "calculator number entry",
+        "falling balance chart",
+        "grocery store checkout"
+      ]
+    },
+    {
+      "title": "The Interest-Free Grace Period",
+      "text": "How do some people use a credit card every day and never pay a cent of interest? The grace period. Most cards offer one on purchases, though no law forces an issuer to. What the law does require is timing. Your statement has to be mailed or delivered at least 21 days before your payment is due. That window is your grace period. Say your billing cycle closes on September 30, and your payment is due October 25. During September, you spend $800 on groceries, gas and bills. Your statement balance is $800. Pay that full $800 by October 25, and you owe no purchase interest. Now say you spend another $200 on October 5. Your current balance shows $1,000, but your statement balance is still $800. You don't need to pay that extra $200 by October 25 to keep the grace period. It belongs to the next statement. That's why your card shows two numbers. The statement balance is what you owed when the cycle closed. The current balance includes everything since. If you have a grace period, the statement balance is the number to pay in full. Two warnings. Cash advances usually start charging interest the day you take them. And the moment you stop paying the statement balance in full, the grace period can disappear.",
+      "broll": [
+        "credit card at checkout",
+        "billing statement closeup",
+        "September calendar",
+        "American gas station",
+        "banking app balance",
+        "ATM cash withdrawal"
+      ]
+    },
+    {
+      "title": "When Interest Keeps Coming Back",
+      "text": "Why would you see an interest charge after you paid your statement in full? It's called residual interest, or trailing interest. Once you're carrying a balance that's charging interest, interest keeps building between the day your statement closes and the day your payment lands. Say your statement closes at $2,000, at 24 percent. You pay the full $2,000 fifteen days later. Those fifteen days still cost you about $19.73 in interest. It wasn't on the statement you paid, because those days hadn't happened yet. So it shows up on the next bill. Ignore it, and that small charge turns into a fresh balance with its own interest and maybe a late fee. There's a second hit. When you lose the grace period, new purchases can start charging interest from the day you make them. Your everyday spending stops being free. Getting the grace period back usually takes paying the statement balance in full for one or more cycles. Your card agreement tells you exactly how many. If you're closing out a balance, call your issuer or check the app for the payoff amount through the date you'll pay. Then check the next statement for any leftover interest, and clear it. But the biggest bill most people pay comes from doing exactly what the statement asks.",
+      "broll": [
+        "confused man reading bill",
+        "credit card statement",
+        "payment due calendar",
+        "small interest charge",
+        "customer service call",
+        "phone banking app"
+      ]
+    },
+    {
+      "title": "Why Minimum Payments Take Years",
+      "text": "How can you make every single payment on time and still be in debt for almost 17 years? Because the minimum shrinks as your balance shrinks. Minimum payment formulas vary by card, so say yours is the greater of $35 or 1 percent of your balance plus that month's interest. Keep the math monthly: 24 percent a year is 2 percent a month. Start with $5,000. Month one, interest is $100. One percent of the balance is $50. Your minimum is $150. You pay it, and the balance drops to $4,950. Next month, interest is $99, the principal part is $49.50, and your minimum falls to $148.50. It feels like progress, because the bill keeps getting smaller. That's the trap. A smaller payment means the balance falls more slowly every month. Follow that formula all the way down and it takes 201 months. That's 16 years and nine months. You'd pay about $8,442 in interest on top of the $5,000 you borrowed, for a total of about $13,442. No new purchases, no fees, no rate changes. Federal rules make your issuer show you this on every statement. Look for the minimum payment warning box. It tells you how long the minimum will take and what it will cost on your actual balance. The fix doesn't need a bigger budget.",
+      "broll": [
+        "minimum payment box",
+        "monthly interest math",
+        "credit card calculator",
+        "shrinking payment chart",
+        "calendar years passing",
+        "stack of American dollars"
+      ]
+    },
+    {
+      "title": "What Bigger Payments Save",
+      "text": "What if you just never let the payment shrink? Same $5,000, same 24 percent, same monthly math. Keep paying $150 every month, the same as that very first minimum. The debt is gone in 56 months, a little under five years. Total interest is about $3,322. Compared with following the minimum down, that's about $5,120 saved, and you never paid more than your first bill. Now raise it to $200 a month. You're done in 36 months, three years flat. Total interest drops to about $2,001. That's about $1,322 less than the fixed $150 plan, and 20 months sooner. Go to $250 a month, and it's 26 months and about $1,449 in interest. At $300 a month, it's 21 months and about $1,143. Look at the pattern. Every plan starts with the same debt at the same rate. The only difference is how fast the principal falls. A smaller balance makes a smaller interest charge next month, so more of every payment goes to the debt itself. That's why the savings speed up the more you pay. These figures assume monthly interest, a steady rate, no new charges and a smaller final payment. Your card's daily math will land a little differently, but the shape holds. Now run it on your own card.",
+      "broll": [
+        "monthly budget spreadsheet",
+        "automatic bank payment",
+        "two hundred dollars cash",
+        "debt payoff graph",
+        "savings comparison chart",
+        "zero balance screen"
+      ]
+    },
+    {
+      "title": "Calculate Your Own Payoff",
+      "text": "Remember that extra $50 from the start? Switching from the shrinking minimum to a fixed $200 a month saves about $6,441 in interest and ends the debt 165 months sooner. That's almost 17 years cut down to three. Here's how to check your own card. Open your latest statement and find three numbers: your balance, your purchase APR, and your minimum payment. Divide the APR by 12 to get a monthly rate. Multiply your balance by it, and that's roughly this month's interest. Subtract that from the payment you plan to make, and what's left is how much debt you actually kill this month. Repeat with the new balance. A simple spreadsheet does it in minutes. Your statement also shows a monthly payment that would clear the balance in 36 months, in most cases. Use it as a benchmark. If your card has different rates for purchases, balance transfers and cash advances, track them separately. Anything you pay above the minimum generally has to go to the highest-rate balance first. Then pick a fixed payment you can hit every month, set it on autopay, keep it at or above the minimum, and stop adding new charges. Every dollar off the principal is a dollar the card can't charge you for again.",
+      "broll": [
+        "credit card statement",
+        "budget spreadsheet laptop",
+        "calculator on desk",
+        "36 month calendar",
+        "autopay settings screen",
+        "paying off credit card"
+      ]
+    },
+    {
+      "title": "Make the Math Work for You",
+      "text": "Three things to remember. Your APR turns into a daily charge on every dollar you owe, so the faster the balance drops, the less you pay. Paying your full statement balance by the due date keeps the grace period alive and purchase interest at zero. And a fixed payment beats a shrinking minimum, by thousands of dollars on a balance this size. Subscribe for the next deep-dive, where we take another money rule apart so you can check the math yourself.",
+      "broll": [
+        "daily interest calculator",
+        "falling balance animation",
+        "statement paid in full",
+        "payment comparison chart",
+        "household budget table",
+        "credit card cut up"
+      ]
+    }
+  ],
+  "thumbnail_texts": [
+    "$8,442 IN INTEREST",
+    "$150 OR $200?",
+    "17 YEARS OF MINIMUMS"
+  ],
+  "thumbnail_query": "worried American man studying credit card statement at kitchen table with calculator"
+}

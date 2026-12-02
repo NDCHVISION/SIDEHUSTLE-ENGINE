@@ -1,0 +1,74 @@
+{
+  "channel": "finance",
+  "topic": "High-yield savings vs money market account vs money market fund: where to park cash in 2026, FDIC versus SIPC, how the yields compare, and the math on $10,000 and $50,000",
+  "source": "Drafted in ChatGPT with the long-form prompt, Dec 2026, then edited and fact-checked: Fed held the federal funds target at 3.75% to 4.00% on Oct 28, 2026 (federalreserve.gov); top HYSA offers 4.4% to 4.7% APY in late Nov 2026 (Fortune, AOL rate roundups); FDIC $250,000 per depositor, per insured bank, per ownership category; SIPC $500,000 including $250,000 cash limit, money market fund shares count as securities. Named bank and fund rates removed so the script doesn't go stale. All worked math re-checked.",
+  "title_a": "High-Yield Savings vs Money Market Account vs Money Market Fund",
+  "title_b": "Where to Park $50,000 in Cash: The Math on 3 Options",
+  "description": "High-yield savings vs money market account vs money market fund: where should you park your cash in 2026, and what actually protects it?\nWe compare insurance, yields, taxes and access, with the real math on $10,000 and $50,000.\n\nThree cash products can show almost the same rate and still work completely differently. One is an insured bank deposit. Another is a bank deposit with checking features. The third is an investment fund that can, in rare cases, lose value.\n\nIn this video you'll learn:\n\n- The difference between a money market account and a money market fund.\n- FDIC insurance vs SIPC protection, and what each one really covers.\n- APY vs 7-day SEC yield, and how to compare them fairly.\n- How much interest $10,000 and $50,000 earn at today's cash rates.\n- How state taxes can make a Treasury money market fund win.\n- Where to keep your emergency fund versus brokerage cash.\n\nEvery tenth of a percent is about $10 a year per $10,000. Know your number, then give every dollar a job. 💪\n\n#NDCHFinance #HighYieldSavings #MoneyMarket #EmergencyFund #PersonalFinance #SavingsAccount #MoneyTips",
+  "tags": [
+    "high yield savings account",
+    "money market account",
+    "money market fund",
+    "high yield savings vs money market",
+    "money market account vs money market fund",
+    "where to park cash 2026",
+    "FDIC vs SIPC",
+    "7 day SEC yield",
+    "APY explained",
+    "emergency fund",
+    "treasury money market fund",
+    "cash management",
+    "best place to keep savings",
+    "personal finance",
+    "NDCH Finance"
+  ],
+  "sections": [
+    {
+      "title": "Same Rate, Different Safety Net",
+      "text": "Two accounts can each hold $50,000 and pay almost the same rate. One is backed by federal deposit insurance if the bank fails. The other holds investments that can, in rare cases, lose value. Right now, competitive cash accounts on both sides are paying around 4 percent, so the label on the account matters more than the rate. By the end of this video, you'll know how each option earns money, what protects it, and how to run the numbers yourself. And you'll see how chasing a higher rate on $50,000 can leave you with less.",
+      "broll": ["online banking balance", "American bank exterior", "brokerage account screen", "interest rate comparison", "financial calculator closeup", "man reviewing savings"]
+    },
+    {
+      "title": "Three Products, Two Machines",
+      "text": "Why do three products with nearly the same name earn money in different ways? Because there are really only two machines underneath them. Start with the high-yield savings account. When you deposit money at a bank, the bank owes you that balance. It lends and invests the deposits it collects, earns more than it pays you, and keeps the difference. Online banks often pay more because they don't run hundreds of branches. A money market account runs on the exact same machine. It's a bank deposit too. The difference is convenience. Many come with a debit card or check writing, so it sits somewhere between savings and checking. A money market fund is the second machine, and it's completely different. You aren't making a deposit. You're buying shares of a mutual fund. The fund pools your money with other investors and buys very short-term debt. Government money market funds stick mostly to Treasury bills and short loans backed by government securities. Prime funds can also buy short-term corporate debt. What the fund earns, minus its expenses, is what gets paid out to you. So your bank app and your brokerage app can both show $10,000. But one number is money a bank owes you, and the other is investment shares you own. That difference decides what happens if something breaks.",
+      "broll": ["bank deposit transaction", "online savings dashboard", "debit card payment", "checkbook writing", "brokerage investment portfolio", "Treasury bills document"]
+    },
+    {
+      "title": "FDIC Versus SIPC",
+      "text": "Does your cash have $250,000 of protection or $500,000? It depends on what you own and what goes wrong. The FDIC insures deposits at member banks up to $250,000 per depositor, per insured bank, per ownership category. High-yield savings and money market accounts both qualify. Say you keep $200,000 in savings and $75,000 in a money market account at the same bank, both in your name alone. That's $275,000 at one bank in one ownership category, so $25,000 sits above the limit. Opening a third account at that same bank doesn't fix it. A second bank, or a different ownership category like a joint account, can. Now the fund side. If your money market fund sits at a brokerage that's a member of SIPC, the Securities Investor Protection Corporation, you're covered up to $500,000, including up to $250,000 in cash. Money market fund shares count as securities under that limit, not cash. But read what SIPC actually does. It steps in when a brokerage fails and customer assets go missing. It does not cover investment losses. Most retail money market funds aim to hold their share price at exactly one dollar. That's a goal, not a guarantee. When a fund drops below it, that's called breaking the buck. It's rare, but it has happened. So deposit insurance and SIPC protect you from two very different problems. Next, the yield numbers aren't measured the same way either.",
+      "broll": ["FDIC member sign", "bank savings statement", "joint account paperwork", "brokerage office building", "investment portfolio dashboard", "one dollar bill"]
+    },
+    {
+      "title": "APY Versus Seven-Day Yield",
+      "text": "Is a 4 percent savings rate the same as a 4 percent money market fund yield? Close, but not identical. Banks advertise APY, the annual percentage yield. It already includes compounding. Put $10,000 in at 4 percent APY, leave the interest alone, and if the rate never moves, you'll have $10,400 after a year. Money market funds advertise something called the 7-day SEC yield. It takes what the fund earned over the last seven days, after expenses, and stretches that out to a full year. It's a snapshot of right now, not a promise for the next twelve months. Say a fund shows a 4 percent 7-day yield. On $10,000, that's about $400 a year if the yield holds. Most funds pay out every month, and if you reinvest those payouts at the same rate, you end up closer to 4.07 percent for the year. So the fund's quoted number slightly understates what reinvesting earns you. One more trap. Don't subtract the fund's expense ratio from its 7-day yield. The published yield is already net of expenses, so you'd be counting the fee twice. Both rates also float. A bank can lower its savings rate any day. A fund's yield moves with the short-term debt it holds. Fed policy pushes both, just not always at the same speed. So what are these accounts actually paying right now?",
+      "broll": ["savings interest calculator", "compound interest chart", "mutual fund fact sheet", "monthly dividend statement", "expense ratio disclosure", "Federal Reserve building"]
+    },
+    {
+      "title": "What Cash Pays Right Now",
+      "text": "Which one is paying more today? There's no permanent winner. At its October 2026 meeting, the Federal Reserve held its benchmark rate at 3.75 to 4 percent. That rate sets the floor for everything else in this video. In late November, the best online savings accounts were advertising a little over 4 percent APY, with a few promotions higher. Big government money market funds tend to pay close to the Fed's rate minus their fees, which put them in the mid-3 percent range. So a money market fund doesn't automatically beat a high-yield savings account. Sometimes it trails. Now read the fine print on any rate before you move money. Bank offers can come with promotional periods that expire, minimum balances, required direct deposits, or a cap on how much money earns the top rate. A 5 percent rate on the first $5,000 isn't a 5 percent rate on $50,000. Money market funds can have investment minimums depending on the share class. So the right comparison is simple. Find the rate that applies to your whole balance, check how long it lasts, and check what you have to do to keep it. For the math coming up, we'll use round, illustrative rates inside today's range. That way you can redo every number on your own phone, and swap in whatever rates you see when you watch this.",
+      "broll": ["Federal Reserve chairman", "online bank rates", "savings promotion banner", "money market fund ticker", "bank account requirements", "smartphone calculator"]
+    },
+    {
+      "title": "The $10,000 and $50,000 Math",
+      "text": "How much money actually separates these three? Less than the ads suggest. Say your high-yield savings pays 4.25 percent APY. Your money market account pays 4 percent APY. And your money market fund shows a 3.75 percent 7-day yield. Assume the rates hold for a year, with no deposits, withdrawals, taxes or fees. For the fund, we'll use the plain annual income without reinvesting. Start with $10,000. Savings earns $425. The money market account earns $400. The fund earns about $375. Now $50,000. Savings earns $2,125. The money market account earns $2,000. The fund earns about $1,875. The gap from best to worst is $50 a year on $10,000 and $250 a year on $50,000. Reinvest the fund's monthly payouts and its effective rate rises to about 3.82 percent, which narrows that gap a little. Here's the shortcut that makes every rate ad easy to read. Each tenth of a percentage point is worth about $10 a year for every $10,000 you hold. So on $50,000, a tenth of a point is about $50 a year. A quarter point is about $125. That keeps tiny rate differences in perspective. But the number on the screen still isn't the number you keep. Taxes can flip the winner.",
+      "broll": ["calculator dollar amounts", "savings balance screen", "interest earnings spreadsheet", "stack of cash", "monthly dividend deposit", "tax forms on desk"]
+    },
+    {
+      "title": "Taxes Can Flip the Winner",
+      "text": "Can a lower yield leave more money in your pocket? Yes, when the taxes are different. Interest from savings and money market accounts is taxed as ordinary income at the federal level, and by your state if it has an income tax. Money market fund payouts are taxable too. But there's an exception that matters. Interest from US Treasury securities is exempt from state and local income tax. A Treasury-only money market fund earns most or all of its income that way, so much of its payout can skip state tax. How much qualifies depends on what the fund holds and on your state's rules. Run it. Say you have $50,000, a 24 percent federal tax bracket and a 5 percent state rate. To keep it simple, assume both apply straight to this income. A savings account at 4 percent pays $2,000. After 29 percent in combined tax, you keep $1,420. Now a Treasury money market fund paying 3.9 percent. Assume all of it qualifies for the state exemption. It pays $1,950. After federal tax only, you keep $1,482. The lower rate wins by $62. Live in a state with no income tax, like Texas or Florida, and that edge disappears. So compare what you keep after tax, using your own brackets. Then check the last piece: how fast you can get the money and what it costs to hold it.",
+      "broll": ["income tax calculator", "IRS tax forms", "US Treasury building", "state tax return", "comparison spreadsheet", "Texas state capitol"]
+    },
+    {
+      "title": "Give Every Dollar a Job",
+      "text": "When is a higher rate a bad deal? When it costs more than it pays. Back to the $50,000 example. Say your current savings pays 4 percent and another bank offers 4.25. Moving the money adds $125 a year if both rates hold. But say the new account charges a $15 monthly fee you can't waive. That's $180 a year. You're $55 worse off, before taxes. That's the higher rate leaving you with less. Fees aren't the only catch. Access matters. For an emergency fund, put insured deposits and fast, reliable withdrawals first. An online savings account linked to your checking works if a one or two day transfer is fine. A money market account makes sense when you want to pay straight from it without a fee. For cash already sitting in a brokerage account, a government money market fund keeps it earning while it waits to be invested. Check how long it takes to sell the shares and move the money, and whether your broker sells them automatically when you buy something. Picture someone with $50,000. Say $15,000 sits in insured savings as an emergency fund. Another $20,000 sits in an insured account for a house down payment next year. And $15,000 sits in a government money market fund waiting to be invested. That's one illustration, not a rule. The principle is what matters: pick the account for the job first, then chase the best rate inside that choice.",
+      "broll": ["bank monthly fee notice", "interest comparison calculator", "emergency savings jar", "debit card purchase", "brokerage cash balance", "house down payment"]
+    },
+    {
+      "title": "Your Cash Rule",
+      "text": "Three things to remember. First, a savings or money market account is an insured bank deposit, and a money market fund is an investment, so FDIC and SIPC protect you from different problems. Second, compare what you keep after fees, taxes and fine print, not the biggest number in the ad. Third, choose the account for the job your money has to do, then find the best rate inside that. Subscribe for the next deep-dive into how money really works.",
+      "broll": ["insured bank deposits", "mutual fund portfolio", "after tax calculator", "personal finance spreadsheet", "organized savings accounts", "financial planning notebook"]
+    }
+  ],
+  "thumbnail_texts": ["$50K: WHERE TO PARK IT", "$250 A YEAR GAP", "INSURED VS INVESTED"],
+  "thumbnail_query": "thoughtful man comparing bank savings statement and investment statement at desk"
+}

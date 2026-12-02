@@ -1,0 +1,74 @@
+{
+  "channel": "tech",
+  "topic": "Juice jacking and public USB chargers: what the 2025 ChoiceJacking research showed, and how to charge safely",
+  "source": "Drafted in ChatGPT with the long-form prompt, Dec 2026, then edited and fact-checked: ChoiceJacking paper, USENIX Security 2025, Seattle (8 manufacturers tested, locked-device file extraction on 2); Apple iOS 26 Settings > Privacy & Security > Wired Accessories (USB-C models); Google Android Advanced Protection USB Protection on Pixel 6 and later; FBI and FCC public charger warnings (2023).",
+  "title_a": "Juice Jacking in 2026: How to Charge Your Phone Safely",
+  "title_b": "Are Public USB Chargers Safe? What Your Phone Can Expose",
+  "description": "Juice jacking in 2026: what a public USB charger can really do to your phone, and how to charge safely at airports, hotels and coffee shops.\nResearchers showed in 2025 that malicious chargers could pull files from phones made by eight different manufacturers, sometimes while the phone was locked.\n\nThat doesn't mean every airport charging station is a trap. It means a USB port can carry more than power, and you should decide what your phone accepts.\n\nIn this video you'll learn:\n\n- How juice jacking works and what the ChoiceJacking research changed.\n- How common public charger attacks really are.\n- The iPhone Wired Accessories setting to change before your next trip.\n- How to block USB data on Android, including Advanced Protection on Pixel.\n- Whether a USB data blocker is worth buying.\n- A simple travel charging kit that skips the risk entirely.\n\nYour battery is low, not your guard. Bring your own power and stay in control. 💪\n\n#NDCHTech #JuiceJacking #Cybersecurity #PhoneSecurity #TravelTech #PrivacyTips #TechTips",
+  "tags": [
+    "juice jacking",
+    "juice jacking 2026",
+    "public USB charging",
+    "choicejacking",
+    "airport charging safety",
+    "USB data blocker",
+    "phone security",
+    "iPhone wired accessories setting",
+    "Android advanced protection",
+    "USB charging security",
+    "cybersecurity tips",
+    "mobile privacy",
+    "travel tech safety",
+    "safe phone charging",
+    "NDCH Tech"
+  ],
+  "sections": [
+    {
+      "title": "The Charger That Does More",
+      "text": "In 2025, security researchers showed that a rigged phone charger could reach sensitive files on phones from eight different manufacturers. On phones from two of them, they pulled files while the screen was locked. That doesn't mean every airport charging station is out to steal your identity. But it does mean a USB port can do more than fill your battery. By the end of this video, you'll know which ways to charge are safe, which settings to change today, and why one popular security gadget deserves a closer look before you trust it.",
+      "broll": ["airport charging station", "smartphone USB connection", "cybersecurity research lab", "locked smartphone screen", "travelers charging phones", "USB security adapter"]
+    },
+    {
+      "title": "Power and Data, One Cable",
+      "text": "Why would charging a phone create a security problem at all? Because USB was built to carry power and data through the same wire. Think about plugging your phone into your own laptop. The battery charges while you move photos, copy files, or sync music. One cable, several jobs. Now swap your laptop for a charging kiosk you've never seen before. From the outside, it's just a USB socket. Behind that socket, you have no idea what's wired in. A tampered station could hide a small computer built to talk to your phone instead of just feeding it power. That's juice jacking in one sentence: using the physical USB connection to get into your device or your data. Here's the distinction that matters for the rest of this video. Plugging your own wall adapter into an electrical outlet is very different from plugging your cable straight into a public USB socket. An outlet only gives your adapter electricity. Your adapter, which you own and trust, is the only thing your phone talks to. A public USB socket puts unknown hardware directly on the other end of your cable. Both charge the battery. Only one of them hands control to a stranger. And for years, phone makers thought they had that stranger handled. Then researchers found a way around it.",
+      "broll": ["phone laptop cable", "transferring smartphone photos", "USB cable closeup", "public charging kiosk", "electronic circuit board", "wall charger outlet"]
+    },
+    {
+      "title": "What ChoiceJacking Changed",
+      "text": "Didn't phone makers already fix this with those trust prompts? That was the plan. Modern phones lock down USB data and ask you to approve a new computer before sharing any files. For years, that made classic juice jacking a lot harder. Then researchers presented an attack called ChoiceJacking at the USENIX Security Symposium in Seattle in August 2025. Their point was simple and uncomfortable. The trust prompt assumes you're the one tapping Allow. ChoiceJacking showed that a malicious charger could fake your input and approve the connection itself, on top of the screen you were looking at. They tested phones from eight manufacturers and reached sensitive data on all of them under their attack conditions. On devices from two manufacturers, they extracted files even with the screen locked. The researchers reported their findings to the companies before going public, so fixes could ship. That's the part headlines skip. A lab demo against unpatched software isn't proof that your updated phone is wide open today. Companies patch these holes, which is exactly why software updates matter. The bigger lesson is this: a permission prompt is a good lock, but it can't be your only one. You still want to control what hardware touches your phone. So how often does this actually happen out in the real world?",
+      "broll": ["smartphone permission prompt", "Seattle city skyline", "security conference audience", "phones on lab bench", "phone software update", "USB charging hardware"]
+    },
+    {
+      "title": "How Common Is It Really?",
+      "text": "If juice jacking is possible, how often does it actually hit ordinary travelers? Far less often than the warnings suggest. The FBI and the Federal Communications Commission have both told travelers to avoid public USB chargers. But there's no reliable public count of confirmed victims in the United States. Anyone claiming thousands of people are getting hacked at airport chargers is making it up. Anyone claiming the threat is pure fiction is ignoring what researchers have already shown in the lab. The honest answer sits in between: it's rare, it's real, and it's cheap to avoid. Picture two travelers at the gate, both at five percent battery. One plugs straight into the USB port on the charging station. The other plugs a personal wall adapter into the outlet right next to it. Neither knows whether the station has been tampered with. But the second traveler has taken data out of the equation completely, and both phones charge just as fast. That's real risk management. You don't have to inspect every charging station for hidden electronics. You just need a habit that removes the risk, so you never have to guess. And your phone already has settings that make that habit even stronger. Start with the iPhone.",
+      "broll": ["busy airport terminal", "FBI building exterior", "cybersecurity news headlines", "low battery notification", "airport USB outlet", "traveler wall charger"]
+    },
+    {
+      "title": "Change This iPhone Setting",
+      "text": "If you have an iPhone with a USB-C port, there's one setting to check before your next trip. Apple added wired accessory controls in iOS 26. Open Settings, tap Privacy and Security, scroll down to the Security section, and tap Wired Accessories. You'll see several choices. Always Ask is the strictest. Your phone asks before any wired accessory can connect, every single time. Ask for New Accessories only asks the first time. Automatically Allow When Unlocked lets accessories connect while your phone is unlocked. And Always Allow is the loosest. If you travel a lot or charge in unfamiliar places, Always Ask is the one to pick. It costs you one tap when you plug into your own car or laptop. Older iPhones with a Lightning port won't show the same menu, so don't panic if you can't find it. Here's the rule that protects every iPhone, old or new. A plain charger doesn't need anything from you. It doesn't need your passcode, and it doesn't need you to trust a computer. If you plug into a public port and your phone suddenly asks you to Trust This Computer or allow an accessory, unplug it. Don't approve something just to get your battery back. Then go to Settings, General, Software Update, and install whatever is waiting. Strict settings plus current software is the combination you want. Android protects you too, but the steps look different.",
+      "broll": ["USB C iPhone", "iPhone settings screen", "privacy security menu", "trust this computer prompt", "Lightning charging cable", "iPhone software update"]
+    },
+    {
+      "title": "Change These Android Settings",
+      "text": "On Android, the first rule is simple. Charging your phone should never require handing over your photos or files. When you plug in a cable and a USB notification appears, tap it. Choose the option that shuts off data. Depending on your phone, it's labeled No Data Transfer or Charging Only. Never pick File Transfer when you're plugged into equipment you don't own. Google goes further on supported phones with a feature called Advanced Protection. Google lists Pixel 6 and newer Pixel phones as supporting its USB Protection. On one of those phones, open Settings and search for Advanced Protection. Turn on Device Protection. That switches on a group of security features at once, including USB Protection, which blocks new USB data connections while your screen is locked. Know its limit, though. If a data connection starts while your phone is unlocked, locking the screen afterward doesn't end it. Unplugging the cable does. So the habit is the same as on iPhone: lock first, plug in second, and unplug before you unlock if you can. Samsung, Motorola and other brands build their own versions of these settings, so menu names will vary. If yours looks different, search your settings for USB. And keep your security updates current, because a patched phone shuts doors that an old one leaves open. Settings help, but the strongest move is carrying hardware you already trust.",
+      "broll": ["Android charging notification", "Android USB preferences", "Google Pixel smartphone", "Android security settings", "locked Android screen", "Android system update"]
+    },
+    {
+      "title": "Build Your Safe Charging Kit",
+      "text": "What's the easiest way to charge almost anywhere without trusting a stranger's USB port? Bring your own gear. Start with a wall adapter you own and your own cable. At an airport, hotel or coffee shop, look for a regular electrical outlet before you even glance at the USB sockets. Your second line is a power bank. Charge it at home, toss it in your bag, and top up your phone wherever you are. It earns its spot on long flights, tight layovers and crowded events where every outlet is taken. Then there's the gadget you'll see in every travel guide: the USB data blocker. It's a small adapter that lets power through while cutting the data lines. It can help when a public USB port really is your only choice. But don't confuse a data blocker with an ordinary adapter. A plug that turns USB-C into USB-A isn't built to block anything. Check the product's specs, not the packaging. Wireless charging is another option. Standard Qi wireless charging doesn't create the wired USB data link that juice jacking depends on. That doesn't make every unknown charging pad trustworthy, but it does take this particular attack off the table. You don't need a drawer full of accessories. A good wall charger, your own cable and a charged power bank cover almost every trip. Now, about that data blocker from the start.",
+      "broll": ["travel charger kit", "hotel electrical outlet", "portable power bank", "USB data blocker", "USB connector adapters", "wireless charging pad"]
+    },
+    {
+      "title": "When You Have No Other Choice",
+      "text": "Remember the security gadget from the beginning? Here's its catch. A data blocker cuts data, and that's all it promises. Many fast charging standards need the charger and the phone to talk to each other, so a blocker often drops you to slow charging. Cheap ones can also be poorly made. Buy one from a brand that lists your connector and your charging speed, and don't assume every blocker on a store shelf works the same. Now picture the worst case. You're at the airport with three percent battery, no power bank, and the only power around is a public USB port. First, look harder for an outlet, or ask the gate agent or an airport info desk where one is. If the USB port is truly your only option, lock your phone before you plug in, decline any prompt to trust or allow anything, and leave it alone while it charges. Unplug before you unlock if you can. That doesn't make you bulletproof, but it shuts most of the doors. If you already tapped Allow on something you didn't recognize, unplug and install any waiting updates. Watch for strange account activity, unfamiliar apps and security alerts. On an iPhone, resetting Location and Privacy in your settings clears every computer you've trusted before. If an account looks compromised, secure it from a device you trust. Using a public charger once doesn't mean you've been hacked. Act on evidence, not panic.",
+      "broll": ["USB blocker closeup", "slow charging indicator", "airport low battery", "airport information desk", "smartphone security alert", "account activity screen"]
+    },
+    {
+      "title": "Charge Without Giving Access",
+      "text": "Three things to remember. First, a public USB port can carry data, not just power, and the 2025 research proved that trust prompts can be fooled. Second, change your phone's USB settings and keep it updated, but don't treat settings as a substitute for trusted hardware. Third, your own wall adapter, cable and power bank skip the problem entirely. Keep your battery full and your data yours. Subscribe to NDCH Tech for the next deep-dive into protecting your phone, your money and your privacy.",
+      "broll": ["public USB socket", "smartphone security settings", "phone software updating", "personal wall adapter", "portable battery charging", "traveler using smartphone"]
+    }
+  ],
+  "thumbnail_texts": ["8 BRANDS BREACHED", "POWER OR YOUR DATA?", "3% BATTERY TRAP"],
+  "thumbnail_query": "concerned traveler looking at smartphone plugged into airport USB charging station"
+}

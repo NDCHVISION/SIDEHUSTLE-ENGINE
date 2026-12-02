@@ -46,6 +46,7 @@ from locale_us import US_AUDIENCE_RULES  # noqa: E402
 ROOT = Path(__file__).parent.parent
 CHANNELS_DIR = Path(__file__).parent / "channels"
 TOPICS_FILE = Path(__file__).parent / "longform_topics.yaml"
+HANDMADE_DIR = Path(__file__).parent / "handmade_longform"   # scripts written in ChatGPT, one JSON per video
 LOG_FILE = ROOT / "longform_log.jsonl"
 WORK_DIR = ROOT / "temp" / "longform"
 
@@ -195,6 +196,35 @@ def write_script(channel: str, cfg: dict[str, Any], topic: str, research: str) -
         print(f"[longform] Script attempt {attempt} rejected: {'; '.join(last)}")
         user += f"\n\nYour previous draft was rejected: {'; '.join(last)}. Fix that."
     raise RuntimeError(f"Long-form script failed after 3 attempts: {'; '.join(last)}")
+
+
+def load_handmade_script(path: str | Path, channel: str) -> dict[str, Any]:
+    """A long-form script written by hand in ChatGPT (for when the OpenAI API can't be used).
+
+    The file has the same keys the script model returns, plus "channel" and
+    "topic". It must pass the same checks as a generated script, and it must
+    already be long enough: the deepen-and-revoice step needs the API, so it
+    is skipped for these. Raises ValueError so a broken hand-off fails loudly.
+    """
+    from locale_us import find_non_us_markers
+
+    p = Path(path)
+    if not p.is_absolute() and not p.exists():
+        p = ROOT / p
+    data = json.loads(p.read_text(encoding="utf-8"))
+    if str(data.get("channel", "")).strip().lower() != channel:
+        raise ValueError(f"{p.name} is for channel {data.get('channel')!r}, not {channel!r}")
+    if not str(data.get("topic", "")).strip():
+        raise ValueError(f"{p.name} has no topic")
+    problems = validate_script(data)
+    if problems:
+        raise ValueError(f"{p.name}: {'; '.join(problems)}")
+    flat = {"title_a": data.get("title_a"), "title_b": data.get("title_b"), "description": data.get("description"),
+            "script": " ".join(str(s.get("text", "")) for s in data["sections"]), "tags": data.get("tags")}
+    markers = find_non_us_markers(flat)
+    if markers:
+        raise ValueError(f"{p.name} has non-US content: {', '.join(markers)}")
+    return data
 
 
 # ---------------------------------------------------------------------------
@@ -600,7 +630,7 @@ def notify(message: str) -> None:
 # Main
 # ---------------------------------------------------------------------------
 
-def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
+def make_long_video(channel: str, topic: str | None = None, script_file: str | None = None) -> dict[str, Any]:
     from fetch_footage import fetch_footage
     from generate_video import generate_video
     from generate_voice import generate_voice
@@ -613,16 +643,22 @@ def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
     if bound and expected and bound[1].strip().lower() != expected.lower():
         raise RuntimeError(f"YOUTUBE_REFRESH_TOKEN_{channel.upper()} posts to '{bound[1]}', not '{expected}'.")
 
-    topic = topic or next_topic(channel)
+    handmade = load_handmade_script(script_file, channel) if script_file else None
+    topic = handmade["topic"] if handmade else (topic or next_topic(channel))
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     work = WORK_DIR / f"{channel}_{stamp}"
     work.mkdir(parents=True, exist_ok=True)
     print(f"[longform] {expected or channel}: {topic}")
 
-    research = research_topic(topic, cfg.get("niche", channel), depth="long") or ""
-    if not research:
-        notify(f"**[{channel.upper()}] Long video: Perplexity research failed**, script written without it ({topic})")
-    data = write_script(channel, cfg, topic, research)
+    if handmade:
+        research = ""
+        data = {k: v for k, v in handmade.items() if k not in ("channel", "topic", "source")}
+        print(f"[longform] Hand-written script: {len(data['sections'])} sections, {script_words(data)} words")
+    else:
+        research = research_topic(topic, cfg.get("niche", channel), depth="long") or ""
+        if not research:
+            notify(f"**[{channel.upper()}] Long video: Perplexity research failed**, script written without it ({topic})")
+        data = write_script(channel, cfg, topic, research)
     (work / "script.json").write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
     voice_id = cfg.get("voice_id", "")
@@ -633,7 +669,7 @@ def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
     seconds = [probe_duration(v) for v in voices]
     print(f"[longform] Narration: {format_timestamp(sum(seconds))}")
     client = None
-    for rnd in range(1, MAX_EXPAND_ROUNDS + 1):
+    for rnd in range(1, (0 if handmade else MAX_EXPAND_ROUNDS) + 1):  # deepening needs the API
         plan = plan_expansion(data["sections"], seconds)
         if not plan:
             break
@@ -729,6 +765,8 @@ def make_long_video(channel: str, topic: str | None = None) -> dict[str, Any]:
         "duration_s": round(total), "words": script_words(data), "sections": titles,
         "thumbnail_texts": texts, "thumbnail_set": thumb_set, "covers": saved, "status": "private_for_review",
     }
+    if handmade:
+        entry["script_file"] = str(script_file)
     with LOG_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     notify(
@@ -744,6 +782,8 @@ if __name__ == "__main__":
     parser.add_argument("--channel", default="", choices=["", "finance", "tech", "luxury", "scheduled"],
                         help="'scheduled' picks today's channel (Mon Finance, Wed Tech, Fri Luxury)")
     parser.add_argument("--topic", default="", help="Defaults to the next unused topic in longform_topics.yaml")
+    parser.add_argument("--script-file", default="",
+                        help="Use a hand-written script (youtube/handmade_longform/...json) instead of the OpenAI API")
     parser.add_argument("--place-covers", action="store_true", help="Only retry covers that didn't take")
     args = parser.parse_args()
     if args.place_covers:
@@ -756,4 +796,4 @@ if __name__ == "__main__":
         if not channel:
             print("[longform] No long-form video scheduled today.")
             sys.exit(0)
-    make_long_video(channel, args.topic.strip() or None)
+    make_long_video(channel, args.topic.strip() or None, args.script_file.strip() or None)

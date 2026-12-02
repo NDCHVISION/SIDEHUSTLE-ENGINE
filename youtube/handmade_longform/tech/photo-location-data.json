@@ -1,0 +1,141 @@
+{
+  "channel": "tech",
+  "topic": "Your photos are leaking your location: how GPS data hides inside every picture, and exactly what to tap on iPhone and Android to strip it before you share",
+  "source": "Drafted in ChatGPT (Medium thinking) with the long-form prompt, Dec 2026, then edited and fact-checked against Google Photos Help 'Understand, find & edit your photos' locations' (camera-added locations can't be edited or removed; only estimated or manually added ones; shared album Share > Options > 'Share photo locations'; partner sharing includes location details) and 'How Google Photos protects your location data' (estimated locations are never shared; sharing outside Google Photos, such as downloading and emailing, shows the original device location). iPhone steps: Settings > Privacy & Security > Location Services > Camera > Never; Share > Options > Location; Info > Adjust > No Location. Pixel Camera 'Save location', Samsung Camera 'Location tags', Samsung Gallery Details > Edit.",
+  "title_a": "How to Remove GPS Location Data From iPhone and Android Photos",
+  "title_b": "Your Photos Reveal Your Location: Turn Off These Settings",
+  "description": "How to remove GPS location data from photos on iPhone and Android, with the exact settings to tap before you share.\nYour pictures can carry the coordinates of your home, your job and your kid's school, even when nothing in the frame shows where you are.\n\nYour phone stamps a location into photos by default on many setups. Send the original file to the wrong person, a marketplace buyer or a stranger, and that stamp goes with it.\n\nIn this video you'll learn:\n\n- What photo EXIF metadata is and how to check a photo for location.\n- How to turn off camera location on iPhone without breaking Maps.\n- How to share iPhone photos without location, one tap at a time.\n- How to turn off photo geotagging on Google Pixel and Samsung Galaxy.\n- How to remove location from existing photos on Android.\n- Why Google Photos can't remove a location your camera added, and what to do instead.\n\nYour photos should show what you choose, not where you live. Lock it down. 💪\n\n#NDCHTech #DataPrivacy #OnlinePrivacy #PhotoPrivacy #iPhoneTips #AndroidTips #Cybersecurity",
+  "tags": [
+    "remove GPS data from photos",
+    "remove location from iPhone photos",
+    "turn off photo location iPhone",
+    "Android photo location",
+    "EXIF metadata",
+    "photo geotagging",
+    "Google Photos location",
+    "Samsung Gallery remove location",
+    "Pixel camera save location",
+    "share photos without location",
+    "photo metadata privacy",
+    "iPhone privacy settings",
+    "Android privacy settings",
+    "online privacy",
+    "NDCH Tech"
+  ],
+  "sections": [
+    {
+      "title": "Your Photo Has a Hidden Layer",
+      "text": "A photo of your coffee cup can carry the exact coordinates of your kitchen. Your house never shows up in the frame. It doesn't have to. Your phone can stamp the location into the file the moment you press the shutter, and some ways of sharing send that stamp right along with the picture. By the end of this video, you'll know how to check any photo, stop new location tags, and strip the ones already there. And you'll see why Google Photos can't remove the location your camera wrote into a photo.",
+      "broll": [
+        "coffee cup on counter",
+        "American suburban kitchen",
+        "smartphone camera shutter",
+        "GPS map pin",
+        "phone photo gallery",
+        "Google Photos app"
+      ]
+    },
+    {
+      "title": "What Your Camera Records",
+      "text": "How does a photo give away your address when nothing in it shows your address? Metadata. Every photo file has two layers. One is the picture. The other is a block of information about the picture. The most common standard for that block is called EXIF, short for Exchangeable Image File Format. Depending on your phone and your settings, it can hold the camera model, the exposure, the date and time, and the latitude and longitude where you stood. Your phone works out that position from GPS satellites, nearby Wi-Fi networks and cell towers. When location tagging is on, the camera writes it straight into the file. Picture this. You're selling a pair of sneakers online. You shoot them against a plain white wall in your apartment. No street, no window, nothing that shows where you live. But the original file can still carry coordinates that point at your building. Now picture a whole camera roll. Photos from home at night, from your office on weekdays, from your kid's school at pickup time. Together they map your routine. Location tags aren't evil. They power the map view in your gallery and help you find that restaurant from last summer. The problem starts when that private map leaves your phone without you deciding it should. So first, find out what your photos are already carrying.",
+      "broll": [
+        "photo file metadata",
+        "GPS satellite orbit",
+        "sneakers against white wall",
+        "apartment building exterior",
+        "map with location pins",
+        "commuter daily routine"
+      ]
+    },
+    {
+      "title": "Check Your Photos Right Now",
+      "text": "You don't need any special app to see whether a photo carries a location. Grab a photo you took at home. On an iPhone, open Photos, open the picture, and swipe up, or tap the info button, the small i. If the photo has a location, you'll see a map with a pin and the place name. On Android with Google Photos, open the picture and swipe up to see its details. On a Samsung phone using Samsung Gallery, open the picture, swipe up or tap the three dots, and look at Details. Now do the same with a photo from work, the gym, or anywhere you go every week. Seeing those pins side by side shows you exactly what a stranger could learn from a handful of your original files. One catch matters later. A map inside a gallery app doesn't always mean the coordinates are baked into the file. Google Photos can also estimate where a photo was taken, and those estimated locations live in your Google account, not in the camera's original file. Google says estimated locations aren't shared, even when you choose to share location details. So keep this split in mind: what the app shows you and what the file carries are two different things. Now shut off the source.",
+      "broll": [
+        "iPhone Photos app",
+        "photo info panel",
+        "map pin closeup",
+        "Google Photos details",
+        "Samsung Gallery screen",
+        "gym and office photos"
+      ]
+    },
+    {
+      "title": "Turn Off iPhone Camera Location",
+      "text": "Can you stop your iPhone from tagging photos without breaking Maps, weather and Find My? Yes. You change one permission. Open Settings. Tap Privacy and Security. Tap Location Services. Scroll down to Camera and tap it. Choose Never. That's it. The built-in Camera app stops getting your location, and everything else keeps working. You've cut off the camera, not the whole phone. Now test it. Take a fresh photo, open it in Photos, swipe up, and check that no map shows up. Two things this setting won't do. First, it only covers new photos. It doesn't touch the years of tagged photos already in your library. Second, it only covers Apple's Camera app. If you shoot with another app, like a social app's built-in camera, check that app's location permission on the same Location Services screen. Each app has its own switch. Here's the honest trade. With Camera set to Never, your Photos app loses the map view and place search for new pictures. If you never use that, it's free privacy. If you love searching your photos by city or by trip, there's a better move: keep tagging on and strip the location every time you share. That's next.",
+      "broll": [
+        "iPhone Settings app",
+        "Privacy and Security menu",
+        "Location Services list",
+        "camera permission Never",
+        "Apple Maps directions",
+        "iPhone photo info"
+      ]
+    },
+    {
+      "title": "Share Without Location on iPhone",
+      "text": "What if you want your private travel map and safe sharing at the same time? Apple built that in. Open Photos and pick the picture. You can select several at once if you're sending a batch. Tap the Share button, the square with the arrow pointing up. Before you pick Messages or Mail, look at the top of the share sheet and tap Options. Switch Location off. Tap Done, then pick where it's going. The copy you send goes out without the location, and the photo in your library keeps it. Want to clean a photo in your library for good? Open it, swipe up, tap Adjust next to the location, and choose No Location. Now that photo carries no location in your library either. So you have two tools. Options controls what you send. Adjust changes what you keep. Use Options for a one-time share, like a photo of something you're selling. Use No Location for pictures you never want tied to a place, like shots from inside your home. And know what this switch covers. It removes the location, not every piece of metadata. The date and the phone model can still ride along. For most people, the location is the piece that matters. Android takes a few more taps, because it depends on whose phone you have.",
+      "broll": [
+        "iPhone travel photos",
+        "selecting multiple photos",
+        "iPhone share sheet",
+        "share options toggle",
+        "location switch off",
+        "living room interior"
+      ]
+    },
+    {
+      "title": "Turn Off Android Location Tags",
+      "text": "Why isn't there one Android switch for this? Because Google, Samsung and the other makers ship different camera apps with different menus. On a Google Pixel, open the Camera app and open its settings. You may need to tap More settings first. Find Save location and turn it off. New Pixel photos stop getting location stamps. On a Samsung Galaxy, open Camera and tap the gear icon for settings. On some newer models, the gear sits behind a quick controls menu. Scroll to Location tags and switch it off. Other Android phones may call it geotagging, location info or save location. If you can't find a switch in the camera, go around it. Open Settings, tap Apps, pick your camera app, tap Permissions, tap Location, and choose Don't allow. The wording shifts a little between brands and Android versions, but you're looking for the camera app's access to location. Then test it. Take a new photo, open its details, and make sure no location shows up. Just like on iPhone, your maps and ride apps keep working. You've only cut off the camera. That locks down every photo from here on. The ones already on your phone are a different fight, especially if Google Photos is your gallery.",
+      "broll": [
+        "Android phones lineup",
+        "Google Pixel camera",
+        "Pixel camera settings",
+        "Samsung Galaxy camera",
+        "Android app permissions",
+        "Android photo details"
+      ]
+    },
+    {
+      "title": "Strip Location on Android",
+      "text": "You stopped new tags. What about the hundreds of photos already carrying your coordinates? On a Samsung Galaxy, Samsung Gallery can handle it. Open the picture, open Details, and tap Edit. Next to the location, tap the red minus sign, then tap Save. Check the details again and confirm the location is gone before you send it anywhere. Google Photos is where people get burned. Google's own help page says that if your camera added the location, you can't edit or remove it in Google Photos. You can only remove locations Google estimated or locations you added by hand. For camera-tagged photos on a Pixel, or any phone that uses Google Photos, you need another route. One option is a metadata remover app. Pick one that processes photos on your phone and doesn't upload them to some unknown server. Load the photo, strip the GPS fields, save a new copy, and check that copy before you share it. The quick and dirty option is a screenshot. Open the photo full screen, take a screenshot, and crop off the edges. The screenshot is a brand new image, not the camera's original file, so the camera's GPS stamp doesn't come with it. You lose some quality, so keep the original. Now the last trap.",
+      "broll": [
+        "Samsung Gallery app",
+        "photo details edit",
+        "location minus button",
+        "Google Photos location",
+        "metadata remover app",
+        "phone screenshot crop"
+      ]
+    },
+    {
+      "title": "The Google Photos Sharing Trap",
+      "text": "Remember that split between what the app shows and what the file carries? Here's where it bites. Google Photos lets you share albums and choose whether locations go with them. Open the album, tap Share, then Options, and switch Share photo locations off. When you share a new album for the first time, the same switch shows up. That setting controls what people see inside Google Photos. Google is clear that it doesn't affect photos you share outside Google Photos. Download a photo and email it, and Google says the original location your device saved shows up, without any edits you made in Google Photos. Picture this. You share a vacation album with location sharing off. Then a cousin asks for the full-size file, so you download it and text it. That file can still carry your camera's GPS stamp. And if you use partner sharing, Google says every photo you share there includes location details. So check the file that actually leaves your phone. Send a test copy to yourself, open it, and look at the details. Never assume a messaging app or social site strips the location for you. Then look at the picture itself. House numbers, street signs, school logos, shipping labels and the view out your window can give away where you are with zero GPS data. Clean the file, then check the frame.",
+      "broll": [
+        "Google Photos album",
+        "album share options",
+        "family vacation photos",
+        "text message photo",
+        "house number closeup",
+        "American street signs"
+      ]
+    },
+    {
+      "title": "Lock Down Your Photos",
+      "text": "Three things to remember. Your photos can carry your exact location even when nothing in the frame gives it away. Turning off camera location stops new tags, but it doesn't clean what's already on your phone. And before you share, strip the location, check the file you're actually sending, and scan the picture for anything that points to where you live. Your camera should keep your memories, not broadcast your address. Subscribe for the next deep-dive into the tech that protects your privacy and your money.",
+      "broll": [
+        "smartphone photo library",
+        "camera settings screen",
+        "private photo sharing",
+        "photo details check",
+        "front door closeup",
+        "locked smartphone screen"
+      ]
+    }
+  ],
+  "thumbnail_texts": [
+    "PHOTO = YOUR ADDRESS",
+    "1 SWITCH: LOCATION OFF",
+    "DELETED? STILL THERE"
+  ],
+  "thumbnail_query": "concerned man looking at map pin on smartphone photo in American apartment"
+}

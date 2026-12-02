@@ -144,3 +144,23 @@ def test_expand_section_rejects_padding_or_no_growth(monkeypatch):
 def test_upload_is_guarded_by_length_floor():
     src = Path(lf.__file__).read_text()
     assert src.index("length_problem(total)") < src.index("video_id = upload_video(")
+
+
+def test_handmade_script_loads_and_checks(tmp_path):
+    import pytest
+
+    good = {**_script(), "channel": "finance", "topic": "Debt avalanche vs snowball", "tags": ["debt"]}
+    f = tmp_path / "x.json"
+    f.write_text(json.dumps(good))
+    assert lf.load_handmade_script(f, "finance")["topic"] == "Debt avalanche vs snowball"
+    with pytest.raises(ValueError):
+        lf.load_handmade_script(f, "tech")  # wrong channel
+    f.write_text(json.dumps({**good, "sections": good["sections"][:2]}))
+    with pytest.raises(ValueError):
+        lf.load_handmade_script(f, "finance")  # too short
+    bad = {**good}
+    bad["sections"] = [dict(s) for s in good["sections"]]
+    bad["sections"][0]["text"] += " it costs £100 a month"
+    f.write_text(json.dumps(bad))
+    with pytest.raises(ValueError):
+        lf.load_handmade_script(f, "finance")  # not US
