@@ -1,0 +1,153 @@
+{
+  "channel": "tech",
+  "topic": "Home Wi-Fi router security: end-of-life routers and botnets, the exact settings to change, and when to replace your router",
+  "source": "Drafted in ChatGPT (Medium thinking) with the long-form prompt, Dec 2026, then edited and fact-checked: FBI IC3 PSA I-050725-PSA, May 7, 2025 (end-of-life routers targeted by TheMoon malware, which does not require a password; installs proxies; models named incl. Linksys E1000, E1200, E2500, E4200, WRT310N, WRT320N, WRT610N, Cisco Valet M10; routers from 2010 or earlier likely get no updates; signs: overheating, connection problems, unrecognized settings changes; advice: replace EOL routers, update firmware, disable remote management and reboot, 16-64 character passwords). The Register, May 2025 (5socks/Anyproxy taken down in Operation Moonlander; four charged; $9.95 to $110 a month; allegedly more than $46 million; Lumen saw about 1,000 weekly active proxies in over 80 countries). FBI IC3 PSA I-060525-PSA, June 5, 2025 (BADBOX 2.0, millions of infected devices incl. streaming devices and digital picture frames, some infected before purchase). Dropped the draft's unsourced NETGEAR 2026 advisory claim.",
+  "title_a": "Home Wi-Fi Router Security: The Settings to Change Tonight",
+  "title_b": "Old Wi-Fi Routers Are Being Hijacked: Is Yours One of Them?",
+  "description": "Home Wi-Fi router security, step by step: the exact settings to change tonight and how to tell if your router is too old to protect.\nWhy the FBI warned that criminals are hijacking end-of-life home routers, and how to lock yours down in the router app.\n\nCriminals don't always want your files. Sometimes they want your internet address, so they can hide behind it. An old router can be taken over without your password, and your Wi-Fi keeps working the whole time.\n\nIn this video you'll learn:\n\n- How router botnets and residential proxies use your home connection.\n- How to change your router admin password.\n- WPA3 vs WPA2: which Wi-Fi security setting to pick.\n- How to update router firmware and turn on automatic updates.\n- How to disable WPS, UPnP and remote management.\n- How to set up a guest network for smart home devices.\n- How to check if your router is end of life and when to replace it.\n\nYour router is the front door. Lock it like it matters. 💪\n\n#NDCHTech #WiFiSecurity #RouterSecurity #Cybersecurity #SmartHome #HomeNetwork #PrivacyTips",
+  "tags": [
+    "home wifi security",
+    "router security",
+    "how to secure wifi router",
+    "router settings to change",
+    "WPA3 vs WPA2",
+    "router firmware update",
+    "disable WPS",
+    "disable UPnP",
+    "turn off remote management router",
+    "guest network smart home",
+    "end of life router",
+    "router botnet",
+    "FBI router warning",
+    "when to replace router",
+    "NDCH Tech"
+  ],
+  "sections": [
+    {
+      "title": "Your Router Is Somebody's Mask",
+      "text": "In May 2025, the FBI warned that criminals were taking over old home routers and renting them out so other criminals could hide behind them. The malware behind it doesn't need your password to get in. Your Wi-Fi keeps working, your shows keep streaming, and a stranger's traffic walks out your front door wearing your address. By the end of this video, you'll know the exact settings to lock down tonight and how to tell when your router is done. And later, one reassuring message on your router's screen that can be lying to you.",
+      "broll": [
+        "home wireless router",
+        "FBI building exterior",
+        "network traffic animation",
+        "family streaming television",
+        "router settings screen",
+        "old dusty router"
+      ]
+    },
+    {
+      "title": "How the Hijack Works",
+      "text": "Why would a criminal want your router instead of your laptop? Because your router gives them something your laptop can't: a clean, ordinary home internet address. Every website you visit sees that address. So criminals break into routers and route their own traffic through them. That's called a proxy. Their scams, their account takeovers, their dirty work, all of it shows up looking like it came from your home. In its May 2025 warning, the FBI named the malware TheMoon. It goes after end-of-life routers, meaning models the maker no longer sells and no longer supports. The FBI said this malware does not require a password to break in. Once inside, it installs proxy software and turns your router into a node in a criminal network. That network has a name: a botnet. Thousands of hijacked devices, controlled from somewhere else, all doing what they're told. And here's what makes it brutal. You might never notice. The attacker wants your router working, because a dead router is useless to them. So the first move is to find out exactly what you're running.",
+      "broll": [
+        "laptop on kitchen table",
+        "IP address animation",
+        "fraud detection screen",
+        "network proxy diagram",
+        "FBI warning document",
+        "botnet map animation"
+      ]
+    },
+    {
+      "title": "Real Routers, Real Money",
+      "text": "Is this some fringe threat that only hits careless people? No. It hit routers sitting in ordinary homes. The FBI's warning listed specific models, mostly older Linksys routers like the E1000, E1200, E2500 and E4200, plus the WRT310N, WRT320N and WRT610N, and the Cisco Valet M10. These hijacked routers fed a criminal service that sold access to them. According to the charges announced in 2025, the operators charged customers anywhere from $9.95 to $110 a month and allegedly brought in more than $46 million. Researchers tracking it counted about 1,000 active proxies a week in more than 80 countries. Law enforcement took the service down in an action called Operation Moonlander, and four people were charged. But taking down one service doesn't fix your router. The hole that let them in is still there if your model is end of life. The FBI also said routers from 2010 or earlier likely aren't getting software updates at all. So flip your router over right now. Read the model number and the year if it's printed. Now let's lock the door you control.",
+      "broll": [
+        "Linksys router closeup",
+        "router model sticker",
+        "criminal hacker silhouette",
+        "stack of cash",
+        "world map network",
+        "person flipping router"
+      ]
+    },
+    {
+      "title": "Change the Admin Password",
+      "text": "Your router has two passwords, and most people only ever change one. The Wi-Fi password lets devices join your network. The admin password lets someone change everything about how that network runs. If those are the same, or if the admin password is still the one printed on the sticker, you've handed over the keys. Open your router maker's official app or your internet provider's app. If you manage it in a browser, check the label on the router for the management address. Two common ones are 192.168.1.1 and 192.168.0.1. On an iPhone, go to Settings, tap Wi-Fi, tap the info icon next to your network, and look for Router. That's the address. Type it straight into the browser. Never search for a router login page, because that's how you land on a fake one. Sign in, find the admin password setting, and replace it. The FBI's advice is a unique password between 16 and 64 characters. Let your password manager generate it and save it there. The admin door is shut. Now harden the one everyone in your house uses.",
+      "broll": [
+        "router password label",
+        "smartphone router app",
+        "browser address bar",
+        "iPhone WiFi settings",
+        "password generator screen",
+        "password manager app"
+      ]
+    },
+    {
+      "title": "Set the Right Encryption",
+      "text": "A strong Wi-Fi password doesn't save you if the lock around it is ancient. Open your router's wireless settings and look for Security Mode or Authentication. You'll see a list of standards, and the order matters. Pick WPA3 Personal if your devices support it. It's the newest standard and it's built to resist password-guessing attacks better than what came before. If an older printer or TV refuses to connect, choose the WPA2 and WPA3 mixed or transition mode. Newer gear gets WPA3 and the old stuff falls back to WPA2. If your router only offers WPA2, use WPA2 Personal with AES. Never use WEP, the original WPA, or anything labeled TKIP. Those are broken, and if they're the best your router can do, that's a sign it belongs in the trash. Now the Wi-Fi password itself. Not your address, not your phone number, not your dog's name. Use a long random password or a passphrase of several unrelated words. Encryption guards the air between your devices and the router. It does nothing for holes inside the router's own software. That's next.",
+      "broll": [
+        "wireless security settings",
+        "WPA3 option on screen",
+        "old wireless printer",
+        "smart TV reconnecting",
+        "random passphrase screen",
+        "dual band router"
+      ]
+    },
+    {
+      "title": "Update the Firmware",
+      "text": "When did your router last get a security update? If you can't answer that, you already know the problem. Firmware is the software running inside your router. And just like your phone, it ships with flaws that get found later. The only fix is an update from the maker. That's the whole game with TheMoon. It doesn't need your password because it walks through holes in old firmware. Open your router app or admin page. Look under Administration, System, Maintenance or Firmware Update, and tap Check for Updates. Install anything official that's waiting. Keep the router plugged in the whole time, because cutting power mid-update can brick it. When it restarts, check that the firmware version matches the latest one on the maker's support page for your exact model. If there's an automatic update option, turn it on. If you rent your router from your internet provider, they usually push updates for you. Call and ask whether your model is still getting them. The FBI also said to reboot after you lock things down, which can clear malware that only lives in memory. Now kill the features you never asked for.",
+      "broll": [
+        "router firmware screen",
+        "router circuit board",
+        "update progress bar",
+        "router status lights",
+        "support website download",
+        "customer service call"
+      ]
+    },
+    {
+      "title": "Shut Off Three Back Doors",
+      "text": "Three convenience features ship turned on in a lot of routers, and each one is a door you don't need open. First, WPS, Wi-Fi Protected Setup. It lets a device join with a button press or an eight-digit PIN. That PIN design has a known weakness that lets attackers guess it far faster than they should. Go to Wireless or Advanced Wireless settings, find WPS, and turn it off. You'll still connect devices the normal way, with your password. Second, UPnP, Universal Plug and Play. It lets apps and gadgets open ports on your router by themselves, without asking you. If one infected device on your network can punch holes in your firewall on its own, that's a problem. Look under Advanced, NAT or WAN settings and switch UPnP off. Third, remote management. That lets someone manage your router from anywhere on the internet. The FBI told people to disable it. Find Remote Management, Remote Access or WAN Access under Administration and turn it off. Three switches, three doors shut. But some of the riskiest devices are already inside your house.",
+      "broll": [
+        "router WPS button",
+        "WPS toggle off",
+        "gaming console online",
+        "UPnP settings menu",
+        "remote access screen",
+        "locked front door"
+      ]
+    },
+    {
+      "title": "Quarantine Your Smart Devices",
+      "text": "Does your smart plug need to sit on the same network as the laptop with your tax returns? No. And treating it like it does is how one cheap gadget becomes everyone's problem. In June 2025, the FBI warned about a botnet called BADBOX 2.0 that had infected millions of connected gadgets, including off-brand TV streaming boxes and digital picture frames. Some came infected before they were ever opened. Once on your network, they can be used the same way hijacked routers are. You can't patch a device the maker abandoned. But you can cage it. Open your router app and find Guest Network, Guest Wi-Fi or IoT Network. Turn it on, give it its own name and its own strong password. Then look for a setting like Allow Access to Local Network or Access Intranet, and turn it off. Keep your phones, laptops, work computer and anything with your files on the main network. Put the TV, the cameras, the speakers, the plugs and the bulbs on the guest network. A guest network doesn't fix a bad device. It limits the damage. Which brings us back to that message.",
+      "broll": [
+        "smart plug closeup",
+        "laptop tax documents",
+        "cheap streaming box",
+        "digital picture frame",
+        "guest network settings",
+        "smart home devices"
+      ]
+    },
+    {
+      "title": "Know When It's Done",
+      "text": "Remember that reassuring message? Your firmware is up to date. Here's the trap. On an end-of-life router, that message can be technically true and completely meaningless. Up to date just means there's nothing newer. If the maker stopped making updates, you'll see up to date forever while the holes stay open. Find the exact model number and hardware version on the sticker. Go to the maker's official support site and search that model with the words end of life or end of support. No password and no setting in this video can fix a flaw the maker will never patch. The FBI's advice was blunt: replace end-of-life routers. Other signs it's time: it only offers WEP or the original WPA, it has no firmware update option at all, or it was made in 2010 or earlier. And watch for the warning signs the FBI listed for an infected router: it runs hot, your connection keeps acting up, or settings change that you never touched. If you rent your router, call your provider and ask for a supported model. When you buy, look for WPA3, automatic updates and a clear support policy. Faster Wi-Fi is nice. A router that still gets fixed is the point.",
+      "broll": [
+        "firmware up to date message",
+        "router model sticker",
+        "manufacturer support page",
+        "overheating router",
+        "internet provider store",
+        "new modern router"
+      ]
+    },
+    {
+      "title": "Lock It Down Tonight",
+      "text": "Three things to remember. One, an end-of-life router can be hijacked without your password, so check your model and replace it if support has ended. Two, change the admin password, use WPA3 or WPA2 with AES, update the firmware, and shut off WPS, UPnP and remote management. Three, put your smart gadgets on a guest network that can't see your main devices. Ten minutes in the router app beats years of being somebody's mask. Subscribe for the next deep-dive into tech that protects your privacy and your money.",
+      "broll": [
+        "router checklist",
+        "admin password screen",
+        "WPA3 settings",
+        "guest network on",
+        "secure home office",
+        "router lights at night"
+      ]
+    }
+  ],
+  "thumbnail_texts": [
+    "NO PASSWORD NEEDED",
+    "3 SWITCHES OFF",
+    "UP TO DATE = LIE"
+  ],
+  "thumbnail_query": "concerned man inspecting old WiFi router at home"
+}
