@@ -103,3 +103,25 @@ def test_out_of_credits_stops_the_run(monkeypatch, tmp_path):
     out = sc.run(items)
     assert calls == ["a"] and out[0]["error"] == "no_credits"
     assert sc._out_of_credits(Exception("Error code: 429 - You have no credits remaining."))
+
+
+def test_image_models_skip_shut_down_ones():
+    assert sc.IMAGE_MODELS and not any(m in ("gpt-image-1", "gpt-image-1.5", "gpt-image-1-mini")
+                                       for m in sc.IMAGE_MODELS)
+
+
+def test_draw_falls_through_models_and_omits_fidelity_on_new_models(monkeypatch):
+    import base64
+    calls = []
+
+    class Images:
+        def edit(self, **kw):
+            calls.append((kw["model"], "input_fidelity" in kw))
+            if kw["model"] == "gone":
+                raise Exception("Error code: 400 - The model 'gone' does not exist.")
+            return type("R", (), {"data": [type("D", (), {"b64_json": base64.b64encode(b"img").decode()})()]})()
+
+    client = type("C", (), {"images": Images()})()
+    monkeypatch.setattr(sc, "IMAGE_MODELS", ["gone", "gpt-image-2.6-sunburst"])
+    assert sc.draw(client, "luxury", "p") == b"img"
+    assert calls == [("gone", False), ("gpt-image-2.6-sunburst", False)]
