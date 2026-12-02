@@ -1,0 +1,74 @@
+{
+  "channel": "tech",
+  "topic": "Two-factor authentication ranked: text codes vs authenticator apps vs security keys and passkeys, SIM swapping, and how to upgrade email and bank logins",
+  "source": "Drafted in ChatGPT with the long-form prompt, Dec 2026, then edited and fact-checked: NIST digital identity guidance treats phone-network codes as restricted and separates phishing-resistant methods; TOTP standard (6 digits, 30-second window); FIDO passkeys and security keys bound to the real site; Google Account > Security > How you sign in to Google > 2-Step Verification, single-use backup codes; Verizon SIM Protection and Number Lock in My Verizon. Unverified bank-specific feature claims and the NIST date removed.",
+  "title_a": "Two-Factor Authentication Ranked: SMS vs Apps vs Security Keys",
+  "title_b": "Why Text Message Codes Fail and What to Use Instead",
+  "description": "Two-factor authentication ranked: text message codes vs authenticator apps vs passkeys and security keys, and how to upgrade your email and bank logins today.\nNot all 2FA is equal, and the weakest kind can be stolen without anyone touching your phone.\n\nA SIM swap moves your phone number to a criminal's device, and every security text goes with it. A fake login page can collect your six-digit code in real time. Stronger methods shut both doors.\n\nIn this video you'll learn:\n\n- How SIM swapping works and why SMS codes rank last.\n- How to set up an authenticator app the right way.\n- Why passkeys and security keys are phishing-resistant.\n- How to turn on stronger Gmail two-step verification and save backup codes.\n- How to lock your phone number with your mobile carrier.\n- The account recovery setting that can undo all of it.\n\nYour number isn't your identity. Upgrade your email first, then your money, then your carrier. 💪\n\n#NDCHTech #TwoFactorAuthentication #Cybersecurity #SIMSwap #Passkeys #AccountSecurity #PrivacyTips",
+  "tags": [
+    "two factor authentication",
+    "2FA explained",
+    "best 2FA method",
+    "SMS verification codes",
+    "SIM swapping",
+    "authenticator app setup",
+    "security keys",
+    "passkeys",
+    "Gmail two step verification",
+    "online banking security",
+    "phishing resistant MFA",
+    "account takeover prevention",
+    "SIM swap protection",
+    "account recovery settings",
+    "NDCH Tech"
+  ],
+  "sections": [
+    {
+      "title": "Your Number Is Not You",
+      "text": "A criminal can get your bank's security text without ever touching your phone. Your password can be strong, your phone can be locked in your pocket, and your two-factor login can still fail. That's because some kinds of two-factor protect you far better than others. By the end of this video, you'll know how the four main methods rank, exactly how to upgrade your email and bank logins, and the one recovery setting that can quietly undo all of it.",
+      "broll": ["bank verification text", "locked smartphone screen", "password entry laptop", "authenticator phone app", "online banking dashboard", "account recovery settings"]
+    },
+    {
+      "title": "The Four Tiers",
+      "text": "Why does one account ask for six digits while another asks you to tap a little key on your keychain? Both are checking that you're really you. They just do it with very different strength. Logins use three kinds of proof: something you know, something you have, and something you are. Your password is something you know. Your phone or a security key is something you have. Your fingerprint is something you are. Two-factor means combining two different kinds, so a stolen password alone isn't enough. But not every second factor is equal. Here's the ranking for everyday people protecting against remote account takeover. Fourth place: text message codes. Third place: authenticator apps that generate codes on your phone. Second place: passkeys, synced and protected by your device's lock. First place: physical security keys, especially for anyone who's a likely target. The top two belong to the same family, called phishing-resistant, so the gap between them is small. The gap between the top two and the bottom two is huge. Federal digital identity guidance from NIST draws the same line. It treats codes sent over the phone network as a restricted option, and it puts phishing-resistant methods in a class of their own. You don't need the technical details to use that. You just need to know what each method actually stops. And the weakest one has a problem hiding inside your phone number.",
+      "broll": ["six digit verification", "USB security key keychain", "fingerprint phone unlock", "SMS code notification", "authenticator app codes", "passkey sign in"]
+    },
+    {
+      "title": "Why Text Codes Rank Last",
+      "text": "What happens when someone steals your phone number instead of your phone? That's a SIM swap. Your carrier decides which SIM card or eSIM your number belongs to. If a criminal talks a store rep into moving your number, or gets into your carrier account online, your number moves to their device. Your phone suddenly shows no service. Every call and text meant for you, including bank security codes, now lands in their hand. And your phone never left your kitchen counter. The deeper problem is that lots of services treat your phone number as proof of who you are. Get the text, and you must be the owner. A SIM swap breaks that assumption completely. Text codes have a second weakness too. A fake login page can ask for your code and pass it to the real site in real time. The code only lasts a few minutes, but that's plenty of time when the attack is automated. So should you turn text codes off? Not if they're your only option. A text code is still a lot better than a password by itself, and it blocks plenty of lazy attacks. But anywhere a stronger option exists, take your login off the phone network. And the first upgrade doesn't cost a dime.",
+      "broll": ["smartphone SIM card", "phone no service icon", "phone store counter", "kitchen counter smartphone", "fake login page", "mobile security settings"]
+    },
+    {
+      "title": "Authenticator Apps",
+      "text": "How can your phone generate a working security code in airplane mode? Authenticator apps use a standard called time-based one-time passwords. When you set one up, the website and your app share a secret key. From then on, the app mixes that secret with the current time to create a new code, usually six digits, every 30 seconds. Nothing gets texted. Your carrier isn't involved at all. So a SIM swap doesn't hand anyone your codes. Setting one up takes two minutes. Download a well-known authenticator app from the official App Store or Google Play. Open the security settings of the account you want to protect and choose authenticator app as your two-factor method. The site shows a QR code. Scan it with the app, then type in the six-digit code the app shows to confirm. Before you finish, save the backup or recovery codes the site gives you. Two warnings. Never share or post a photo of that setup QR code. Anyone who scans it can make your codes forever. And an authenticator app still doesn't stop phishing. If you type its code into a fake site, the attacker can use it. So reach your important accounts through bookmarks or the official app, never through a link in a text or an email. Authenticator apps fix the phone number problem. The next tier fixes the fake website problem.",
+      "broll": ["airplane mode smartphone", "authenticator countdown timer", "app store download", "account security menu", "QR code setup", "phishing email warning"]
+    },
+    {
+      "title": "Passkeys and Security Keys",
+      "text": "What if your login simply refused to work on a fake website? That's what passkeys and security keys do. They're built on a standard called FIDO, and they don't use a code you can be tricked into typing. Instead, they use a pair of cryptographic keys. The website stores the public half. Your device keeps the private half and never hands it over. And the login is locked to the real website's address. A look-alike site gets nothing it can use, even if you fall for it. A passkey usually lives in your phone's built-in password manager or another password manager, and syncs across your devices. You unlock it with your face, fingerprint or device PIN. A security key is a small physical device that plugs into your computer or taps your phone. It keeps its credentials on the key itself. For most people, synced passkeys hit the sweet spot: very strong and very easy. For people with a higher risk, like someone managing company money or a public figure, a hardware key adds a separate device that a hacked laptop can't copy. If you go the hardware route, register two keys wherever the site allows it, and keep the spare somewhere safe at home, not on the same keychain. Strong security shouldn't turn one lost device into a lockout. Now put this on the account that matters most.",
+      "broll": ["fake website warning", "encryption key animation", "password manager screen", "face unlock smartphone", "USB security key laptop", "spare key in drawer"]
+    },
+    {
+      "title": "Upgrade Your Email First",
+      "text": "Which account should you lock down before your bank? Your main email. It's where every password reset lands. Whoever controls your inbox can reset almost everything else. Here's how to do it on Gmail. Open your Google Account and tap Security. Find the section called How you sign in to Google and open 2-Step Verification. If it's off, turn it on and follow the steps. Then add a stronger method. Choose Authenticator to link an authenticator app, or open Passkeys and security keys to create a passkey or register a physical key. Next, go back into 2-Step Verification and find Backup codes. Google gives you a set of codes, and each one works only once. Print them or store them somewhere safe that isn't your phone. Treat each unused code like a spare house key. While you're in there, check your recovery email and recovery phone number. Are they still yours? Then check the list of devices signed in to your account and remove anything you don't recognize or no longer own. Finally, test the new method. Open a private browser window on your own computer and sign in, while you stay signed in somewhere else as a safety net. Only after it works should you remove weaker options. With your email solid, move to the accounts that hold your money.",
+      "broll": ["Gmail inbox desktop", "password reset email", "Google account security", "two step verification", "printed backup codes", "private browser window"]
+    },
+    {
+      "title": "Upgrade Your Bank and Carrier",
+      "text": "Why might your email have better security options than your checking account? Because every bank chooses its own. Open your bank's official app, or type its web address yourself. Look for a section called Security, Security Center or Login Settings. Check for passkeys, authenticator apps or security keys, and turn on the strongest one offered. Many banks still only offer text codes. If that's your bank, keep text codes on and protect the weak link: your phone number. That means locking down your carrier account. Verizon, for example, offers two separate switches in the My Verizon app. SIM Protection blocks changes to your SIM or eSIM. Number Lock blocks your number from being moved to another carrier. They stop different attacks, so turn on both. AT&T and T-Mobile have their own versions, so search your carrier's app for SIM protection or account lock. While you're there, give your carrier account a unique password and set an account PIN. Then go back to your bank app and turn on alerts for every transfer, every new payee and every login from a new device. Strong login security keeps criminals out. Alerts tell you fast if one gets close. But there's one more door, and most people never check it: what happens when you can't log in the normal way.",
+      "broll": ["American banking app", "bank security center", "bank text verification", "carrier app settings", "SIM card tray", "bank transfer alert"]
+    },
+    {
+      "title": "Close the Recovery Backdoor",
+      "text": "What good is a security key if your account can still be recovered with a hijacked phone number? That's the setting from the beginning: account recovery. Your login method is only one door into an account. Recovery options are other doors, and they're often the weakest ones. Open the security settings on each important account and look at what happens when you can't use your usual method. Look for old phone numbers, old email addresses, devices you sold years ago and backup methods you forgot you set up. Remove what's outdated, but only after a working replacement is in place. Some services insist on keeping a phone number for recovery. You can't delete every weakness, so protect the ones that stay, which is exactly why the carrier lock matters. Now run a fire drill. Say your phone breaks tomorrow. Can you get into your email without it? Do you have your backup codes, a spare security key, or passkeys synced to another device? Could you call your bank from another phone? Write that plan down and keep it with your backup codes. And if your phone ever drops to no service out of nowhere, treat it as a possible SIM swap. Call your carrier from another phone right away, then call your bank. The goal is simple: hard for criminals to get in, easy for you to get back in.",
+      "broll": ["account recovery screen", "old phone contacts", "registered devices list", "broken smartphone screen", "home safe documents", "phone call support"]
+    },
+    {
+      "title": "Your New Security Standard",
+      "text": "Three things to remember. First, text codes beat a password alone, but your phone number is a weak link that SIM swaps exploit. Second, authenticator apps take your carrier out of the picture, and passkeys and security keys shut down fake websites. Third, your recovery settings matter as much as your login. Start with your email, then your bank, then your carrier. Subscribe to NDCH Tech for the next deep-dive into keeping your phone, your money and your privacy locked down.",
+      "broll": ["SMS security code", "authenticator verification app", "passkey phone login", "backup recovery codes", "secure banking app", "locked smartphone display"]
+    }
+  ],
+  "thumbnail_texts": ["SMS CODES RANK LAST", "NO SERVICE = SIM SWAP?", "4 TIERS OF 2FA"],
+  "thumbnail_query": "concerned man staring at smartphone showing no service and bank verification code"
+}
