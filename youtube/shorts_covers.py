@@ -61,8 +61,12 @@ START = os.environ.get("SHORTS_COVERS_START", "2026-11-30T12:00:00Z")
 DAILY_IMAGE_CAP = int(os.environ.get("SHORTS_COVERS_DAILY_IMAGE_CAP", "12"))
 MAX_PER_RUN = int(os.environ.get("SHORTS_COVERS_MAX_PER_RUN", "6"))
 COST_PER_IMAGE = float(os.environ.get("COVER_COST_PER_IMAGE", "0.20"))
+# gpt-image-1 was shut down Oct 23 2026 and gpt-image-1.5 Dec 1 2026; OpenAI's
+# deprecations page names the 2.6 pair as their replacement, with 2.5 as fallback.
 IMAGE_MODELS = [m.strip() for m in os.environ.get(
-    "COVER_IMAGE_MODELS", "gpt-image-1.5,gpt-image-1").split(",") if m.strip()]
+    "COVER_IMAGE_MODELS",
+    "gpt-image-2.6-sunburst,gpt-image-2.6-flare,gpt-image-2.5-sunburst,gpt-image-2.5-flare",
+).split(",") if m.strip()]
 JUDGE_MODELS = [m.strip() for m in os.environ.get(
     "COVER_JUDGE_MODELS", "gpt-5,gpt-4.1,gpt-4o").split(",") if m.strip()]
 
@@ -285,11 +289,16 @@ def build_prompt(template: str, words: dict[str, str], notes: str = "") -> str:
     return p
 
 
+def _fidelity_options(model: str) -> tuple[bool, ...]:
+    """input_fidelity is documented for gpt-image-1.5 only; OpenAI says to omit it on gpt-image-2+."""
+    return (True, False) if model.startswith("gpt-image-1") else (False,)
+
+
 def draw(client, template: str, prompt: str) -> bytes:
     ref = ASSETS / f"ref_{template}.jpg"
     last: Exception | None = None
     for model in IMAGE_MODELS:
-        for fidelity in (True, False):
+        for fidelity in _fidelity_options(model):
             try:
                 with open(ref, "rb") as f:
                     kw: dict[str, Any] = {"model": model, "image": [f], "prompt": prompt,
@@ -303,6 +312,9 @@ def draw(client, template: str, prompt: str) -> bytes:
                     raise NoCredits(str(exc)) from exc
                 last = exc
                 print(f"[shorts_covers] {model} (fidelity={fidelity}) failed ({exc})")
+    if last is not None and "does not exist" in str(last):
+        print("::error::None of the image models in COVER_IMAGE_MODELS exist on OpenAI any more "
+              f"({', '.join(IMAGE_MODELS)}); check OpenAI's deprecations page and update the list")
     raise RuntimeError(f"No image model worked: {last}")
 
 
