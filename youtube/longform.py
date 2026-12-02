@@ -630,6 +630,23 @@ def notify(message: str) -> None:
 # Main
 # ---------------------------------------------------------------------------
 
+def next_handmade_script(channel: str, log: list[dict[str, Any]] | None = None) -> Path | None:
+    """First hand-written script for this channel that hasn't been made yet, by file name.
+
+    Used when no script file is given, so a blank run (and the scheduled run) makes
+    the next ready script instead of asking the OpenAI API for a new one.
+    """
+    folder = HANDMADE_DIR / channel
+    if not folder.is_dir():
+        return None
+    done = {Path(str(e["script_file"])).name for e in (log if log is not None else read_log())
+            if e.get("channel") == channel and e.get("script_file")}
+    for f in sorted(folder.glob("*.json")):
+        if f.name not in done:
+            return f
+    return None
+
+
 def make_long_video(channel: str, topic: str | None = None, script_file: str | None = None) -> dict[str, Any]:
     from fetch_footage import fetch_footage
     from generate_video import generate_video
@@ -643,6 +660,11 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
     if bound and expected and bound[1].strip().lower() != expected.lower():
         raise RuntimeError(f"YOUTUBE_REFRESH_TOKEN_{channel.upper()} posts to '{bound[1]}', not '{expected}'.")
 
+    if not script_file and not topic:
+        auto = next_handmade_script(channel)
+        if auto:
+            script_file = str(auto.relative_to(ROOT)) if auto.is_relative_to(ROOT) else str(auto)
+            print(f"[longform] No script file given; using the next hand-written one: {script_file}")
     handmade = load_handmade_script(script_file, channel) if script_file else None
     topic = handmade["topic"] if handmade else (topic or next_topic(channel))
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
