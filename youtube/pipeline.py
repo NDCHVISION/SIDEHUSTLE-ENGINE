@@ -829,6 +829,7 @@ def run_pipeline(channel: str) -> None:
             "clip_count": len(set(footage_paths)),
             "footage_source": log_entry.get("footage_source"),
             "topic_fallback": bool(log_entry.get("topic_fallback")),
+            "repeat_of": __import__("channel_catalog").published_before(upload_channel, topic, chosen_title),
         })
         log_entry["polish"] = {"holds": held_reasons, "notes": polish_notes, "enforced": polish_gate.enforced()}
         print(f"[polish_gate] holds={held_reasons or 'none'} notes={polish_notes or 'none'}")
