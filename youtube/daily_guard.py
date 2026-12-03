@@ -75,6 +75,8 @@ def posted_today(log_lines: Iterable[str], today: date) -> set[str]:
             continue
         if row.get("status") != "success":
             continue
+        if row.get("kind") == "longform_teaser":  # a teaser for a long-form is not the day's Short
+            continue
         ts = parse_ts(str(row.get("timestamp", "")))
         if ts and central(ts).date() == today and row.get("channel") in CHANNELS:
             done.add(row["channel"])
