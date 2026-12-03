@@ -4,7 +4,7 @@ Unsolicited spec work. Not commissioned by, endorsed by or affiliated with Beard
 
 ## Files
 
-Final cut is v6, two versions, both 1080x1920 H.264 with AAC audio, 18.2 s. The MP4s live as assets on the private GitHub release `spec-beardbrand-temple-smoke-v6`, not in the repo.
+Final cut is v6, two versions, both 1080x1920 H.264 with AAC audio, 18.2 s. The MP4s are in this folder: `Beardbrand_Temple_Smoke_v6A_brand_film.mp4` and `Beardbrand_Temple_Smoke_v6B_120-day_returns.mp4`.
 
 - **A, brand film:** ends on TEMPLE SMOKE, the notes, Beardbrand, and "Shop Temple Smoke → beardbrand.com"
 - **B, 120-day returns:** the same film, with an end card that adds "120-DAY RETURNS. TRY IT RISK-FREE."
