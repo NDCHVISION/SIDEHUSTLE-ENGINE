@@ -20,7 +20,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-173 Shorts on this channel (51 different topics), 5 long-form.
+173 Shorts on this channel (51 different topics), 6 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -40,6 +40,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video |
 | --- | --- | --- | --- |
+| 2026-12-02 19:40 | Debt Avalanche vs Debt Snowball: Which Saves More Money? | 10.6 | [3-c8cWSxSsM](https://youtu.be/3-c8cWSxSsM) |
 | 2026-12-02 11:00 | Credit Card Interest Explained: APR, Minimum Payments and the Math | 10.5 | [87EOBujnaRo](https://youtu.be/87EOBujnaRo) |
 | 2026-11-27 22:50 | Insurance Deductibles Explained: How to Choose the Right One | 10.7 | [wPR26xfbxEw](https://youtu.be/wPR26xfbxEw) |
 | 2026-11-27 22:00 | Private Jet Cost: Charter vs Jet Cards vs Fractional | 11.1 | [MhBrhAjHpXg](https://youtu.be/MhBrhAjHpXg) |
@@ -226,7 +227,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-204 Shorts on this channel (45 different topics), 3 long-form.
+204 Shorts on this channel (45 different topics), 5 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -246,6 +247,8 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video |
 | --- | --- | --- | --- |
+| 2026-12-02 21:35 | Juice Jacking in 2026: How to Charge Your Phone Safely | 11.2 | [u86XB2xI38Q](https://youtu.be/u86XB2xI38Q) |
+| 2026-12-02 19:44 | How to Remove Your Personal Information From Data Brokers | 10.6 | [WwLtwHiet8o](https://youtu.be/WwLtwHiet8o) |
 | 2026-12-02 11:07 | Bank Phone Number Spoofing: How to Verify Any Call | 11.4 | [S5dJhYNmKbQ](https://youtu.be/S5dJhYNmKbQ) |
 | 2026-11-25 17:30 | Passkeys Explained: How They Replace Passwords Safely | 10.2 | [ykdxkBcVod8](https://youtu.be/ykdxkBcVod8) |
 | 2026-11-22 23:05 | Stop Apps and Websites Tracking You on Your Phone | 8.3 | [iCCGl0Jx_Vk](https://youtu.be/iCCGl0Jx_Vk) |
@@ -461,7 +464,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-204 Shorts on this channel (45 different topics), 3 long-form.
+204 Shorts on this channel (45 different topics), 4 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -481,6 +484,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video |
 | --- | --- | --- | --- |
+| 2026-12-02 19:27 | Five-Star Hotel Standards: What Forbes Inspectors Actually Check | 10.2 | [zc5SAc8xMik](https://youtu.be/zc5SAc8xMik) |
 | 2026-12-02 11:05 | What a Luxury Concierge Can and Can't Do (And What It Costs) | 10.2 | [EbkDUftFYQw](https://youtu.be/EbkDUftFYQw) |
 | 2026-11-25 19:49 | Art and Watch Investing: How Wealthy Buyers Assess Value | 10.2 | [jZyRGoCCpWY](https://youtu.be/jZyRGoCCpWY) |
 | 2026-11-22 23:00 | Luxury Handbags vs. Cars: Which Holds Value? | 7.6 | [gxc8Ukp4vxo](https://youtu.be/gxc8Ukp4vxo) |
