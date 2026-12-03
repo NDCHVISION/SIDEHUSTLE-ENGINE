@@ -20,7 +20,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-173 Shorts on this channel (51 different topics), 7 long-form.
+173 Shorts on this channel (51 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -40,6 +40,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video |
 | --- | --- | --- | --- |
+| 2026-12-02 23:15 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.0 | [JKGxj-OqpxU](https://youtu.be/JKGxj-OqpxU) |
 | 2026-12-02 21:46 | FDIC Insurance Explained: How the $250,000 Limit Really Works | 11.2 | [kDCtwBfhw2Q](https://youtu.be/kDCtwBfhw2Q) |
 | 2026-12-02 19:40 | Debt Avalanche vs Debt Snowball: Which Saves More Money? | 10.6 | [3-c8cWSxSsM](https://youtu.be/3-c8cWSxSsM) |
 | 2026-12-02 11:00 | Credit Card Interest Explained: APR, Minimum Payments and the Math | 10.5 | [87EOBujnaRo](https://youtu.be/87EOBujnaRo) |
