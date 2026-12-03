@@ -14,6 +14,8 @@ it is booked to go public).
 | ykdxkBcVod8 | tech | Passkeys Explained: How They Replace Passwords Safely | scheduled | 2026-12-03 17:00 |
 | MhBrhAjHpXg | finance | Private Jet Cost: Charter vs Jet Cards vs Fractional | scheduled | 2026-12-03 17:00 |
 | jZyRGoCCpWY | luxury | Art and Watch Investing: How Wealthy Buyers Assess Value | scheduled | 2026-12-05 10:00 |
+| b1fBU2UCXas | finance | High-Yield Savings vs Money Market Account vs Money Market Fund | scheduled | 2026-12-05 10:00 |
+| WwLtwHiet8o | tech | How to Remove Your Personal Information From Data Brokers | scheduled | 2026-12-05 10:00 |
 | 4OtDlTCDGHk | finance | RSU Taxes Explained: Vesting, Withholding, and Selling | scheduled | 2026-12-08 17:00 |
 | S5dJhYNmKbQ | tech | Bank Phone Number Spoofing: How to Verify Any Call | scheduled | 2026-12-08 17:00 |
 | 87EOBujnaRo | finance | Credit Card Interest Explained: APR, Minimum Payments and the Math | scheduled | 2026-12-10 17:00 |
