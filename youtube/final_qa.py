@@ -11,6 +11,7 @@ ceiling (two-pass ffmpeg loudnorm, video stream copied untouched).
 
 Blocking problems (the upload is skipped and the run fails with the reason):
   * no video or no audio stream, or audio that is effectively silent
+  * true peak still over -1 dBTP after the limiter and the trim retries
   * a Short that isn't vertical, or runs past 3:00 (the Shorts limit)
   * a long video under 8:00 (no mid-roll ads) or not horizontal
 Warnings (logged and sent to Discord, the upload goes ahead):
@@ -33,6 +34,9 @@ TARGET_LUFS = -14.0
 TARGET_TP = -1.0           # true-peak ceiling the finished file must meet
 LOUDNORM_TP = -2.0         # what loudnorm aims for: the AAC encode adds up to ~1 dB of overs,
                            # so aiming at -1.0 left finished files at -0.1 to -0.8 dBTP
+LIMITER_DBFS = -2.0        # sample-peak limiter after loudnorm, at the final 48 kHz rate
+TRIM_HEADROOM_DB = 0.3     # extra margin when a retry turns the level down
+TP_RETRIES = 2             # re-normalise from the original this many times before blocking
 TARGET_LRA = 11.0
 LUFS_TOLERANCE = 1.5
 SILENT_LUFS = -40.0
@@ -122,16 +126,41 @@ def problems(m: dict[str, Any], kind: str) -> tuple[list[str], list[str]]:
         warn.append(f"loudness {lufs:.1f} LUFS, target {TARGET_LUFS:.0f}")
     tp = m.get("true_peak")
     if tp is not None and tp > TARGET_TP:
-        warn.append(f"true peak {tp:.1f} dBTP, ceiling {TARGET_TP:.0f}")
+        block.append(f"true peak {tp:.1f} dBTP, over the {TARGET_TP:.0f} dBTP ceiling")
     return block, warn
+
+
+def tp_trim_db(true_peak: float | None, current_trim: float = 0.0) -> float:
+    """How far to turn the level down on the next pass so the peak lands under the ceiling."""
+    if true_peak is None or true_peak <= TARGET_TP:
+        return current_trim
+    return round(current_trim + (true_peak - TARGET_TP) + TRIM_HEADROOM_DB, 2)
+
+
+def audio_chain(measured: dict[str, float] | None, trim_db: float = 0.0) -> str:
+    """loudnorm, an optional fixed trim, then a sample-peak limiter at the final 48 kHz rate.
+
+    loudnorm works at 192 kHz and its own limiter can still leave peaks over the
+    ceiling once the file is resampled and AAC-encoded, so the limiter runs last.
+    level=false keeps alimiter from auto-raising the output.
+    """
+    chain = loudnorm_filter(measured)
+    if trim_db > 0:
+        chain += f",volume=-{trim_db:.2f}dB"
+    limit = round(10 ** (LIMITER_DBFS / 20), 4)
+    return chain + f",aresample=48000,alimiter=limit={limit}:attack=1:release=50:level=false"
+
 
 
 # ---------------------------------------------------------------------------
 # ffmpeg steps
 # ---------------------------------------------------------------------------
 
-def normalize_loudness(src: str, dst: str) -> str:
-    """Two-pass loudnorm to -14 LUFS / -1 dBTP, copying the video. Returns dst, or src on failure."""
+def normalize_loudness(src: str, dst: str, trim_db: float = 0.0) -> str:
+    """Two-pass loudnorm to -14 LUFS / -1 dBTP, copying the video. Returns dst, or src on failure.
+
+    trim_db turns the result down by that much more, for the true-peak retry.
+    """
     try:
         first = _run(["ffmpeg", "-hide_banner", "-nostats", "-i", src, "-vn",
                       "-af", f"loudnorm=I={TARGET_LUFS}:TP={LOUDNORM_TP}:LRA={TARGET_LRA}:print_format=json",
@@ -140,7 +169,7 @@ def normalize_loudness(src: str, dst: str) -> str:
         if measured and measured.get("input_i", -99) < SILENT_LUFS:
             return src  # nothing to normalise; the check reports the silence
         out = _run(["ffmpeg", "-y", "-v", "error", "-i", src, "-map", "0:v:0", "-map", "0:a:0",
-                    "-c:v", "copy", "-af", loudnorm_filter(measured), "-ar", "48000",
+                    "-c:v", "copy", "-af", audio_chain(measured, trim_db), "-ar", "48000",
                     "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", dst])
         if out.returncode != 0 or not Path(dst).exists():
             print(f"[final_qa] Loudness pass failed (keeping original): {out.stderr[-300:]}")
@@ -192,11 +221,28 @@ def finish(path: str, kind: str) -> tuple[str, dict[str, Any], list[str]]:
         return path, {}, ["final checks skipped: ffmpeg not found"]
     src = Path(path)
     tmp = src.with_name(src.stem + ".lufs" + src.suffix)
-    normalized = normalize_loudness(path, str(tmp))
-    if normalized == str(tmp):  # keep the file name: it is the upload's keyword filename
-        tmp.replace(src)
-        normalized = path
-    m = measure(normalized)
+    orig = src.with_name(src.stem + ".orig" + src.suffix)
+    shutil.copyfile(src, orig)  # every retry starts again from the untouched render
+    trim = 0.0
+    try:
+        for attempt in range(TP_RETRIES + 1):
+            normalized = normalize_loudness(str(orig), str(tmp), trim)
+            if normalized == str(tmp):  # keep the file name: it is the upload's keyword filename
+                tmp.replace(src)
+                normalized = path
+            else:
+                shutil.copyfile(orig, src)
+                normalized = path
+            m = measure(normalized)
+            tp = m.get("true_peak")
+            if tp is None or tp <= TARGET_TP or attempt == TP_RETRIES:
+                break
+            trim = tp_trim_db(tp, trim)
+            print(f"[final_qa] true peak {tp} dBTP is over {TARGET_TP}; re-normalising {trim} dB lower")
+    finally:
+        orig.unlink(missing_ok=True)
+    if trim:
+        m["tp_trim_db"] = trim
     block, warn = problems(m, kind)
     lufs, tp = m.get("integrated_lufs"), m.get("true_peak")
     print(f"[final_qa] {Path(normalized).name}: {m.get('width')}x{m.get('height')}, "
