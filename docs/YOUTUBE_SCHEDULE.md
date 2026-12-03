@@ -20,7 +20,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-173 Shorts on this channel (51 different topics), 10 long-form.
+174 Shorts on this channel (52 different topics), 10 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -55,6 +55,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 07:35 | tech | How to wipe a phone properly before you sell it | Factory Reset vs. Deleting Files Before a Sale | [xvHsjuxfrh4](https://youtu.be/xvHsjuxfrh4) | uploaded |
 | 2026-12-02 15:32 | luxury | How the wealthy think about time differently from money | The Wealthy Math Behind Buying Back Time | [EM8ZTuoh7as](https://youtu.be/EM8ZTuoh7as) | uploaded |
 | 2026-12-01 16:18 | finance | Why a tax credit is worth more than a tax deduction of the same size | Equal Tax Breaks, Unequal Savings | [8X6pMUVkwgQ](https://youtu.be/8X6pMUVkwgQ) | uploaded |
 | 2026-12-01 12:43 | finance | Why a tax credit is worth more than a tax deduction of the same size | Equal Tax Breaks, Unequal Savings | [wOUzLhLqrss](https://youtu.be/wOUzLhLqrss) | uploaded |
@@ -231,7 +232,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-204 Shorts on this channel (45 different topics), 7 long-form.
+205 Shorts on this channel (46 different topics), 7 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -263,6 +264,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 07:35 | luxury | What wealthy people do with a windfall that lottery winners don't | A Windfall Is a Planning Test, Not a Shopping Spree | [ZmyRFyM-9xs](https://youtu.be/ZmyRFyM-9xs) | uploaded |
 | 2026-12-02 15:32 | finance | Extended warranty vs. self-insuring — the actual expected-value math | The 40% Warranty Break-Even Test | [QwMTHsScXNM](https://youtu.be/QwMTHsScXNM) | uploaded |
 | 2026-12-01 16:22 | tech | How QR code scams work and how to check a code before you scan | That QR Code Sticker Could Be a Trap | [fnLEu8tQSzw](https://youtu.be/fnLEu8tQSzw) | uploaded |
 | 2026-12-01 12:43 | tech | How QR code scams work and how to check a code before you scan | That QR Code Sticker Could Be a Trap | [UbK58CwXmoA](https://youtu.be/UbK58CwXmoA) | uploaded |
@@ -470,7 +472,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-204 Shorts on this channel (45 different topics), 7 long-form.
+205 Shorts on this channel (46 different topics), 7 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -502,6 +504,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 07:35 | finance | What paying only the credit-card minimum actually costs you | What $15 Minimum Payments Really Cost | [IElc5MzqQTE](https://youtu.be/IElc5MzqQTE) | uploaded |
 | 2026-12-02 15:32 | tech | What happens to your data when you delete an app | What Uninstalling an App Leaves Behind | [KNaMzISC1Wc](https://youtu.be/KNaMzISC1Wc) | uploaded |
 | 2026-12-01 16:19 | luxury | How luxury hotels make a room feel calm without you noticing | One Ceiling Light Can Ruin a Luxury Room | [gF3xhTWpGF4](https://youtu.be/gF3xhTWpGF4) | uploaded |
 | 2026-12-01 12:46 | luxury | How luxury hotels make a room feel calm without you noticing | Luxury Hotel Lighting: Calm by Design | [RD-wXxS5qYU](https://youtu.be/RD-wXxS5qYU) | uploaded |
