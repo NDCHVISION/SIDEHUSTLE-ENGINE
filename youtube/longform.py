@@ -75,13 +75,18 @@ LENGTH: 1,400–1,600 words of narration in total. The video MUST run past 8 min
 
 STRUCTURE:
 1. Opening section (about 30 seconds, 70–90 words). No greeting, no channel intro, no \
-"in this video". Open with the most surprising concrete specific about the topic. Then \
+"in this video". Open with the most surprising concrete specific about the topic, put in \
+terms the viewer can picture: two things side by side, or a stake in their own money, \
+address or belongings ("Two people owe exactly $10,000"). Not a statistic about an agency, \
+a state or an industry. Then \
 state the promise: what the viewer will be able to do or understand by the end. Then \
 plant one open loop: something specific you will reveal later in the video.
 2. Six or seven body sections, 180–260 words each. Each opens with a mini-hook (a \
 question or tension), delivers one clear mini-payoff (a fact, a worked example with real \
 numbers, or a named real-world example), and ends with one sentence that pulls into the \
-next section. Pay off the open loop in the last body section.
+next section. Pay off the open loop in the last body section. One body section unpacks \
+the single biggest number in the video in plain words: what it really means and what it \
+doesn't. The last body section gives a practical test the viewer can run before deciding.
 3. Closing section (60–90 words): the three takeaways in one line each, then one call \
 to action to subscribe for the next deep-dive. No "link in bio".
 
@@ -92,17 +97,19 @@ is an illustration, say so ("say you earn $60,000").
 - No stock filler: no "did you know", "here's the thing", "the secret", "game-changer", \
 "let's dive in", "without further ado", "smash that like button".
 - Follow the channel point of view.
+- Tone: direct, a little dark, built to move the viewer to act. No em dashes. Never use \
+the words "noise" or "the work". Never promise how often videos come out.
 
 Return ONLY a JSON object with these keys:
 {
-  "title_a": "<searchable, keyword-first title under 70 characters; no clickbait words like SECRET or SHOCKING>",
+  "title_a": "<searchable, keyword-first title under 70 characters, phrased as a plain question or head-to-head the viewer can picture, e.g. 'Luxury Handbags vs. Cars: Which Holds Value?'; no clickbait words like SECRET or SHOCKING>",
   "title_b": "<a different angle on the same topic, under 70 characters>",
-  "description": "<150–250 words. First two lines summarise the video using the main search phrase. Then what they'll learn, using 4–6 phrases people actually search. End with 3 hashtags. Do NOT write timestamps; they are added automatically.>",
+  "description": "<150–250 words. First two lines summarise the video using the main search phrase. Then what they'll learn, using 4–6 phrases people actually search. Then one short closing line, dark and motivational, ending with 💪. End with 7 hashtags on one line, the channel's own tag first (#NDCHFinance, #NDCHTech or #NDCHLuxury). Do NOT write timestamps; they are added automatically.>",
   "tags": ["<15 search tags>"],
   "sections": [
     {"title": "<chapter title, under 40 characters>", "text": "<narration for this section>", "broll": ["<6 concrete stock-footage searches, 2–4 words each, in the order they're mentioned>"]}
   ],
-  "thumbnail_texts": ["<3 options, 2–4 words each, each a different angle, not a copy of the title. Each must carry a concrete stake: a dollar figure, percentage or number from the script (e.g. '$27,500 GONE'), or a sharp contrast ('$0 DOWN = TRAP'). Never vague phrases like 'where the value goes'.>"],
+  "thumbnail_texts": ["<3 options, 2–4 words each, each a different angle, not a copy of the title. The first asks the video's question in 2–3 words, the way 'BAG OR CAR?' does, so the cover and title_a tell the same story. Each must carry a concrete stake: a dollar figure, percentage or number from the script (e.g. '$27,500 GONE'), or a sharp contrast ('$0 DOWN = TRAP'). Never vague phrases like 'where the value goes'.>"],
   "thumbnail_query": "<a stock PHOTO search showing a person with a clear, honest emotion tied to the topic, e.g. 'worried man looking at car invoice'>"
 }""" + US_AUDIENCE_RULES
 
