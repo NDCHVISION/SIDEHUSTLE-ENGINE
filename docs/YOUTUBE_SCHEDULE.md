@@ -43,7 +43,7 @@ Nothing queued. The daily Short is generated on the day.
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
 | 2026-12-03 02:07 | Tax Credit vs Tax Deduction: How Much Do You Really Save? | 10.3 | [Y3vyDO8k-FY](https://youtu.be/Y3vyDO8k-FY) | private for review |
-| 2026-12-03 00:47 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.1 | [b1fBU2UCXas](https://youtu.be/b1fBU2UCXas) | private for review |
+| 2026-12-03 00:47 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.1 | [b1fBU2UCXas](https://youtu.be/b1fBU2UCXas) | scheduled 2026-12-05 10:00 CT |
 | 2026-12-02 23:15 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.0 | [JKGxj-OqpxU](https://youtu.be/JKGxj-OqpxU) | private for review |
 | 2026-12-02 21:46 | FDIC Insurance Explained: How the $250,000 Limit Really Works | 11.2 | [kDCtwBfhw2Q](https://youtu.be/kDCtwBfhw2Q) | private for review |
 | 2026-12-02 19:40 | Debt Avalanche vs Debt Snowball: Which Saves More Money? | 10.6 | [3-c8cWSxSsM](https://youtu.be/3-c8cWSxSsM) | private for review |
@@ -257,7 +257,7 @@ Nothing queued. The daily Short is generated on the day.
 | 2026-12-03 02:18 | Home Wi-Fi Router Security: The Settings to Change Tonight | 10.8 | [rcHThwp_elI](https://youtu.be/rcHThwp_elI) | private for review |
 | 2026-12-02 23:18 | How to Remove GPS Location Data From iPhone and Android Photos | 10.4 | [aEBoHIpDnYw](https://youtu.be/aEBoHIpDnYw) | private for review |
 | 2026-12-02 21:35 | Juice Jacking in 2026: How to Charge Your Phone Safely | 11.2 | [u86XB2xI38Q](https://youtu.be/u86XB2xI38Q) | private for review |
-| 2026-12-02 19:44 | How to Remove Your Personal Information From Data Brokers | 10.6 | [WwLtwHiet8o](https://youtu.be/WwLtwHiet8o) | private for review |
+| 2026-12-02 19:44 | How to Remove Your Personal Information From Data Brokers | 10.6 | [WwLtwHiet8o](https://youtu.be/WwLtwHiet8o) | scheduled 2026-12-05 10:00 CT |
 | 2026-12-02 11:07 | Bank Phone Number Spoofing: How to Verify Any Call | 11.4 | [S5dJhYNmKbQ](https://youtu.be/S5dJhYNmKbQ) | scheduled 2026-12-08 17:00 CT |
 | 2026-11-25 17:30 | Passkeys Explained: How They Replace Passwords Safely | 10.2 | [ykdxkBcVod8](https://youtu.be/ykdxkBcVod8) | scheduled 2026-12-03 17:00 CT |
 | 2026-11-22 23:05 | Stop Apps and Websites Tracking You on Your Phone | 8.3 | [iCCGl0Jx_Vk](https://youtu.be/iCCGl0Jx_Vk) | scheduled 2026-12-10 17:00 CT |
