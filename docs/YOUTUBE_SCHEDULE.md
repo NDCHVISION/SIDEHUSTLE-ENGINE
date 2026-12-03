@@ -229,7 +229,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-204 Shorts on this channel (45 different topics), 5 long-form.
+204 Shorts on this channel (45 different topics), 6 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -249,6 +249,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video |
 | --- | --- | --- | --- |
+| 2026-12-02 23:18 | How to Remove GPS Location Data From iPhone and Android Photos | 10.4 | [aEBoHIpDnYw](https://youtu.be/aEBoHIpDnYw) |
 | 2026-12-02 21:35 | Juice Jacking in 2026: How to Charge Your Phone Safely | 11.2 | [u86XB2xI38Q](https://youtu.be/u86XB2xI38Q) |
 | 2026-12-02 19:44 | How to Remove Your Personal Information From Data Brokers | 10.6 | [WwLtwHiet8o](https://youtu.be/WwLtwHiet8o) |
 | 2026-12-02 11:07 | Bank Phone Number Spoofing: How to Verify Any Call | 11.4 | [S5dJhYNmKbQ](https://youtu.be/S5dJhYNmKbQ) |
