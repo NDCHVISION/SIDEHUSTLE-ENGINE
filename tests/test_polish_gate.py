@@ -67,3 +67,8 @@ def test_parsers_read_ffmpeg_output():
            "[freezedetect @ 0x2] lavfi.freezedetect.freeze_end: 22.9\n")
     assert pg.parse_blackdetect(err) == [(12.04, 0.84)]
     assert pg.parse_freezedetect(err) == [(20.5, 2.4)]
+
+
+def test_a_repeat_on_the_same_channel_holds():
+    holds, _ = pg.assess(GOOD_QA, [], {**GOOD_CTX, "repeat_of": ["2026-12-01 wOUzLhLqrss (topic)"]})
+    assert holds and "already published" in holds[0]
