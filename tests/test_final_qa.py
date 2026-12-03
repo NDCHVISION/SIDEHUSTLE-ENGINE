@@ -81,3 +81,16 @@ def test_finish_blocks_silent_black_file(tmp_path):
                     "-pix_fmt", "yuv420p", "-c:a", "aac", str(src)], check=True)
     with pytest.raises(RuntimeError, match="silent"):
         qa.finish(str(src), "short")
+
+
+def test_true_peak_over_ceiling_warns():
+    # -0.1 to -0.8 dBTP is what long-forms came out at; all of it is over the -1 ceiling
+    for tp in (-0.1, -0.8):
+        block, warn = qa.problems(_m(true_peak=tp), "short")
+        assert block == [] and any("true peak" in w for w in warn)
+    assert qa.problems(_m(true_peak=-1.0), "short") == ([], [])
+
+
+def test_loudnorm_aims_below_the_ceiling():
+    assert qa.LOUDNORM_TP < qa.TARGET_TP
+    assert f"TP={qa.LOUDNORM_TP}" in qa.loudnorm_filter(None)
