@@ -1,0 +1,133 @@
+name: Long-form teaser Shorts
+
+# A 30-45 s Short per long-form, on the long-form's channel, pointing to the full video.
+# Teaser scripts: youtube/longform_teasers/<long_form_id>.json
+#
+#   mode=render  builds the teasers and saves them for review (nothing goes to YouTube):
+#                a prerelease "teasers-<run id>" holds <id>.mp4, <id>.qc.json, a contact
+#                sheet and the first frame of each, and the same files are a run artifact.
+#   mode=upload  uploads the REVIEWED files from that release, private with a publish
+#                time (YouTube makes each one public then). Needs confirm=PUBLISH.
+#                Set each Short's related video to its long-form in Studio afterwards.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "render (review only) or upload (schedule the reviewed files)"
+        required: true
+        default: render
+        type: choice
+        options: [render, upload]
+      video_ids:
+        description: "Long-form ids, comma separated, or 'all'"
+        required: true
+        default: "gxc8Ukp4vxo,MhBrhAjHpXg,ykdxkBcVod8"
+      release_tag:
+        description: "upload only: the teasers-<run id> release holding the reviewed renders"
+        required: false
+        default: ""
+      confirm:
+        description: "upload only: type PUBLISH"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: longform-teaser-${{ inputs.mode }}
+  cancel-in-progress: false
+
+env:
+  VOICE_MODE: premium
+  ELEVENLABS_API_KEY:          ${{ secrets.ELEVENLABS_API_KEY }}
+  ELEVENLABS_VOICE_ID_FINANCE: ${{ secrets.ELEVENLABS_VOICE_ID_FINANCE }}
+  ELEVENLABS_VOICE_ID_TECH:    ${{ secrets.ELEVENLABS_VOICE_ID_TECH }}
+  ELEVENLABS_VOICE_ID_LUXURY:  ${{ secrets.ELEVENLABS_VOICE_ID_LUXURY }}
+  PEXELS_API_KEY:              ${{ secrets.PEXELS_API_KEY }}
+  PIXABAY_API_KEY:             ${{ secrets.PIXABAY_API_KEY }}
+  OPENAI_API_KEY:              ${{ secrets.OPENAI_API_KEY }}
+  YOUTUBE_CLIENT_ID:           ${{ secrets.YOUTUBE_CLIENT_ID }}
+  YOUTUBE_CLIENT_SECRET:       ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+  YOUTUBE_REFRESH_TOKEN_FINANCE: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FINANCE }}
+  YOUTUBE_REFRESH_TOKEN_TECH:    ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
+  YOUTUBE_REFRESH_TOKEN_LUXURY:  ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
+  GH_TOKEN: ${{ github.token }}
+  VIDEO_IDS: ${{ inputs.video_ids }}
+  RELEASE_TAG: ${{ inputs.release_tag }}
+  CONFIRM: ${{ inputs.confirm }}
+
+jobs:
+  teasers:
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: System deps
+        if: runner.environment == 'github-hosted'
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Python deps
+        run: pip install --prefer-binary -r requirements.txt
+      - name: Check the teaser scripts
+        run: python youtube/longform_teaser.py validate
+
+      # ---- render: build for review, upload nothing ----
+      - name: Render teasers
+        if: inputs.mode == 'render'
+        run: python youtube/longform_teaser.py render --ids "$VIDEO_IDS" --out out
+      - name: Save renders for review (artifact)
+        if: inputs.mode == 'render' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: teasers-${{ github.run_id }}
+          path: out/
+          if-no-files-found: ignore
+      - name: Save renders for review (prerelease in this private repo)
+        if: inputs.mode == 'render' && always()
+        run: |
+          ls out/* >/dev/null 2>&1 || exit 0
+          gh release create "teasers-${{ github.run_id }}" out/* --prerelease \
+            --target "${{ github.sha }}" --title "Teaser Shorts for review (run ${{ github.run_id }})" \
+            --notes "Rendered for review only. Nothing here has been uploaded to YouTube."
+
+      # ---- upload: the reviewed files, scheduled ----
+      - name: Upload the reviewed teasers (scheduled)
+        if: inputs.mode == 'upload'
+        run: |
+          [ "$CONFIRM" = "PUBLISH" ] || { echo "::error::Type PUBLISH in confirm to upload."; exit 1; }
+          [ -n "$RELEASE_TAG" ] || { echo "::error::release_tag is required to upload."; exit 1; }
+          mkdir -p reviewed
+          gh release download "$RELEASE_TAG" --dir reviewed --pattern "*.mp4" --pattern "*.qc.json"
+          python youtube/longform_teaser.py upload --ids "$VIDEO_IDS" --from-dir reviewed --confirm PUBLISH
+      - name: Commit the Shorts log
+        if: inputs.mode == 'upload' && always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f pipeline_log.jsonl
+          git commit -m "teasers: scheduled long-form teaser Shorts [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -q && git push -q; then exit 0; fi
+            git rebase --abort 2>/dev/null || true; sleep $((i * 5))
+          done
+          echo "::error::Could not save pipeline_log.jsonl"; exit 1
+      - name: Rebuild the YouTube schedule (docs/YOUTUBE_SCHEDULE.md)
+        if: inputs.mode == 'upload' && always()
+        continue-on-error: true
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q || { git rebase --abort 2>/dev/null; sleep $((i * 5)); continue; }
+            python3 youtube/channel_catalog.py --write
+            git add docs/YOUTUBE_SCHEDULE.md
+            git diff --cached --quiet && exit 0
+            git commit -q -m "chore: YouTube schedule [skip ci]"
+            git push -q && exit 0
+            git reset -q --hard origin/HEAD 2>/dev/null || git reset -q --hard HEAD~1; sleep $((i * 5))
+          done
+          echo "::warning::Could not update docs/YOUTUBE_SCHEDULE.md"
