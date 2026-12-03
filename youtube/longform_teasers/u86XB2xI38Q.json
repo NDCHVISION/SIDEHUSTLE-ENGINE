@@ -1,0 +1,30 @@
+{
+  "long_form_video_id": "u86XB2xI38Q",
+  "channel": "tech",
+  "long_form_title": "Juice Jacking in 2026: How to Charge Your Phone Safely",
+  "long_form_public_ct": "2026-12-17 17:00",
+  "publish_at_ct": "2026-12-18 13:00",
+  "source": "youtube/handmade_longform/tech/juice-jacking-public-usb.json",
+  "topic": "Teaser: Juice Jacking in 2026: How to Charge Your Phone Safely",
+  "title": "A Public USB Port Can Do More Than Charge Your Phone",
+  "on_screen_hook": "DON'T PLUG IN BLIND",
+  "script": "In 2025, security researchers showed that a rigged phone charger could reach sensitive files on phones from eight different manufacturers. On phones from two of them, they pulled files while the screen was locked. That doesn't mean every airport charging station is out to get you. It means a USB port can do more than fill your battery. Carry your own power, know which ways to charge are safe, and change one setting today. The full breakdown is linked on this Short.",
+  "description": "Researchers showed a rigged charger could reach files on phones from eight manufacturers.\nFull breakdown: https://youtu.be/u86XB2xI38Q\n\nCarry your own power. 💪\n\n#NDCHTech #JuiceJacking #Cybersecurity #PhoneSecurity #TravelTech #PrivacyTips #TechTips",
+  "tags": [
+    "juicejacking",
+    "cybersecurity",
+    "phonesecurity",
+    "traveltech",
+    "privacytips",
+    "techtips",
+    "shorts"
+  ],
+  "broll_queries": [
+    "airport charging station",
+    "phone plugged usb cable",
+    "usb cable close up",
+    "airport terminal travelers",
+    "power bank charging phone",
+    "phone low battery screen"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "long_form_video_id": "ykdxkBcVod8",
+  "channel": "tech",
+  "long_form_title": "Passkeys Explained: How They Replace Passwords Safely",
+  "long_form_public_ct": "2026-12-03 17:00",
+  "publish_at_ct": "2026-12-04 13:00",
+  "source": null,
+  "topic": "Teaser: Passkeys Explained: How They Replace Passwords Safely",
+  "title": "Why a Fake Login Page Can't Steal a Passkey",
+  "on_screen_hook": "NO PASSWORD TO STEAL",
+  "script": "A fake login page can steal your password in seconds. It can't steal a passkey. A passkey is a pair of keys. The private one stays locked on your device and never gets sent anywhere. The public one sits with the website. When you sign in, your device only answers the real site the passkey was made for, so a look-alike page gets nothing to use. The weak spot moves to account recovery. Set that up before you switch, or you can lock yourself out. The full breakdown is linked on this Short.",
+  "description": "A passkey only answers the real site, so a fake login page walks away with nothing.\nFull breakdown: https://youtu.be/ykdxkBcVod8\n\nLock down your recovery options first, then switch. 💪\n\n#NDCHTech #Passkeys #Cybersecurity #PasswordSecurity #Phishing #AccountSecurity #TechTips",
+  "tags": [
+    "passkeys",
+    "cybersecurity",
+    "passwordsecurity",
+    "phishing",
+    "accountsecurity",
+    "techtips",
+    "shorts"
+  ],
+  "broll_queries": [
+    "phone face unlock close up",
+    "fingerprint sensor phone",
+    "laptop login screen dark",
+    "hacker silhouette dark room",
+    "padlock digital security",
+    "typing password laptop night"
+  ]
+}

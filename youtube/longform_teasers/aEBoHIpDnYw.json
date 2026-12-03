@@ -1,0 +1,30 @@
+{
+  "long_form_video_id": "aEBoHIpDnYw",
+  "channel": "tech",
+  "long_form_title": "How to Remove GPS Location Data From iPhone and Android Photos",
+  "long_form_public_ct": "2026-12-22 17:00",
+  "publish_at_ct": "2026-12-23 13:00",
+  "source": "youtube/handmade_longform/tech/photo-location-data.json",
+  "topic": "Teaser: How to Remove GPS Location Data From iPhone and Android Photos",
+  "title": "Your Photos Can Give Away Where You Live",
+  "on_screen_hook": "YOUR PHOTO HAS YOUR ADDRESS",
+  "script": "A photo of your coffee cup can carry the exact coordinates of your kitchen. Your house never shows up in the frame. It doesn't have to. Your phone can stamp the location into the file the moment you press the shutter, and some ways of sharing send that stamp right along with the picture. Anyone who gets the file can read it. Check your photos, stop new location tags, and strip the old ones. The full breakdown is linked on this Short.",
+  "description": "Your phone can stamp your exact location into every photo, and some ways of sharing send it along.\nFull breakdown: https://youtu.be/aEBoHIpDnYw\n\nStrip it before you send it. 💪\n\n#NDCHTech #DataPrivacy #OnlinePrivacy #PhotoPrivacy #iPhoneTips #AndroidTips #Cybersecurity",
+  "tags": [
+    "dataprivacy",
+    "onlineprivacy",
+    "photoprivacy",
+    "iphonetips",
+    "androidtips",
+    "cybersecurity",
+    "shorts"
+  ],
+  "broll_queries": [
+    "coffee cup kitchen morning",
+    "taking photo with phone",
+    "phone gallery scrolling",
+    "map pin location phone",
+    "house exterior street",
+    "sharing photo message phone"
+  ]
+}
