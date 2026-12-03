@@ -20,7 +20,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-173 Shorts on this channel (51 different topics), 9 long-form.
+173 Shorts on this channel (51 different topics), 10 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -40,6 +40,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video |
 | --- | --- | --- | --- |
+| 2026-12-03 02:07 | Tax Credit vs Tax Deduction: How Much Do You Really Save? | 10.3 | [Y3vyDO8k-FY](https://youtu.be/Y3vyDO8k-FY) |
 | 2026-12-03 00:47 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.1 | [b1fBU2UCXas](https://youtu.be/b1fBU2UCXas) |
 | 2026-12-02 23:15 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.0 | [JKGxj-OqpxU](https://youtu.be/JKGxj-OqpxU) |
 | 2026-12-02 21:46 | FDIC Insurance Explained: How the $250,000 Limit Really Works | 11.2 | [kDCtwBfhw2Q](https://youtu.be/kDCtwBfhw2Q) |
