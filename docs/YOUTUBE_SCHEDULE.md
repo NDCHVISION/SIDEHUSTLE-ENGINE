@@ -467,7 +467,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-204 Shorts on this channel (45 different topics), 6 long-form.
+204 Shorts on this channel (45 different topics), 7 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -487,6 +487,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video |
 | --- | --- | --- | --- |
+| 2026-12-03 00:46 | Private Island Ownership Costs: What It Really Takes | 10.8 | [9weq2kl3OaM](https://youtu.be/9weq2kl3OaM) |
 | 2026-12-02 23:08 | Why the Plainest Luxury Watches Are Often the Most Valuable | 9.8 | [hK74u5MMyfc](https://youtu.be/hK74u5MMyfc) |
 | 2026-12-02 21:39 | Michelin Stars Explained: How Anonymous Inspectors Judge Restaurants | 10.5 | [wYO3FrcWYks](https://youtu.be/wYO3FrcWYks) |
 | 2026-12-02 19:27 | Five-Star Hotel Standards: What Forbes Inspectors Actually Check | 10.2 | [zc5SAc8xMik](https://youtu.be/zc5SAc8xMik) |
