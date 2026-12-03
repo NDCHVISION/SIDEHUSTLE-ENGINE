@@ -221,3 +221,11 @@ class TestFirstSentence:
     def test_first_sentence(self):
         assert pipeline._first_sentence("Wires settle today.  ACH waits. Here's why.") == "Wires settle today."
         assert pipeline._first_sentence("") == ""
+
+
+def test_select_topic_prefers_topics_never_published(monkeypatch):
+    import random as _r
+    monkeypatch.setattr(variety, "load_topic_library", lambda ch, seeds: ["old one", "fresh one"])
+    history = [{"topic": "old one"}] * 3
+    for seed in range(20):
+        assert variety.select_topic("tech", [], history, rng=_r.Random(seed)) == "fresh one"
