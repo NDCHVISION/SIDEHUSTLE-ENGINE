@@ -30,7 +30,9 @@ from pathlib import Path
 from typing import Any
 
 TARGET_LUFS = -14.0
-TARGET_TP = -1.0
+TARGET_TP = -1.0           # true-peak ceiling the finished file must meet
+LOUDNORM_TP = -2.0         # what loudnorm aims for: the AAC encode adds up to ~1 dB of overs,
+                           # so aiming at -1.0 left finished files at -0.1 to -0.8 dBTP
 TARGET_LRA = 11.0
 LUFS_TOLERANCE = 1.5
 SILENT_LUFS = -40.0
@@ -78,7 +80,7 @@ def parse_yavg(stdout: str) -> list[float]:
 
 
 def loudnorm_filter(measured: dict[str, float] | None) -> str:
-    base = f"loudnorm=I={TARGET_LUFS}:TP={TARGET_TP}:LRA={TARGET_LRA}"
+    base = f"loudnorm=I={TARGET_LUFS}:TP={LOUDNORM_TP}:LRA={TARGET_LRA}"
     if not measured:
         return base  # one-pass (dynamic) fallback
     return (
@@ -119,7 +121,7 @@ def problems(m: dict[str, Any], kind: str) -> tuple[list[str], list[str]]:
     if lufs is not None and lufs >= SILENT_LUFS and abs(lufs - TARGET_LUFS) > LUFS_TOLERANCE:
         warn.append(f"loudness {lufs:.1f} LUFS, target {TARGET_LUFS:.0f}")
     tp = m.get("true_peak")
-    if tp is not None and tp > TARGET_TP + 0.5:
+    if tp is not None and tp > TARGET_TP:
         warn.append(f"true peak {tp:.1f} dBTP, ceiling {TARGET_TP:.0f}")
     return block, warn
 
@@ -132,7 +134,7 @@ def normalize_loudness(src: str, dst: str) -> str:
     """Two-pass loudnorm to -14 LUFS / -1 dBTP, copying the video. Returns dst, or src on failure."""
     try:
         first = _run(["ffmpeg", "-hide_banner", "-nostats", "-i", src, "-vn",
-                      "-af", f"loudnorm=I={TARGET_LUFS}:TP={TARGET_TP}:LRA={TARGET_LRA}:print_format=json",
+                      "-af", f"loudnorm=I={TARGET_LUFS}:TP={LOUDNORM_TP}:LRA={TARGET_LRA}:print_format=json",
                       "-f", "null", "-"])
         measured = parse_loudnorm_json(first.stderr)
         if measured and measured.get("input_i", -99) < SILENT_LUFS:
