@@ -6,7 +6,7 @@ Spec ads made for brands, and who they were sent to. This folder lives in this p
 
 - `tracker.csv`: one row per brand pitched. Opens in Excel, Numbers or Google Sheets.
 - `spec-ads/<brand>-<product>/README.md`: the concept, beats, versions and known limits for each spec ad.
-- Videos are never committed. Each finished spec ad goes on a private GitHub release named `spec-<brand>-<product>-v<N>`, linked from its README.
+- The final cut of each spec ad is committed next to its README (keep each file under 50 MB; past that, use a private GitHub release).
 
 ## Tracker columns
 
