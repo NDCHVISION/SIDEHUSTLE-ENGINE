@@ -7611,5 +7611,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-02T21:39:38.941754+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "xvHsjuxfrh4",
+    "title_a": "How to Wipe a Phone Before You Sell It",
+    "title_b": "Factory Reset vs. Deleting Files Before a Sale",
+    "channel": "tech",
+    "upload_channel": "finance",
+    "public_at": "2026-12-03T15:40:11Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-03T13:40:13.809700+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "ZmyRFyM-9xs",
+    "title_a": "A Windfall Is a Planning Test, Not a Shopping Spree",
+    "title_b": "The First 90 Days After a Lottery Win",
+    "channel": "luxury",
+    "upload_channel": "tech",
+    "public_at": "2026-12-03T15:41:02Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-03T13:41:05.724556+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "IElc5MzqQTE",
+    "title_a": "What $15 Minimum Payments Really Cost",
+    "title_b": "Eight Payments, About $221 Still Owed",
+    "channel": "finance",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-03T15:42:05Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-03T13:42:08.036625+00:00",
+    "evaluated": false
   }
 ]
