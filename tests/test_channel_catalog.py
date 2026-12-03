@@ -43,3 +43,22 @@ def test_repeats_and_render():
     assert "made private 2026-11-22" in md
     assert "never uploaded" not in md
 
+
+
+def test_longform_status_comes_from_the_release_chart(tmp_path):
+    chart = tmp_path / "longform_releases.md"
+    chart.write_text(
+        "| Video | Channel | Title | Status | When (CT) |\n| --- | --- | --- | --- | --- |\n"
+        "| LLLLLLLLLLL | luxury | Bags vs Cars | public | 2026-12-02 19:03 |\n"
+        "| MMMMMMMMMMM | luxury | Next one | scheduled | 2026-12-05 10:00 |\n"
+        "| not-an-id | luxury | x | public | y |\n", encoding="utf-8")
+    rel = cc.longform_releases(chart)
+    assert rel == {"LLLLLLLLLLL": "public 2026-12-02 19:03 CT", "MMMMMMMMMMM": "scheduled 2026-12-05 10:00 CT"}
+    lf = [{"timestamp": "2026-11-23T05:00:00+00:00", "channel": "luxury", "title": "Bags vs Cars",
+           "video_id": "LLLLLLLLLLL", "duration_s": 457},
+          {"timestamp": "2026-12-03T00:46:00+00:00", "channel": "luxury", "title": "Island",
+           "video_id": "NNNNNNNNNNN", "duration_s": 650}]
+    md = cc.render([], lf, [], {}, rel)
+    assert "[LLLLLLLLLLL](https://youtu.be/LLLLLLLLLLL) | public 2026-12-02 19:03 CT |" in md
+    assert "[NNNNNNNNNNN](https://youtu.be/NNNNNNNNNNN) | private for review |" in md
+    assert cc.longform_releases(tmp_path / "missing.md") == {}
