@@ -42,11 +42,11 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
-| 2026-12-03 02:07 | Tax Credit vs Tax Deduction: How Much Do You Really Save? | 10.3 | [Y3vyDO8k-FY](https://youtu.be/Y3vyDO8k-FY) | private for review |
+| 2026-12-03 02:07 | Tax Credit vs Tax Deduction: How Much Do You Really Save? | 10.3 | [Y3vyDO8k-FY](https://youtu.be/Y3vyDO8k-FY) | scheduled 2026-12-24 17:00 CT |
 | 2026-12-03 00:47 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.1 | [b1fBU2UCXas](https://youtu.be/b1fBU2UCXas) | scheduled 2026-12-05 10:00 CT |
 | 2026-12-02 23:15 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.0 | [JKGxj-OqpxU](https://youtu.be/JKGxj-OqpxU) | private for review |
-| 2026-12-02 21:46 | FDIC Insurance Explained: How the $250,000 Limit Really Works | 11.2 | [kDCtwBfhw2Q](https://youtu.be/kDCtwBfhw2Q) | private for review |
-| 2026-12-02 19:40 | Debt Avalanche vs Debt Snowball: Which Saves More Money? | 10.6 | [3-c8cWSxSsM](https://youtu.be/3-c8cWSxSsM) | private for review |
+| 2026-12-02 21:46 | FDIC Insurance Explained: How the $250,000 Limit Really Works | 11.2 | [kDCtwBfhw2Q](https://youtu.be/kDCtwBfhw2Q) | scheduled 2026-12-22 17:00 CT |
+| 2026-12-02 19:40 | Debt Avalanche vs Debt Snowball: Which Saves More Money? | 10.6 | [3-c8cWSxSsM](https://youtu.be/3-c8cWSxSsM) | scheduled 2026-12-17 17:00 CT |
 | 2026-12-02 11:00 | Credit Card Interest Explained: APR, Minimum Payments and the Math | 10.5 | [87EOBujnaRo](https://youtu.be/87EOBujnaRo) | scheduled 2026-12-10 17:00 CT |
 | 2026-11-27 22:50 | Insurance Deductibles Explained: How to Choose the Right One | 10.7 | [wPR26xfbxEw](https://youtu.be/wPR26xfbxEw) | scheduled 2026-12-15 17:00 CT |
 | 2026-11-27 22:00 | Private Jet Cost: Charter vs Jet Cards vs Fractional | 11.1 | [MhBrhAjHpXg](https://youtu.be/MhBrhAjHpXg) | scheduled 2026-12-03 17:00 CT |
@@ -254,9 +254,9 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
-| 2026-12-03 02:18 | Home Wi-Fi Router Security: The Settings to Change Tonight | 10.8 | [rcHThwp_elI](https://youtu.be/rcHThwp_elI) | private for review |
-| 2026-12-02 23:18 | How to Remove GPS Location Data From iPhone and Android Photos | 10.4 | [aEBoHIpDnYw](https://youtu.be/aEBoHIpDnYw) | private for review |
-| 2026-12-02 21:35 | Juice Jacking in 2026: How to Charge Your Phone Safely | 11.2 | [u86XB2xI38Q](https://youtu.be/u86XB2xI38Q) | private for review |
+| 2026-12-03 02:18 | Home Wi-Fi Router Security: The Settings to Change Tonight | 10.8 | [rcHThwp_elI](https://youtu.be/rcHThwp_elI) | scheduled 2026-12-24 17:00 CT |
+| 2026-12-02 23:18 | How to Remove GPS Location Data From iPhone and Android Photos | 10.4 | [aEBoHIpDnYw](https://youtu.be/aEBoHIpDnYw) | scheduled 2026-12-22 17:00 CT |
+| 2026-12-02 21:35 | Juice Jacking in 2026: How to Charge Your Phone Safely | 11.2 | [u86XB2xI38Q](https://youtu.be/u86XB2xI38Q) | scheduled 2026-12-17 17:00 CT |
 | 2026-12-02 19:44 | How to Remove Your Personal Information From Data Brokers | 10.6 | [WwLtwHiet8o](https://youtu.be/WwLtwHiet8o) | scheduled 2026-12-05 10:00 CT |
 | 2026-12-02 11:07 | Bank Phone Number Spoofing: How to Verify Any Call | 11.4 | [S5dJhYNmKbQ](https://youtu.be/S5dJhYNmKbQ) | scheduled 2026-12-08 17:00 CT |
 | 2026-11-25 17:30 | Passkeys Explained: How They Replace Passwords Safely | 10.2 | [ykdxkBcVod8](https://youtu.be/ykdxkBcVod8) | scheduled 2026-12-03 17:00 CT |
@@ -494,10 +494,10 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
-| 2026-12-03 00:46 | Private Island Ownership Costs: What It Really Takes | 10.8 | [9weq2kl3OaM](https://youtu.be/9weq2kl3OaM) | private for review |
-| 2026-12-02 23:08 | Why the Plainest Luxury Watches Are Often the Most Valuable | 9.8 | [hK74u5MMyfc](https://youtu.be/hK74u5MMyfc) | private for review |
-| 2026-12-02 21:39 | Michelin Stars Explained: How Anonymous Inspectors Judge Restaurants | 10.5 | [wYO3FrcWYks](https://youtu.be/wYO3FrcWYks) | private for review |
-| 2026-12-02 19:27 | Five-Star Hotel Standards: What Forbes Inspectors Actually Check | 10.2 | [zc5SAc8xMik](https://youtu.be/zc5SAc8xMik) | private for review |
+| 2026-12-03 00:46 | Private Island Ownership Costs: What It Really Takes | 10.8 | [9weq2kl3OaM](https://youtu.be/9weq2kl3OaM) | scheduled 2026-12-26 10:00 CT |
+| 2026-12-02 23:08 | Why the Plainest Luxury Watches Are Often the Most Valuable | 9.8 | [hK74u5MMyfc](https://youtu.be/hK74u5MMyfc) | scheduled 2026-12-24 17:00 CT |
+| 2026-12-02 21:39 | Michelin Stars Explained: How Anonymous Inspectors Judge Restaurants | 10.5 | [wYO3FrcWYks](https://youtu.be/wYO3FrcWYks) | scheduled 2026-12-19 10:00 CT |
+| 2026-12-02 19:27 | Five-Star Hotel Standards: What Forbes Inspectors Actually Check | 10.2 | [zc5SAc8xMik](https://youtu.be/zc5SAc8xMik) | scheduled 2026-12-17 17:00 CT |
 | 2026-12-02 11:05 | What a Luxury Concierge Can and Can't Do (And What It Costs) | 10.2 | [EbkDUftFYQw](https://youtu.be/EbkDUftFYQw) | scheduled 2026-12-12 10:00 CT |
 | 2026-11-25 19:49 | Art and Watch Investing: How Wealthy Buyers Assess Value | 10.2 | [jZyRGoCCpWY](https://youtu.be/jZyRGoCCpWY) | scheduled 2026-12-05 10:00 CT |
 | 2026-11-22 23:00 | Luxury Handbags vs. Cars: Which Holds Value? | 7.6 | [gxc8Ukp4vxo](https://youtu.be/gxc8Ukp4vxo) | public 2026-12-02 19:03 CT |
