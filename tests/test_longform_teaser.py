@@ -208,7 +208,9 @@ def test_scripts_read_long_enough_in_the_channel_voice():
     ("https://www.pexels.com/video/fighter-jets-in-blue-sky-12954782/", "off-topic (fighter)"),
     ("https://www.pexels.com/video/guy-listening-to-music-while-sitting-in-an-airplane-6700090/", "shows a person"),
     ("https://www.pexels.com/video/phrase-online-shopping-and-cart-miniature-6214213/", "not on this teaser's subject"),
-    ("https://www.pexels.com/video/private-jets-and-shuttle-bus-on-airport-tarmac-35168475/", None),
+    ("https://www.pexels.com/video/private-jets-and-shuttle-bus-on-airport-tarmac-35168475/", "off-topic (bus)"),
+    ("https://www.pexels.com/video/ryanair-jet-taking-off-from-runway-34298565/", "off-topic (ryanair)"),
+    ("https://www.pexels.com/video/private-jet-on-tarmac-at-sunset-30058553/", None),
     ("https://pixabay.com/videos/private-jet-airport-runway-12345/", None),
 ])
 def test_footage_filter_keeps_clips_on_topic_and_without_faces(page_url, reason):
@@ -235,3 +237,15 @@ def test_fetch_footage_honours_the_accept_check(monkeypatch, tmp_path):
     jet = next(t for t in TEASERS if t["long_form_video_id"] == "MhBrhAjHpXg")
     ff.fetch_footage([], count=4, priority_queries=["private jet"], records_out=recs, accept=lt.footage_filter(jet))
     assert [r["id"] for r in recs] == ["pexels:0", "pexels:2"]
+
+
+@pytest.mark.parametrize("page_url,reason", [
+    ("https://www.pexels.com/video/cartier-love-bracelet-watch-18215628/", "off-topic (cartier)"),
+    ("https://www.pexels.com/video/shopping-bags-on-a-spotlight-6650919/", "off-topic (spotlight)"),
+    ("https://www.pexels.com/video/close-up-video-of-a-cutting-leather-6654033/", "off-topic (cutting)"),
+    ("https://www.pexels.com/video/red-sports-car-on-highway-at-twilight-39371057/", None),
+    ("https://www.pexels.com/video/a-video-of-an-orange-handbag-8798149/", None),
+])
+def test_bag_teaser_footage_skips_jewelry_still_openers_and_hands(page_url, reason):
+    bag = next(t for t in TEASERS if t["long_form_video_id"] == "gxc8Ukp4vxo")
+    assert lt.footage_filter(bag)({"page_url": page_url}) == reason

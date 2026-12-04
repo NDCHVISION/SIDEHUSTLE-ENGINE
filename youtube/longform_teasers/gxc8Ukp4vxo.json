@@ -20,13 +20,13 @@
     "shorts"
   ],
   "broll_queries": [
-    "luxury handbag close up",
-    "designer handbag leather detail",
-    "luxury car dealership",
-    "designer bag box and dust bag",
     "sports car driving city night",
+    "luxury handbag close up",
+    "luxury car dealership",
+    "designer handbag leather detail",
     "handbag shop window display",
     "luxury car interior leather",
+    "designer handbag boutique display",
     "used car lot"
   ],
   "footage_must": [
@@ -41,9 +41,18 @@
     "dealership",
     "showroom",
     "leather",
-    "luxury",
-    "cartier",
-    "jewelry"
+    "luxury"
   ],
-  "footage_avoid": []
+  "footage_avoid": [
+    "cartier",
+    "jewelry",
+    "bracelet",
+    "watch",
+    "ring",
+    "spotlight",
+    "hand",
+    "hands",
+    "cutting",
+    "shopping bags"
+  ]
 }
