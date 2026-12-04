@@ -10,7 +10,7 @@ import uuid
 from collections import Counter
 from dataclasses import dataclass, field as dataclass_field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 import requests
 
@@ -284,6 +284,7 @@ def fetch_footage(
     priority_queries: list[str] | None = None,
     exclude_ids: set[str] | None = None,
     records_out: list[dict[str, Any]] | None = None,
+    accept: Callable[[dict[str, Any]], str | None] | None = None,
 ) -> list[str]:
     """
     Fetch royalty-free stock video clips matching the given keywords.
@@ -301,6 +302,8 @@ def fetch_footage(
             videos; skipped unless nothing else is available.
         records_out: If given, one dict per downloaded clip (id, page_url,
             query, source) is appended so the caller can log provenance.
+        accept: Optional check run on every candidate; a returned string is
+            the reason to skip it (applies on every pass, the last resort too).
 
     Returns:
         List of local file paths to downloaded clips.
@@ -346,7 +349,7 @@ def fetch_footage(
                 reason = _clip_block_reason(
                     clip, set() if allow_recent else exclude, blocked_ids,
                     blocked_terms, taken_ids, taken_urls,
-                )
+                ) or (accept(clip) if accept else None)
                 if reason:
                     skipped[reason] += 1
                     continue
