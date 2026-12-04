@@ -7656,5 +7656,38 @@
     "title_used": "a",
     "uploaded_at": "2026-12-03T13:42:08.036625+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "3XUIBVPbM_o",
+    "title_a": "Browser Extensions Can Read More Than URLs",
+    "title_b": "Limit Which Sites Your Extensions Can Access",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-04T15:38:10Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-04T13:38:14.131157+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "peP9gzvg-2M",
+    "title_a": "Why Quiet-Logo Bags Can Still Cost More",
+    "title_b": "Can a Bag Reveal Old Money?",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-04T15:34:37Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-04T13:34:39.740970+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "G5uMqrQaQUI",
+    "title_a": "Calculate Your Emergency Fund Target",
+    "title_b": "Count Essentials, Not Lifestyle",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-04T15:36:00Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-04T13:36:02.702332+00:00",
+    "evaluated": false
   }
 ]
