@@ -8,7 +8,7 @@
   "topic": "Teaser: Private Jet Cost: Charter vs Jet Cards vs Fractional",
   "title": "What a Private Jet Flight Really Costs",
   "on_screen_hook": "THE RATE ISN'T THE BILL",
-  "script": "The rate you see for a private jet is not the bill you pay. Charter one, and you can end up paying for the empty flight that brings the plane to you, with taxes, fees and fuel charges stacked on top. Buy a jet card, and your money is gone before you ever board. Buy a fractional share, and you pay a buy-in up front, then monthly fees whether you fly or not. Same trip, three very different bills. The full breakdown is linked on this Short.",
+  "script": "The rate you see for a private jet is not the bill you pay. Charter one, and you can end up paying for the empty flight that brings the plane to you, with taxes, fees and fuel charges stacked on top. Buy a jet card, and your money is gone before you ever board. Buy a fractional share, and you pay a buy-in up front, then monthly fees whether you fly or not. Same trip, three very different bills. Then come the extras: crew overnights, de-icing, catering, peak-day surcharges. Demand the all-in number, in writing, before you sign anything. The full breakdown is linked on this Short.",
   "description": "Charter, jet card or fractional share: the same flight can carry three very different bills.\nFull breakdown: https://youtu.be/MhBrhAjHpXg\n\nKnow the whole bill before you sign anything. 💪\n\n#NDCHFinance #PrivateJet #JetCard #FractionalOwnership #LuxuryTravel #MoneyTips #PersonalFinance",
   "tags": [
     "privatejet",
@@ -21,10 +21,24 @@
   ],
   "broll_queries": [
     "private jet on runway",
-    "private jet cabin interior",
-    "business jet taking off",
+    "private jet stairs",
+    "private jet landing",
+    "luxury private jet interior leather seats",
+    "jet engine close up",
     "airport tarmac sunset jet",
-    "pilot cockpit private jet",
-    "luggage loaded private jet"
+    "private jet taking off",
+    "private jet hangar"
+  ],
+  "footage_must": [
+    "jet",
+    "jets"
+  ],
+  "footage_avoid": [
+    "fighter",
+    "military",
+    "airliner",
+    "commercial",
+    "passenger",
+    "cockpit"
   ]
 }

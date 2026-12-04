@@ -8,7 +8,7 @@
   "topic": "Teaser: RSU Taxes Explained: Vesting, Withholding, and Selling",
   "title": "RSUs Are Taxed Before You Ever Sell",
   "on_screen_hook": "TAXED BEFORE YOU SELL",
-  "script": "Your RSUs get taxed the day they vest, not the day you sell. If $5,000 of shares vest, that $5,000 is wage income on your W-2. Your employer usually withholds 22 percent, and that may not be your real rate. Keep the shares and sell later for $5,780, and only the $780 gain is new. But if your broker's form leaves out your cost basis, you can end up paying tax on the same money twice. The full breakdown is linked on this Short.",
+  "script": "Your RSUs get taxed the day they vest, not the day you sell. If $5,000 of shares vest, that $5,000 is wage income on your W-2. Your employer usually withholds 22 percent, and that may not be your real rate. Keep the shares and sell later for $5,780, and only the $780 gain is new. But if your broker's form leaves out your cost basis, you can end up paying tax on the same money twice. Your basis is the value already taxed at vesting. Check it on your tax form before filing. If your bracket is higher, the difference becomes an April bill. The full breakdown is linked on this Short.",
   "description": "RSUs are taxed as wages when they vest. Sell later and only the gain is new, if your cost basis is right.\nFull breakdown: https://youtu.be/4OtDlTCDGHk\n\nCheck your forms before you file, not after the bill arrives. 💪\n\n#NDCHFinance #RSU #StockCompensation #TaxPlanning #PersonalFinance #TechCareers #MoneyTips",
   "tags": [
     "rsu",

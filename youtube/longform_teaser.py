@@ -55,7 +55,11 @@ KIND = "longform_teaser"
 CHANNELS = ("finance", "tech", "luxury")
 CHANNEL_TAG = {"finance": "#NDCHFinance", "tech": "#NDCHTech", "luxury": "#NDCHLuxury"}
 CLOSING_LINE = "The full breakdown is linked on this Short."
-WORDS = (80, 110)                 # about 30 to 45 seconds of the channel voice
+WORDS = (80, 120)                 # 120 is the polish gate's Short limit
+# Characters per second of each channel voice, measured on the first teaser renders
+# (run 47229661601: finance 441 ch in 24.3 s, luxury 476 in 30.4 s, tech 491 in 32.0 s).
+SPEECH_CPS = {"finance": 18.1, "luxury": 15.7, "tech": 15.3}
+EST_SECONDS = (31.5, 44.0)        # estimated read time a script must land in (margin inside SECONDS)
 SECONDS = (29.5, 46.0)            # a teaser outside this is held
 LUFS_RANGE = (-15.0, -13.0)       # final_qa normalises to -14
 TRUE_PEAK_MAX = -1.0
@@ -122,6 +126,47 @@ def copy_problems(field: str, text: str) -> list[str]:
     return out
 
 
+def estimated_seconds(teaser: dict[str, Any]) -> float | None:
+    """How long the channel voice takes to read the script, from measured renders."""
+    cps = SPEECH_CPS.get(teaser.get("channel", ""))
+    return len(teaser.get("script", "")) / cps if cps else None
+
+
+# Stock clips whose page names a person are left out: the on-screen rule (people are
+# brown-skinned or racially ambiguous) can't be read from a search result, and the first
+# renders picked white faces. Hands and objects carry these Shorts instead.
+PEOPLE_WORDS = re.compile(
+    r"\b(?:man|men|woman|women|guy|guys|girl|girls|boy|boys|person|persons|people|face|faces|"
+    r"portrait|father|mother|dad|mom|daughter|son|couple|businessman|businesswoman|lady|ladies|"
+    r"gentleman|child|children|kid|kids|family|friends|gamer|eye|eyes|model|selfie|teenager|"
+    r"student|crowd)\b")
+
+
+def clip_words(clip: dict[str, Any]) -> str:
+    """The words a stock site gives a clip: its page slug (minus the id) and any tags."""
+    slug = str(clip.get("page_url", "")).rstrip("/").rsplit("/", 1)[-1]
+    slug = re.sub(r"-?\d+$", "", slug).replace("-", " ").replace("_", " ")
+    return f"{slug} {clip.get('tags', '')}".lower()
+
+
+def footage_filter(teaser: dict[str, Any]):
+    """Reason to skip a stock clip for this teaser, or None to take it."""
+    must = [w.lower() for w in teaser.get("footage_must") or []]
+    avoid = [w.lower() for w in teaser.get("footage_avoid") or []]
+
+    def reason(clip: dict[str, Any]) -> str | None:
+        words = clip_words(clip)
+        if PEOPLE_WORDS.search(words):
+            return "shows a person"
+        for w in avoid:
+            if re.search(rf"\b{re.escape(w)}\b", words):
+                return f"off-topic ({w})"
+        if must and not any(re.search(rf"\b{re.escape(w)}\b", words) for w in must):
+            return "not on this teaser's subject"
+        return None
+    return reason
+
+
 def validate(teaser: dict[str, Any]) -> list[str]:
     """Everything that would make this teaser wrong before a single render."""
     from yt_metadata import HOOK_MAX_CHARS, HOOK_MAX_WORDS, SHORTS_TAG, TITLE_MAX
@@ -135,7 +180,11 @@ def validate(teaser: dict[str, Any]) -> list[str]:
         p.append(f"unknown channel {ch!r}")
     words = len(teaser["script"].split())
     if not WORDS[0] <= words <= WORDS[1]:
-        p.append(f"script is {words} words, needs {WORDS[0]}-{WORDS[1]} for 30-45 seconds")
+        p.append(f"script is {words} words, needs {WORDS[0]}-{WORDS[1]}")
+    est = estimated_seconds(teaser)
+    if est is not None and not EST_SECONDS[0] <= est <= EST_SECONDS[1]:
+        p.append(f"script reads in about {est:.1f} s in the {ch} voice, needs "
+                 f"{EST_SECONDS[0]:.0f}-{EST_SECONDS[1]:.0f} s")
     if not teaser["script"].rstrip().endswith(CLOSING_LINE):
         p.append("script must end by pointing to the full video")
     hook = teaser["on_screen_hook"]
@@ -257,7 +306,7 @@ def render(teaser: dict[str, Any], out_dir: Path) -> dict[str, Any]:
     """Build one teaser. Writes <id>.mp4, <id>.qc.json, <id>.sheet.jpg, <id>.first.jpg."""
     import channel_catalog
     import polish_gate
-    from fetch_footage import extract_keywords, fetch_footage
+    from fetch_footage import fetch_footage
     from final_qa import finish
     from generate_video import generate_video
     from generate_voice import generate_voice
@@ -275,9 +324,11 @@ def render(teaser: dict[str, Any], out_dir: Path) -> dict[str, Any]:
 
     voice = generate_voice(teaser["script"], cfg.get("voice_id", ""), str(work / "voice.mp3"), channel=ch)
     records: list[dict[str, Any]] = []
-    keywords = extract_keywords(teaser["script"], niche=ch) or teaser["broll_queries"][:3]
-    clips = fetch_footage(keywords, count=FOOTAGE_CLIPS, priority_queries=teaser["broll_queries"][:6],
-                          exclude_ids=_recent_clip_ids(ch), records_out=records)
+    # Only the teaser's own searches: the one-word keyword fill pulled fighter jets and a
+    # matcha journal into the first renders.
+    clips = fetch_footage([], count=FOOTAGE_CLIPS, priority_queries=teaser["broll_queries"],
+                          exclude_ids=_recent_clip_ids(ch), records_out=records,
+                          accept=footage_filter(teaser))
     music = None
     try:
         music = generate_music_bed(ch, str(work / "music.mp3"))

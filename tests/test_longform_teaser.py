@@ -194,3 +194,44 @@ def test_render_wires_voice_footage_video_loudness_and_gate(tmp_path, monkeypatc
     assert report["holds"] == [], report["holds"]
     assert -15 <= report["qa"]["integrated_lufs"] <= -13 and report["qa"]["true_peak"] <= -1.0
     assert report["footage"] and json.loads((out / f"{vid}.qc.json").read_text())["words"] == len(t["script"].split())
+
+
+def test_scripts_read_long_enough_in_the_channel_voice():
+    # Measured on the first renders: the finance voice read 87 words in 24.3 s.
+    t = _teaser(channel="finance", script="Short line. " * 30 + lt.CLOSING_LINE)
+    assert any("reads in about" in p for p in lt.validate(t))
+    for teaser in TEASERS:
+        assert lt.EST_SECONDS[0] <= lt.estimated_seconds(teaser) <= lt.EST_SECONDS[1], teaser["long_form_video_id"]
+
+
+@pytest.mark.parametrize("page_url,reason", [
+    ("https://www.pexels.com/video/fighter-jets-in-blue-sky-12954782/", "off-topic (fighter)"),
+    ("https://www.pexels.com/video/guy-listening-to-music-while-sitting-in-an-airplane-6700090/", "shows a person"),
+    ("https://www.pexels.com/video/phrase-online-shopping-and-cart-miniature-6214213/", "not on this teaser's subject"),
+    ("https://www.pexels.com/video/private-jets-and-shuttle-bus-on-airport-tarmac-35168475/", None),
+    ("https://pixabay.com/videos/private-jet-airport-runway-12345/", None),
+])
+def test_footage_filter_keeps_clips_on_topic_and_without_faces(page_url, reason):
+    jet = next(t for t in TEASERS if t["long_form_video_id"] == "MhBrhAjHpXg")
+    assert lt.footage_filter(jet)({"page_url": page_url}) == reason
+
+
+def test_footage_filter_drops_people_on_every_teaser():
+    for t in TEASERS:
+        check = lt.footage_filter(t)
+        assert check({"page_url": "https://www.pexels.com/video/close-up-of-eye-with-phone-reflection-36507913/"})
+        assert check({"page_url": "https://www.pexels.com/video/a-woman-flipping-book-pages-6476763/"})
+
+
+def test_fetch_footage_honours_the_accept_check(monkeypatch, tmp_path):
+    import fetch_footage as ff
+    pool = [{"id": f"pexels:{i}", "url": f"https://x/{i}.mp4", "page_url": f"https://www.pexels.com/video/{slug}-{i}/",
+             "source": "pexels", "query": "q"} for i, slug in enumerate(["private-jet", "fighter-jets", "business-jet", "man-smiling"])]
+    monkeypatch.setattr(ff, "_search_pexels", lambda *a, **k: list(pool))
+    monkeypatch.setattr(ff, "_download_clip", lambda url, dest: str(dest))
+    monkeypatch.setattr(ff, "FOOTAGE_DIR", tmp_path)
+    monkeypatch.setattr(ff, "load_blocklist", lambda *a: (set(), []))
+    recs = []
+    jet = next(t for t in TEASERS if t["long_form_video_id"] == "MhBrhAjHpXg")
+    ff.fetch_footage([], count=4, priority_queries=["private jet"], records_out=recs, accept=lt.footage_filter(jet))
+    assert [r["id"] for r in recs] == ["pexels:0", "pexels:2"]
