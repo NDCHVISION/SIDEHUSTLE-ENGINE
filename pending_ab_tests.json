@@ -7588,7 +7588,11 @@
     "public_at": "2026-12-02T23:37:23Z",
     "title_used": "b",
     "uploaded_at": "2026-12-02T21:37:26.477235+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-04T01:18:51.087026+00:00",
+    "views": 83,
+    "decision": "kept",
+    "winning_title": "What Uninstalling an App Leaves Behind"
   },
   {
     "video_id": "EM8ZTuoh7as",
@@ -7599,7 +7603,11 @@
     "public_at": "2026-12-02T23:37:32Z",
     "title_used": "a",
     "uploaded_at": "2026-12-02T21:37:35.412112+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-04T01:18:51.835881+00:00",
+    "views": 1,
+    "decision": "kept",
+    "winning_title": "The Wealthy Math Behind Buying Back Time"
   },
   {
     "video_id": "QwMTHsScXNM",
@@ -7610,7 +7618,11 @@
     "public_at": "2026-12-02T23:39:37Z",
     "title_used": "b",
     "uploaded_at": "2026-12-02T21:39:38.941754+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-04T01:18:52.520664+00:00",
+    "views": 2,
+    "decision": "kept",
+    "winning_title": "The 40% Warranty Break-Even Test"
   },
   {
     "video_id": "xvHsjuxfrh4",
