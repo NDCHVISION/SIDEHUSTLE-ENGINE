@@ -20,11 +20,31 @@
     "shorts"
   ],
   "broll_queries": [
-    "phone face unlock close up",
+    "smartphone lock screen dark",
+    "fingerprint scanner close up",
     "fingerprint sensor phone",
     "laptop login screen dark",
-    "hacker silhouette dark room",
     "padlock digital security",
-    "typing password laptop night"
-  ]
+    "phishing email on laptop",
+    "typing password laptop night",
+    "code on screen dark"
+  ],
+  "footage_must": [
+    "phone",
+    "smartphone",
+    "laptop",
+    "computer",
+    "keyboard",
+    "lock",
+    "padlock",
+    "fingerprint",
+    "screen",
+    "code",
+    "security",
+    "password",
+    "hacker",
+    "cyber",
+    "typing"
+  ],
+  "footage_avoid": []
 }

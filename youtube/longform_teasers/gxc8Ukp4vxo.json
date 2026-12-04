@@ -8,7 +8,7 @@
   "topic": "Teaser: Luxury Handbags vs. Cars: Which Holds Value?",
   "title": "Bag or Car: Which One Holds Its Value?",
   "on_screen_hook": "BAG OR CAR?",
-  "script": "Drive a new car off the lot and it starts losing value that day. Within five years it can be worth about half of what you paid. A handbag can go the other way, but only a rare few. Most bags lose value the moment you leave the store. The ones that hold are scarce, in demand, and resold with the full set: the box, the dust bag, the receipt. Lose those and you lose money. And even the most wanted names have cooled from their peak. The full breakdown is linked on this Short.",
+  "script": "Drive a new car off the lot and it starts losing value that day. Within five years it can be worth about half of what you paid. A handbag can go the other way, but only a rare few. Most bags lose value the moment you leave the store. The ones that hold are scarce, in demand, and resold with the full set: the box, the dust bag, the receipt. Lose those and you lose money. Proof is part of the price. And even the most wanted names have cooled from their peak. The full breakdown is linked on this Short.",
   "description": "Most luxury buys lose value fast. A rare few hold it, and only if you keep the proof.\nFull breakdown: https://youtu.be/gxc8Ukp4vxo\n\nBuy for love, sell with the full set, and never call a purchase an investment until the market agrees. 💪\n\n#NDCHLuxury #LuxuryHandbags #Birkin #ResaleValue #CarDepreciation #LuxuryLifestyle #QuietLuxury",
   "tags": [
     "luxuryhandbags",
@@ -21,10 +21,29 @@
   ],
   "broll_queries": [
     "luxury handbag close up",
+    "designer handbag leather detail",
     "luxury car dealership",
     "designer bag box and dust bag",
     "sports car driving city night",
-    "luxury boutique interior",
-    "handbag on marble table"
-  ]
+    "handbag shop window display",
+    "luxury car interior leather",
+    "used car lot"
+  ],
+  "footage_must": [
+    "bag",
+    "bags",
+    "handbag",
+    "handbags",
+    "purse",
+    "car",
+    "cars",
+    "boutique",
+    "dealership",
+    "showroom",
+    "leather",
+    "luxury",
+    "cartier",
+    "jewelry"
+  ],
+  "footage_avoid": []
 }
