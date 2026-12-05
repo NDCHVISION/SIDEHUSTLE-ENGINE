@@ -21,11 +21,11 @@
   ],
   "broll_queries": [
     "smartphone lock screen dark",
-    "fingerprint scanner close up",
-    "fingerprint sensor phone",
+    "biometric fingerprint scan screen",
+    "smartphone on desk dark",
     "laptop login screen dark",
     "padlock digital security",
-    "phishing email on laptop",
+    "laptop screen glowing dark room",
     "typing password laptop night",
     "code on screen dark"
   ],
@@ -46,5 +46,10 @@
     "cyber",
     "typing"
   ],
-  "footage_avoid": []
+  "footage_avoid": [],
+  "footage_skip_ids": [
+    "pexels:4841217",
+    "pexels:6278834",
+    "pexels:40123799"
+  ]
 }

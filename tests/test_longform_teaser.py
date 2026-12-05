@@ -249,3 +249,11 @@ def test_fetch_footage_honours_the_accept_check(monkeypatch, tmp_path):
 def test_bag_teaser_footage_skips_jewelry_still_openers_and_hands(page_url, reason):
     bag = next(t for t in TEASERS if t["long_form_video_id"] == "gxc8Ukp4vxo")
     assert lt.footage_filter(bag)({"page_url": page_url}) == reason
+
+
+def test_fair_hand_clips_turned_down_on_review_stay_out_of_rerenders():
+    by_id = {t["long_form_video_id"]: t for t in TEASERS}
+    passkeys = lt.skipped_clip_ids(by_id["ykdxkBcVod8"])
+    assert {"pexels:4841217", "pexels:6278834", "pexels:40123799"} <= passkeys
+    assert "pexels:6787129" in lt.skipped_clip_ids(by_id["gxc8Ukp4vxo"])
+    assert lt.skipped_clip_ids({}) == set()
