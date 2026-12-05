@@ -167,6 +167,12 @@ def footage_filter(teaser: dict[str, Any]):
     return reason
 
 
+def skipped_clip_ids(teaser: dict[str, Any]) -> set[str]:
+    """Clips turned down by eye after a render (e.g. fair-skinned hands), so a re-render
+    can't pick them again. Ids as the stock site gives them: "pexels:6278834"."""
+    return {str(i).lower() for i in teaser.get("footage_skip_ids") or []}
+
+
 def validate(teaser: dict[str, Any]) -> list[str]:
     """Everything that would make this teaser wrong before a single render."""
     from yt_metadata import HOOK_MAX_CHARS, HOOK_MAX_WORDS, SHORTS_TAG, TITLE_MAX
@@ -327,7 +333,7 @@ def render(teaser: dict[str, Any], out_dir: Path) -> dict[str, Any]:
     # Only the teaser's own searches: the one-word keyword fill pulled fighter jets and a
     # matcha journal into the first renders.
     clips = fetch_footage([], count=FOOTAGE_CLIPS, priority_queries=teaser["broll_queries"],
-                          exclude_ids=_recent_clip_ids(ch), records_out=records,
+                          exclude_ids=_recent_clip_ids(ch) | skipped_clip_ids(teaser), records_out=records,
                           accept=footage_filter(teaser))
     music = None
     try:
