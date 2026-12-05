@@ -51,7 +51,7 @@ def test_long_upload_is_not_tagged_as_short():
     yt = MagicMock()
     with patch.object(uy, "_get_credentials", return_value=object()), patch.object(uy, "build", return_value=yt), \
          patch.object(uy, "MediaFileUpload"), patch.object(uy, "_resumable_upload", return_value="v"):
-        uy.upload_video("x.mp4", "RSUs Explained", "d", [], "finance", privacy_status="private", category_id="27", is_short=False)
+        uy.upload_video("rsus-explained.mp4", "RSUs Explained", "d", [], "finance", privacy_status="private", category_id="27", is_short=False)
     body = yt.videos().insert.call_args.kwargs["body"]
     assert "#Shorts" not in body["snippet"]["title"]
     assert body["status"]["privacyStatus"] == "private"
