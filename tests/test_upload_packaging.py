@@ -21,13 +21,31 @@ def test_keyword_filename():
     assert uy.keyword_filename("###", fallback="luxury_x") == "luxury_x.mp4"
 
 
+def test_upload_refuses_a_file_name_that_does_not_describe_the_video():
+    title = "Why New Cars Lose Value Instantly #Shorts"
+    assert uy.filename_problem(uy.keyword_filename(title), title) is None
+    assert uy.filename_problem("/tmp/out/new-cars-lose-value-fast.mp4", title) is None
+    for bad in ("MhBrhAjHpXg.mp4", "finance_20261205_120000.mp4", "final.mp4", "video.mp4", "cars.mp4", "x.mp4"):
+        assert uy.filename_problem(bad, title), bad
+    with patch.object(uy, "_get_credentials") as creds, patch.object(uy, "MediaFileUpload") as media:
+        try:
+            uy.upload_video("final.mp4", title, "d", [], "finance")
+        except ValueError as exc:
+            assert "file name" in str(exc)
+        else:
+            raise AssertionError("upload_video sent a file named final.mp4")
+    creds.assert_not_called()
+    media.assert_not_called()
+
+
 def test_scheduled_upload_is_private_with_publish_at():
     yt = MagicMock()
     with patch.object(uy, "_get_credentials", return_value=object()), \
          patch.object(uy, "build", return_value=yt), \
          patch.object(uy, "MediaFileUpload"), \
          patch.object(uy, "_resumable_upload", return_value="vid123"):
-        uy.upload_video("x.mp4", "T", "d", [], "finance", category_id="27", publish_at="2026-11-23T23:00:00Z")
+        uy.upload_video("why-new-cars-lose-value.mp4", "Why New Cars Lose Value", "d", [], "finance", category_id="27",
+                        publish_at="2026-11-23T23:00:00Z")
     body = yt.videos().insert.call_args.kwargs["body"]
     assert body["status"]["privacyStatus"] == "private"
     assert body["status"]["publishAt"] == "2026-11-23T23:00:00Z"
@@ -39,7 +57,7 @@ def test_immediate_upload_unchanged():
          patch.object(uy, "build", return_value=yt), \
          patch.object(uy, "MediaFileUpload"), \
          patch.object(uy, "_resumable_upload", return_value="vid123"):
-        uy.upload_video("x.mp4", "T", "d", [], "finance", category_id="27")
+        uy.upload_video("why-new-cars-lose-value.mp4", "Why New Cars Lose Value", "d", [], "finance", category_id="27")
     body = yt.videos().insert.call_args.kwargs["body"]
     assert body["status"]["privacyStatus"] == "public"
     assert "publishAt" not in body["status"]

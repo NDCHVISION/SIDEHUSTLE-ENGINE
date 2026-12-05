@@ -4,8 +4,9 @@ name: Long-form teaser Shorts
 # Teaser scripts: youtube/longform_teasers/<long_form_id>.json
 #
 #   mode=render  builds the teasers and saves them for review (nothing goes to YouTube):
-#                a prerelease "teasers-<run id>" holds <id>.mp4, <id>.qc.json, a contact
-#                sheet and the first frame of each, and the same files are a run artifact.
+#                a prerelease "teasers-<run id>" holds each video under a descriptive name
+#                from its title (never <id>.mp4: YouTube reads the file name), plus
+#                <id>.qc.json, a contact sheet and the first frame, also as a run artifact.
 #   mode=upload  uploads the REVIEWED files from that release, private with a publish
 #                time (YouTube makes each one public then). Needs confirm=PUBLISH.
 #                Set each Short's related video to its long-form in Studio afterwards.
