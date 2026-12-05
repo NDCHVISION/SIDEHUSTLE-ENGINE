@@ -21,7 +21,7 @@
   ],
   "broll_queries": [
     "sports car driving city night",
-    "luxury handbag close up",
+    "luxury handbag on display shelf",
     "luxury car dealership",
     "designer handbag leather detail",
     "handbag shop window display",
@@ -54,5 +54,8 @@
     "hands",
     "cutting",
     "shopping bags"
+  ],
+  "footage_skip_ids": [
+    "pexels:6787129"
   ]
 }
