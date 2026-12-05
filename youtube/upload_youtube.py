@@ -13,7 +13,9 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 
-from yt_metadata import clean_description, clean_tags, clean_title
+from yt_metadata import (  # noqa: F401  (keyword_filename re-exported for pipeline/longform)
+    clean_description, clean_tags, clean_title, filename_problem, keyword_filename,
+)
 
 YOUTUBE_API_SERVICE = "youtube"
 YOUTUBE_API_VERSION = "v3"
@@ -104,7 +106,8 @@ def upload_video(
     Upload a video to YouTube.
 
     Args:
-        video_path:  Local path to the MP4 file.
+        video_path:  Local path to the MP4 file. Its name must describe the
+            video (filename_problem); keyword_filename(title) always passes.
         title:       Video title (must be under 100 chars; #Shorts added if missing).
         description: Video description with hashtags.
         tags:        List of SEO tags.
@@ -127,6 +130,9 @@ def upload_video(
         privacy_status = "private"  # YouTube requires private for a scheduled publish
     if privacy_status not in ("public", "unlisted", "private"):
         raise ValueError(f"privacy_status must be 'public', 'unlisted', or 'private', got {privacy_status!r}")
+    why = filename_problem(video_path, title)
+    if why:  # hard rule: every uploaded file carries a descriptive name
+        raise ValueError(f"not uploaded: {why}")
 
     # YouTube rejects the whole upload over bad metadata (angle brackets,
     # over-long title or tags), so clean it here for every caller.
@@ -207,11 +213,3 @@ def scheduled_publish_time(delay_minutes: int, now: "datetime | None" = None) ->
         return None
     now = now or datetime.now(timezone.utc)
     return (now + timedelta(minutes=delay_minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def keyword_filename(title: str, fallback: str = "short") -> str:
-    """'Why New Cars Lose Value Instantly #Shorts' -> 'why-new-cars-lose-value-instantly.mp4'."""
-    import re
-    slug = re.sub(r"#\w+", "", title.lower())
-    slug = re.sub(r"[^a-z0-9]+", "-", slug).strip("-")[:80].rstrip("-")
-    return f"{slug or fallback}.mp4"

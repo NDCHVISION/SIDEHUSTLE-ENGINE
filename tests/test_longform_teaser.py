@@ -131,6 +131,46 @@ def test_upload_refuses_held_renders_past_times_and_unready_long_forms():
     assert lt.upload_blockers(t, report, {**GOOD_QA, "true_peak": -0.2}, now, rows)
 
 
+def test_every_teaser_file_name_describes_the_video():
+    from yt_metadata import filename_problem
+    for t in TEASERS:
+        name = lt.video_filename(t)
+        assert t["long_form_video_id"] not in name and len(name.split("-")) >= 3, name
+        assert filename_problem(name, t["title"]) is None, name
+    assert lt.video_filename(_teaser(title="What a Private Jet Flight Really Costs")) == \
+        "what-a-private-jet-flight-really-costs.mp4"
+
+
+def test_upload_refuses_a_file_named_by_id_or_placeholder():
+    t = _teaser(publish_at_ct="2026-12-06 13:00")
+    rows = {t["long_form_video_id"]: {"channel": t["channel"], "title": "x", "status": "public", "when": "2026-12-02 19:03"}}
+    report = {"long_form_video_id": t["long_form_video_id"], "holds": []}
+    now = datetime(2026, 12, 3, 21, 0, tzinfo=timezone.utc)
+    ok = lt.upload_blockers(t, report, GOOD_QA, now, rows, video_name=lt.video_filename(t))
+    assert ok == []
+    for bad in (f"{t['long_form_video_id']}.mp4", "final.mp4", "finance_20261205_130000.mp4"):
+        assert any("file name" in b for b in lt.upload_blockers(t, report, GOOD_QA, now, rows, video_name=bad)), bad
+
+
+def test_upload_renames_an_id_named_render_before_it_goes_out(tmp_path, monkeypatch):
+    import sys
+    import types
+    t = _teaser(publish_at_ct="2026-12-06 13:00")
+    vid = t["long_form_video_id"]
+    (tmp_path / f"{vid}.mp4").write_bytes(b"x")
+    (tmp_path / f"{vid}.qc.json").write_text(json.dumps({"long_form_video_id": vid, "holds": []}))
+    sent = {}
+    monkeypatch.setitem(sys.modules, "final_qa", types.SimpleNamespace(measure=lambda p: dict(GOOD_QA)))
+    monkeypatch.setitem(sys.modules, "upload_youtube", types.SimpleNamespace(
+        upload_video=lambda **kw: sent.update(kw) or "SHORT123456"))
+    monkeypatch.setattr(lt, "_video_codec", lambda p: GOOD_QA["codec"])
+    monkeypatch.setattr(lt, "upload_blockers", lambda *a, **k: [])
+    monkeypatch.setattr(lt, "PIPELINE_LOG", tmp_path / "log.jsonl")
+    lt.upload(t, tmp_path, now=datetime(2026, 12, 3, 21, 0, tzinfo=timezone.utc))
+    assert Path(sent["video_path"]).name == lt.video_filename(t)
+    assert not (tmp_path / f"{vid}.mp4").exists()
+
+
 def test_upload_needs_the_confirm_word(capsys):
     assert lt.main(["upload", "--ids", IDS[0], "--from-dir", "nowhere"]) == 2
     assert "--confirm PUBLISH" in capsys.readouterr().out
@@ -190,7 +230,8 @@ def test_render_wires_voice_footage_video_loudness_and_gate(tmp_path, monkeypatc
     vid = t["long_form_video_id"]
     out = tmp_path / "out"
     assert sorted(p.name for p in out.iterdir()) == sorted(
-        [f"{vid}.mp4", f"{vid}.qc.json", f"{vid}.sheet.jpg", f"{vid}.first.jpg"])
+        [lt.video_filename(t), f"{vid}.qc.json", f"{vid}.sheet.jpg", f"{vid}.first.jpg"])
+    assert report["file"] == lt.video_filename(t) != f"{vid}.mp4"
     assert report["holds"] == [], report["holds"]
     assert -15 <= report["qa"]["integrated_lufs"] <= -13 and report["qa"]["true_peak"] <= -1.0
     assert report["footage"] and json.loads((out / f"{vid}.qc.json").read_text())["words"] == len(t["script"].split())
