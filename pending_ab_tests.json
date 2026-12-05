@@ -7701,5 +7701,38 @@
     "title_used": "a",
     "uploaded_at": "2026-12-04T13:36:02.702332+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "zEfM0Ayktdo",
+    "title_a": "What Google and Apple Data Exports Reveal",
+    "title_b": "Location History Is Off. What Should You Check?",
+    "channel": "tech",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-05T15:34:33Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-05T13:34:35.709833+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "jDi5UmmBPco",
+    "title_a": "Why Birkin Access Feels So Scarce",
+    "title_b": "A Birkin Sellout Doesn\u2019t Prove Rarity",
+    "channel": "luxury",
+    "upload_channel": "finance",
+    "public_at": "2026-12-05T15:34:04Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-05T13:34:07.325920+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "e_ZrB0WgQq0",
+    "title_a": "Why ACH Takes Longer Than a Card Swipe",
+    "title_b": "Card Approved Doesn't Mean Settled",
+    "channel": "finance",
+    "upload_channel": "tech",
+    "public_at": "2026-12-05T15:33:42Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-05T13:33:44.815262+00:00",
+    "evaluated": false
   }
 ]
