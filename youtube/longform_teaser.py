@@ -12,8 +12,10 @@ final_qa (-14 LUFS, true peak at or under -1 dBTP) and the polish gate.
 Two steps, run separately so the file that goes public is the file that was
 reviewed:
 
-  render   builds each teaser and writes <id>.mp4, <id>.qc.json, a contact
-           sheet and the first frame to --out. Nothing is uploaded.
+  render   builds each teaser and writes the video under a descriptive name
+           from its title (what-a-private-jet-flight-really-costs.mp4, never
+           <id>.mp4), plus <id>.qc.json, a contact sheet and the first frame,
+           to --out. Nothing is uploaded.
   upload   takes the reviewed files, checks them again, and uploads each one
            PRIVATE with publishAt set (YouTube makes it public at that time).
            It refuses a teaser that would go public before its long-form, a
@@ -308,8 +310,15 @@ def teaser_holds(qa: dict[str, Any]) -> list[str]:
     return holds
 
 
+def video_filename(teaser: dict[str, Any]) -> str:
+    """The teaser's file name: a keyword slug of its title. YouTube reads the
+    uploaded file's name, so it is never the long-form's id (owner's rule)."""
+    from yt_metadata import clean_title, keyword_filename
+    return keyword_filename(clean_title(teaser["title"], is_short=True))
+
+
 def render(teaser: dict[str, Any], out_dir: Path) -> dict[str, Any]:
-    """Build one teaser. Writes <id>.mp4, <id>.qc.json, <id>.sheet.jpg, <id>.first.jpg."""
+    """Build one teaser. Writes <title-slug>.mp4, <id>.qc.json, <id>.sheet.jpg, <id>.first.jpg."""
     import channel_catalog
     import polish_gate
     from fetch_footage import fetch_footage
@@ -341,8 +350,9 @@ def render(teaser: dict[str, Any], out_dir: Path) -> dict[str, Any]:
     except Exception as exc:  # noqa: BLE001  (renders without a bed, as the daily Shorts do)
         print(f"[teaser] music bed failed (non-fatal): {exc}")
     title = clean_title(teaser["title"], is_short=True)
+    final = out_dir / video_filename(teaser)
     video = generate_video(footage_paths=clips, voice_path=voice, script=teaser["script"],
-                           channel_config=cfg, output_path=str(out_dir / f"{vid}.mp4"),
+                           channel_config=cfg, output_path=str(final),
                            hook_text=hook_card_text(teaser["on_screen_hook"], title), music_path=music)
     video, qa, qa_warnings = finish(video, "short")
     qa_all = dict(qa)
@@ -355,17 +365,16 @@ def render(teaser: dict[str, Any], out_dir: Path) -> dict[str, Any]:
     })
     qa_all["codec"] = _video_codec(video)
     holds += teaser_holds(qa_all)
-    final = out_dir / f"{vid}.mp4"
     if Path(video) != final:
         Path(video).replace(final)
-    for leftover in out_dir.glob(f"{vid}.*.mp4"):          # final_qa's .orig / .lufs copies
+    for leftover in out_dir.glob(f"{final.stem}.*.mp4"):          # final_qa's .orig / .lufs copies
         leftover.unlink(missing_ok=True)
     _ffmpeg("-i", str(final), "-vf", "fps=1/3,scale=216:-1,tile=5x3", "-frames:v", "1",
             str(out_dir / f"{vid}.sheet.jpg"))
     _ffmpeg("-ss", "0.1", "-i", str(final), "-frames:v", "1", "-vf", "scale=540:-1",
             str(out_dir / f"{vid}.first.jpg"))
     report = {
-        "long_form_video_id": vid, "channel": ch, "title": title,
+        "long_form_video_id": vid, "channel": ch, "title": title, "file": final.name,
         "publish_at_ct": teaser["publish_at_ct"], "rendered_at": datetime.now(timezone.utc).isoformat(),
         "holds": holds, "notes": notes, "qa_warnings": qa_warnings,
         "qa": {k: qa_all.get(k) for k in ("duration", "integrated_lufs", "true_peak", "opening_motion",
@@ -382,8 +391,14 @@ def render(teaser: dict[str, Any], out_dir: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def upload_blockers(teaser: dict[str, Any], report: dict[str, Any], qa_now: dict[str, Any],
-                    now: datetime, rows: dict[str, dict[str, str]] | None = None) -> list[str]:
+                    now: datetime, rows: dict[str, dict[str, str]] | None = None,
+                    video_name: str | None = None) -> list[str]:
+    from yt_metadata import clean_title, filename_problem
     b = validate(teaser)
+    if video_name is not None:
+        why = filename_problem(video_name, clean_title(teaser["title"], is_short=True))
+        if why:
+            b.append(why)
     if report.get("long_form_video_id") != teaser["long_form_video_id"]:
         b.append("the QC report is for a different video")
     if report.get("holds"):
@@ -420,13 +435,19 @@ def upload(teaser: dict[str, Any], from_dir: Path, now: datetime | None = None) 
     from yt_metadata import clean_title
 
     vid = teaser["long_form_video_id"]
-    video, qc = from_dir / f"{vid}.mp4", from_dir / f"{vid}.qc.json"
-    if not video.exists() or not qc.exists():
-        raise FileNotFoundError(f"{vid}: reviewed render or QC report missing in {from_dir}")
+    qc = from_dir / f"{vid}.qc.json"
+    if not qc.exists():
+        raise FileNotFoundError(f"{vid}: QC report missing in {from_dir}")
     report = json.loads(qc.read_text(encoding="utf-8"))
+    video = from_dir / (report.get("file") or video_filename(teaser))
+    legacy = from_dir / f"{vid}.mp4"                     # renders made before the naming rule
+    if not video.exists() and legacy.exists():
+        video = legacy.replace(from_dir / video_filename(teaser))
+    if not video.exists():
+        raise FileNotFoundError(f"{vid}: reviewed render {video.name} missing in {from_dir}")
     qa_now = measure(str(video))
     qa_now["codec"] = _video_codec(str(video))
-    blockers = upload_blockers(teaser, report, qa_now, now or datetime.now(timezone.utc))
+    blockers = upload_blockers(teaser, report, qa_now, now or datetime.now(timezone.utc), video_name=video.name)
     if blockers:
         raise RuntimeError(f"{vid}: not uploaded: " + "; ".join(blockers))
     cfg = _load_channel_config(teaser["channel"])
