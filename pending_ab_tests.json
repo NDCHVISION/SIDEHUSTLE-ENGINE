@@ -7678,7 +7678,11 @@
     "public_at": "2026-12-04T15:38:10Z",
     "title_used": "b",
     "uploaded_at": "2026-12-04T13:38:14.131157+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-05T18:35:45.935086+00:00",
+    "views": 7,
+    "decision": "kept",
+    "winning_title": "Limit Which Sites Your Extensions Can Access"
   },
   {
     "video_id": "peP9gzvg-2M",
@@ -7689,7 +7693,11 @@
     "public_at": "2026-12-04T15:34:37Z",
     "title_used": "b",
     "uploaded_at": "2026-12-04T13:34:39.740970+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-05T18:35:46.973245+00:00",
+    "views": 217,
+    "decision": "kept",
+    "winning_title": "Can a Bag Reveal Old Money?"
   },
   {
     "video_id": "G5uMqrQaQUI",
@@ -7700,7 +7708,11 @@
     "public_at": "2026-12-04T15:36:00Z",
     "title_used": "a",
     "uploaded_at": "2026-12-04T13:36:02.702332+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-05T18:35:47.384959+00:00",
+    "views": 55,
+    "decision": "kept",
+    "winning_title": "Calculate Your Emergency Fund Target"
   },
   {
     "video_id": "zEfM0Ayktdo",
