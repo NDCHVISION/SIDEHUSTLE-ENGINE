@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-175 Shorts on this channel (53 different topics), 10 long-form.
+176 Shorts on this channel (54 different topics), 10 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -57,6 +57,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 07:27 | luxury | How luxury brands keep products scarce on purpose so you want them mo… | A Birkin Sellout Doesn’t Prove Rarity | [jDi5UmmBPco](https://youtu.be/jDi5UmmBPco) | uploaded |
 | 2026-12-04 07:28 | finance | The exact number that makes an emergency fund 'enough' | Calculate Your Emergency Fund Target | [G5uMqrQaQUI](https://youtu.be/G5uMqrQaQUI) | uploaded |
 | 2026-12-03 07:35 | tech | How to wipe a phone properly before you sell it | Factory Reset vs. Deleting Files Before a Sale | [xvHsjuxfrh4](https://youtu.be/xvHsjuxfrh4) | uploaded |
 | 2026-12-02 15:32 | luxury | How the wealthy think about time differently from money | The Wealthy Math Behind Buying Back Time | [EM8ZTuoh7as](https://youtu.be/EM8ZTuoh7as) | uploaded |
@@ -235,7 +236,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-206 Shorts on this channel (47 different topics), 7 long-form.
+207 Shorts on this channel (48 different topics), 7 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -267,6 +268,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 07:27 | finance | Why an ACH transfer takes days when a card swipe is instant | Card Approved Doesn't Mean Settled | [e_ZrB0WgQq0](https://youtu.be/e_ZrB0WgQq0) | uploaded |
 | 2026-12-04 07:28 | tech | Why browser extensions can read every page you visit | Limit Which Sites Your Extensions Can Access | [3XUIBVPbM_o](https://youtu.be/3XUIBVPbM_o) | uploaded |
 | 2026-12-03 07:35 | luxury | What wealthy people do with a windfall that lottery winners don't | A Windfall Is a Planning Test, Not a Shopping Spree | [ZmyRFyM-9xs](https://youtu.be/ZmyRFyM-9xs) | uploaded |
 | 2026-12-02 15:32 | finance | Extended warranty vs. self-insuring — the actual expected-value math | The 40% Warranty Break-Even Test | [QwMTHsScXNM](https://youtu.be/QwMTHsScXNM) | uploaded |
@@ -476,7 +478,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-206 Shorts on this channel (47 different topics), 8 long-form.
+207 Shorts on this channel (48 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -509,6 +511,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 07:27 | tech | How to check what Google and Apple know about you | Location History Is Off. What Should You Check? | [zEfM0Ayktdo](https://youtu.be/zEfM0Ayktdo) | uploaded |
 | 2026-12-04 07:28 | luxury | How old money spots new money in seconds | Can a Bag Reveal Old Money? | [peP9gzvg-2M](https://youtu.be/peP9gzvg-2M) | uploaded |
 | 2026-12-03 07:35 | finance | What paying only the credit-card minimum actually costs you | What $15 Minimum Payments Really Cost | [IElc5MzqQTE](https://youtu.be/IElc5MzqQTE) | uploaded |
 | 2026-12-02 15:32 | tech | What happens to your data when you delete an app | What Uninstalling an App Leaves Behind | [KNaMzISC1Wc](https://youtu.be/KNaMzISC1Wc) | uploaded |
