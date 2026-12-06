@@ -7826,5 +7826,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-05T13:33:44.815262+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "ox-ujxpsV_Y",
+    "title_a": "What Happens to Your Data in a Phone Trade-In?",
+    "title_b": "Erase Your Phone Before Trading It In",
+    "channel": "tech",
+    "upload_channel": "finance",
+    "public_at": "2026-12-06T15:32:47Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-06T13:32:49.740751+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "iURH1cOHjzo",
+    "title_a": "The Old-Money Blazer Rule: Fit Beats Logos",
+    "title_b": "Why Old Money Skips the Logo",
+    "channel": "luxury",
+    "upload_channel": "tech",
+    "public_at": "2026-12-06T15:33:35Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-06T13:33:38.073955+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "MWtH6I9ZfRw",
+    "title_a": "Where Your Raise Goes Before You Notice",
+    "title_b": "Put Your Raise to Work on Payday",
+    "channel": "finance",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-06T15:33:05Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-06T13:33:07.107238+00:00",
+    "evaluated": false
   }
 ]
