@@ -230,7 +230,8 @@ soften anything you cannot stand behind. Never invent numbers.
 could verify (a real number, a named law, product, place, brand or process step). If the \
 draft has none, add one from what you can state accurately; never invent one.
 6. No template filler: remove "did you know", "here's the thing", "the secret", "in today's \
-world", "let's dive in", "game-changer" and similar stock phrases. Titles must not use "secret".
+world", "let's dive in", "game-changer" and similar stock phrases. Titles must not use "secret" \
+unless the user message says this video's title may.
 7. Loop: the last sentence must lead naturally back into the first.
 8. Length: 70–90 words. Write exactly as spoken.
 
@@ -244,11 +245,19 @@ EDITOR_OPTIONAL_KEYS = ("on_screen_hook",)
 EDITOR_WORD_RANGE = (55, 110)  # outside this, keep the draft rather than a broken edit
 
 
-def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: int) -> dict[str, Any]:
+def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: int,
+                       allowed_title_words: list[str] | None = None,
+                       point_of_view: str = "") -> dict[str, Any]:
     """One editor pass over a Short draft. Returns the draft unchanged on any problem."""
     try:
         payload = {k: draft.get(k) for k in EDITOR_REQUIRED_KEYS + EDITOR_OPTIONAL_KEYS}
         user = f"Topic: {topic}\n\nDraft:\n{json.dumps(payload, ensure_ascii=False)}"
+        if point_of_view:
+            user += ("\n\nChannel voice (keep it; don't flatten the draft into a neutral lesson):\n"
+                     + point_of_view)
+        if allowed_title_words:
+            user += ("\n\nThis video's title MAY use: "
+                     + ", ".join(f'"{w}"' for w in allowed_title_words) + ".")
         response = _create_script_completion(client, EDITOR_PROMPT_SHORT, user, max_tokens)
         edited = json.loads(response.choices[0].message.content or "")
         if not all(edited.get(k) for k in EDITOR_REQUIRED_KEYS):
@@ -376,7 +385,14 @@ def generate_script(
             raw = response.choices[0].message.content or ""
             result: dict[str, Any] = json.loads(raw)
             if video_format == "short" and os.environ.get("SCRIPT_EDITOR", "on").strip().lower() != "off":
-                result = _edit_short_script(client, result, topic, max_tokens)
+                result = _edit_short_script(
+                    client, result, topic, max_tokens,
+                    allowed_title_words=list(channel_config.get("_title_words_allowed_now") or []),
+                    # Only channels that opt in (Luxury's voice test), so Finance and
+                    # Tech stay unchanged while it runs.
+                    point_of_view=(str(channel_config.get("point_of_view") or "")
+                                   if channel_config.get("editor_keeps_voice") else ""),
+                )
             markers = find_non_us_markers(result)
             if markers:
                 # US channels only: never ship UK/AU/CA framing; ask again.

@@ -651,8 +651,12 @@ def run_pipeline(channel: str) -> None:
     # ── Step 3a: Pick a video format (rotates; never the last two) ────────
     format_style = (handmade or {}).get("video_format_style") or variety.select_format(history)
     log_entry["video_format_style"] = format_style
+    allowed_words = variety.title_words_allowed_now(cfg.get("title_words_allowed") or [], history)
+    cfg["_title_words_allowed_now"] = allowed_words
+    log_entry["title_words_allowed"] = allowed_words
     style_guidance = variety.build_style_guidance(
-        format_style, history, point_of_view=str(cfg.get("point_of_view") or "")
+        format_style, history, point_of_view=str(cfg.get("point_of_view") or ""),
+        allowed_title_words=allowed_words,
     )
     print(f"[pipeline] Format: {format_style}")
 
