@@ -8,6 +8,11 @@
     "same",
     "security",
     "rules",
+    "factory",
+    "reset",
+    "deleting",
+    "files",
+    "before",
     "cars",
     "lose",
     "value",
@@ -15,19 +20,16 @@
     "judge",
     "clothing",
     "beyond",
-    "label",
-    "wire",
-    "makes",
-    "transfer"
+    "label"
   ],
   "avg_ctr": 0.0,
-  "avg_view_percentage": 49.76,
-  "avg_view_duration": 15.6,
+  "avg_view_percentage": 45.9,
+  "avg_view_duration": 15.0,
   "top_video_titles": [
     "What to Do at a Public USB Port #Shorts",
     "Private Terminal, Same Security Rules #Shorts",
+    "Factory Reset vs. Deleting Files Before a Sale #Shorts",
     "Why New Cars Lose Value Instantly #Shorts",
-    "How to Judge Clothing Beyond the Label #Shorts",
-    "Wire vs. ACH: What Makes a Transfer Same-Day? #Shorts"
+    "How to Judge Clothing Beyond the Label #Shorts"
   ]
 }
