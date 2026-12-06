@@ -43,6 +43,12 @@ RECENT_TITLES_IN_PROMPT = 30
 # repeats. Plus words that read as clickbait/template on every channel.
 OPENER_WINDOW = 15
 ALWAYS_BANNED_TITLE_WORDS = ("secret", "secrets", "shocking", "you won't believe", "nobody tells you")
+# A channel can opt back into some of those words (title_words_allowed in its
+# YAML), capped so they never become a template: an allowed word is usable only
+# if none of the channel's last TITLE_WORD_CAP_WINDOW titles used one.
+# Luxury opts back into "secret"/"secrets": its best Shorts before Oct 10 used
+# them (see docs/channel_reviews/2026-12-06_trend_review.md).
+TITLE_WORD_CAP_WINDOW = 4
 
 # Rotating structures. Each one is a different ~30-second shape, so a
 # viewer who watches three in a row sees three different kinds of video.
@@ -295,11 +301,32 @@ def overused_openers(history: list[dict[str, Any]], window: int = OPENER_WINDOW)
     return sorted(set(banned))
 
 
+def title_words_allowed_now(allowed: Iterable[str], history: list[dict[str, Any]],
+                            window: int = TITLE_WORD_CAP_WINDOW) -> list[str]:
+    """The channel's opted-in banned words that are usable for this video.
+
+    Empty if any of the last ``window`` titles already used one of them, so at
+    most 1 title in every ``window + 1`` carries such a word.
+    """
+    words = [w.strip().lower() for w in allowed or () if str(w).strip()]
+    words = [w for w in words if w in ALWAYS_BANNED_TITLE_WORDS]
+    if not words:
+        return []
+    recent = [(h.get("title_used") == "b" and h.get("title_b")) or h.get("title_a") or ""
+              for h in history][:window]
+    for t in recent:
+        tl = t.lower()
+        if any(re.search(rf"\b{re.escape(w)}\b", tl) for w in words):
+            return []
+    return words
+
+
 def build_style_guidance(
     format_key: str,
     history: list[dict[str, Any]],
     now: datetime | None = None,
     point_of_view: str = "",
+    allowed_title_words: Iterable[str] = (),
 ) -> str:
     """Format instructions + recent titles to avoid + integrity rules."""
     now = now or datetime.now(timezone.utc)
@@ -315,9 +342,14 @@ def build_style_guidance(
                      "specific channel, not a generic template):\n" + point_of_view)
 
     openers = overused_openers(history)
-    banned = ", ".join(f'"{o}"' for o in openers + list(ALWAYS_BANNED_TITLE_WORDS))
+    allowed = set(allowed_title_words or ())
+    banned = ", ".join(f'"{o}"' for o in openers + [w for w in ALWAYS_BANNED_TITLE_WORDS if w not in allowed])
     parts.append(f"TITLES: do not start a title with, or use, any of: {banned}. "
                  "Vary title structure from the recent titles below.")
+    if allowed:
+        parts.append("TITLES MAY USE: " + ", ".join(f'"{w}"' for w in sorted(allowed))
+                     + " in this video's title if it fits the topic honestly (the script must "
+                     "actually reveal the rule or fact the word promises).")
 
     titles: list[str] = []
     for h in history:

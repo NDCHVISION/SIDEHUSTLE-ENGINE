@@ -63,3 +63,14 @@ How to protect your accounts if your phone is lost or stolen
 How to check what Google and Apple know about you
 How to tell if a text from a "delivery company" is fake
 The privacy settings to change on a new phone in five minutes
+# Added Dec 6, 2026: the tech topics that travel are hidden risks to your money or stuff,
+# shown in a concrete scene (USB charging 1,295 views, Wipe a Phone 617). Same lane, new scenes.
+What a hotel TV can learn about you when you sign in to your streaming account
+Why a "card declined" text from your bank can be a scam even when the last four digits match
+What a rental car keeps from your phone after you return it
+Why the free airport Wi-Fi network with the right name can still be fake
+What happens to your data when you trade in a phone at the store
+How a stolen phone gets into your bank app even with a passcode
+What a tap-to-pay skimmer can and can't take from your card
+Why a password manager beats your browser's built-in one for bank logins
+How a fake package-delivery text gets you to pay a $1.99 "redelivery fee"

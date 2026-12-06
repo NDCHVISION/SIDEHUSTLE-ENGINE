@@ -2,7 +2,13 @@ channel_name: "NDCH Luxury"
 niche: luxury
 # The channel's consistent angle, injected into every script prompt (keeps
 # videos distinct, not template-like; see YouTube's inauthentic-content policy).
-point_of_view: "Decode why the wealthy and luxury makers do what they do: value, scarcity, craftsmanship and quiet signals. Observant and specific, admiring craft without flaunting wealth or mocking anyone."
+point_of_view: "The view from inside wealth, shown to everyone else: how the rich and the old-money world actually live, spend, travel and protect what they have, set against what most people do. Lead with the contrast and a real scene (a $50,000 hotel night, a private terminal, a Birkin waitlist, a plain house on the most expensive street). Curious, insider, a little voyeuristic; reveal the rule, never lecture the viewer on how to behave, never mock anyone."
+# Voice test from Dec 7, 2026 (docs/channel_reviews/2026-12-06_trend_review.md): Luxury's best
+# Shorts (Apr-Sep) were rich-vs-everyone voyeurism with "secret"-style titles; after the Oct 10
+# and Nov 22 changes the titles read like lessons and views fell to 0-20. Judge on 7-day views
+# around Dec 21 against the Nov 22-Dec 6 Luxury baseline before changing anything else here.
+title_words_allowed: ["secret", "secrets"]   # capped: at most 1 title in every 5 (variety.py)
+editor_keeps_voice: true    # the editor pass keeps this point of view instead of flattening it
 target_audience: "US"
 publishing:
   paused: false         # true = stop publishing (no API spend)
