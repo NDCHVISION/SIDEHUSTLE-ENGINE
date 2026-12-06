@@ -7492,7 +7492,9 @@
     "evaluated_at": "2026-11-30T18:37:45.945042+00:00",
     "views": 8,
     "decision": "kept",
-    "winning_title": "How MFA Stops Stolen Passwords"
+    "winning_title": "How MFA Stops Stolen Passwords",
+    "views_7d": 29,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "tEUiS5_5EDs",
@@ -7507,7 +7509,9 @@
     "evaluated_at": "2026-11-30T18:37:46.757852+00:00",
     "views": 110,
     "decision": "kept",
-    "winning_title": "How to Judge Clothing Beyond the Label"
+    "winning_title": "How to Judge Clothing Beyond the Label",
+    "views_7d": 150,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "jQDJdfCqMS0",
@@ -7522,7 +7526,9 @@
     "evaluated_at": "2026-11-30T18:37:47.399924+00:00",
     "views": 1,
     "decision": "kept",
-    "winning_title": "Check Holdings, Not Fund Count"
+    "winning_title": "Check Holdings, Not Fund Count",
+    "views_7d": 1,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "FrVWGEq6YGw",
@@ -7803,7 +7809,11 @@
     "public_at": "2026-12-05T15:34:33Z",
     "title_used": "b",
     "uploaded_at": "2026-12-05T13:34:35.709833+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-06T18:35:45.394556+00:00",
+    "views": 6,
+    "decision": "kept",
+    "winning_title": "Location History Is Off. What Should You Check?"
   },
   {
     "video_id": "jDi5UmmBPco",
@@ -7814,7 +7824,11 @@
     "public_at": "2026-12-05T15:34:04Z",
     "title_used": "b",
     "uploaded_at": "2026-12-05T13:34:07.325920+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-06T18:35:45.950505+00:00",
+    "views": 927,
+    "decision": "kept",
+    "winning_title": "A Birkin Sellout Doesn\u2019t Prove Rarity"
   },
   {
     "video_id": "e_ZrB0WgQq0",
@@ -7825,7 +7839,11 @@
     "public_at": "2026-12-05T15:33:42Z",
     "title_used": "b",
     "uploaded_at": "2026-12-05T13:33:44.815262+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-06T18:35:46.372821+00:00",
+    "views": 978,
+    "decision": "kept",
+    "winning_title": "Card Approved Doesn't Mean Settled"
   },
   {
     "video_id": "ox-ujxpsV_Y",
