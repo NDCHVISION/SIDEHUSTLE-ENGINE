@@ -229,6 +229,51 @@ def _evaluate_test(entry: dict[str, Any]) -> dict[str, Any]:
 # Batch evaluator — called by ab_test_check.yml
 # ---------------------------------------------------------------------------
 
+WEEK_SNAPSHOT_DAYS = 7
+WEEK_SNAPSHOT_MAX_DAYS = 30  # don't backfill old Shorts: a 60-day count isn't a 7-day one
+
+
+def record_week_views(entries: list[dict[str, Any]], now: datetime | None = None,
+                      fetch=None) -> int:
+    """Add views_7d to every evaluated Short that is 7-30 days old and has none yet.
+
+    Day-1 views understate Shorts that pick up late (Dec 6 review: QR Code Scams
+    0 -> 236, Erase Photo Location 26 -> 203), so reports judge on 7-day views.
+    ``fetch(channel, video_id)`` returns views or None; one API client per channel.
+    """
+    now = now or datetime.now(timezone.utc)
+    clients: dict[str, Any] = {}
+
+    def _default_fetch(ch: str, vid: str) -> Optional[int]:
+        if ch not in clients:
+            clients[ch] = build("youtube", "v3", credentials=_get_credentials(ch))
+        return _get_video_views(clients[ch], vid)
+
+    fetch = fetch or _default_fetch
+    count = 0
+    for e in entries:
+        if not e.get("evaluated") or e.get("views_7d") is not None:
+            continue
+        try:
+            start = datetime.fromisoformat((e.get("public_at") or e["uploaded_at"]).replace("Z", "+00:00"))
+        except (KeyError, ValueError):
+            continue
+        age = (now - start).total_seconds() / 86400
+        if not WEEK_SNAPSHOT_DAYS <= age <= WEEK_SNAPSHOT_MAX_DAYS:
+            continue
+        try:
+            views = fetch(e.get("upload_channel") or e["channel"], e["video_id"])
+        except Exception as exc:  # noqa: BLE001
+            print(f"[ab_test] 7-day views failed for {e.get('video_id')}: {exc}")
+            continue
+        if views is None:
+            continue
+        e["views_7d"] = views
+        e["views_7d_age_days"] = round(age, 1)
+        count += 1
+    return count
+
+
 def check_pending_tests() -> None:
     """
     Read pending_ab_tests.json, evaluate any tests that are 24+ hours old,
@@ -268,8 +313,10 @@ def check_pending_tests() -> None:
         entries[i] = _evaluate_test(entry)
         evaluated_count += 1
 
+    snapshot_count = record_week_views(entries)
+
     PENDING_AB_TESTS.write_text(json.dumps(entries, indent=2))
-    print(f"\n[ab_test] Done. Evaluated {evaluated_count} test(s).")
+    print(f"\n[ab_test] Done. Evaluated {evaluated_count} test(s), {snapshot_count} 7-day snapshot(s).")
 
     # Sync updated pending tests to Vercel KV (non-fatal)
     try:

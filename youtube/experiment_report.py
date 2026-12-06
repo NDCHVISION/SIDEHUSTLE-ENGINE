@@ -36,6 +36,7 @@ def _rows(cfg: dict) -> list[dict]:
                 "niche": e["channel"],
                 "posted_to": e.get("upload_channel") or e["channel"],
                 "views": e.get("views") if e.get("evaluated") else None,
+                "views_7d": e.get("views_7d"),
             })
     return out
 
@@ -46,26 +47,41 @@ def _cell(views: list[int]) -> str:
     return f"{statistics.median(views):.0f} (n={len(views)})"
 
 
+def _table(rows: list[dict], order: list[str], key: str) -> list[str]:
+    measured = [r for r in rows if r[key] is not None]
+    lines = [
+        "| Topic ↓ / Posted to → | " + " | ".join(order) + " | all channels |",
+        "|---|" + "---|" * (len(order) + 1),
+    ]
+    for niche in order:
+        cells = [_cell([r[key] for r in measured if r["niche"] == niche and r["posted_to"] == ch]) for ch in order]
+        cells.append(_cell([r[key] for r in measured if r["niche"] == niche]))
+        lines.append(f"| **{niche}** | " + " | ".join(cells) + " |")
+    totals = [_cell([r[key] for r in measured if r["posted_to"] == ch]) for ch in order]
+    lines.append("| **all topics** | " + " | ".join(totals) + f" | {_cell([r[key] for r in measured])} |")
+    return lines
+
+
 def build_report() -> str:
     cfg = load_experiment()
     order = [str(c).lower() for c in cfg.get("order", ["finance", "tech", "luxury"])]
     rows = _rows(cfg)
     measured = [r for r in rows if r["views"] is not None]
+    week = [r for r in rows if r["views_7d"] is not None]
 
     lines = [
         f"# Topic rotation results ({cfg.get('start_date')}, {cfg.get('days', 15)} days)",
         "",
-        f"{len(rows)} Shorts posted, {len(measured)} measured. Median views per Short (count).",
+        f"{len(rows)} Shorts posted. Median views per Short (count).",
         "",
-        "| Topic ↓ / Posted to → | " + " | ".join(order) + " | all channels |",
-        "|---|" + "---|" * (len(order) + 1),
+        f"## Views at 7+ days ({len(week)} measured; age recorded per Short) — judge on this",
+        "",
+        *(_table(rows, order, "views_7d") if week else ["Not measured yet (needs Shorts 7+ days old)."]),
+        "",
+        f"## Day-1 views ({len(measured)} measured) — understates Shorts that pick up late",
+        "",
+        *_table(rows, order, "views"),
     ]
-    for niche in order:
-        cells = [_cell([r["views"] for r in measured if r["niche"] == niche and r["posted_to"] == ch]) for ch in order]
-        cells.append(_cell([r["views"] for r in measured if r["niche"] == niche]))
-        lines.append(f"| **{niche}** | " + " | ".join(cells) + " |")
-    totals = [_cell([r["views"] for r in measured if r["posted_to"] == ch]) for ch in order]
-    lines.append("| **all topics** | " + " | ".join(totals) + f" | {_cell([r['views'] for r in measured])} |")
     lines += [
         "",
         "How to read it: a column that is high for every topic means the channel matters;",
