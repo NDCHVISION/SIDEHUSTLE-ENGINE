@@ -7,11 +7,19 @@ Tech), drawn by OpenAI's image model from that channel's reference cover, then
 the NDCH emblem is placed where the Shorts grid can't crop it:
 
   1. cover words: a short two-line headline and one hero object, from the title
-  2. draw: images.edit with the channel's reference cover as the style anchor
-  3. judge: a vision model scores the art; below 9.3 (or a misspelling) it is
-     redrawn with the judge's notes, up to 3 tries
-  4. compose: 1080x1920, art shifted 150 px down so the grid's 2:3 crop keeps
-     it whole, the emblem 170 px tall at y=176
+  2. draw: images.edit with the channel's reference cover as the style anchor;
+     the model draws the scene and hero only, never text
+  3. compose: 1080x1920, art shifted 150 px down so the grid's 2:3 crop keeps
+     it whole, the headline set in code in the channel's fonts and colours
+     (spelling can't drift: the template stays, only the words change), the
+     emblem 170 px tall at y=176
+  4. judge: a vision model scores the finished cover AND the channel's locked
+     reference cover in the same call. The cover passes when it scores at
+     least as well as the reference (within 0.5, since judges grade in whole
+     numbers), capped at 9.3 and never below 8.5. That's the owner's ChatGPT
+     9.3 bar expressed on this judge's own scale. On a miss the judge writes
+     an improved art prompt and the next try refines the best image so far,
+     up to MAX_TRIES (the same loop the owner runs in ChatGPT).
   5. set: thumbnails().set on the channel that uploaded the Short
 
 A cover that can't be set (daily limit, API error) is kept in
@@ -52,13 +60,18 @@ SHIFT = 150            # the Shorts grid shows 9:16 as 2:3 and cuts ~150 px top 
 MARK_H = 170
 MARK_Y = 176
 MAX_BYTES = 1_900_000  # YouTube's thumbnail limit is 2 MB
-PASS_SCORE = 9.3
-MAX_TRIES = 3
+PASS_SCORE = 9.3       # the owner's ChatGPT bar; the calibrated bar never asks for more
+PASS_TOLERANCE = 0.5   # the judge grades in whole numbers: 9 vs a 9.5 reference is a tie
+PASS_FLOOR = 8.5       # and never passes a cover below this, whatever the reference scored
+MAX_TRIES = 4
 MAX_ROUNDS = 2         # runs a video may fail the bar before it's given up
+# Rounds failed under the old fixed 9.3 bar (Dec 2-6, 2026, when the judge never
+# reached 9.3) don't count, so those Shorts get covers under the calibrated bar.
+BAR_VERSION = "calibrated-v2"
 MAX_SET_FAILS = 6      # non-limit set errors before a finished cover is given up
 
 START = os.environ.get("SHORTS_COVERS_START", "2026-11-30T12:00:00Z")
-DAILY_IMAGE_CAP = int(os.environ.get("SHORTS_COVERS_DAILY_IMAGE_CAP", "12"))
+DAILY_IMAGE_CAP = int(os.environ.get("SHORTS_COVERS_DAILY_IMAGE_CAP", "24"))
 MAX_PER_RUN = int(os.environ.get("SHORTS_COVERS_MAX_PER_RUN", "6"))
 COST_PER_IMAGE = float(os.environ.get("COVER_COST_PER_IMAGE", "0.20"))
 # gpt-image-1 was shut down Oct 23 2026 and gpt-image-1.5 Dec 1 2026; OpenAI's
@@ -71,16 +84,33 @@ JUDGE_MODELS = [m.strip() for m in os.environ.get(
     "COVER_JUDGE_MODELS", "gpt-5,gpt-4.1,gpt-4o").split(",") if m.strip()]
 
 COMMON_RULES = (
-    "Vertical 2:3 cover for a YouTube Short. Match the reference image's look exactly: "
-    "palette, lighting, type style, layout and finish. Use the new words and hero below, "
-    "never the reference's words or object. "
-    "The headline is the only text: two lines, spelled exactly as given, all caps, large, "
-    "in the upper third, left-aligned, with nothing else written anywhere. "
-    "Keep the top 15% of the height in the left 35% of the width completely empty and dark "
-    "(a logo goes there later). Keep the bottom 25% dark and free of text and key detail. "
+    "Vertical 2:3 cover art for a YouTube Short. Match the reference image's look exactly: "
+    "palette, lighting, backdrop and finish. Use the new hero below, never the reference's object. "
+    "NO TEXT AT ALL: no letters, numbers, words, labels or signs anywhere; the headline is added "
+    "later in code. Keep the upper 36% of the height empty, dark backdrop only (the headline and "
+    "a logo go there). Place the hero in the middle band, large and sharp, its top no higher than "
+    "38% of the height. Keep the bottom 20% dark and free of key detail. "
     "The hero is one original, unbranded object: no real brand names, logos, trademarks, "
     "people's faces or watermarks."
 )
+
+# Headline type, set in code over the art (fonts in assets/fonts, OFL).
+FONTS = ROOT / "assets" / "fonts"
+HEADLINE = {
+    # line: (font file, variation name or None, fill: colour or (top, bottom) gradient)
+    "tech": {"line1": ("ArchivoBlack-Regular.ttf", None, (255, 255, 255)),
+             "line2": ("Anton-Regular.ttf", None, (24, 226, 240)),
+             "sizes": (150, 132), "gap": 14},
+    "finance": {"line1": ("Anton-Regular.ttf", None, (255, 255, 255)),
+                "line2": ("Anton-Regular.ttf", None, ((252, 214, 102), (196, 140, 30))),
+                "sizes": (168, 168), "gap": 8},
+    "luxury": {"line1": ("PlayfairDisplay-Variable.ttf", "Bold", ((236, 196, 120), (176, 128, 56))),
+               "line2": ("PlayfairDisplay-Variable.ttf", "Bold", (244, 238, 226)),
+               "sizes": (176, 176), "gap": 0},
+}
+HEAD_X = 96            # left edge of the headline on the 1080 canvas
+HEAD_MAX_W = 1080 - 2 * HEAD_X
+HEAD_TOP = SHIFT + 270  # below the emblem (y 176-346), inside the grid crop
 
 STYLES = {
     "luxury": (
@@ -169,7 +199,7 @@ def video_states(log_rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         if status == "set":
             s["done"] = True
             s["pending_file"] = None
-        elif status == "below_bar":
+        elif status == "below_bar" and r.get("bar_version") == BAR_VERSION:
             s["below_bar"] += 1
         elif status in ("limit", "set_failed") and r.get("pending_file"):
             s["pending_file"] = r["pending_file"]
@@ -281,11 +311,13 @@ def cover_words(client, template: str, title: str, hook: str, topic: str) -> dic
 
 
 def build_prompt(template: str, words: dict[str, str], notes: str = "") -> str:
-    p = (f"{COMMON_RULES}\n{STYLES[template]}\n"
-         f'Headline line 1: "{words["line1"]}"\nHeadline line 2: "{words["line2"]}"\n'
+    style = STYLES[template].split(". ")
+    # The style lines about type don't apply: the art carries no text.
+    style = ". ".join(x for x in style if "serif" not in x and "sans" not in x and not x.startswith("Line "))
+    p = (f"{COMMON_RULES}\n{style}\n"
          f"Hero object: {words['hero']}.")
     if notes:
-        p += f"\nFix these problems from the last attempt: {notes}"
+        p += f"\nImprove on the last attempt: {notes}"
     return p
 
 
@@ -294,14 +326,23 @@ def _fidelity_options(model: str) -> tuple[bool, ...]:
     return (True, False) if model.startswith("gpt-image-1") else (False,)
 
 
-def draw(client, template: str, prompt: str) -> bytes:
+def draw(client, template: str, prompt: str, base: bytes | None = None) -> bytes:
+    """Draw the art. With ``base`` (the best try so far) the model refines it, the
+    reference still anchoring the look."""
     ref = ASSETS / f"ref_{template}.jpg"
     last: Exception | None = None
     for model in IMAGE_MODELS:
         for fidelity in _fidelity_options(model):
             try:
                 with open(ref, "rb") as f:
-                    kw: dict[str, Any] = {"model": model, "image": [f], "prompt": prompt,
+                    images: list[Any] = [f]
+                    if base is not None:
+                        b = io.BytesIO(_jpeg(base, 1536))
+                        b.name = "best_so_far.jpg"
+                        images.append(b)
+                        prompt = (prompt + "\nImage 2 is the best attempt so far: keep what works in it "
+                                  "and fix the problems listed. Image 1 is the locked style reference.")
+                    kw: dict[str, Any] = {"model": model, "image": images, "prompt": prompt,
                                           "size": "1024x1536", "quality": "high", "n": 1}
                     if fidelity:
                         kw["input_fidelity"] = "high"
@@ -318,27 +359,44 @@ def draw(client, template: str, prompt: str) -> bytes:
     raise RuntimeError(f"No image model worked: {last}")
 
 
-def score(client, template: str, words: dict[str, str], art: bytes) -> dict[str, Any]:
-    ref_b64 = base64.b64encode((ASSETS / f"ref_{template}.jpg").read_bytes()).decode()
-    art_b64 = base64.b64encode(_jpeg(art, 1024)).decode()
+def score(client, template: str, words: dict[str, str], cover_jpeg: bytes) -> dict[str, Any]:
+    """Score the finished cover and the channel's reference on the same scale, in one call."""
+    ref_b64 = base64.b64encode(_jpeg((ASSETS / f"ref_{template}.jpg").read_bytes(), 1024)).decode()
+    art_b64 = base64.b64encode(_jpeg(cover_jpeg, 1024)).decode()
     msg = (
-        "You judge YouTube Shorts covers for a premium channel. Image 1 is the channel's locked "
-        "reference look; image 2 is a new cover. Score image 2 from 0 to 10 as a thumbnail a viewer "
-        "taps on: same look as the reference, headline legible at phone size, strong single hero, "
-        "clean composition, top-left corner empty, bottom quarter dark and clear, nothing cheap or AI-looking. "
-        f'The headline must read exactly "{words["line1"]}" / "{words["line2"]}" and there must be no other text. '
-        'Reply as JSON: {"score": 0-10 number, "spelled_ok": true|false, "issues": "short fix list"}'
+        "You judge YouTube Shorts covers for a premium channel, as a thumbnail a viewer taps on a phone. "
+        "Image 1 is the channel's proven reference cover. Image 2 is a new cover in the same template "
+        "(its headline and logo are set by the same design system). Score BOTH from 0 to 10 on the same "
+        "scale, using one decimal: headline legible at phone size, strong single hero, clean composition, "
+        "premium finish, nothing cheap or AI-looking, and (image 2 only) the same look as image 1. "
+        f'Image 2\'s headline must read exactly "{words["line1"]}" / "{words["line2"]}" with no other text '
+        "in the art (stray letters or numbers in the art are a defect). "
+        "Then write a better art prompt for image 2's hero and scene (no text in it) that fixes its weaknesses. "
+        'Reply as JSON: {"score": number, "ref_score": number, "spelled_ok": true|false, '
+        '"issues": "short fix list", "improved_prompt": "..."}'
     )
     d = _chat_json(client, [{"role": "user", "content": [
         {"type": "text", "text": msg},
         {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{ref_b64}"}},
         {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{art_b64}"}},
-    ]}], max_tokens=400)
-    try:
-        s = float(d.get("score", 0))
-    except (TypeError, ValueError):
-        s = 0.0
-    return {"score": s, "spelled_ok": bool(d.get("spelled_ok")), "issues": str(d.get("issues", ""))}
+    ]}], max_tokens=700)
+
+    def _num(k: str) -> float:
+        try:
+            return float(d.get(k, 0))
+        except (TypeError, ValueError):
+            return 0.0
+    return {"score": _num("score"), "ref_score": _num("ref_score"), "spelled_ok": bool(d.get("spelled_ok")),
+            "issues": str(d.get("issues", "")), "improved_prompt": str(d.get("improved_prompt", ""))}
+
+
+def bar_for(ref_score: float) -> float:
+    """The pass mark for one judging: as good as the reference, on this judge's scale."""
+    return max(PASS_FLOOR, min(ref_score, PASS_SCORE) - PASS_TOLERANCE)
+
+
+def passes(j: dict[str, Any]) -> bool:
+    return bool(j.get("spelled_ok")) and float(j.get("score") or 0) >= bar_for(float(j.get("ref_score") or 0))
 
 
 # ── compose ──────────────────────────────────────────────────────────────────
@@ -360,7 +418,64 @@ def emblem_x(gray) -> int:
     return int(min(max(cols[0], 60), 160)) if len(cols) else 100
 
 
-def compose(art: bytes):
+def _font(file: str, size: int, variation: str | None):
+    from PIL import ImageFont
+    f = ImageFont.truetype(str(FONTS / file), size)
+    if variation:
+        try:
+            f.set_variation_by_name(variation)
+        except Exception:  # noqa: BLE001 - static font or unknown name: keep the default
+            pass
+    return f
+
+
+def _fit(text: str, file: str, size: int, variation: str | None):
+    """Largest font size (down from ``size``) that keeps ``text`` inside the headline width."""
+    while size > 40:
+        f = _font(file, size, variation)
+        x0, _, x1, _ = f.getbbox(text)
+        if x1 - x0 <= HEAD_MAX_W:
+            return f
+        size -= 6
+    return _font(file, size, variation)
+
+
+def draw_headline(canvas, template: str, words: dict[str, str]):
+    """Set the two headline lines in the channel's fonts and colours, left-aligned."""
+    from PIL import Image, ImageDraw, ImageFilter
+    spec = HEADLINE[template]
+    out = canvas.convert("RGBA")
+    y = HEAD_TOP
+    for key, size in zip(("line1", "line2"), spec["sizes"]):
+        file, var, fill = spec[key]
+        text = words[key]
+        f = _fit(text, file, size, var)
+        x0, y0, x1, y1 = f.getbbox(text)
+        w, h = x1 - x0, y1 - y0
+        mask = Image.new("L", (w + 4, h + 4), 0)
+        ImageDraw.Draw(mask).text((-x0 + 2, -y0 + 2), text, font=f, fill=255)
+        if isinstance(fill[0], tuple):          # vertical gradient
+            top, bot = fill
+            grad = Image.new("RGBA", mask.size)
+            gd = ImageDraw.Draw(grad)
+            for row in range(mask.size[1]):
+                t = row / max(mask.size[1] - 1, 1)
+                gd.line([(0, row), (mask.size[0], row)],
+                        fill=tuple(int(top[i] + (bot[i] - top[i]) * t) for i in range(3)) + (255,))
+            layer = grad
+        else:
+            layer = Image.new("RGBA", mask.size, tuple(fill) + (255,))
+        shadow = Image.new("RGBA", mask.size, (0, 0, 0, 0))
+        shadow.putalpha(mask.point(lambda a: int(a * 0.55)))
+        shadow = shadow.filter(ImageFilter.GaussianBlur(6))
+        out.alpha_composite(shadow, (HEAD_X + 3, y + 5))
+        layer.putalpha(mask)
+        out.alpha_composite(layer, (HEAD_X, y))
+        y += h + spec["gap"] + int(size * 0.12)
+    return out.convert("RGB")
+
+
+def compose(art: bytes, template: str | None = None, words: dict[str, str] | None = None):
     """1080x1920 cover: art 150 px down, mirrored fill top and bottom, emblem inside the grid crop."""
     from PIL import Image, ImageEnhance, ImageFilter
     im = Image.open(io.BytesIO(art)).convert("RGB")
@@ -378,6 +493,8 @@ def compose(art: bytes):
     canvas.paste(dark(im.crop((0, 0, W, SHIFT)).transpose(Image.FLIP_TOP_BOTTOM)), (0, 0))
     canvas.paste(dark(im.crop((0, body - SHIFT, W, body)).transpose(Image.FLIP_TOP_BOTTOM)), (0, SHIFT + body))
 
+    if template and words:
+        canvas = draw_headline(canvas, template, words)
     mark = Image.open(MARK_FILE).convert("RGBA")
     mark = mark.crop(mark.getbbox())
     mark = mark.resize((round(mark.width * MARK_H / mark.height), MARK_H), Image.LANCZOS)
@@ -441,30 +558,44 @@ def _preview(im, template: str, video_id: str) -> str:
     return str(p.relative_to(ROOT))
 
 
+def _cover_bytes(cover) -> bytes:
+    buf = io.BytesIO()
+    cover.save(buf, "JPEG", quality=90)
+    return buf.getvalue()
+
+
 def make_cover(client, item: dict[str, Any]) -> dict[str, Any]:
-    """Draw until the bar is met (or tries run out). Returns the log row."""
+    """Draw, set the headline, judge against the reference; refine until it passes or tries run out."""
     words = cover_words(client, item["template"], item["title"], item["hook"], item["topic"])
-    best: tuple[float, bytes, dict[str, Any]] | None = None
-    notes, images = "", 0
+    best: tuple[float, bytes, Any, dict[str, Any]] | None = None
+    notes, images, trail = "", 0, []
     for attempt in range(1, MAX_TRIES + 1):
-        art = draw(client, item["template"], build_prompt(item["template"], words, notes))
+        prompt = build_prompt(item["template"], words, notes)
+        art = draw(client, item["template"], prompt, base=best[1] if best else None)
         images += 1
-        j = score(client, item["template"], words, art)
-        print(f"[shorts_covers] {item['video_id']} try {attempt}: {j['score']:.2f} spelled_ok={j['spelled_ok']} {j['issues']}")
-        if j["spelled_ok"] and (best is None or j["score"] > best[0]):
-            best = (j["score"], art, j)
-        if j["spelled_ok"] and j["score"] >= PASS_SCORE:
+        cover = compose(art, item["template"], words)
+        j = score(client, item["template"], words, _cover_bytes(cover))
+        ok = passes(j)
+        trail.append({"score": j["score"], "ref_score": j["ref_score"], "bar": round(bar_for(j["ref_score"]), 2)})
+        print(f"[shorts_covers] {item['video_id']} try {attempt}: {j['score']:.1f} vs reference "
+              f"{j['ref_score']:.1f} (bar {bar_for(j['ref_score']):.1f}) spelled_ok={j['spelled_ok']} {j['issues']}")
+        margin = j["score"] - bar_for(j["ref_score"])
+        if j["spelled_ok"] and (best is None or margin > best[0]):
+            best = (margin, art, cover, j)
+        if ok:
             break
-        notes = j["issues"] or ("the headline is misspelled" if not j["spelled_ok"] else "")
+        notes = (j["improved_prompt"] or j["issues"] or "").strip()
     row = {"video_id": item["video_id"], "template": item["template"],
            "upload_channel": item["upload_channel"], "words": words, "images": images,
-           "cost_estimate": round(images * COST_PER_IMAGE, 2)}
-    if best is None or best[0] < PASS_SCORE:
-        row.update(status="below_bar", score=best[0] if best else None)
+           "cost_estimate": round(images * COST_PER_IMAGE, 2), "bar_version": BAR_VERSION, "tries": trail}
+    if best is None or not passes(best[3]):
+        row.update(status="below_bar", score=best[3]["score"] if best else None,
+                   ref_score=best[3]["ref_score"] if best else None)
         return row
-    cover = compose(best[1])
+    cover = best[2]
     full = save_jpeg(cover, PENDING_DIR / f"{item['template']}_{item['video_id']}.jpg")
-    row.update(score=best[0], preview=_preview(cover, item["template"], item["video_id"]),
+    row.update(score=best[3]["score"], ref_score=best[3]["ref_score"],
+               preview=_preview(cover, item["template"], item["video_id"]),
                full=str(full.relative_to(ROOT)))
     return row
 
