@@ -88,9 +88,18 @@ def _err(resp: requests.Response) -> str:
         return resp.text[:300]
 
 
+def _blob_token() -> str:
+    """The Blob token, tolerating how it was pasted: quotes, spaces or the whole
+    `BLOB_READ_WRITE_TOKEN="..."` line copied from Vercel's .env.local snippet."""
+    raw = os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip()
+    if raw.startswith("BLOB_READ_WRITE_TOKEN="):
+        raw = raw.split("=", 1)[1]
+    return raw.strip().strip('"').strip("'").strip()
+
+
 def host_video(video_path: str) -> str:
     """Upload the MP4 to Vercel Blob under a random name; returns its public URL."""
-    token = os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip()
+    token = _blob_token()
     if not token:
         raise RuntimeError("no BLOB_READ_WRITE_TOKEN: nowhere to host the video for Instagram")
     name = f"{BLOB_PREFIX}/{os.urandom(12).hex()}.mp4"
@@ -115,7 +124,7 @@ def host_video(video_path: str) -> str:
 
 def unhost_video(url: str) -> None:
     """Delete the hosted copy. Never raises."""
-    token = os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip()
+    token = _blob_token()
     if not (url and token):
         return
     try:
