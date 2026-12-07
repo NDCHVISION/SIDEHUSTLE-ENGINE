@@ -10,7 +10,13 @@ on:
     - cron: '47 16 * * *'  # ~10:47 AM CT (backup)
     - cron: '11 20 * * *'  # ~2:11 PM CT (backup)
     - cron: '37 23 * * *'  # ~5:37 PM CT (backup)
-  workflow_dispatch:         # Manual trigger: always posts every channel
+  workflow_dispatch:         # Manual trigger: every channel, or just the one picked
+    inputs:
+      channel:
+        description: "Channel to post (all = every channel)"
+        default: all
+        type: choice
+        options: [all, finance, tech, luxury]
 
 permissions:
   contents: write
@@ -102,7 +108,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PY=$(command -v python3 || command -v python)
-          "$PY" youtube/daily_guard.py --event "${{ github.event_name }}" --log pipeline_log.jsonl
+          "$PY" youtube/daily_guard.py --event "${{ github.event_name }}" --log pipeline_log.jsonl --only "${{ inputs.channel || 'all' }}"
 
   finance:
     needs: decide
