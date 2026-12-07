@@ -63,7 +63,9 @@ env:
   INSTAGRAM_ACCESS_TOKEN_TECH:    ${{ secrets.INSTAGRAM_ACCESS_TOKEN_TECH }}
   INSTAGRAM_ACCESS_TOKEN_LUXURY:  ${{ secrets.INSTAGRAM_ACCESS_TOKEN_LUXURY }}
 
-  # S3 (Instagram video hosting)
+  # Vercel Blob: short-lived public URL Instagram fetches each Reel from
+  BLOB_READ_WRITE_TOKEN:      ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+  # S3 (legacy Instagram video hosting, unused)
   AWS_ACCESS_KEY_ID:          ${{ secrets.AWS_ACCESS_KEY_ID }}
   AWS_SECRET_ACCESS_KEY:      ${{ secrets.AWS_SECRET_ACCESS_KEY }}
   AWS_S3_BUCKET:              ${{ secrets.AWS_S3_BUCKET }}

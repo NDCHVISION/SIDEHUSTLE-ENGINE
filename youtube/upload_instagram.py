@@ -5,11 +5,15 @@ Cross-posts a channel's Short to its Instagram account as a Reel.
 Uses the Instagram API with Instagram Login (graph.instagram.com), set up Dec 6,
 2026 for @ndchtech on the "NDCH DREAMFORGE ENGINE" Meta app:
 
-  1. Create a REELS container with upload_type=resumable.
-  2. Send the MP4 bytes straight to rupload.facebook.com (no public video URL,
-     so no S3 or other hosting is needed).
+  1. Put the MP4 on Vercel Blob under a random name (a short-lived public URL).
+     Instagram Login can't take a direct (resumable) upload; Meta only allows
+     that for apps on Facebook Login, so Meta must fetch the video by URL.
+  2. Create a REELS container with that video_url.
   3. Poll the container until Instagram finishes processing it.
-  4. Publish, then post the channel's first comment.
+  4. Publish, read back the Reel's permalink, post the channel's first comment.
+  5. Delete the blob, whatever happened (it only lives while Meta fetches it).
+
+Needs BLOB_READ_WRITE_TOKEN (a public Vercel Blob store's read-write token).
 
 Tokens: INSTAGRAM_ACCESS_TOKEN_{CHANNEL} seeds it. Instagram tokens last 60
 days; youtube/instagram_token.py refreshes them weekly and keeps the newest one
@@ -34,7 +38,9 @@ import instagram_token
 
 API_VERSION = "v23.0"
 GRAPH_BASE = f"https://graph.instagram.com/{API_VERSION}"
-RUPLOAD_BASE = f"https://rupload.facebook.com/ig-api-upload/{API_VERSION}"
+BLOB_API = "https://vercel.com/api/blob"   # @vercel/blob's API (packages/blob/src/helpers.ts)
+BLOB_API_VERSION = "12"
+BLOB_PREFIX = "ig-handoff"
 REQUEST_TIMEOUT = 60
 UPLOAD_TIMEOUT = 600
 POLL_SECONDS = 10
@@ -82,12 +88,61 @@ def _err(resp: requests.Response) -> str:
         return resp.text[:300]
 
 
-def _create_container(ig_user_id: str, token: str, caption: str) -> tuple[str, str]:
+def _blob_token() -> str:
+    """The Blob token, tolerating how it was pasted: quotes, spaces or the whole
+    `BLOB_READ_WRITE_TOKEN="..."` line copied from Vercel's .env.local snippet."""
+    raw = os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip()
+    if raw.startswith("BLOB_READ_WRITE_TOKEN="):
+        raw = raw.split("=", 1)[1]
+    return raw.strip().strip('"').strip("'").strip()
+
+
+def host_video(video_path: str) -> str:
+    """Upload the MP4 to Vercel Blob under a random name; returns its public URL."""
+    token = _blob_token()
+    if not token:
+        raise RuntimeError("no BLOB_READ_WRITE_TOKEN: nowhere to host the video for Instagram")
+    name = f"{BLOB_PREFIX}/{os.urandom(12).hex()}.mp4"
+    with open(video_path, "rb") as fh:
+        resp = requests.put(
+            f"{BLOB_API}/",
+            params={"pathname": name},
+            headers={"authorization": f"Bearer {token}", "x-api-version": BLOB_API_VERSION,
+                     "x-vercel-blob-access": "public", "x-content-type": "video/mp4",
+                     "x-add-random-suffix": "1", "x-cache-control-max-age": "60",
+                     "x-ttl-days": "1"},  # expires on its own even if the delete below fails
+            data=fh,
+            timeout=UPLOAD_TIMEOUT,
+        )
+    if not resp.ok:
+        raise RuntimeError(f"blob upload failed ({resp.status_code}): {resp.text[:200]}")
+    url = resp.json().get("url")
+    if not url:
+        raise RuntimeError("blob upload returned no url")
+    return url
+
+
+def unhost_video(url: str) -> None:
+    """Delete the hosted copy. Never raises."""
+    token = _blob_token()
+    if not (url and token):
+        return
+    try:
+        resp = requests.post(f"{BLOB_API}/delete", json={"urls": [url]},
+                             headers={"authorization": f"Bearer {token}", "x-api-version": BLOB_API_VERSION},
+                             timeout=REQUEST_TIMEOUT)
+        if not resp.ok:
+            print(f"[upload_instagram] Could not delete the hosted video (non-fatal): {resp.status_code}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[upload_instagram] Could not delete the hosted video (non-fatal): {type(exc).__name__}")
+
+
+def _create_container(ig_user_id: str, token: str, caption: str, video_url: str) -> str:
     resp = requests.post(
         f"{GRAPH_BASE}/{ig_user_id}/media",
         data={
             "media_type": "REELS",
-            "upload_type": "resumable",
+            "video_url": video_url,
             "caption": caption,
             "share_to_feed": "true",
             "access_token": token,
@@ -96,24 +151,10 @@ def _create_container(ig_user_id: str, token: str, caption: str) -> tuple[str, s
     )
     if not resp.ok:
         raise RuntimeError(f"container: {_err(resp)}")
-    data = resp.json()
-    container_id = data.get("id")
+    container_id = resp.json().get("id")
     if not container_id:
-        raise RuntimeError(f"container: no id in {data}")
-    return container_id, data.get("uri") or f"{RUPLOAD_BASE}/{container_id}"
-
-
-def _send_video(upload_uri: str, token: str, video_path: str) -> None:
-    size = os.path.getsize(video_path)
-    with open(video_path, "rb") as fh:
-        resp = requests.post(
-            upload_uri,
-            headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)},
-            data=fh,
-            timeout=UPLOAD_TIMEOUT,
-        )
-    if not resp.ok:
-        raise RuntimeError(f"upload: {_err(resp)}")
+        raise RuntimeError(f"container: no id in {resp.json()}")
+    return container_id
 
 
 def _wait_until_ready(container_id: str, token: str, sleep=time.sleep) -> None:
@@ -144,6 +185,15 @@ def _publish(ig_user_id: str, token: str, container_id: str) -> str:
     if not resp.ok:
         raise RuntimeError(f"publish: {_err(resp)}")
     return str(resp.json().get("id") or "")
+
+
+def permalink(media_id: str, token: str) -> str:
+    try:
+        resp = requests.get(f"{GRAPH_BASE}/{media_id}", params={"fields": "permalink", "access_token": token},
+                            timeout=REQUEST_TIMEOUT)
+        return str(resp.json().get("permalink") or "") if resp.ok else ""
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 def _first_comment(media_id: str, token: str, message: str) -> bool:
@@ -180,18 +230,22 @@ def upload_to_instagram(video_path: str, caption: str, channel: str, title: str 
         print(f"[upload_instagram] No Instagram token for {channel} — skipping.")
         return False
 
+    hosted = ""
     try:
         ig_user_id = instagram_token.get_user_id(token)
         text = build_caption(title, caption, settings.get("hashtags") or [])
-        container_id, upload_uri = _create_container(ig_user_id, token, text)
-        print(f"[upload_instagram] Container {container_id}; sending video…")
-        _send_video(upload_uri, token, video_path)
+        hosted = host_video(video_path)
+        container_id = _create_container(ig_user_id, token, text, hosted)
+        print(f"[upload_instagram] Container {container_id}; Instagram is fetching the video…")
         _wait_until_ready(container_id, token)
         media_id = _publish(ig_user_id, token, container_id)
-        print(f"[upload_instagram] Published Reel media_id={media_id} channel={channel}")
+        link = permalink(media_id, token)
+        print(f"[upload_instagram] Published Reel media_id={media_id} channel={channel} permalink={link or '?'}")
     except Exception as exc:  # noqa: BLE001
         print(f"[upload_instagram] Instagram upload failed for {channel}: {exc}")
         return False
+    finally:
+        unhost_video(hosted)
 
     _first_comment(media_id, token, str(settings.get("first_comment") or "").strip())
     return True
