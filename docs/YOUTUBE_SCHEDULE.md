@@ -239,7 +239,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-209 Shorts on this channel (50 different topics), 7 long-form.
+210 Shorts on this channel (51 different topics), 7 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -271,6 +271,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 14:14 | tech | What a tap-to-pay skimmer can and can't take from your card | What Stolen Tap Data Can’t Do | [mVRgUL8z05w](https://youtu.be/mVRgUL8z05w) | uploaded |
 | 2026-12-07 07:30 | tech | The browser settings that block most trackers | Incognito Doesn't Block Trackers—Try This Setting | [sb0MXntmaMI](https://youtu.be/sb0MXntmaMI) | uploaded |
 | 2026-12-06 07:27 | luxury | Why quiet luxury is how old money has always dressed | The Old-Money Blazer Rule: Fit Beats Logos | [iURH1cOHjzo](https://youtu.be/iURH1cOHjzo) | uploaded |
 | 2026-12-05 07:27 | finance | Why an ACH transfer takes days when a card swipe is instant | Card Approved Doesn't Mean Settled | [e_ZrB0WgQq0](https://youtu.be/e_ZrB0WgQq0) | uploaded |
