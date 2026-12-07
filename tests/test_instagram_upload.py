@@ -176,3 +176,14 @@ def test_dry_check_never_publishes(monkeypatch, tmp_path):
     assert ig.dry_check("tech", str(video)) is True
     assert not any(u.endswith("/media_publish") or u.endswith("/comments") for u in posted)
     assert posted[-1].endswith("/delete")
+
+
+def test_caption_drops_inline_youtube_hashtags_and_em_dashes():
+    desc = ("Learn what copied tap data can—and can’t—do, plus a practical check. "
+            "#TechTips #Privacy #CardSecurity #Shorts")
+    c = ig.build_caption("What Stolen Tap Data Can’t Do", desc,
+                         ["cybersecurity", "privacy", "techtips", "scamalert", "ndch"])
+    assert c.count("#") == 5 and "#Shorts" not in c and "#CardSecurity" not in c
+    assert "—" not in c and "–" not in c
+    assert "can, and can’t, do" in c
+    assert c.endswith("#cybersecurity #privacy #techtips #scamalert #ndch")
