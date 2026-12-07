@@ -27,6 +27,7 @@ Per-channel settings live under `instagram:` in youtube/channels/<channel>.yaml
 from __future__ import annotations
 
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -59,6 +60,12 @@ def _channel_settings(channel: str) -> dict[str, Any]:
     return ig if isinstance(ig, dict) else {}
 
 
+def _no_em_dash(text: str) -> str:
+    """House style: no em dashes in NDCH copy. 'a—b' -> 'a, b'; ' — ' -> ', '."""
+    text = re.sub(r"\s*[\u2014\u2013]\s*", ", ", text)
+    return re.sub(r",\s*([.,;:!?])", r"\1", text)
+
+
 def build_caption(title: str, description: str, hashtags: list[str]) -> str:
     """Title line, description, then at most 5 hashtags. Never over 2,200 chars."""
     tags = []
@@ -67,10 +74,12 @@ def build_caption(title: str, description: str, hashtags: list[str]) -> str:
         if t and f"#{t}".lower() not in (x.lower() for x in tags):
             tags.append(f"#{t}")
     tags = tags[:MAX_HASHTAGS]
-    # Drop any hashtags the description already carries so the cap holds.
-    desc_lines = [ln for ln in (description or "").splitlines()
-                  if not ln.strip().startswith("#")]
-    desc = "\n".join(desc_lines).strip()
+    # Drop every hashtag the YouTube description carries (inline ones too, and
+    # #Shorts), so only the channel's Instagram tags remain and the cap of 5 holds.
+    desc = re.sub(r"(?<!\w)#\w+", "", description or "")
+    desc = "\n".join(re.sub(r"[ \t]{2,}", " ", ln).rstrip() for ln in desc.splitlines())
+    desc = re.sub(r"\n{3,}", "\n\n", desc).strip()
+    title = (title or "").strip()
     parts = [p for p in ((title or "").strip(), desc) if p]
     if parts and parts[0] == desc:
         parts = [desc]
@@ -78,6 +87,7 @@ def build_caption(title: str, description: str, hashtags: list[str]) -> str:
     tag_line = " ".join(tags)
     room = CAPTION_LIMIT - (len(tag_line) + 2 if tag_line else 0)
     body = body[:max(room, 0)].rstrip()
+    body = _no_em_dash(body)
     return f"{body}\n\n{tag_line}".strip() if tag_line else body
 
 
