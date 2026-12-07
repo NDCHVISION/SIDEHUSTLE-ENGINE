@@ -30,8 +30,8 @@ def test_select_pending_skips_old_done_failed_and_given_up():
     ]
     log = [
         {"video_id": "done", "status": "set"},
-        {"video_id": "bad1", "status": "below_bar"},
-        {"video_id": "bad1", "status": "below_bar"},
+        {"video_id": "bad1", "status": "below_bar", "bar_version": sc.BAR_VERSION},
+        {"video_id": "bad1", "status": "below_bar", "bar_version": sc.BAR_VERSION},
         {"video_id": "lim", "status": "limit", "pending_file": "shorts_covers/pending/luxury_lim.jpg"},
     ] + [{"video_id": "broke", "status": "set_failed", "pending_file": "x.jpg"}] * sc.MAX_SET_FAILS
     out = sc.select_pending(rows, log, start="2026-11-30T12:00:00Z")
@@ -78,9 +78,63 @@ def test_classify_error():
     assert sc.classify_error(E("The authenticated user doesn't have permissions")) == "set_failed"
 
 
-def test_build_prompt_has_words_and_rules():
+def test_build_prompt_is_art_only_no_text():
     p = sc.build_prompt("tech", {"line1": "CHECK THE", "line2": "REPAIR SCORE", "hero": "a phone"}, "logo area busy")
-    assert '"CHECK THE"' in p and '"REPAIR SCORE"' in p and "electric cyan" in p and "logo area busy" in p
+    assert "CHECK THE" not in p and "REPAIR SCORE" not in p       # the headline is set in code
+    assert "NO TEXT AT ALL" in p and "a phone" in p and "cyan glow" in p and "logo area busy" in p
+    assert "bold modern sans" not in p
+
+
+def test_rounds_under_the_old_fixed_bar_dont_count():
+    rows = [_row("given_up_dec3")]
+    log = [{"video_id": "given_up_dec3", "status": "below_bar", "score": 8.0}] * 2
+    assert [o["video_id"] for o in sc.select_pending(rows, log, start="2026-11-30T12:00:00Z")] == ["given_up_dec3"]
+
+
+def test_bar_is_the_reference_on_the_judges_scale():
+    assert sc.bar_for(9.0) == 8.5          # 9 vs a 9 reference passes; whole-number grading
+    assert sc.bar_for(10.0) == 8.8         # capped at the owner's 9.3 bar, minus tolerance
+    assert sc.bar_for(6.0) == sc.PASS_FLOOR
+    assert sc.passes({"score": 9, "ref_score": 9, "spelled_ok": True})
+    assert not sc.passes({"score": 8, "ref_score": 9, "spelled_ok": True})
+    assert not sc.passes({"score": 10, "ref_score": 9, "spelled_ok": False})
+
+
+def test_headline_is_drawn_in_the_top_band():
+    import io
+    from PIL import Image
+    art = Image.new("RGB", (1024, 1536), (5, 5, 8))
+    buf = io.BytesIO(); art.save(buf, "JPEG")
+    for tmpl in sc.CHANNELS:
+        im = sc.compose(buf.getvalue(), tmpl, {"line1": "SAME DAY", "line2": "OR 3 DAYS?"}).convert("L")
+        band = im.crop((sc.HEAD_X, sc.HEAD_TOP, 1000, sc.HEAD_TOP + 380))
+        assert band.getextrema()[1] > 150                     # bright type is there
+        assert im.crop((0, 1500, 1080, 1920)).getextrema()[1] < 40   # bottom stays clear
+
+
+def test_long_headline_fits_the_width():
+    f = sc._fit("UNBELIEVABLY LONG HEADLINE", "Anton-Regular.ttf", 168, None)
+    x0, _, x1, _ = f.getbbox("UNBELIEVABLY LONG HEADLINE")
+    assert x1 - x0 <= sc.HEAD_MAX_W
+
+
+def test_make_cover_refines_best_and_stops_on_pass(monkeypatch):
+    import io
+    from PIL import Image
+    buf = io.BytesIO(); Image.new("RGB", (1024, 1536)).save(buf, "PNG"); art = buf.getvalue()
+    monkeypatch.setattr(sc, "cover_words", lambda *a: {"line1": "A", "line2": "B", "hero": "h"})
+    bases, prompts = [], []
+    monkeypatch.setattr(sc, "draw", lambda c, t, p, base=None: (bases.append(base), prompts.append(p), art)[2])
+    scores = iter([{"score": 7, "ref_score": 9, "spelled_ok": True, "issues": "dull", "improved_prompt": "brighter hero"},
+                   {"score": 9, "ref_score": 9, "spelled_ok": True, "issues": "", "improved_prompt": ""}])
+    monkeypatch.setattr(sc, "score", lambda *a: next(scores))
+    monkeypatch.setattr(sc, "PENDING_DIR", sc.ROOT / "temp" / "test_pending")
+    monkeypatch.setattr(sc, "PREVIEW_DIR", sc.ROOT / "temp" / "test_preview")
+    row = sc.make_cover(None, {"video_id": "v", "template": "tech", "upload_channel": "tech",
+                               "title": "t", "hook": "", "topic": ""})
+    assert row["images"] == 2 and row["score"] == 9 and row["bar_version"] == sc.BAR_VERSION
+    assert bases[0] is None and bases[1] is not None          # 2nd try refines the 1st
+    assert "brighter hero" in prompts[1]
 
 
 def test_title_of_reads_the_ab_arm():
