@@ -7,7 +7,8 @@ GitHub delays scheduled runs by hours and sometimes drops them (no scheduled
 run started on Nov 23 or Nov 24, 2026). Daily Upload now has backup slots;
 this guard makes the extra slots safe:
 
-  * Manual runs (workflow_dispatch) always post every channel, as before.
+  * Manual runs (workflow_dispatch) post every channel, or only the channel
+    picked in the run's "channel" input (e.g. tech for an extra Tech Short).
   * A scheduled run posts a channel only if
       - it is 06:00-21:59 Central (a slot GitHub delays past the evening
         is skipped instead of posting in the middle of the night),
@@ -88,9 +89,13 @@ def decide(
     now: datetime,
     posted: set[str],
     attempts: dict[str, int],
+    only: str = "all",
 ) -> tuple[dict[str, bool], str]:
     """Which channels to run, and why (one line for the job log)."""
     if event != "schedule":
+        pick = (only or "all").strip().lower()
+        if pick in CHANNELS:
+            return {c: c == pick for c in CHANNELS}, f"{event} run: posting {pick} only"
         return {c: True for c in CHANNELS}, f"{event} run: posting every channel"
     local = central(now)
     if not WINDOW_HOURS[0] <= local.hour < WINDOW_HOURS[1]:
@@ -177,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("--event", default=os.environ.get("GITHUB_EVENT_NAME", "workflow_dispatch"))
     parser.add_argument("--log", default="pipeline_log.jsonl")
+    parser.add_argument("--only", default="all", help="manual runs: all, finance, tech or luxury")
     args = parser.parse_args(argv)
 
     now = datetime.now(timezone.utc)
@@ -185,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     lines = log_path.read_text(encoding="utf-8").splitlines() if log_path.exists() else []
     posted = posted_today(lines, today)
     attempts = fetch_attempts(today) if args.event == "schedule" else {}
-    plan, why = decide(args.event, now, posted, attempts)
+    plan, why = decide(args.event, now, posted, attempts, only=args.only)
 
     print(f"[daily_guard] {today} Central: {why}")
     out = os.environ.get("GITHUB_OUTPUT")
