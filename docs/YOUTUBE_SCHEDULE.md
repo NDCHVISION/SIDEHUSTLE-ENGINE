@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-177 Shorts on this channel (55 different topics), 10 long-form.
+178 Shorts on this channel (56 different topics), 10 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -57,6 +57,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 07:30 | finance | What FDIC insurance actually covers — and what it doesn't | FDIC Insurance: Check Ownership, Not Account Count | [dXFGWBHJLdA](https://youtu.be/dXFGWBHJLdA) | uploaded |
 | 2026-12-06 07:27 | tech | What happens to your data when you trade in a phone at the store | What Happens to Your Data in a Phone Trade-In? | [ox-ujxpsV_Y](https://youtu.be/ox-ujxpsV_Y) | uploaded |
 | 2026-12-05 07:27 | luxury | How luxury brands keep products scarce on purpose so you want them mo… | A Birkin Sellout Doesn’t Prove Rarity | [jDi5UmmBPco](https://youtu.be/jDi5UmmBPco) | uploaded |
 | 2026-12-04 07:28 | finance | The exact number that makes an emergency fund 'enough' | Calculate Your Emergency Fund Target | [G5uMqrQaQUI](https://youtu.be/G5uMqrQaQUI) | uploaded |
@@ -237,7 +238,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-208 Shorts on this channel (49 different topics), 7 long-form.
+209 Shorts on this channel (50 different topics), 7 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -269,6 +270,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 07:30 | tech | The browser settings that block most trackers | Incognito Doesn't Block Trackers—Try This Setting | [sb0MXntmaMI](https://youtu.be/sb0MXntmaMI) | uploaded |
 | 2026-12-06 07:27 | luxury | Why quiet luxury is how old money has always dressed | The Old-Money Blazer Rule: Fit Beats Logos | [iURH1cOHjzo](https://youtu.be/iURH1cOHjzo) | uploaded |
 | 2026-12-05 07:27 | finance | Why an ACH transfer takes days when a card swipe is instant | Card Approved Doesn't Mean Settled | [e_ZrB0WgQq0](https://youtu.be/e_ZrB0WgQq0) | uploaded |
 | 2026-12-04 07:28 | tech | Why browser extensions can read every page you visit | Limit Which Sites Your Extensions Can Access | [3XUIBVPbM_o](https://youtu.be/3XUIBVPbM_o) | uploaded |
@@ -480,7 +482,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-208 Shorts on this channel (49 different topics), 8 long-form.
+209 Shorts on this channel (50 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -513,6 +515,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 07:30 | luxury | What first-time millionaires buy that old money never would | Why Many Millionaires Skip the Mercedes Badge | [3PLNu3RC78Y](https://youtu.be/3PLNu3RC78Y) | uploaded |
 | 2026-12-06 07:27 | finance | Why a raise disappears before you notice it | Where Your Raise Goes Before You Notice | [MWtH6I9ZfRw](https://youtu.be/MWtH6I9ZfRw) | uploaded |
 | 2026-12-05 07:27 | tech | How to check what Google and Apple know about you | Location History Is Off. What Should You Check? | [zEfM0Ayktdo](https://youtu.be/zEfM0Ayktdo) | uploaded |
 | 2026-12-04 07:28 | luxury | How old money spots new money in seconds | Can a Bag Reveal Old Money? | [peP9gzvg-2M](https://youtu.be/peP9gzvg-2M) | uploaded |
