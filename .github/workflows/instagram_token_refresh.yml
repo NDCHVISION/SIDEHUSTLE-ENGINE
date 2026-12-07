@@ -1,0 +1,36 @@
+name: Instagram Token Refresh
+
+# Instagram tokens last 60 days. This swaps each channel's token for a fresh one
+# every week and keeps it in Upstash Redis (youtube/instagram_token.py).
+on:
+  schedule:
+    - cron: '17 15 * * 3'   # Wednesdays 9:17 AM CT (a token can't be refreshed in its first 24 h)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Refresh tokens
+        env:
+          INSTAGRAM_ACCESS_TOKEN_FINANCE: ${{ secrets.INSTAGRAM_ACCESS_TOKEN_FINANCE }}
+          INSTAGRAM_ACCESS_TOKEN_TECH:    ${{ secrets.INSTAGRAM_ACCESS_TOKEN_TECH }}
+          INSTAGRAM_ACCESS_TOKEN_LUXURY:  ${{ secrets.INSTAGRAM_ACCESS_TOKEN_LUXURY }}
+          UPSTASH_REDIS_REST_URL:         ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN:       ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+        run: python youtube/instagram_token.py --refresh
+      - name: Tell Discord if a token is at risk
+        if: failure()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          [ -n "$DISCORD_WEBHOOK_URL" ] || exit 0
+          curl -s -H 'Content-Type: application/json' -d '{"content":"⚠️ Instagram token refresh failed or could not be saved. Check the Instagram Token Refresh run and replace the secret before it expires."}' "$DISCORD_WEBHOOK_URL" >/dev/null
