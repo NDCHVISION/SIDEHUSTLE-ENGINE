@@ -471,7 +471,7 @@ def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
         log_entry["tiktok_ok"] = False
 
     try:
-        ig_ok = upload_to_instagram(video_path=video_path, caption=entry.get("description", chosen_title), channel=upload_channel)
+        ig_ok = upload_to_instagram(video_path=video_path, caption=entry.get("description", chosen_title), channel=upload_channel, title=chosen_title)
         log_entry["instagram_ok"] = ig_ok
     except Exception as exc:  # noqa: BLE001
         print(f"[pipeline] Queue: Instagram upload failed (non-fatal): {exc}")
@@ -912,6 +912,7 @@ def run_pipeline(channel: str) -> None:
             video_path=video_path,
             caption=script_data.get("description", chosen_title),
             channel=upload_channel,
+            title=chosen_title,
         )
         log_entry["instagram_ok"] = ig_ok
     except Exception as exc:  # noqa: BLE001

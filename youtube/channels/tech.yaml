@@ -4,6 +4,12 @@ niche: tech
 # videos distinct, not template-like; see YouTube's inauthentic-content policy).
 point_of_view: "Practical, everyday tech: privacy, security and tools that save time or money for normal people. Show exactly what to tap or change. Skeptical of hype; no 'make money with AI' claims."
 target_audience: "US"
+# Instagram @ndchtech (created Dec 6, 2026; Creator, Education). Every Short that
+# clears the polish gate is also posted there as a Reel (youtube/upload_instagram.py).
+instagram:
+  enabled: true
+  hashtags: ["cybersecurity", "privacy", "techtips", "scamalert", "ndch"]   # max 5
+  first_comment: "Save this before you need it. Most people find out the hard way. 💪"
 publishing:
   paused: false         # true = stop publishing (no API spend)
   # days: [mon, wed, fri]  # uncomment to post only on these days
