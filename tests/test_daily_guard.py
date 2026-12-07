@@ -98,3 +98,15 @@ def test_unreadable_api_counts_no_attempts(monkeypatch):
 
     monkeypatch.setattr(g, "_api", boom)
     assert g.fetch_attempts(TODAY) == {}
+
+
+def test_manual_run_can_pick_one_channel():
+    from datetime import datetime, timezone
+    import daily_guard as g
+    now = datetime(2026, 12, 7, 18, 0, tzinfo=timezone.utc)
+    plan, why = g.decide("workflow_dispatch", now, {"tech"}, {}, only="tech")
+    assert plan == {"finance": False, "tech": True, "luxury": False} and "tech only" in why
+    plan, _ = g.decide("workflow_dispatch", now, set(), {}, only="all")
+    assert all(plan.values())
+    plan, _ = g.decide("workflow_dispatch", now, set(), {})
+    assert all(plan.values())
