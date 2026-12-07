@@ -149,3 +149,10 @@ def test_refresh_flags_unsaved(monkeypatch):
     monkeypatch.setattr(instagram_token.requests, "get",
                         lambda url, **kw: Resp({"access_token": "NEW", "expires_in": 5184000}))
     assert "NOT saved" in instagram_token.refresh("tech")
+
+
+@pytest.mark.parametrize("raw", ['"vercel_blob_rw_X"', "  vercel_blob_rw_X ", "'vercel_blob_rw_X'",
+                                 'BLOB_READ_WRITE_TOKEN="vercel_blob_rw_X"', "vercel_blob_rw_X"])
+def test_blob_token_tolerates_pasted_quotes(monkeypatch, raw):
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", raw)
+    assert ig._blob_token() == "vercel_blob_rw_X"
