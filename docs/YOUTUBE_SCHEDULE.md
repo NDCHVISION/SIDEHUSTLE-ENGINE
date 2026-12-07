@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-178 Shorts on this channel (56 different topics), 10 long-form.
+178 Shorts on this channel (56 different topics), 11 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -42,6 +42,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 07:43 | Wire Transfer vs ACH vs Zelle: Fees, Speed and Safety | 10.5 | [yvjG2OZi6oo](https://youtu.be/yvjG2OZi6oo) | private for review |
 | 2026-12-03 02:07 | Tax Credit vs Tax Deduction: How Much Do You Really Save? | 10.3 | [Y3vyDO8k-FY](https://youtu.be/Y3vyDO8k-FY) | scheduled 2026-12-24 17:00 CT |
 | 2026-12-03 00:47 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.1 | [b1fBU2UCXas](https://youtu.be/b1fBU2UCXas) | scheduled 2026-12-05 10:00 CT |
 | 2026-12-02 23:15 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.0 | [JKGxj-OqpxU](https://youtu.be/JKGxj-OqpxU) | private for review |
