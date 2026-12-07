@@ -156,3 +156,23 @@ def test_refresh_flags_unsaved(monkeypatch):
 def test_blob_token_tolerates_pasted_quotes(monkeypatch, raw):
     monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", raw)
     assert ig._blob_token() == "vercel_blob_rw_X"
+
+
+def test_dry_check_never_publishes(monkeypatch, tmp_path):
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"0")
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "BLOB")
+    posted = []
+    monkeypatch.setattr(instagram_token, "get_token", lambda ch: "TOK")
+    monkeypatch.setattr(instagram_token, "get_user_id", lambda t: "IG1")
+    monkeypatch.setattr(ig.requests, "put", lambda url, **kw: Resp({"url": "https://b/v.mp4"}))
+
+    def post(url, **kw):
+        posted.append(url)
+        return Resp({"id": "C1"})
+
+    monkeypatch.setattr(ig.requests, "post", post)
+    monkeypatch.setattr(ig.requests, "get", lambda url, **kw: Resp({"status_code": "FINISHED"}))
+    assert ig.dry_check("tech", str(video)) is True
+    assert not any(u.endswith("/media_publish") or u.endswith("/comments") for u in posted)
+    assert posted[-1].endswith("/delete")
