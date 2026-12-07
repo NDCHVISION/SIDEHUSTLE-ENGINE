@@ -1,162 +1,209 @@
 """
 youtube/upload_instagram.py
-Cross-posts videos to Instagram Reels using the Graph API.
+Cross-posts a channel's Short to its Instagram account as a Reel.
 
-Video hosting strategy (checked in order):
-  1. INSTAGRAM_VIDEO_HOST_URL_{CHANNEL} env var  — manually-managed CDN / static host
-  2. S3 auto-upload via s3_upload.py             — requires AWS_* env vars
-  3. Skip with a clear error message             — neither configured
+Uses the Instagram API with Instagram Login (graph.instagram.com), set up Dec 6,
+2026 for @ndchtech on the "NDCH DREAMFORGE ENGINE" Meta app:
 
-After a successful publish the S3 object is deleted to avoid storage accumulation.
+  1. Create a REELS container with upload_type=resumable.
+  2. Send the MP4 bytes straight to rupload.facebook.com (no public video URL,
+     so no S3 or other hosting is needed).
+  3. Poll the container until Instagram finishes processing it.
+  4. Publish, then post the channel's first comment.
+
+Tokens: INSTAGRAM_ACCESS_TOKEN_{CHANNEL} seeds it. Instagram tokens last 60
+days; youtube/instagram_token.py refreshes them weekly and keeps the newest one
+in Upstash Redis, which this module reads first. A channel with no token is
+skipped, so only channels with an Instagram account post there.
+
+Per-channel settings live under `instagram:` in youtube/channels/<channel>.yaml
+(hashtags, first_comment, enabled).
 """
+
+from __future__ import annotations
 
 import os
 import time
+from pathlib import Path
+from typing import Any
 
 import requests
+import yaml
 
-GRAPH_BASE = "https://graph.facebook.com/v19.0"
-REQUEST_TIMEOUT = 30
-# Instagram needs time to transcode the video before publishing
-TRANSCODE_WAIT_SECONDS = 20
+import instagram_token
+
+API_VERSION = "v23.0"
+GRAPH_BASE = f"https://graph.instagram.com/{API_VERSION}"
+RUPLOAD_BASE = f"https://rupload.facebook.com/ig-api-upload/{API_VERSION}"
+REQUEST_TIMEOUT = 60
+UPLOAD_TIMEOUT = 600
+POLL_SECONDS = 10
+POLL_MAX_SECONDS = 600
+CAPTION_LIMIT = 2200
+MAX_HASHTAGS = 5          # Instagram caps hashtags at 5 per post (2025 change)
+CHANNELS_DIR = Path(__file__).parent / "channels"
 
 
-def _get_ig_user_id(access_token: str) -> str | None:
-    """Retrieve the Instagram Business account user ID linked to the page token."""
+def _channel_settings(channel: str) -> dict[str, Any]:
     try:
+        cfg = yaml.safe_load((CHANNELS_DIR / f"{channel}.yaml").read_text()) or {}
+    except Exception:  # noqa: BLE001
+        return {}
+    ig = cfg.get("instagram") or {}
+    return ig if isinstance(ig, dict) else {}
+
+
+def build_caption(title: str, description: str, hashtags: list[str]) -> str:
+    """Title line, description, then at most 5 hashtags. Never over 2,200 chars."""
+    tags = []
+    for t in hashtags or []:
+        t = str(t).strip().lstrip("#")
+        if t and f"#{t}".lower() not in (x.lower() for x in tags):
+            tags.append(f"#{t}")
+    tags = tags[:MAX_HASHTAGS]
+    # Drop any hashtags the description already carries so the cap holds.
+    desc_lines = [ln for ln in (description or "").splitlines()
+                  if not ln.strip().startswith("#")]
+    desc = "\n".join(desc_lines).strip()
+    parts = [p for p in ((title or "").strip(), desc) if p]
+    if parts and parts[0] == desc:
+        parts = [desc]
+    body = "\n\n".join(dict.fromkeys(parts))
+    tag_line = " ".join(tags)
+    room = CAPTION_LIMIT - (len(tag_line) + 2 if tag_line else 0)
+    body = body[:max(room, 0)].rstrip()
+    return f"{body}\n\n{tag_line}".strip() if tag_line else body
+
+
+def _err(resp: requests.Response) -> str:
+    try:
+        return str(resp.json().get("error", {}).get("message") or resp.text)[:300]
+    except Exception:  # noqa: BLE001
+        return resp.text[:300]
+
+
+def _create_container(ig_user_id: str, token: str, caption: str) -> tuple[str, str]:
+    resp = requests.post(
+        f"{GRAPH_BASE}/{ig_user_id}/media",
+        data={
+            "media_type": "REELS",
+            "upload_type": "resumable",
+            "caption": caption,
+            "share_to_feed": "true",
+            "access_token": token,
+        },
+        timeout=REQUEST_TIMEOUT,
+    )
+    if not resp.ok:
+        raise RuntimeError(f"container: {_err(resp)}")
+    data = resp.json()
+    container_id = data.get("id")
+    if not container_id:
+        raise RuntimeError(f"container: no id in {data}")
+    return container_id, data.get("uri") or f"{RUPLOAD_BASE}/{container_id}"
+
+
+def _send_video(upload_uri: str, token: str, video_path: str) -> None:
+    size = os.path.getsize(video_path)
+    with open(video_path, "rb") as fh:
+        resp = requests.post(
+            upload_uri,
+            headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)},
+            data=fh,
+            timeout=UPLOAD_TIMEOUT,
+        )
+    if not resp.ok:
+        raise RuntimeError(f"upload: {_err(resp)}")
+
+
+def _wait_until_ready(container_id: str, token: str, sleep=time.sleep) -> None:
+    waited = 0
+    while waited <= POLL_MAX_SECONDS:
         resp = requests.get(
-            f"{GRAPH_BASE}/me/accounts",
-            params={"access_token": access_token, "fields": "instagram_business_account"},
+            f"{GRAPH_BASE}/{container_id}",
+            params={"fields": "status_code,status", "access_token": token},
             timeout=REQUEST_TIMEOUT,
         )
-        resp.raise_for_status()
-        pages = resp.json().get("data", [])
-        for page in pages:
-            ig = page.get("instagram_business_account", {})
-            if ig.get("id"):
-                return ig["id"]
-        return None
-    except Exception as exc:  # noqa: BLE001
-        print(f"[upload_instagram] Could not get IG user ID: {exc}")
-        return None
+        if resp.ok:
+            code = resp.json().get("status_code")
+            if code == "FINISHED":
+                return
+            if code in ("ERROR", "EXPIRED"):
+                raise RuntimeError(f"processing {code}: {resp.json().get('status')}")
+        sleep(POLL_SECONDS)
+        waited += POLL_SECONDS
+    raise RuntimeError(f"processing not finished after {POLL_MAX_SECONDS}s")
 
 
-def _resolve_video_url(video_path: str, channel: str) -> tuple[str | None, bool]:
-    """
-    Resolve a publicly accessible URL for the video.
+def _publish(ig_user_id: str, token: str, container_id: str) -> str:
+    resp = requests.post(
+        f"{GRAPH_BASE}/{ig_user_id}/media_publish",
+        data={"creation_id": container_id, "access_token": token},
+        timeout=REQUEST_TIMEOUT,
+    )
+    if not resp.ok:
+        raise RuntimeError(f"publish: {_err(resp)}")
+    return str(resp.json().get("id") or "")
 
-    Returns:
-        (url, uploaded_to_s3) — url is None if no hosting is available.
-        uploaded_to_s3 is True when s3_upload was used (caller should delete after publish).
-    """
-    # Priority 1: static host URL configured via env
-    host_env = f"INSTAGRAM_VIDEO_HOST_URL_{channel.upper()}"
-    video_host_base = os.environ.get(host_env, "").strip()
-    if video_host_base:
-        filename = os.path.basename(video_path)
-        return f"{video_host_base.rstrip('/')}/{filename}", False
 
-    # Priority 2: auto-upload to S3 and get a pre-signed URL
+def _first_comment(media_id: str, token: str, message: str) -> bool:
+    if not (media_id and message):
+        return False
     try:
-        from s3_upload import upload_and_presign
-        url = upload_and_presign(video_path)
-        if url:
-            return url, True
-    except Exception as exc:  # noqa: BLE001
-        print(f"[upload_instagram] S3 upload attempt failed: {exc}")
-
-    return None, False
-
-
-def upload_to_instagram(video_path: str, caption: str, channel: str) -> bool:
-    """
-    Upload a video as an Instagram Reel for the specified channel.
-
-    Uses the two-step Instagram Graph API:
-      1. Create media container  →  container_id
-      2. Publish the container
-
-    Args:
-        video_path:  Local path to the MP4 file.
-        caption:     Caption text (truncated to 2200 chars per IG limit).
-        channel:     Channel identifier: "finance", "tech", or "luxury".
-
-    Returns:
-        True on successful publish, False on failure or missing credentials.
-    """
-    token_env = f"INSTAGRAM_ACCESS_TOKEN_{channel.upper()}"
-    access_token = os.environ.get(token_env, "").strip()
-    if not access_token:
-        print(f"[upload_instagram] {token_env} not set — skipping Instagram upload.")
-        return False
-
-    ig_user_id = _get_ig_user_id(access_token)
-    if not ig_user_id:
-        print("[upload_instagram] Could not determine IG user ID — skipping.")
-        return False
-
-    video_url, uploaded_to_s3 = _resolve_video_url(video_path, channel)
-    if not video_url:
-        print(
-            "[upload_instagram] No video hosting available. "
-            "Set INSTAGRAM_VIDEO_HOST_URL_{CHANNEL} or configure AWS_* credentials for S3. "
-            "Skipping."
-        )
-        return False
-
-    # ── Step 1: Create media container ───────────────────────────────────────
-    try:
-        container_resp = requests.post(
-            f"{GRAPH_BASE}/{ig_user_id}/media",
-            data={
-                "media_type": "REELS",
-                "video_url": video_url,
-                "caption": caption[:2200],
-                "share_to_feed": "true",
-                "access_token": access_token,
-            },
+        resp = requests.post(
+            f"{GRAPH_BASE}/{media_id}/comments",
+            data={"message": message, "access_token": token},
             timeout=REQUEST_TIMEOUT,
         )
-        container_resp.raise_for_status()
-        container_id = container_resp.json().get("id")
-        if not container_id:
-            print(f"[upload_instagram] No container ID returned: {container_resp.text}")
-            return False
-        print(f"[upload_instagram] Container created: {container_id}")
+        if not resp.ok:
+            print(f"[upload_instagram] First comment failed (non-fatal): {_err(resp)}")
+        return resp.ok
     except Exception as exc:  # noqa: BLE001
-        print(f"[upload_instagram] Container creation failed: {exc}")
+        print(f"[upload_instagram] First comment failed (non-fatal): {exc}")
         return False
 
-    # Wait for Instagram to transcode the video
-    time.sleep(TRANSCODE_WAIT_SECONDS)
 
-    # ── Step 2: Publish ───────────────────────────────────────────────────────
-    published = False
+def upload_to_instagram(video_path: str, caption: str, channel: str, title: str = "") -> bool:
+    """
+    Post the video as a Reel on the channel's Instagram account.
+
+    ``caption`` is the YouTube description; ``title`` (optional) leads the caption.
+    Returns True when the Reel is published. Never raises.
+    """
+    settings = _channel_settings(channel)
+    if settings.get("enabled") is False:
+        print(f"[upload_instagram] Instagram disabled for {channel} — skipping.")
+        return False
+
+    token = instagram_token.get_token(channel)
+    if not token:
+        print(f"[upload_instagram] No Instagram token for {channel} — skipping.")
+        return False
+
     try:
-        publish_resp = requests.post(
-            f"{GRAPH_BASE}/{ig_user_id}/media_publish",
-            data={"creation_id": container_id, "access_token": access_token},
-            timeout=REQUEST_TIMEOUT,
-        )
-        publish_resp.raise_for_status()
-        media_id = publish_resp.json().get("id")
+        ig_user_id = instagram_token.get_user_id(token)
+        text = build_caption(title, caption, settings.get("hashtags") or [])
+        container_id, upload_uri = _create_container(ig_user_id, token, text)
+        print(f"[upload_instagram] Container {container_id}; sending video…")
+        _send_video(upload_uri, token, video_path)
+        _wait_until_ready(container_id, token)
+        media_id = _publish(ig_user_id, token, container_id)
         print(f"[upload_instagram] Published Reel media_id={media_id} channel={channel}")
-        published = True
     except Exception as exc:  # noqa: BLE001
-        print(f"[upload_instagram] Publish failed: {exc}")
+        print(f"[upload_instagram] Instagram upload failed for {channel}: {exc}")
+        return False
 
-    # ── Cleanup S3 object if we uploaded it ──────────────────────────────────
-    if uploaded_to_s3:
-        try:
-            from s3_upload import delete_from_s3
-            delete_from_s3(video_path)
-        except Exception as exc:  # noqa: BLE001
-            print(f"[upload_instagram] S3 cleanup failed (non-fatal): {exc}")
-
-    return published
+    _first_comment(media_id, token, str(settings.get("first_comment") or "").strip())
+    return True
 
 
 if __name__ == "__main__":
-    import sys
-    print("upload_instagram.py — called from pipeline.py")
-    sys.exit(0)
+    import argparse
+
+    p = argparse.ArgumentParser(description="Post one MP4 to a channel's Instagram as a Reel.")
+    p.add_argument("channel")
+    p.add_argument("video")
+    p.add_argument("--title", default="")
+    p.add_argument("--caption", default="")
+    a = p.parse_args()
+    raise SystemExit(0 if upload_to_instagram(a.video, a.caption, a.channel, title=a.title) else 1)
