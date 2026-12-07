@@ -251,6 +251,32 @@ def upload_to_instagram(video_path: str, caption: str, channel: str, title: str 
     return True
 
 
+def dry_check(channel: str, video_path: str) -> bool:
+    """Every step up to publishing, then stop: token, account, Blob hosting, and
+    Meta fetching + processing the video. Publishes nothing; deletes the blob."""
+    token = instagram_token.get_token(channel)
+    if not token:
+        print(f"[check] FAIL: no Instagram token for {channel}")
+        return False
+    hosted = ""
+    try:
+        ig_user_id = instagram_token.get_user_id(token)
+        print(f"[check] token OK, Instagram account id {ig_user_id}")
+        hosted = host_video(video_path)
+        print("[check] Vercel Blob hosting OK")
+        container_id = _create_container(ig_user_id, token, "dry run (never published)", hosted)
+        print(f"[check] container {container_id} created; waiting for Meta to fetch and process it")
+        _wait_until_ready(container_id, token)
+        print("[check] PASS: Meta fetched and processed the video. Not published (dry run).")
+        return True
+    except Exception as exc:  # noqa: BLE001
+        print(f"[check] FAIL: {exc}")
+        return False
+    finally:
+        unhost_video(hosted)
+        print("[check] hosted copy deleted")
+
+
 if __name__ == "__main__":
     import argparse
 
@@ -259,5 +285,8 @@ if __name__ == "__main__":
     p.add_argument("video")
     p.add_argument("--title", default="")
     p.add_argument("--caption", default="")
+    p.add_argument("--dry-check", action="store_true", help="every step except publishing")
     a = p.parse_args()
+    if a.dry_check:
+        raise SystemExit(0 if dry_check(a.channel, a.video) else 1)
     raise SystemExit(0 if upload_to_instagram(a.video, a.caption, a.channel, title=a.title) else 1)
