@@ -7877,5 +7877,38 @@
     "title_used": "a",
     "uploaded_at": "2026-12-06T13:33:07.107238+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "sb0MXntmaMI",
+    "title_a": "Set Firefox to Strict to Block More Trackers",
+    "title_b": "Incognito Doesn't Block Trackers\u2014Try This Setting",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-07T15:40:26Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-07T13:40:29.887756+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "3PLNu3RC78Y",
+    "title_a": "The First Millionaire Car Mistake",
+    "title_b": "Why Many Millionaires Skip the Mercedes Badge",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-07T15:37:44Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-07T13:37:47.926240+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "dXFGWBHJLdA",
+    "title_a": "FDIC Insurance: Check Ownership, Not Account Count",
+    "title_b": "What the FDIC\u2019s $250,000 Limit Actually Follows",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-07T15:37:06Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-07T13:37:10.018113+00:00",
+    "evaluated": false
   }
 ]
