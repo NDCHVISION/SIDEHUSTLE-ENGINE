@@ -10,6 +10,7 @@ Generates A/B title variants, SEO description, and tags.
 """
 
 import json
+import re
 import os
 import random
 import time
@@ -64,6 +65,7 @@ sentence answers). Never end on "link in bio" or "follow for more"; those go bef
 
 STYLE:
 - Write exactly as spoken aloud — conversational, direct, zero jargon.
+- No em dashes or en dashes anywhere (script, titles, hook, description). Use a comma, a period or "to".
 - "You" language — talk TO the viewer, not at them.
 - Every sentence must make the viewer feel stupid to stop watching.
 - 70–90 words total (~30 sec at 160 wpm). Shorter Shorts get watched to the end more often; cut anything that doesn't earn its second.
@@ -234,6 +236,7 @@ world", "let's dive in", "game-changer" and similar stock phrases. Titles must n
 unless the user message says this video's title may.
 7. Loop: the last sentence must lead naturally back into the first.
 8. Length: 70–90 words. Write exactly as spoken.
+9. No em dashes or en dashes in any field. Use a comma, a period or "to" instead.
 
 Keep broll_queries in script order and matching what is said; adjust them if you changed the script. \
 Keep on_screen_hook to 3–6 words that match the first sentence; rewrite it if you changed that sentence. \
@@ -243,6 +246,30 @@ with the US equivalent. Return ONLY the JSON object.""" + US_AUDIENCE_RULES
 EDITOR_REQUIRED_KEYS = ("title_a", "title_b", "description", "script", "tags", "broll_queries")
 EDITOR_OPTIONAL_KEYS = ("on_screen_hook",)
 EDITOR_WORD_RANGE = (55, 110)  # outside this, keep the draft rather than a broken edit
+
+
+DASH_FIELDS = ("title_a", "title_b", "on_screen_hook", "description", "script")
+_RANGE_DASH = re.compile(r"(?<=\d)\s*[\u2013\u2014]\s*(?=[\d$])")
+_DASH = re.compile(r"\s*[\u2013\u2014]+\s*")
+
+
+def strip_em_dashes(text: str) -> str:
+    """Owner's rule: no em or en dashes in NDCH copy, including burned-in captions.
+
+    "4–5%" reads as "4 to 5%"; any other dash becomes a comma.
+    """
+    text = _RANGE_DASH.sub(" to ", text)
+    text = _DASH.sub(", ", text)
+    text = re.sub(r",\s*([,.!?;:])", r"\1", text)   # "word, ." -> "word."
+    text = re.sub(r"^\s*,\s*", "", text, flags=re.M)  # no line starting with a comma
+    return text
+
+
+def _no_dashes(result: dict[str, Any]) -> dict[str, Any]:
+    for key in DASH_FIELDS:
+        if isinstance(result.get(key), str):
+            result[key] = strip_em_dashes(result[key])
+    return result
 
 
 def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: int,
@@ -393,6 +420,7 @@ def generate_script(
                     point_of_view=(str(channel_config.get("point_of_view") or "")
                                    if channel_config.get("editor_keeps_voice") else ""),
                 )
+            result = _no_dashes(result)
             markers = find_non_us_markers(result)
             if markers:
                 # US channels only: never ship UK/AU/CA framing; ask again.
