@@ -7928,5 +7928,16 @@
     "title_used": "a",
     "uploaded_at": "2026-12-07T13:37:10.018113+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "mVRgUL8z05w",
+    "title_a": "What a Tap-to-Pay Skimmer Can Actually Read",
+    "title_b": "What Stolen Tap Data Can\u2019t Do",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-07T22:21:05Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-07T20:21:54.301073+00:00",
+    "evaluated": false
   }
 ]
