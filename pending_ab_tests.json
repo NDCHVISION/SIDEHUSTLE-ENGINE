@@ -7543,7 +7543,9 @@
     "evaluated_at": "2026-12-02T01:03:20.242972+00:00",
     "views": 22,
     "decision": "kept",
-    "winning_title": "Your Router May Have Stopped Getting Patches"
+    "winning_title": "Your Router May Have Stopped Getting Patches",
+    "views_7d": 53,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "f4kSUs5HpYs",
@@ -7558,7 +7560,9 @@
     "evaluated_at": "2026-12-02T01:03:20.972756+00:00",
     "views": 0,
     "decision": "kept",
-    "winning_title": "Read This Before Investing in a Luxury Company"
+    "winning_title": "Read This Before Investing in a Luxury Company",
+    "views_7d": 1,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "Y14YUeGttts",
@@ -7573,7 +7577,9 @@
     "evaluated_at": "2026-12-02T01:03:21.799163+00:00",
     "views": 9,
     "decision": "kept",
-    "winning_title": "Why $10,000 in Sales Can Still Lose Money"
+    "winning_title": "Why $10,000 in Sales Can Still Lose Money",
+    "views_7d": 14,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "UbK58CwXmoA",
@@ -7854,7 +7860,11 @@
     "public_at": "2026-12-06T15:32:47Z",
     "title_used": "a",
     "uploaded_at": "2026-12-06T13:32:49.740751+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-07T18:37:04.989732+00:00",
+    "views": 1052,
+    "decision": "kept",
+    "winning_title": "What Happens to Your Data in a Phone Trade-In?"
   },
   {
     "video_id": "iURH1cOHjzo",
@@ -7865,7 +7875,11 @@
     "public_at": "2026-12-06T15:33:35Z",
     "title_used": "a",
     "uploaded_at": "2026-12-06T13:33:38.073955+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-07T18:37:05.740910+00:00",
+    "views": 446,
+    "decision": "kept",
+    "winning_title": "The Old-Money Blazer Rule: Fit Beats Logos"
   },
   {
     "video_id": "MWtH6I9ZfRw",
@@ -7876,7 +7890,11 @@
     "public_at": "2026-12-06T15:33:05Z",
     "title_used": "a",
     "uploaded_at": "2026-12-06T13:33:07.107238+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-07T18:37:06.216812+00:00",
+    "views": 71,
+    "decision": "kept",
+    "winning_title": "Where Your Raise Goes Before You Notice"
   },
   {
     "video_id": "sb0MXntmaMI",
