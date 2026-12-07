@@ -49,47 +49,79 @@ def test_skips_without_token(monkeypatch):
 def test_full_flow(monkeypatch, tmp_path):
     video = tmp_path / "v.mp4"
     video.write_bytes(b"0" * 10)
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "BLOB")
     calls = []
+
+    def put(url, **kw):
+        calls.append(("PUT", url, kw))
+        assert url == ig.BLOB_API + "/" and kw["params"]["pathname"].startswith("ig-handoff/")
+        assert kw["headers"]["authorization"] == "Bearer BLOB" and kw["headers"]["x-vercel-blob-access"] == "public"
+        assert kw["headers"]["x-ttl-days"] == "1"
+        return Resp({"url": "https://x.public.blob.vercel-storage.com/ig-handoff/v.mp4"})
 
     def post(url, **kw):
         calls.append(("POST", url, kw))
         if url.endswith("/media"):
-            assert kw["data"]["upload_type"] == "resumable" and kw["data"]["media_type"] == "REELS"
-            return Resp({"id": "C1", "uri": "https://rupload.facebook.com/ig-api-upload/v23.0/C1"})
-        if "rupload" in url:
-            assert kw["headers"]["file_size"] == "10" and kw["headers"]["Authorization"] == "OAuth TOK"
-            return Resp({"success": True})
+            assert kw["data"]["video_url"].startswith("https://x.public.blob") and "upload_type" not in kw["data"]
+            return Resp({"id": "C1"})
         if url.endswith("/media_publish"):
             return Resp({"id": "M1"})
         if url.endswith("/M1/comments"):
             return Resp({"id": "K1"})
+        if url == ig.BLOB_API + "/delete":
+            assert kw["json"]["urls"] == ["https://x.public.blob.vercel-storage.com/ig-handoff/v.mp4"]
+            return Resp({})
         raise AssertionError(url)
 
     statuses = iter(["IN_PROGRESS", "FINISHED"])
 
     def get(url, **kw):
         calls.append(("GET", url, kw))
+        if url.endswith("/M1"):
+            return Resp({"permalink": "https://www.instagram.com/reel/ABC/"})
         return Resp({"status_code": next(statuses)})
 
     monkeypatch.setattr(instagram_token, "get_token", lambda ch: "TOK")
     monkeypatch.setattr(instagram_token, "get_user_id", lambda t: "IG1")
+    monkeypatch.setattr(ig.requests, "put", put)
     monkeypatch.setattr(ig.requests, "post", post)
     monkeypatch.setattr(ig.requests, "get", get)
     monkeypatch.setattr(ig.time, "sleep", lambda s: None)
     assert ig.upload_to_instagram(str(video), "desc", "tech", title="Title") is True
     urls = [u for _, u, _ in calls]
+    assert urls.index(ig.BLOB_API + "/delete") > urls.index(next(u for u in urls if u.endswith("/media_publish")))
     assert urls[-1].endswith("/M1/comments")
-    comment = calls[-1][2]["data"]["message"]
-    assert comment.startswith("Save this")
+    assert calls[-1][2]["data"]["message"].startswith("Save this")
 
 
-def test_processing_error_returns_false(monkeypatch, tmp_path):
+def test_processing_error_returns_false_and_still_deletes_blob(monkeypatch, tmp_path):
     video = tmp_path / "v.mp4"
     video.write_bytes(b"0")
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "BLOB")
+    deleted = []
     monkeypatch.setattr(instagram_token, "get_token", lambda ch: "TOK")
     monkeypatch.setattr(instagram_token, "get_user_id", lambda t: "IG1")
-    monkeypatch.setattr(ig.requests, "post", lambda url, **kw: Resp({"id": "C1", "uri": "u"}))
+    monkeypatch.setattr(ig.requests, "put", lambda url, **kw: Resp({"url": "https://b/v.mp4"}))
+
+    def post(url, **kw):
+        if url.endswith("/delete"):
+            deleted.append(kw["json"]["urls"])
+            return Resp({})
+        return Resp({"id": "C1"})
+
+    monkeypatch.setattr(ig.requests, "post", post)
     monkeypatch.setattr(ig.requests, "get", lambda url, **kw: Resp({"status_code": "ERROR", "status": "bad"}))
+    assert ig.upload_to_instagram(str(video), "d", "tech") is False
+    assert deleted == [["https://b/v.mp4"]]
+
+
+def test_no_blob_token_fails_cleanly(monkeypatch, tmp_path):
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"0")
+    monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
+    monkeypatch.setattr(instagram_token, "get_token", lambda ch: "TOK")
+    monkeypatch.setattr(instagram_token, "get_user_id", lambda t: "IG1")
+    monkeypatch.setattr(ig.requests, "post", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no call")))
     assert ig.upload_to_instagram(str(video), "d", "tech") is False
 
 
@@ -117,3 +149,10 @@ def test_refresh_flags_unsaved(monkeypatch):
     monkeypatch.setattr(instagram_token.requests, "get",
                         lambda url, **kw: Resp({"access_token": "NEW", "expires_in": 5184000}))
     assert "NOT saved" in instagram_token.refresh("tech")
+
+
+@pytest.mark.parametrize("raw", ['"vercel_blob_rw_X"', "  vercel_blob_rw_X ", "'vercel_blob_rw_X'",
+                                 'BLOB_READ_WRITE_TOKEN="vercel_blob_rw_X"', "vercel_blob_rw_X"])
+def test_blob_token_tolerates_pasted_quotes(monkeypatch, raw):
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", raw)
+    assert ig._blob_token() == "vercel_blob_rw_X"
