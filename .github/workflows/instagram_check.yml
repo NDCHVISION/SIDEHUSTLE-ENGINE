@@ -1,0 +1,43 @@
+name: Instagram Check (dry run)
+
+# Runs every Instagram step for a channel except publishing: token, account,
+# Vercel Blob hosting, and Meta fetching + processing a 4-second test clip.
+# Nothing is posted; the hosted copy is deleted. Manual only.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel with an Instagram account"
+        default: tech
+        type: choice
+        options: [tech, finance, luxury]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests pyyaml
+      - name: Make a 4-second 9:16 test clip (never published)
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          ffmpeg -loglevel error -f lavfi -i color=c=0x0b0b10:s=1080x1920:r=30:d=4 \
+                 -f lavfi -i sine=frequency=220:duration=4 \
+                 -c:v libx264 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 128k -shortest \
+                 -movflags +faststart /tmp/ig_check.mp4
+      - name: Dry run
+        env:
+          INSTAGRAM_ACCESS_TOKEN_FINANCE: ${{ secrets.INSTAGRAM_ACCESS_TOKEN_FINANCE }}
+          INSTAGRAM_ACCESS_TOKEN_TECH:    ${{ secrets.INSTAGRAM_ACCESS_TOKEN_TECH }}
+          INSTAGRAM_ACCESS_TOKEN_LUXURY:  ${{ secrets.INSTAGRAM_ACCESS_TOKEN_LUXURY }}
+          UPSTASH_REDIS_REST_URL:         ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN:       ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+          BLOB_READ_WRITE_TOKEN:          ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        working-directory: youtube
+        run: python upload_instagram.py "${{ inputs.channel }}" /tmp/ig_check.mp4 --dry-check
