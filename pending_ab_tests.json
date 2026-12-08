@@ -7939,5 +7939,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-07T20:21:54.301073+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "qUstkC0wGiI",
+    "title_a": "Card Declined Text Scam: Last Four Digits Aren\u2019t Proof",
+    "title_b": "Matching Card Digits Don\u2019t Prove a Bank Text Is Real",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-08T15:35:57Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-08T13:36:44.227930+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "u1URe3bOOeg",
+    "title_a": "What Wealthy Buyers Don't Say",
+    "title_b": "The Quiet Rule Behind Luxury Spending",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-08T15:34:52Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-08T13:34:54.476192+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Zc2qiM6P21w",
+    "title_a": "Why Check Funds Can Appear Before They Clear",
+    "title_b": "Available Check Funds Don't Prove It's Good",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-08T15:35:16Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-08T13:35:18.879108+00:00",
+    "evaluated": false
   }
 ]
