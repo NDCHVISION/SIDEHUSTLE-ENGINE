@@ -7905,7 +7905,11 @@
     "public_at": "2026-12-07T15:40:26Z",
     "title_used": "b",
     "uploaded_at": "2026-12-07T13:40:29.887756+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-08T18:36:03.352061+00:00",
+    "views": 14,
+    "decision": "kept",
+    "winning_title": "Incognito Doesn't Block Trackers\u2014Try This Setting"
   },
   {
     "video_id": "3PLNu3RC78Y",
@@ -7916,7 +7920,11 @@
     "public_at": "2026-12-07T15:37:44Z",
     "title_used": "b",
     "uploaded_at": "2026-12-07T13:37:47.926240+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-08T18:36:04.122262+00:00",
+    "views": 124,
+    "decision": "kept",
+    "winning_title": "Why Many Millionaires Skip the Mercedes Badge"
   },
   {
     "video_id": "dXFGWBHJLdA",
@@ -7927,7 +7935,11 @@
     "public_at": "2026-12-07T15:37:06Z",
     "title_used": "a",
     "uploaded_at": "2026-12-07T13:37:10.018113+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-08T18:36:04.746305+00:00",
+    "views": 19,
+    "decision": "kept",
+    "winning_title": "FDIC Insurance: Check Ownership, Not Account Count"
   },
   {
     "video_id": "mVRgUL8z05w",
