@@ -7977,7 +7977,11 @@
     "public_at": "2026-12-08T15:35:57Z",
     "title_used": "b",
     "uploaded_at": "2026-12-08T13:36:44.227930+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-09T18:36:40.367937+00:00",
+    "views": 6,
+    "decision": "kept",
+    "winning_title": "Matching Card Digits Don\u2019t Prove a Bank Text Is Real"
   },
   {
     "video_id": "u1URe3bOOeg",
@@ -7988,7 +7992,11 @@
     "public_at": "2026-12-08T15:34:52Z",
     "title_used": "b",
     "uploaded_at": "2026-12-08T13:34:54.476192+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-09T18:36:41.062982+00:00",
+    "views": 458,
+    "decision": "kept",
+    "winning_title": "The Quiet Rule Behind Luxury Spending"
   },
   {
     "video_id": "Zc2qiM6P21w",
@@ -7999,7 +8007,11 @@
     "public_at": "2026-12-08T15:35:16Z",
     "title_used": "b",
     "uploaded_at": "2026-12-08T13:35:18.879108+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-09T18:36:41.572993+00:00",
+    "views": 58,
+    "decision": "kept",
+    "winning_title": "Available Check Funds Don't Prove It's Good"
   },
   {
     "video_id": "ljagn2r6NW0",
