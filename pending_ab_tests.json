@@ -8000,5 +8000,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-08T13:35:18.879108+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "ljagn2r6NW0",
+    "title_a": "Voice Cloning Scams: Use a Family Code Word",
+    "title_b": "How to Verify an Emergency Call",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-09T15:37:57Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-09T13:38:41.414985+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "d1ap4cplTVo",
+    "title_a": "Why Wealthy Families Put Health Before Gadgets",
+    "title_b": "The $500 Wellness Flex Wealth Can't Buy",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-09T15:41:03Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-09T13:41:06.482478+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "emabC1r6Yq4",
+    "title_a": "What Happens After Your Identity Is Stolen",
+    "title_b": "A Tax Thief Can File Before You Do",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-09T15:40:20Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-09T13:40:22.768192+00:00",
+    "evaluated": false
   }
 ]
