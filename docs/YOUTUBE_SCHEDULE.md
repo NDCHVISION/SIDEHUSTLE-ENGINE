@@ -241,7 +241,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-212 Shorts on this channel (53 different topics), 7 long-form.
+212 Shorts on this channel (53 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -261,6 +261,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
+| 2026-12-09 07:52 | Two-Factor Authentication Ranked: SMS vs Apps vs Security Keys | 10.8 | [cYVazc6WHEw](https://youtu.be/cYVazc6WHEw) | private for review |
 | 2026-12-03 02:18 | Home Wi-Fi Router Security: The Settings to Change Tonight | 10.8 | [rcHThwp_elI](https://youtu.be/rcHThwp_elI) | scheduled 2026-12-24 17:00 CT |
 | 2026-12-02 23:18 | How to Remove GPS Location Data From iPhone and Android Photos | 10.4 | [aEBoHIpDnYw](https://youtu.be/aEBoHIpDnYw) | scheduled 2026-12-22 17:00 CT |
 | 2026-12-02 21:35 | Juice Jacking in 2026: How to Charge Your Phone Safely | 11.2 | [u86XB2xI38Q](https://youtu.be/u86XB2xI38Q) | scheduled 2026-12-17 17:00 CT |
