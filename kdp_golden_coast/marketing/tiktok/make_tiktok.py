@@ -44,7 +44,7 @@ def ease(t):
 def logo_footer(im):
     lg = LOGO.resize((70, int(70 * LOGO.height / LOGO.width)))
     im.paste(lg, (480 - lg.width // 2, H - 520), lg)
-    ImageDraw.Draw(im).text((480, H - 425), "NDCH GOLDEN COAST STUDIOS", font=HEAD(26), fill=WHITE, anchor="mm")
+    ImageDraw.Draw(im).text((480, H - 425), "NDCH GOLDEN STUDIOS", font=HEAD(26), fill=WHITE, anchor="mm")
 
 
 # puzzle 3 (Dr. King) from the kids book, same seed as the printed page
@@ -152,7 +152,7 @@ for i in range(int(4.5 * FPS)):
     frames.append(card_frame([("FOR KIDS", 70, WHITE), ("AND LARGE PRINT", 64, GOLD), ("FOR GROWN-UPS", 64, GOLD)], i / (4.5 * FPS), covers))
 # 17-21 s: call to action
 for i in range(int(4 * FPS)):
-    frames.append(card_frame([("PRINT IT TONIGHT", 72, WHITE), ("ETSY: NDCHGOLDENCOAST", 46, GOLD), ("BOOKS COMING TO AMAZON", 46, WHITE),
+    frames.append(card_frame([("PRINT IT TONIGHT", 72, WHITE), ("ETSY: NDCHGOLDENSTUDIOS", 44, GOLD), ("BOOKS COMING TO AMAZON", 46, WHITE),
                               ("BLACK HISTORY MONTH", 50, GOLD), ("STARTS FEB 1", 50, GOLD)], i / (4 * FPS)))
 for k, f in enumerate(frames):
     f.save(f"{OUT}/f{k:04d}.png")
