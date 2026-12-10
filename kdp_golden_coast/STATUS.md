@@ -1,0 +1,54 @@
+# NDCH Golden Coast Studios: books and printables
+
+Running log of what is done, what is live, and what is waiting. Update it every time something ships.
+Imprint and author name on every title: **NDCH Golden Coast Studios** (arch-and-Y logo).
+
+## Catalog
+
+| Book | Format | KDP status | Price | Royalty/copy | ISBN |
+|---|---|---|---|---|---|
+| Black History Word Search, Large Print Vol 1 (80 puzzles) | Paperback 8.5x11, 103 pp | In review (submitted Dec 9, 2026) | $9.99 | $3.15 | 9798150824201 |
+| Black History Word Search, Large Print Vol 1 | Hardcover 8.25x11, 104 pp | In review (submitted Dec 9, 2026) | $19.99 | $4.50 | 9798150838338 |
+| Cozy Christmas Critters coloring book | Paperback | In review (submitted Dec 9, 2026) under old author name "Golden Coast Studio" | $9.99 | | |
+| Black History Word Search for Kids Vol 1 (40 puzzles, ages 8-12) | Paperback 8.5x11, 53 pp | Built and checked, NOT uploaded (waiting for a paperback slot) | $9.99 planned | $3.15 | KDP free ISBN at upload |
+
+KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
+
+## Pending
+
+- **Sat Dec 12, 2026, 6 PM Central:** the weekly paperback slots reset (2 new paperbacks per week, Sunday 00:00 UTC). Upload the kids' edition from `books/black-history-kids-vol1/`. Categories: Children's Books > Activities > Word Search; Children's Books > History > United States; Children's Books > People & Places > United States > African American. Reading age 8 to 12. AI disclosure: texts, entire work, minimal editing (Claude); images none (cover is drawn in code). Second slot: open.
+- **When Cozy Christmas Critters goes live:** within 72 hours of going live, change the author to NDCH Golden Coast Studios AND upload `books/cozy-christmas-critters/CozyChristmasCritters_Cover_v2.pdf` in the same edit (KDP requires the cover to match the author). Reminders set for Dec 12 7 PM and Dec 17 11:40 AM Central.
+- **Etsy (shop NDCHGoldenStudios, renaming to NDCHGoldenCoast):** add the AI disclosure line to the Christmas coloring listing; list the Black History printables; fill in About, policies and announcement.
+- **TikTok:** separate account for the books and printables line (not the NDCH accounts).
+- **Sept 2027:** add a Cozy Christmas Critters hardcover gift edition once the author name is fixed.
+- **Ideas parked:** Black History Vol 2; a Kindle reader-style kids' fact book (puzzle books stay print and printable only, no Kindle ebook).
+
+## Rules learned
+
+- KDP: 2 new titles per format per week since Sep 21, 2026; hardcover has its own limit. Puzzle and coloring books are not low-content. Reviews can take 3-4 weeks.
+- Title, subtitle and author can only change within 72 hours of first going live; after that it takes a new edition.
+- Hardcover trims stop at 8.25x11 (no 8.5x11). Hardcover print cost for 104 pp was $7.49.
+- Royalty is 60% at $9.99 and up, 50% below. At $7.99 the kids' book would earn only about $1.15; $9.99 earns $3.15.
+- Expanded Distribution does not take puzzle or coloring books.
+- Every puzzle book is checked by `engine/independent_check.py`, which solves every grid from the printed PDF's text alone:
+  `python engine/independent_check.py <interior.pdf> <grid size> <easy|kids>`
+
+## Log
+
+- **Dec 9, 2026:** KDP account set up. Cozy Christmas Critters paperback submitted. Black History Word Search large print paperback built (80 puzzles, verified) and submitted. Cover art via Canva AI.
+- **Dec 9, 2026:** Coloring cover v2 made with NDCH Golden Coast Studios branding (waits for the book to go live).
+- **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
+- **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
+
+## How to rebuild
+
+From `engine/`:
+
+```
+python build_book.py out.pdf                       # adult large print, 8.5x11
+TRIM_W=8.25 python build_book.py out.pdf           # adult hardcover interior
+python build_cover2.py assets/art_v2.jpg cover.pdf # adult paperback cover
+python build_cover_hc.py assets/art_v2.jpg hc.pdf  # adult hardcover cover
+python build_kids.py kids.pdf                      # kids interior
+python build_cover_kids.py kids_cover.pdf 53       # kids cover (page count)
+```
