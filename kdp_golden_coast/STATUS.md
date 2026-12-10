@@ -18,8 +18,8 @@ KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
 
 - **Sat Dec 12, 2026, 6 PM Central:** the weekly paperback slots reset (2 new paperbacks per week, Sunday 00:00 UTC). Upload the kids' edition from `books/black-history-kids-vol1/`. Categories: Children's Books > Activities > Word Search; Children's Books > History > United States; Children's Books > People & Places > United States > African American. Reading age 8 to 12. AI disclosure: texts, entire work, minimal editing (Claude); images none (cover is drawn in code). Second slot: open.
 - **When Cozy Christmas Critters goes live:** within 72 hours of going live, change the author to NDCH Golden Coast Studios AND upload `books/cozy-christmas-critters/CozyChristmasCritters_Cover_v2.pdf` in the same edit (KDP requires the cover to match the author). Reminders set for Dec 12 7 PM and Dec 17 11:40 AM Central.
-- **Etsy (shop NDCHGoldenStudios, renaming to NDCHGoldenCoast):** add the AI disclosure line to the Christmas coloring listing; list the Black History printables; fill in About, policies and announcement.
-- **TikTok:** separate account for the books and printables line (not the NDCH accounts).
+- **Etsy (shop NDCHGoldenCoast):** fill in About, policies and announcement. Add a plain photo of one printed page to each listing before Etsy starts enforcing its photo rule in early 2027 (digital listings may only need the page previews they already have; check then).
+- **TikTok:** separate account for the books and printables line (not the NDCH accounts). First video and caption ready in `marketing/tiktok/`; add a trending sound in the app before posting.
 - **Sept 2027:** add a Cozy Christmas Critters hardcover gift edition once the author name is fixed.
 - **Ideas parked:** Black History Vol 2; a Kindle reader-style kids' fact book (puzzle books stay print and printable only, no Kindle ebook).
 
@@ -33,12 +33,21 @@ KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
 - Every puzzle book is checked by `engine/independent_check.py`, which solves every grid from the printed PDF's text alone:
   `python engine/independent_check.py <interior.pdf> <grid size> <easy|kids>`
 
+## Etsy listings (live)
+
+| Listing | Price |
+|---|---|
+| Christmas Coloring Pages for Kids, 40 printable (AI disclosure added Dec 9) | $4.99 |
+| Black History Month Word Search for Kids, 40 printable puzzles | $4.99 |
+| Large Print Black History Word Search, 80 printable puzzles | $6.99 |
+
 ## Log
 
 - **Dec 9, 2026:** KDP account set up. Cozy Christmas Critters paperback submitted. Black History Word Search large print paperback built (80 puzzles, verified) and submitted. Cover art via Canva AI.
 - **Dec 9, 2026:** Coloring cover v2 made with NDCH Golden Coast Studios branding (waits for the book to go live).
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
+- **Dec 9, 2026:** Both Black History printables listed on Etsy; AI disclosure added to the Christmas listing; first TikTok video made.
 
 ## How to rebuild
 
