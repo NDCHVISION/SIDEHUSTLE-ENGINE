@@ -7747,7 +7747,9 @@
     "evaluated_at": "2026-12-04T18:37:21.995041+00:00",
     "views": 283,
     "decision": "kept",
-    "winning_title": "Factory Reset vs. Deleting Files Before a Sale"
+    "winning_title": "Factory Reset vs. Deleting Files Before a Sale",
+    "views_7d": 618,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "ZmyRFyM-9xs",
@@ -7762,7 +7764,9 @@
     "evaluated_at": "2026-12-04T18:37:22.931125+00:00",
     "views": 0,
     "decision": "kept",
-    "winning_title": "A Windfall Is a Planning Test, Not a Shopping Spree"
+    "winning_title": "A Windfall Is a Planning Test, Not a Shopping Spree",
+    "views_7d": 0,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "IElc5MzqQTE",
@@ -7777,7 +7781,9 @@
     "evaluated_at": "2026-12-04T18:37:23.484113+00:00",
     "views": 24,
     "decision": "kept",
-    "winning_title": "What $15 Minimum Payments Really Cost"
+    "winning_title": "What $15 Minimum Payments Really Cost",
+    "views_7d": 25,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "3XUIBVPbM_o",
@@ -8028,7 +8034,11 @@
     "public_at": "2026-12-09T15:37:57Z",
     "title_used": "b",
     "uploaded_at": "2026-12-09T13:38:41.414985+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-10T18:42:15.512488+00:00",
+    "views": 603,
+    "decision": "kept",
+    "winning_title": "How to Verify an Emergency Call"
   },
   {
     "video_id": "d1ap4cplTVo",
@@ -8039,7 +8049,11 @@
     "public_at": "2026-12-09T15:41:03Z",
     "title_used": "b",
     "uploaded_at": "2026-12-09T13:41:06.482478+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-10T18:42:16.275079+00:00",
+    "views": 1,
+    "decision": "kept",
+    "winning_title": "The $500 Wellness Flex Wealth Can't Buy"
   },
   {
     "video_id": "emabC1r6Yq4",
@@ -8050,7 +8064,11 @@
     "public_at": "2026-12-09T15:40:20Z",
     "title_used": "b",
     "uploaded_at": "2026-12-09T13:40:22.768192+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-10T18:42:17.006751+00:00",
+    "views": 39,
+    "decision": "kept",
+    "winning_title": "A Tax Thief Can File Before You Do"
   },
   {
     "video_id": "NOs4KINOMKc",
