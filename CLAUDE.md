@@ -34,3 +34,11 @@ Owner's standing rule (Dec 2, 2026): every video has to be polished and on point
 - Results: `trial_reels_log.jsonl` and `docs/TRIAL_REELS.md` (generated; don't edit). An opening that wins 60 %+ of 5+ tests is a candidate default; the owner decides.
 - If Instagram refuses trials (account not eligible yet), the Short posts as a normal Reel and variants are dropped.
 - Tests: `PYTHONPATH=youtube python -m pytest tests/test_trial_reels.py`.
+
+## Books and printables (kdp_golden_coast/)
+
+- **Nothing goes to KDP or Etsy unless `kdp_golden_coast/engine/quality_gate.py` passes it.** The rules and the competitor reviews behind them are in `kdp_golden_coast/QUALITY_RULES.md`.
+- Every product gets a manifest in `kdp_golden_coast/products/`. Run `python quality_gate.py --all` from `kdp_golden_coast/engine` before any upload or listing, and `python -m pytest -q kdp_golden_coast/tests`.
+- A HOLD blocks the upload. Don't loosen a check to get a product through; fix the product. Add checks freely when a new complaint pattern shows up.
+- New names in word lists are added to `engine/proper_nouns.txt` only after the spelling is confirmed.
+- `kdp_golden_coast/STATUS.md` is the running log of what's live and what's pending.
