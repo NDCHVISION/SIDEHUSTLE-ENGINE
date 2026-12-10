@@ -906,14 +906,36 @@ def run_pipeline(channel: str) -> None:
         log_entry["tiktok_ok"] = False
 
     # ── Step 12: Cross-post to Instagram (non-fatal) ──────────────────────
+    # With instagram.trial.enabled the Reel goes out as a Trial Reel test
+    # (youtube/trial_reels.py): the Short plus up to two flash-forward openings,
+    # each to non-followers, and the one watched longest is reported to Discord.
     try:
-        print("[pipeline] Uploading to Instagram…")
-        ig_ok = upload_to_instagram(
-            video_path=video_path,
-            caption=script_data.get("description", chosen_title),
-            channel=upload_channel,
-            title=chosen_title,
-        )
+        import trial_reels
+        if trial_reels.settings(upload_channel)["enabled"]:
+            print("[pipeline] Instagram: starting a Trial Reels test…")
+            import upload_instagram
+            from media_quality import read_words_sidecar
+            ig_caption = upload_instagram.build_caption(
+                chosen_title, script_data.get("description", chosen_title),
+                upload_instagram._channel_settings(upload_channel).get("hashtags") or [])
+            trial = trial_reels.launch(
+                upload_channel, video_path, read_words_sidecar(voice_path), ig_caption, chosen_title,
+                ctx={"word_count": script_data.get("word_count") or len(str(script_data.get("script", "")).split()),
+                     "clip_count": len(set(footage_paths)),
+                     "footage_source": log_entry.get("footage_source"),
+                     "topic_fallback": bool(log_entry.get("topic_fallback"))},
+                youtube_id=video_id,
+            )
+            ig_ok = trial["instagram_ok"]
+            log_entry["instagram_trial"] = {k: v for k, v in trial.items() if k != "instagram_ok"}
+        else:
+            print("[pipeline] Uploading to Instagram…")
+            ig_ok = upload_to_instagram(
+                video_path=video_path,
+                caption=script_data.get("description", chosen_title),
+                channel=upload_channel,
+                title=chosen_title,
+            )
         log_entry["instagram_ok"] = ig_ok
     except Exception as exc:  # noqa: BLE001
         print(f"[pipeline] Instagram upload failed (non-fatal): {exc}")

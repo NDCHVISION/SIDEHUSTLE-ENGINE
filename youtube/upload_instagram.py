@@ -26,6 +26,7 @@ Per-channel settings live under `instagram:` in youtube/channels/<channel>.yaml
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import time
@@ -107,8 +108,10 @@ def _blob_token() -> str:
     return raw.strip().strip('"').strip("'").strip()
 
 
-def host_video(video_path: str) -> str:
-    """Upload the MP4 to Vercel Blob under a random name; returns its public URL."""
+def host_video(video_path: str, ttl_days: int = 1) -> str:
+    """Upload the MP4 to Vercel Blob under a random name; returns its public URL.
+    ttl_days: how long the blob may live if nobody deletes it (trial variants
+    wait up to 3 days for their posting slot)."""
     token = _blob_token()
     if not token:
         raise RuntimeError("no BLOB_READ_WRITE_TOKEN: nowhere to host the video for Instagram")
@@ -120,7 +123,7 @@ def host_video(video_path: str) -> str:
             headers={"authorization": f"Bearer {token}", "x-api-version": BLOB_API_VERSION,
                      "x-vercel-blob-access": "public", "x-content-type": "video/mp4",
                      "x-add-random-suffix": "1", "x-cache-control-max-age": "60",
-                     "x-ttl-days": "1"},  # expires on its own even if the delete below fails
+                     "x-ttl-days": str(max(1, int(ttl_days)))},  # expires on its own even if the delete below fails
             data=fh,
             timeout=UPLOAD_TIMEOUT,
         )
@@ -147,18 +150,36 @@ def unhost_video(url: str) -> None:
         print(f"[upload_instagram] Could not delete the hosted video (non-fatal): {type(exc).__name__}")
 
 
-def _create_container(ig_user_id: str, token: str, caption: str, video_url: str) -> str:
-    resp = requests.post(
-        f"{GRAPH_BASE}/{ig_user_id}/media",
-        data={
-            "media_type": "REELS",
-            "video_url": video_url,
-            "caption": caption,
-            "share_to_feed": "true",
-            "access_token": token,
-        },
-        timeout=REQUEST_TIMEOUT,
-    )
+TRIAL_STRATEGIES = ("MANUAL", "SS_PERFORMANCE")
+
+
+class TrialUnavailable(RuntimeError):
+    """Instagram refused the trial_params (account not eligible yet, or the API
+    does not offer trials to it). The caller posts a normal Reel instead."""
+
+
+def _create_container(ig_user_id: str, token: str, caption: str, video_url: str,
+                      trial: str | None = None) -> str:
+    data = {
+        "media_type": "REELS",
+        "video_url": video_url,
+        "caption": caption,
+        "share_to_feed": "true",
+        "access_token": token,
+    }
+    if trial:
+        if trial not in TRIAL_STRATEGIES:
+            raise ValueError(f"trial must be one of {TRIAL_STRATEGIES}, not {trial!r}")
+        # Trial Reel: shown to non-followers first, kept off the grid until it
+        # graduates (Content Publishing API, Dec 2025). MANUAL = the owner taps
+        # "Share to everyone"; SS_PERFORMANCE = Instagram shares it if it does well.
+        data["trial_params"] = json.dumps({"graduation_strategy": trial})
+        data.pop("share_to_feed")
+    resp = requests.post(f"{GRAPH_BASE}/{ig_user_id}/media", data=data, timeout=REQUEST_TIMEOUT)
+    if trial and not resp.ok:
+        # Any refusal of a trial container is treated as "trials not available":
+        # the caller retries once as a normal Reel, which surfaces a real error.
+        raise TrialUnavailable(_err(resp))
     if not resp.ok:
         raise RuntimeError(f"container: {_err(resp)}")
     container_id = resp.json().get("id")
@@ -221,6 +242,37 @@ def _first_comment(media_id: str, token: str, message: str) -> bool:
     except Exception as exc:  # noqa: BLE001
         print(f"[upload_instagram] First comment failed (non-fatal): {exc}")
         return False
+
+
+def publish_reel(channel: str, caption_text: str, *, video_path: str = "", video_url: str = "",
+                 trial: str | None = None, first_comment: bool = True) -> dict[str, Any]:
+    """Publish one Reel (optionally as a Trial Reel) from a local file or an
+    already-hosted URL. ``caption_text`` is the finished caption.
+
+    Returns {"media_id", "permalink"}. Raises on failure; raises TrialUnavailable
+    when Instagram refuses trial_params. A file this function hosts is deleted
+    afterwards; a URL passed in is left for the caller to delete.
+    """
+    token = instagram_token.get_token(channel)
+    if not token:
+        raise RuntimeError(f"no Instagram token for {channel}")
+    hosted = ""
+    try:
+        ig_user_id = instagram_token.get_user_id(token)
+        if not video_url:
+            hosted = video_url = host_video(video_path)
+        container_id = _create_container(ig_user_id, token, caption_text, video_url, trial=trial)
+        print(f"[upload_instagram] Container {container_id}{' (trial ' + trial + ')' if trial else ''}; Instagram is fetching the video…")
+        _wait_until_ready(container_id, token)
+        media_id = _publish(ig_user_id, token, container_id)
+    finally:
+        if hosted:
+            unhost_video(hosted)
+    link = permalink(media_id, token)
+    print(f"[upload_instagram] Published {'Trial ' if trial else ''}Reel media_id={media_id} channel={channel} permalink={link or '?'}")
+    if first_comment:
+        _first_comment(media_id, token, str(_channel_settings(channel).get("first_comment") or "").strip())
+    return {"media_id": media_id, "permalink": link}
 
 
 def upload_to_instagram(video_path: str, caption: str, channel: str, title: str = "") -> bool:
