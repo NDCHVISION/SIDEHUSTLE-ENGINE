@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-180 Shorts on this channel (58 different topics), 11 long-form.
+181 Shorts on this channel (59 different topics), 11 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -58,6 +58,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 07:33 | finance | What 'buy now, pay later' actually costs when you miss a payment | BNPL Fees: What Happens When You Pay Late | [AahqlIaUQTg](https://youtu.be/AahqlIaUQTg) | uploaded |
 | 2026-12-09 07:33 | finance | What actually happens after your identity is stolen | A Tax Thief Can File Before You Do | [emabC1r6Yq4](https://youtu.be/emabC1r6Yq4) | uploaded |
 | 2026-12-08 07:29 | finance | Why a bank can make funds available before a check actually clears | Available Check Funds Don't Prove It's Good | [Zc2qiM6P21w](https://youtu.be/Zc2qiM6P21w) | uploaded |
 | 2026-12-07 07:30 | finance | What FDIC insurance actually covers — and what it doesn't | FDIC Insurance: Check Ownership, Not Account Count | [dXFGWBHJLdA](https://youtu.be/dXFGWBHJLdA) | uploaded |
@@ -241,7 +242,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-212 Shorts on this channel (53 different topics), 8 long-form.
+213 Shorts on this channel (54 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -274,6 +275,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 07:33 | tech | Why a password manager beats your browser's built-in one for bank log… | Browser Passwords or a Dedicated Manager? | [NOs4KINOMKc](https://youtu.be/NOs4KINOMKc) | uploaded |
 | 2026-12-09 07:33 | tech | How voice-cloning scams work and why families need a code word | How to Verify an Emergency Call | [ljagn2r6NW0](https://youtu.be/ljagn2r6NW0) | uploaded |
 | 2026-12-08 07:29 | tech | Why a "card declined" text from your bank can be a scam even when the… | Matching Card Digits Don’t Prove a Bank Text Is Real | [qUstkC0wGiI](https://youtu.be/qUstkC0wGiI) | uploaded |
 | 2026-12-07 14:14 | tech | What a tap-to-pay skimmer can and can't take from your card | What Stolen Tap Data Can’t Do | [mVRgUL8z05w](https://youtu.be/mVRgUL8z05w) | uploaded |
@@ -489,7 +491,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-211 Shorts on this channel (52 different topics), 8 long-form.
+212 Shorts on this channel (53 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -522,6 +524,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 07:33 | luxury | How the rich use trusts so their families skip probate | The Deed Detail Behind Trusts and Probate | [dTL_knZTg1s](https://youtu.be/dTL_knZTg1s) | uploaded |
 | 2026-12-09 07:33 | luxury | Why the wealthy invest in health before anything else | The $500 Wellness Flex Wealth Can't Buy | [d1ap4cplTVo](https://youtu.be/d1ap4cplTVo) | uploaded |
 | 2026-12-08 07:29 | luxury | What rich people never say out loud about money | The Quiet Rule Behind Luxury Spending | [u1URe3bOOeg](https://youtu.be/u1URe3bOOeg) | uploaded |
 | 2026-12-07 07:30 | luxury | What first-time millionaires buy that old money never would | Why Many Millionaires Skip the Mercedes Badge | [3PLNu3RC78Y](https://youtu.be/3PLNu3RC78Y) | uploaded |
