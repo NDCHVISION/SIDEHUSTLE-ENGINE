@@ -8051,5 +8051,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-09T13:40:22.768192+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "NOs4KINOMKc",
+    "title_a": "Browser Passwords or a Dedicated Manager?",
+    "title_b": "Why Use a Password Manager for Bank Logins?",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-10T15:39:58Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-10T13:41:32.314609+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "dTL_knZTg1s",
+    "title_a": "Why a Mansion in a Trust Can Still Face Probate",
+    "title_b": "The Deed Detail Behind Trusts and Probate",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-10T15:41:33Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-10T13:41:36.042581+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "AahqlIaUQTg",
+    "title_a": "Afterpay Late Fees: What One Missed Payment Costs",
+    "title_b": "BNPL Fees: What Happens When You Pay Late",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-10T15:39:58Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-10T13:40:02.182194+00:00",
+    "evaluated": false
   }
 ]
