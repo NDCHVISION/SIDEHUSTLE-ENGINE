@@ -10,6 +10,14 @@ instagram:
   enabled: true
   hashtags: ["cybersecurity", "privacy", "techtips", "scamalert", "ndch"]   # max 5
   first_comment: "Save this before you need it. Most people find out the hard way. 💪"
+  # Trial Reels (youtube/trial_reels.py): each Short posts as a Trial Reel to
+  # non-followers, plus up to 2 flash-forward openings 24 h apart. The opening
+  # watched longest after 72 h is sent to Discord to share to everyone.
+  # Falls back to a normal Reel while the account isn't eligible for trials.
+  trial:
+    enabled: true
+    graduation: MANUAL   # MANUAL = you tap "Share to everyone"; SS_PERFORMANCE = Instagram decides
+    variants: 2          # 0-2 extra openings per Short
 publishing:
   paused: false         # true = stop publishing (no API spend)
   # days: [mon, wed, fri]  # uncomment to post only on these days

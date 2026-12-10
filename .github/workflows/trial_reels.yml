@@ -1,0 +1,50 @@
+name: Trial Reels
+
+# Instagram Trial Reels lane (youtube/trial_reels.py):
+#   --post-due  posts the flash-forward openings whose 24 h / 48 h slot came
+#   --collect   reads insights 72 h after each arm posted, picks the winner,
+#               sends it to Discord, and refreshes docs/TRIAL_REELS.md
+# The test itself is started by the Daily Upload pipeline (step 12).
+on:
+  schedule:
+    - cron: '17 */3 * * *'   # every 3 hours
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trial-reels
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests pyyaml
+      - name: Post due arms, judge finished tests
+        working-directory: youtube
+        run: python trial_reels.py --post-due --collect
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f trial_reels_log.jsonl docs/TRIAL_REELS.md 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "chore: trial reels results [skip ci]"
+          for i in 1 2 3; do
+            git push -q && exit 0
+            git pull --rebase -q origin "${{ github.event.repository.default_branch }}" || true
+          done
+    env:
+      INSTAGRAM_ACCESS_TOKEN_FINANCE: ${{ secrets.INSTAGRAM_ACCESS_TOKEN_FINANCE }}
+      INSTAGRAM_ACCESS_TOKEN_TECH:    ${{ secrets.INSTAGRAM_ACCESS_TOKEN_TECH }}
+      INSTAGRAM_ACCESS_TOKEN_LUXURY:  ${{ secrets.INSTAGRAM_ACCESS_TOKEN_LUXURY }}
+      UPSTASH_REDIS_REST_URL:         ${{ secrets.UPSTASH_REDIS_REST_URL }}
+      UPSTASH_REDIS_REST_TOKEN:       ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+      BLOB_READ_WRITE_TOKEN:          ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+      DISCORD_WEBHOOK_URL:            ${{ secrets.DISCORD_WEBHOOK_URL }}
