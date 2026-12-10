@@ -53,7 +53,7 @@ def letter_field(c, x0, y0, w, h, words, seed=7):
 
 
 def build(path):
-    c = canvas.Canvas(path, pagesize=(W, H))
+    c = canvas.Canvas(path, pagesize=(W, H), initialFontName="Body")
     c.setTitle("Black History Word Search Large Print Vol 1 - Cover")
     c.setFillColor(BG)
     c.rect(0, 0, W, H, stroke=0, fill=1)

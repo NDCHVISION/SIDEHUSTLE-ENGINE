@@ -1,0 +1,378 @@
+"""Quality gate for every NDCH Golden Studios product.
+
+Nothing is uploaded to KDP or listed on Etsy unless this passes. Each rule below exists because a
+competitor lost reviews over it (see ../research/ETSY_COMPETITORS.md and ../QUALITY_RULES.md).
+
+Usage:
+    python quality_gate.py products/<product>.json        # one product
+    python quality_gate.py --all                          # every manifest in products/
+
+Exit code 0 = PASS, 1 = HOLD (do not publish). Warnings never block, holds always do.
+"""
+import glob, importlib, json, math, os, re, subprocess, sys
+from collections import Counter, defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from wordsearch import BANNED  # noqa: E402
+
+DIRS8 = [(0, 1), (1, 0), (1, 1), (-1, 1), (0, -1), (-1, 0), (-1, -1), (1, -1)]
+DIR_SETS = {
+    "easy": {(0, 1), (1, 0), (1, 1), (-1, 1)},   # forward, down, both forward diagonals
+    "kids": {(0, 1), (1, 0), (1, 1)},            # forward, down, down-right
+    "all": set(DIRS8),
+}
+FORMATS = {
+    # format: (min margin from trim edge in inches, max file MB, min image ppi to hold, ppi to warn)
+    "kdp_paperback": (0.375, 650, 200, 300),
+    "kdp_hardcover": (0.375, 650, 200, 300),
+    "printable": (0.25, 20, 150, 200),
+    "tablet": (0.15, 20, 100, 150),
+}
+EM_DASH = "—"
+
+
+class Report:
+    def __init__(self, name):
+        self.name, self.holds, self.warns, self.passes = name, [], [], []
+
+    def hold(self, msg): self.holds.append(msg)
+    def warn(self, msg): self.warns.append(msg)
+    def ok(self, msg): self.passes.append(msg)
+
+    def print(self):
+        status = "HOLD" if self.holds else "PASS"
+        print(f"\n=== {self.name}: {status} ===")
+        for m in self.passes: print(f"  ok    {m}")
+        for m in self.warns: print(f"  WARN  {m}")
+        for m in self.holds: print(f"  HOLD  {m}")
+        return not self.holds
+
+
+def run(cmd):
+    return subprocess.run(cmd, capture_output=True, text=True).stdout
+
+
+def page_sizes(pdf):
+    sizes = []
+    for line in run(["pdfinfo", "-f", "1", "-l", "9999", pdf]).splitlines():
+        m = re.match(r"Page\s+\d+ size:\s+([\d.]+) x ([\d.]+) pts", line)
+        if m:
+            sizes.append((float(m.group(1)) / 72, float(m.group(2)) / 72))
+    return sizes
+
+
+def bbox_pages(pdf):
+    """Every word on every page with its box, from pdftotext -bbox."""
+    html = run(["pdftotext", "-bbox", pdf, "-"])
+    pages = []
+    for chunk in html.split("<page ")[1:]:
+        pw, ph = map(float, re.search(r'width="([\d.]+)" height="([\d.]+)"', chunk).groups())
+        words = [(float(a), float(b), float(c), float(d), w) for a, b, c, d, w in
+                 re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</word>', chunk)]
+        pages.append((pw, ph, words))
+    return pages
+
+
+def read_grid(words, n):
+    """Rebuild an n x n letter grid from single-letter words, by position. None if it isn't there."""
+    letters = [w for w in words if len(w[4]) == 1 and w[4].isalpha() and w[4].isupper()]
+    if len(letters) < n * n:
+        return None
+    heights = Counter(round(w[3] - w[1], 1) for w in letters)
+    h = heights.most_common(1)[0][0]
+    letters = [w for w in letters if abs((w[3] - w[1]) - h) < 0.6]
+    rows = defaultdict(list)
+    for w in letters:
+        rows[round((w[1] + w[3]) / 2 / 3)].append(w)
+    rowkeys = sorted(rows, key=lambda k: -len(rows[k]))[:n]
+    if len(rowkeys) != n or any(len(rows[k]) != n for k in rowkeys):
+        return None
+    return ["".join(w[4] for w in sorted(rows[k], key=lambda w: w[0])) for k in sorted(rowkeys)]
+
+
+def count_hits(grid, word):
+    n, hits = len(grid), []
+    for r in range(n):
+        for c in range(n):
+            for dr, dc in DIRS8:
+                if all(0 <= r + dr * i < n and 0 <= c + dc * i < n and grid[r + dr * i][c + dc * i] == word[i]
+                       for i in range(len(word))):
+                    hits.append((dr, dc))
+    if word == word[::-1]:
+        hits = hits[: len(hits) // 2]
+    return hits
+
+
+def grid_lines(grid):
+    n = len(grid)
+    out = list(grid) + ["".join(grid[r][c] for r in range(n)) for c in range(n)]
+    for k in range(-n + 1, n):
+        out.append("".join(grid[r][r - k] for r in range(n) if 0 <= r - k < n))
+        out.append("".join(grid[r][n - 1 - r + k] for r in range(n) if 0 <= n - 1 - r + k < n))
+    return out + [s[::-1] for s in out]
+
+
+# ---------------------------------------------------------------- checks
+
+def check_pdf_basics(pdf, m, rep, fmt):
+    if not os.path.exists(pdf):
+        rep.hold(f"file missing: {pdf}"); return False
+    mb = os.path.getsize(pdf) / 1e6
+    limit = FORMATS[fmt][1]
+    (rep.hold if mb > limit else rep.ok)(f"file size {mb:.1f} MB (limit {limit} MB)")
+    sizes = page_sizes(pdf)
+    if not sizes:
+        rep.hold("PDF has no readable pages (corrupt?)"); return False
+    want = m.get("trim_in")
+    if want:
+        bad = [i + 1 for i, (w, h) in enumerate(sizes) if abs(w - want[0]) > 0.02 or abs(h - want[1]) > 0.02]
+        (rep.hold if bad else rep.ok)(
+            f"page size {want[0]} x {want[1]} in" + (f": wrong on pages {bad[:10]}" if bad else " on every page"))
+    land = [i + 1 for i, (w, h) in enumerate(sizes) if w > h]
+    if land and not m.get("landscape_ok"):
+        rep.hold(f"landscape pages {land[:10]} (buyers complain about wrong orientation)")
+    lo, hi = m.get("pages", [1, 9999])
+    (rep.hold if not lo <= len(sizes) <= hi else rep.ok)(f"{len(sizes)} pages (expected {lo} to {hi})")
+    fonts = run(["pdffonts", pdf]).splitlines()[2:]
+    not_emb = [l.split()[0] for l in fonts if l.split() and len(l.split()) >= 5 and l.split()[-5] == "no"]
+    (rep.hold if not_emb else rep.ok)("fonts embedded" + (f": NOT embedded {not_emb}" if not_emb else ""))
+    return True
+
+
+def check_images(pdf, rep, fmt, label):
+    hold_ppi, warn_ppi = FORMATS[fmt][2], FORMATS[fmt][3]
+    lines = run(["pdfimages", "-list", pdf]).splitlines()[2:]
+    low_h, low_w = [], []
+    for l in lines:
+        p = l.split()
+        if len(p) < 14 or p[2] in ("smask", "mask"):
+            continue
+        ppi = min(int(p[12]), int(p[13]))
+        if ppi < hold_ppi: low_h.append((p[0], ppi))
+        elif ppi < warn_ppi: low_w.append((p[0], ppi))
+    if low_h: rep.hold(f"{label}: images below {hold_ppi} ppi (grainy print): {low_h[:5]}")
+    elif low_w: rep.warn(f"{label}: images at {low_w[0][1]} ppi, below the {warn_ppi} ppi ideal")
+    else: rep.ok(f"{label}: image resolution fine ({len(lines)} images)")
+
+
+def check_margins(pages, rep, fmt, skip_pages=()):
+    """KDP minimums: 0.25 in on the outside, top and bottom; the inside (gutter) needs more as pages grow.
+    Printables and tablet files use one margin all round."""
+    outside = FORMATS[fmt][0] * 72
+    n = len(pages)
+    gutter = (0.375 if n <= 150 else 0.5 if n <= 300 else 0.625) * 72 if fmt.startswith("kdp") else outside
+    if fmt.startswith("kdp"):
+        outside = 0.25 * 72
+    bad = []
+    for i, (pw, ph, words) in enumerate(pages, 1):
+        if i in skip_pages:
+            continue
+        left, right = (gutter, outside) if i % 2 == 1 else (outside, gutter)
+        for x0, y0, x1, y1, w in words:
+            if x0 < left - 0.5 or y0 < outside - 0.5 or x1 > pw - right + 0.5 or y1 > ph - outside + 0.5:
+                bad.append((i, w)); break
+    (rep.hold if bad else rep.ok)(
+        f"all text inside the safe area (gutter {gutter / 72:.3f} in, edges {outside / 72:.3f} in)"
+        + (f": outside on {bad[:6]}" if bad else ""))
+
+
+def check_text_rules(pages, m, rep):
+    text = "\n".join(" ".join(w[4] for w in words) for _, _, words in pages)
+    for need in m.get("must_contain", []):
+        (rep.ok if need.lower() in text.lower() else rep.hold)(f'contains "{need}"')
+    for bad in m.get("must_not_contain", []):
+        if bad.lower() in text.lower():
+            rep.hold(f'contains "{bad}" (wrong brand or banned phrase)')
+    if m.get("no_em_dash") and EM_DASH in text:
+        rep.hold("contains an em dash")
+
+
+def check_word_search(pages, m, rep):
+    ws = m["word_search"]
+    mod = importlib.import_module(ws["themes_module"])
+    themes = mod.THEMES
+    n, dirs = ws["grid"], DIR_SETS[ws.get("directions", "easy")]
+    expected = ws.get("puzzles", len(themes))
+    (rep.ok if len(themes) == expected else rep.hold)(f"{len(themes)} themes for {expected} promised puzzles")
+
+    titles = [t[0] for t in themes]
+    dup_t = [t for t, c in Counter(titles).items() if c > 1]
+    (rep.hold if dup_t else rep.ok)("theme titles unique" + (f": repeated {dup_t}" if dup_t else ""))
+    sets = Counter(frozenset(w for w, _ in t[1]) for t in themes)
+    (rep.hold if any(c > 1 for c in sets.values()) else rep.ok)("no two puzzles share the same word list")
+
+    found_pages, grids, problems, words_checked = {}, [], [], 0
+    for idx, (pw, ph, words) in enumerate(pages, 1):
+        txt = " ".join(w[4] for w in words)
+        mm = re.search(r"PUZZLE (\d+)\b", txt)
+        if not mm or re.search(r"ANSWER|SOLUTION", txt.upper()[:200]):
+            continue
+        num = int(mm.group(1))
+        if num in found_pages:
+            continue
+        grid = read_grid(words, n)
+        if grid is None:
+            continue
+        found_pages[num] = idx
+        grids.append(tuple(grid))
+        theme = themes[num - 1]
+        flat = re.sub(r"[^A-Z]", "", txt.upper())
+        for disp, _ in theme[1]:
+            w = re.sub(r"[^A-Z]", "", disp.upper())
+            words_checked += 1
+            hits = count_hits(grid, w)
+            if len(hits) != 1:
+                problems.append(f"puzzle {num} '{disp}': in the grid {len(hits)} times")
+            elif hits[0] not in dirs:
+                problems.append(f"puzzle {num} '{disp}': runs in a direction this book promises not to use")
+            if w not in flat:
+                problems.append(f"puzzle {num} '{disp}': missing from the printed word list")
+        lines = grid_lines(grid)
+        allowed = {re.sub(r'[^A-Z]', '', d.upper()) for d, _ in theme[1]}
+        for b in BANNED:
+            if any(b in l for l in lines) and not any(b in a or b in a[::-1] for a in allowed):
+                problems.append(f"puzzle {num}: banned word '{b}' appears in the grid")
+    missing = sorted(set(range(1, expected + 1)) - set(found_pages))
+    (rep.hold if missing else rep.ok)(
+        f"{len(found_pages)} puzzle pages read from the PDF" + (f": missing puzzles {missing[:10]}" if missing else ""))
+    (rep.hold if problems else rep.ok)(
+        f"{words_checked} words solved from the printed grids" + (": " + "; ".join(problems[:8]) if problems else ", each exactly once"))
+    dupg = len(grids) - len(set(grids))
+    (rep.hold if dupg else rep.ok)("no duplicate grids" + (f": {dupg} repeated" if dupg else ""))
+    first_ans = next((i for i, (_, _, words) in enumerate(pages) if re.search(r"ANSWER|SOLUTION", " ".join(w[4] for w in words).upper())), None)
+    if first_ans is None:
+        rep.hold("no answer key found")
+    else:
+        ans_text = " ".join(" ".join(w[4] for w in words) for _, _, words in pages[first_ans:])
+        keyed = {int(x) for x in re.findall(r"\b(\d{1,3})\.\s", ans_text + " ")}
+        miss = [k for k in range(1, expected + 1) if k not in keyed]
+        (rep.hold if miss else rep.ok)("answer key covers every puzzle" + (f": missing {miss[:10]}" if miss else ""))
+    check_spelling(themes, rep)
+
+
+def check_spelling(themes, rep):
+    try:
+        from spellchecker import SpellChecker
+    except ImportError:
+        rep.warn("pyspellchecker not installed; word lists not spell-checked"); return
+    sp = SpellChecker()
+    allow = set()
+    path = os.path.join(HERE, "proper_nouns.txt")
+    if os.path.exists(path):
+        allow = {l.strip().lower() for l in open(path) if l.strip() and not l.startswith("#")}
+    unknown = set()
+    for t in themes:
+        for disp, _ in t[1]:
+            for tok in re.findall(r"[A-Za-z]+", disp):
+                tl = tok.lower()
+                if tl not in allow and sp.unknown([tl]):
+                    unknown.add(tok)
+    if unknown:
+        rep.warn(f"{len(unknown)} words not in the dictionary or proper_nouns.txt; confirm spelling, then add them: "
+                 + ", ".join(sorted(unknown)[:40]))
+    else:
+        rep.ok("every word list entry spell-checked")
+
+
+def check_links(pdf, m, rep):
+    from pypdf import PdfReader
+    r = PdfReader(pdf)
+    total, broken, external = 0, [], []
+    page_ids = {p.indirect_reference.idnum: i for i, p in enumerate(r.pages) if p.indirect_reference}
+    for i, page in enumerate(r.pages, 1):
+        for a in page.get("/Annots") or []:
+            a = a.get_object()
+            if a.get("/Subtype") != "/Link":
+                continue
+            total += 1
+            act = a.get("/A")
+            dest = a.get("/Dest") or (act.get_object().get("/D") if act else None)
+            if act and act.get_object().get("/S") == "/URI":
+                external.append(i); continue
+            try:
+                if isinstance(dest, str) or hasattr(dest, "startswith"):
+                    ok = dest in (r.named_destinations or {})
+                else:
+                    target = dest[0].idnum if dest else None
+                    ok = target in page_ids
+            except Exception:
+                ok = False
+            if not ok:
+                broken.append(i)
+    want = m.get("min_links", 0)
+    if total < want:
+        rep.hold(f"only {total} links, expected at least {want} (index to puzzle to answer and back)")
+    (rep.hold if broken else rep.ok)(f"{total} internal links checked" + (f": broken on pages {broken[:10]}" if broken else ", all resolve"))
+    if external:
+        rep.warn(f"external links on pages {external[:5]}")
+
+
+def check_listing(m, rep):
+    L = m.get("listing")
+    if not L:
+        return
+    text = (L.get("title", "") + "\n" + L.get("description", "")).lower()
+    rules = [
+        ("digital download" in text or m.get("format", "").startswith("kdp"), 'says "digital download" so buyers know they print it'),
+        ((not m.get("uses_ai")) or ("ai" in re.findall(r"\b\w+\b", text)), "discloses AI use"),
+        (str(m.get("word_search", {}).get("puzzles", "")) in text if m.get("word_search") else True, "puzzle count in the listing matches the file"),
+        (any(k in text for k in ("easy", "medium", "hard", "ages", "large print", "difficulty")), "states difficulty or age"),
+        (any(k in text for k in ("letter", "a4", "8.5 x 11", "8.25 x 11")), "states the page size"),
+        (len(L.get("photos", [])) >= 4, "at least 4 photos (cover, inside page, answer key, what you get)"),
+    ]
+    for ok, msg in rules:
+        (rep.ok if ok else rep.hold)(f"listing {msg}")
+    if EM_DASH in L.get("title", "") + L.get("description", ""):
+        rep.warn("listing copy contains an em dash")
+
+
+def check_bingo(cards, pool, rep, cells=24):
+    """For bingo products: every card unique, pool big enough that a coverall does not end in a room-wide tie."""
+    sigs = [frozenset(c) for c in cards]
+    (rep.hold if len(set(sigs)) != len(sigs) else rep.ok)(f"{len(cards)} bingo cards, all unique")
+    (rep.hold if len(pool) < 2 * cells else rep.ok)(f"calling pool of {len(pool)} items (need at least {2 * cells})")
+
+
+# ---------------------------------------------------------------- driver
+
+def gate(manifest_path):
+    m = json.load(open(manifest_path))
+    base = os.path.dirname(os.path.abspath(manifest_path))
+    rep = Report(m["name"])
+    fmt = m["format"]
+    pdf = os.path.normpath(os.path.join(base, m["interior"]))
+    if check_pdf_basics(pdf, m, rep, fmt):
+        pages = bbox_pages(pdf)
+        check_images(pdf, rep, fmt, "interior")
+        check_margins(pages, rep, fmt, skip_pages=set(m.get("margin_skip_pages", [])))
+        check_text_rules(pages, m, rep)
+        if "word_search" in m:
+            check_word_search(pages, m, rep)
+        if fmt == "tablet" or m.get("min_links"):
+            check_links(pdf, m, rep)
+    if m.get("cover"):
+        cov = os.path.normpath(os.path.join(base, m["cover"]))
+        if os.path.exists(cov):
+            sz = page_sizes(cov)
+            want = m.get("cover_in")
+            if want and sz:
+                w, h = sz[0]
+                (rep.hold if abs(w - want[0]) > 0.02 or abs(h - want[1]) > 0.02 else rep.ok)(
+                    f"cover {w:.3f} x {h:.3f} in (needs {want[0]} x {want[1]})")
+            check_images(cov, rep, fmt, "cover")
+            ctext = run(["pdftotext", cov, "-"])
+            for bad in m.get("must_not_contain", []):
+                if bad.lower() in ctext.lower():
+                    rep.hold(f'cover contains "{bad}"')
+        else:
+            rep.hold(f"cover missing: {cov}")
+    check_listing(m, rep)
+    return rep.print()
+
+
+if __name__ == "__main__":
+    paths = sorted(glob.glob(os.path.join(HERE, "..", "products", "*.json"))) if sys.argv[1:] == ["--all"] else sys.argv[1:]
+    results = [gate(p) for p in paths]
+    print(f"\n{sum(results)}/{len(results)} products PASS")
+    sys.exit(0 if all(results) else 1)

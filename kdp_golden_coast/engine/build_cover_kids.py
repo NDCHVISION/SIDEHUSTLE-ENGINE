@@ -94,7 +94,7 @@ def tile_grid(c, cx, top, n_cols, n_rows, cell):
 
 
 def build(out):
-    c = canvas.Canvas(out, pagesize=(W, H))
+    c = canvas.Canvas(out, pagesize=(W, H), initialFontName="Body")
     c.setTitle("Black History Word Search for Kids Vol 1 - Cover")
     sky(c, 0, W, 3)
     fx0 = BLEED + TRIM_W + SPINE

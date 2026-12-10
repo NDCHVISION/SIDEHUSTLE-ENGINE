@@ -23,7 +23,7 @@ CAPSULE = Color(0.15, 0.15, 0.15, alpha=0.9)
 
 class Book:
     def __init__(self, path, title):
-        self.c = canvas.Canvas(path, pagesize=(W, H))
+        self.c = canvas.Canvas(path, pagesize=(W, H), initialFontName="Body", initialFontSize=11)
         self.c.setTitle(title)
         self.page = 0
 

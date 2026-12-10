@@ -80,7 +80,7 @@ def centered(c, txt, font, size, cx, y, color=white, max_w=None, shadow=False):
 def build(art_path, out_pdf):
     front_art(art_path, "assets/_front.jpg")
     star_back("assets/_back.jpg")
-    c = canvas.Canvas(out_pdf, pagesize=(W, H))
+    c = canvas.Canvas(out_pdf, pagesize=(W, H), initialFontName="Body")
     c.setTitle("Black History Word Search Large Print Vol 1 - Cover")
     c.drawImage("assets/_back.jpg", 0, 0, width=BLEED + TRIM_W + SPINE, height=H)
     fx0 = BLEED + TRIM_W + SPINE

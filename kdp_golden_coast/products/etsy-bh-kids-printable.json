@@ -1,0 +1,34 @@
+{
+ "name": "Etsy printable: Black History Word Search for Kids (40)",
+ "format": "printable",
+ "interior": "../books/black-history-kids-vol1/BlackHistoryWordSearchKids_Vol1_Interior.pdf",
+ "trim_in": [
+  8.5,
+  11
+ ],
+ "pages": [
+  50,
+  60
+ ],
+ "uses_ai": true,
+ "must_contain": [
+  "All rights reserved",
+  "HOW TO PLAY"
+ ],
+ "word_search": {
+  "themes_module": "themes_bh_kids",
+  "grid": 12,
+  "directions": "kids",
+  "puzzles": 40
+ },
+ "listing": {
+  "title": "Black History Month Word Search for Kids, 40 Printable Puzzles with Fun Facts, Ages 8-12, Classroom Activity with Answer Keys, PDF",
+  "description": "40 printable Black History word search puzzles for kids ages 8 to 12. Puzzles and fact text were created with AI tools, then checked. Cover art was made with Canva AI. 1 PDF, 53 pages, US Letter (8.5 x 11 in). Easy 12 x 12 grids. Answer keys for all 40 puzzles. This is a digital download.",
+  "photos": [
+   "kids_1.jpg",
+   "kids_2.jpg",
+   "kids_3.jpg",
+   "kids_4.jpg"
+  ]
+ }
+}

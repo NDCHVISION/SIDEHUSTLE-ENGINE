@@ -1,0 +1,31 @@
+{
+ "name": "Black History Word Search for Kids Vol 1 (KDP paperback)",
+ "format": "kdp_paperback",
+ "interior": "../books/black-history-kids-vol1/BlackHistoryWordSearchKids_Vol1_Interior.pdf",
+ "trim_in": [
+  8.5,
+  11
+ ],
+ "pages": [
+  50,
+  60
+ ],
+ "cover": "../books/black-history-kids-vol1/BlackHistoryWordSearchKids_Vol1_Cover.pdf",
+ "cover_in": [
+  17.369,
+  11.25
+ ],
+ "uses_ai": true,
+ "must_contain": [
+  "All rights reserved",
+  "HOW TO PLAY",
+  "Did you know?"
+ ],
+ "word_search": {
+  "themes_module": "themes_bh_kids",
+  "grid": 12,
+  "directions": "kids",
+  "puzzles": 40,
+  "answers_per_page": 4
+ }
+}

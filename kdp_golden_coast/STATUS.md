@@ -24,6 +24,11 @@ KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
 - **Sept 2027:** add a Cozy Christmas Critters hardcover gift edition once the author name is fixed.
 - **Ideas parked:** Black History Vol 2; a Kindle reader-style kids' fact book (puzzle books stay print and printable only, no Kindle ebook).
 
+## Quality gate
+
+Every product must pass `engine/quality_gate.py` (rules in `QUALITY_RULES.md`). Dec 10: all 5 current products pass.
+The gate found that every PDF carried an unembedded Helvetica font from the PDF library's default; all builders now start pages with an embedded font, and every book file was rebuilt (puzzles unchanged). The copies already submitted to KDP still carry it; if KDP flags fonts, upload the rebuilt files from `books/`. The two Etsy downloads also still use the earlier files; swap them in next time the listings are edited.
+
 ## Rules learned
 
 - KDP: 2 new titles per format per week since Sep 21, 2026; hardcover has its own limit. Puzzle and coloring books are not low-content. Reviews can take 3-4 weeks.

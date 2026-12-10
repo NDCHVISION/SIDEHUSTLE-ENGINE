@@ -1,0 +1,30 @@
+{
+ "name": "Black History Word Search, Large Print Vol 1 (KDP hardcover)",
+ "format": "kdp_hardcover",
+ "interior": "../books/black-history-vol1-hardcover/BlackHistoryWordSearch_Vol1_Hardcover_Interior.pdf",
+ "trim_in": [
+  8.25,
+  11
+ ],
+ "pages": [
+  100,
+  110
+ ],
+ "cover": "../books/black-history-vol1-hardcover/BlackHistoryWordSearch_Vol1_Hardcover_Cover.pdf",
+ "cover_in": [
+  18.498,
+  12.417
+ ],
+ "uses_ai": true,
+ "must_contain": [
+  "All rights reserved",
+  "HOW TO PLAY"
+ ],
+ "word_search": {
+  "themes_module": "themes_bh_v2",
+  "grid": 15,
+  "directions": "easy",
+  "puzzles": 80,
+  "answers_per_page": 4
+ }
+}
