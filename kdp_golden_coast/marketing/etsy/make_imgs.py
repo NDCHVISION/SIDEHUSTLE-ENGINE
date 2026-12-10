@@ -24,7 +24,7 @@ def make(prefix, cover, interior, pages, title, sub, bullets):
     c=Image.new("RGB",(W,H),NIGHT); banner(c,title,sub)
     fr=front(cover); fr=fr.resize((int(fr.width*1150/fr.height),1150))
     p1=page(interior,pages[0]).resize((780,1010)); p2=page(interior,pages[1]).resize((780,1010))
-    shadowed(c,p2,(1150,330)); shadowed(c,p1,(1000,390)); shadowed(c,fr,(150,330))
+    shadowed(c,p1,(1050,380)); shadowed(c,fr,(170,330))
     c.save(f"{prefix}_1.jpg",quality=92)
     # 2 sample page large
     c=Image.new("RGB",(W,H),NIGHT); banner(c,"A LOOK INSIDE",sub)

@@ -16,7 +16,7 @@ KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
 
 ## Pending
 
-- **Sat Dec 12, 2026, 6 PM Central:** the weekly paperback slots reset (2 new paperbacks per week, Sunday 00:00 UTC). Upload the kids' edition from `books/black-history-kids-vol1/`. Categories: Children's Books > Activities > Word Search; Children's Books > History > United States; Children's Books > People & Places > United States > African American. Reading age 8 to 12. AI disclosure: texts, entire work, minimal editing (Claude); images none (cover is drawn in code). Second slot: open.
+- **Sat Dec 12, 2026, 6 PM Central:** the weekly paperback slots reset (2 new paperbacks per week, Sunday 00:00 UTC). Upload the kids' edition from `books/black-history-kids-vol1/`. Categories: Children's Books > Activities > Word Search; Children's Books > History > United States; Children's Books > People & Places > United States > African American. Reading age 8 to 12. AI disclosure: texts, entire work, minimal editing (Claude); images, one or a few, minimal editing (Canva AI cover art). Second slot: open.
 - **When Cozy Christmas Critters goes live:** within 72 hours of going live, change the author to NDCH Golden Coast Studios AND upload `books/cozy-christmas-critters/CozyChristmasCritters_Cover_v2.pdf` in the same edit (KDP requires the cover to match the author). Reminders set for Dec 12 7 PM and Dec 17 11:40 AM Central.
 - **Etsy (shop NDCHGoldenCoast):** fill in About, policies and announcement. Add a plain photo of one printed page to each listing before Etsy starts enforcing its photo rule in early 2027 (digital listings may only need the page previews they already have; check then).
 - **TikTok:** separate account for the books and printables line (not the NDCH accounts). First video and caption ready in `marketing/tiktok/`; add a trending sound in the app before posting.
@@ -47,6 +47,7 @@ KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
 - **Dec 9, 2026:** Coloring cover v2 made with NDCH Golden Coast Studios branding (waits for the book to go live).
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
+- **Dec 10, 2026:** Kids' cover redone with painted Canva AI art to match the adult book; Etsy kids listing photos and the TikTok updated.
 - **Dec 9, 2026:** Both Black History printables listed on Etsy; AI disclosure added to the Christmas listing; first TikTok video made.
 
 ## How to rebuild
@@ -59,5 +60,5 @@ TRIM_W=8.25 python build_book.py out.pdf           # adult hardcover interior
 python build_cover2.py assets/art_v2.jpg cover.pdf # adult paperback cover
 python build_cover_hc.py assets/art_v2.jpg hc.pdf  # adult hardcover cover
 python build_kids.py kids.pdf                      # kids interior
-python build_cover_kids.py kids_cover.pdf 53       # kids cover (page count)
+python build_cover_kids2.py assets/kids_art.jpg kids_cover.pdf  # kids cover (painted art; build_cover_kids.py is the older code-drawn version)
 ```
