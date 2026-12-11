@@ -7798,7 +7798,9 @@
     "evaluated_at": "2026-12-05T18:35:45.935086+00:00",
     "views": 7,
     "decision": "kept",
-    "winning_title": "Limit Which Sites Your Extensions Can Access"
+    "winning_title": "Limit Which Sites Your Extensions Can Access",
+    "views_7d": 27,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "peP9gzvg-2M",
@@ -7813,7 +7815,9 @@
     "evaluated_at": "2026-12-05T18:35:46.973245+00:00",
     "views": 217,
     "decision": "kept",
-    "winning_title": "Can a Bag Reveal Old Money?"
+    "winning_title": "Can a Bag Reveal Old Money?",
+    "views_7d": 262,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "G5uMqrQaQUI",
@@ -7828,7 +7832,9 @@
     "evaluated_at": "2026-12-05T18:35:47.384959+00:00",
     "views": 55,
     "decision": "kept",
-    "winning_title": "Calculate Your Emergency Fund Target"
+    "winning_title": "Calculate Your Emergency Fund Target",
+    "views_7d": 60,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "zEfM0Ayktdo",
@@ -8079,7 +8085,11 @@
     "public_at": "2026-12-10T15:39:58Z",
     "title_used": "a",
     "uploaded_at": "2026-12-10T13:41:32.314609+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-11T18:40:15.282313+00:00",
+    "views": 160,
+    "decision": "kept",
+    "winning_title": "Browser Passwords or a Dedicated Manager?"
   },
   {
     "video_id": "dTL_knZTg1s",
@@ -8090,7 +8100,11 @@
     "public_at": "2026-12-10T15:41:33Z",
     "title_used": "b",
     "uploaded_at": "2026-12-10T13:41:36.042581+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-11T18:40:15.829042+00:00",
+    "views": 67,
+    "decision": "kept",
+    "winning_title": "The Deed Detail Behind Trusts and Probate"
   },
   {
     "video_id": "AahqlIaUQTg",
@@ -8101,7 +8115,11 @@
     "public_at": "2026-12-10T15:39:58Z",
     "title_used": "b",
     "uploaded_at": "2026-12-10T13:40:02.182194+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-11T18:40:16.195348+00:00",
+    "views": 15,
+    "decision": "kept",
+    "winning_title": "BNPL Fees: What Happens When You Pay Late"
   },
   {
     "video_id": "JZ3jVHQrAA0",
