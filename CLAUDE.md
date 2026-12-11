@@ -42,3 +42,8 @@ Owner's standing rule (Dec 2, 2026): every video has to be polished and on point
 - A HOLD blocks the upload. Don't loosen a check to get a product through; fix the product. Add checks freely when a new complaint pattern shows up.
 - New names in word lists are added to `engine/proper_nouns.txt` only after the spelling is confirmed.
 - `kdp_golden_coast/STATUS.md` is the running log of what's live and what's pending.
+
+## Cadence and trend changes
+
+- **`docs/CADENCE_AND_TREND_RULES.md` holds the hard rules** for posting rhythm and the weekly trend check (Dec 10, 2026): fixed slots over volume, judge on 7-day views, one change at a time with a dated line in its change log, and monitoring that reports but never moves or publishes a video by itself.
+- Any change to topics, voice, length, hook, cover or schedule gets its change-log line the day it ships.

@@ -1,0 +1,42 @@
+# Cadence and trend rules: NDCH Finance, Tech, Luxury (hard rules, Dec 10, 2026)
+
+The NDCH reels, FREQ, REALMS and the other hub series follow the same rules in NDCH-DREAMFORGE-ENGINE `docs/CADENCE_AND_TREND_RULES.md`.
+
+## What the data says (read Dec 10, 2026)
+
+- **Shorts are already steady.** One a day per channel since Nov 15 (Finance 27, Tech 28, Luxury 27 in 26 days), from the 7:23 AM CT run. That is the predictable rhythm the outside research favours, so the Shorts cadence stays as it is.
+- **Gaps did not sink the channels.** Uploads stopped Oct 26 to Nov 14 (runner outage). Tech's best stretch started the week uploads came back (see `channel_reviews/2026-12-06_trend_review.md`).
+- **What moves views is topic and channel, not volume.** Money or status inside a concrete scene with a hidden rule travels; how-things-are-made and lecture-style topics don't (Dec 6 trend review, Dec 8 rotation report).
+- **Long-form is not landing yet.** Public long-forms sit at 0 to 9 views while Shorts on the same channels reach 30 to 1,200. Up to 2 a week per channel is kept for now, but the long-form trigger below watches it.
+- **Christmas week is stacked.** Dec 24, 5:00 PM CT has a long-form on all three channels, and Luxury has Dec 24 and Dec 26. Each channel's long-form schedule is independent, so this is allowed; it is flagged so its numbers are read with the holiday in mind.
+
+## Hard rules
+
+1. **Fixed slots beat volume.** Shorts stay at one a day per channel. Long-form keeps a fixed weekday and time per channel. Never add volume to chase views.
+2. **No repeats.** The polish gate already holds a repeated topic or title. A double upload of the same Short (as on Dec 1) is a bug to fix in the pipeline, not a post.
+3. **No dead air.** If the daily run fails 2 days in a row on a channel, Discord gets an alert and the owner is told.
+4. **Judge on 7-day views** (owner decision, Dec 2026). Day-1 views stay a secondary column. No cadence or format decision on fewer than 10 Shorts or 3 weeks of data.
+5. **One change at a time, dated.** Every change to topics, voice, length, hook, cover or schedule gets a line in the change log below on the day it ships. Changes that ship together can't be told apart (the Nov 22 bundle).
+6. **Monitoring reports, the owner decides.** The weekly check flags; it never makes a video public, private or reschedules one on its own.
+
+## Weekly trend check (every Monday)
+
+Compare each channel's 7-day median views for Shorts aged 7 to 14 days with the 4 weeks before, and save the result to `docs/channel_reviews/YYYY-MM-DD_trend_check.md`.
+
+| Trigger | Threshold | What happens |
+| --- | --- | --- |
+| Drop | 7-day median down 50% or more, two weeks running | Find the change-log entry before the drop; propose undoing that one change |
+| Rise | 7-day median up 2x or more | Name what the winners share; propose it as a topic-library or generator rule |
+| Outlier | Any Short at 5x its channel median or more | Record topic, hook and length; feed the angle to the other channels as a new angle, never a re-upload |
+| Clash | Two long-forms on one channel within 2 days, or a channel with no long-form for 14 days while long-form is on | List it and the proposed date |
+| Stall | 0 net subscribers on a channel for 3 weeks | Review that channel's topic mix |
+| Long-form | 6 long-forms in a row on a channel under that channel's Short median at 7 days | Propose putting long-form on hold there (owner decides) |
+
+## Change log
+
+| Date | Channel | Change | Read it again on |
+| --- | --- | --- | --- |
+| Nov 22, 2026 | all | rotation experiment, ~30 s scripts, per-channel point of view, scheduled publish (shipped together) | done (Dec 8 report) |
+| Dec 7, 2026 | Luxury | earlier voice and wealth-contrast angle restored (test) | Dec 21 |
+| Dec 9, 2026 | Tech | Instagram Trial Reels on | Dec 30 |
+| Dec 10, 2026 | all | these cadence and trend rules adopted | Dec 31 |
