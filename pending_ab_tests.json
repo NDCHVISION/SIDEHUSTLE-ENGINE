@@ -8102,5 +8102,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-10T13:40:02.182194+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "JZ3jVHQrAA0",
+    "title_a": "Change Your Router\u2019s Default Password",
+    "title_b": "Your Wi-Fi Password Isn\u2019t Your Admin Password",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-11T15:41:05Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-11T13:42:00.356850+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "DwpRjfBWZ7o",
+    "title_a": "The $20,000 Advisor Fee Example",
+    "title_b": "Tutors, Doctors, and Wealthy Family Advisors",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-11T15:40:03Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-11T13:40:06.279452+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "nj0XrfsNkOs",
+    "title_a": "Why Whole Life Costs More Than Term",
+    "title_b": "Where Whole Life Premiums Go",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-11T15:39:40Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-11T13:39:42.833394+00:00",
+    "evaluated": false
   }
 ]
