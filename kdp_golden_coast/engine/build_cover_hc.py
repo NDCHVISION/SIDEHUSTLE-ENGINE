@@ -100,7 +100,7 @@ def build(art_path, out_pdf):
     centered(c, "80 PUZZLES  |  FULL SOLUTIONS", "BodyMed", 13, fcx, BLEED + 1.27 * inch, GOLD, shadow=True)
     lw = 0.3 * inch
     c.drawImage("assets/logo_gold.png", fcx - lw / 2, BLEED + 0.81 * inch, width=lw, height=lw * 741 / 801, mask="auto")
-    centered(c, "NDCH GOLDEN COAST STUDIOS", "Head", 7, fcx, BLEED + 0.69 * inch, white)
+    centered(c, "NDCH GOLDEN STUDIOS", "Head", 7, fcx, BLEED + 0.69 * inch, white)
 
     # ---------- BACK ----------
     bcx = BLEED + (TRIM_W - HINGE) / 2
@@ -128,7 +128,7 @@ def build(art_path, out_pdf):
     c.drawImage("assets/logo_gold.png", BLEED + SAFE + 0.15 * inch, BLEED + SAFE + 0.15 * inch,
                 width=0.4 * inch, height=0.4 * inch * 741 / 801, mask="auto")
     c.setFillColor(white); c.setFont("Head", 8)
-    c.drawString(BLEED + SAFE + 0.65 * inch, BLEED + SAFE + 0.27 * inch, "NDCH GOLDEN COAST STUDIOS")
+    c.drawString(BLEED + SAFE + 0.65 * inch, BLEED + SAFE + 0.27 * inch, "NDCH GOLDEN STUDIOS")
     # ---------- SPINE ----------
     c.saveState()
     c.translate(BLEED + TRIM_W + SPINE / 2, H / 2)
@@ -136,7 +136,7 @@ def build(art_path, out_pdf):
     c.setFont("Head", 12); c.setFillColor(white)
     c.drawCentredString(-0.9 * inch, -4, "BLACK HISTORY WORD SEARCH")
     c.setFillColor(GOLD); c.setFont("Head", 8)
-    c.drawCentredString(3.6 * inch, -3, "NDCH GOLDEN COAST STUDIOS")
+    c.drawCentredString(3.6 * inch, -3, "NDCH GOLDEN STUDIOS")
     c.restoreState()
     # bottom right of the back stays empty for KDP's barcode
     c.showPage(); c.save()

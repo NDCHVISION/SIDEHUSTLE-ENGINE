@@ -36,7 +36,7 @@ def make(prefix, cover, interior, pages, title, sub, bullets):
     c=Image.new("RGB",(W,H),NIGHT); banner(c,"WHAT YOU GET"); d=ImageDraw.Draw(c); y=330
     for b in bullets:
         d.ellipse((260,y+14,290,y+44),fill=GOLD); d.text((330,y),b,font=BODY(56),fill=(255,255,255)); y+=130
-    d.text((W//2,H-110),"Instant download  |  Print at home or school  |  NDCH Golden Coast Studios",font=BODY(40),fill=GOLD,anchor="mm")
+    d.text((W//2,H-110),"Instant download  |  Print at home or school  |  NDCH Golden Studios",font=BODY(40),fill=GOLD,anchor="mm")
     c.save(f"{prefix}_4.jpg",quality=92)
 make("kids","/home/claude/kdp_upload/kids/BlackHistoryWordSearchKids_Vol1_Cover.pdf",
      "/home/claude/kdp_upload/kids/BlackHistoryWordSearchKids_Vol1_Interior.pdf",[4,9,46],

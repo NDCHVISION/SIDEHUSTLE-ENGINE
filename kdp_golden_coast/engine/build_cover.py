@@ -80,7 +80,7 @@ def build(path):
     c.setFillColor(BG)
     c.roundRect(fcx - 1.9 * inch, BLEED + 0.55 * inch, 3.8 * inch, 1.75 * inch, 12, stroke=0, fill=1)
     c.drawImage("assets/logo_gold.png", fcx - lw / 2, BLEED + 1.15 * inch, width=lw, height=lw * 741 / 801, mask="auto")
-    centered(c, "NDCH GOLDEN COAST STUDIOS", "Head", 10, fcx, BLEED + 0.8 * inch, white, 3.5 * inch)
+    centered(c, "NDCH GOLDEN STUDIOS", "Head", 10, fcx, BLEED + 0.8 * inch, white, 3.5 * inch)
 
     # ---------- BACK ----------
     bx0 = BLEED
@@ -114,7 +114,7 @@ def build(path):
     c.drawImage("assets/logo_gold.png", bx0 + SAFE + 0.15 * inch, BLEED + SAFE + 0.15 * inch,
                 width=0.55 * inch, height=0.55 * inch * 741 / 801, mask="auto")
     c.setFillColor(white); c.setFont("Head", 9)
-    c.drawString(bx0 + SAFE + 0.85 * inch, BLEED + SAFE + 0.25 * inch, "NDCH GOLDEN COAST STUDIOS")
+    c.drawString(bx0 + SAFE + 0.85 * inch, BLEED + SAFE + 0.25 * inch, "NDCH GOLDEN STUDIOS")
     # bottom right of the back is left empty: KDP prints its barcode there
 
     c.showPage()

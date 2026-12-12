@@ -150,8 +150,8 @@ def build(path, book_title, subtitle, themes, seed=2027):
     text_page(b, [("Head", 34, book_title.upper(), 48), ("BodyMed", 20, subtitle, 40),
                   ("Body", 16, "Large Print Edition", 250),
                   ("IMG", 80, "assets/logo_black.png", 26),
-                  ("Head", 16, "NDCH GOLDEN COAST STUDIOS", 0)])
-    text_page(b, [("Body", 11, "Copyright 2027 NDCH Golden Coast Studios. All rights reserved.", 18),
+                  ("Head", 16, "NDCH GOLDEN STUDIOS", 0)])
+    text_page(b, [("Body", 11, "Copyright 2027 NDCH Golden Studios. All rights reserved.", 18),
                   ("Body", 11, "No part of this book may be reproduced without written permission,", 16),
                   ("Body", 11, "except for brief quotations in reviews.", 0)])
     text_page(b, [("Head", 22, "HOW TO PLAY", 44),

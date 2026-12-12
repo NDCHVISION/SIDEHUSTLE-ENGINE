@@ -118,7 +118,7 @@ def build(out):
              bottom_of_grid - 0.85 * inch, GOLD, tw)
     lw = 0.34 * inch
     c.drawImage("assets/logo_gold.png", fcx - lw / 2, BLEED + SAFE + 0.12 * inch, width=lw, height=lw * 741 / 801, mask="auto")
-    centered(c, "NDCH GOLDEN COAST STUDIOS", "Head", 8, fcx, BLEED + SAFE - 0.02 * inch, white)
+    centered(c, "NDCH GOLDEN STUDIOS", "Head", 8, fcx, BLEED + SAFE - 0.02 * inch, white)
 
     # ---------- BACK ----------
     bcx = BLEED + TRIM_W / 2
@@ -144,7 +144,7 @@ def build(out):
     c.drawImage("assets/logo_gold.png", BLEED + SAFE + 0.15 * inch, BLEED + SAFE + 0.15 * inch,
                 width=0.4 * inch, height=0.4 * inch * 741 / 801, mask="auto")
     c.setFillColor(white); c.setFont("Head", 8)
-    c.drawString(BLEED + SAFE + 0.65 * inch, BLEED + SAFE + 0.27 * inch, "NDCH GOLDEN COAST STUDIOS")
+    c.drawString(BLEED + SAFE + 0.65 * inch, BLEED + SAFE + 0.27 * inch, "NDCH GOLDEN STUDIOS")
     # bottom right of the back stays empty for KDP's barcode
     c.showPage(); c.save()
 

@@ -103,7 +103,7 @@ def build(art_path, out_pdf):
     centered(c, "AGES 8 TO 12  |  A FUN FACT ON EVERY PAGE", "BodyMed", 13, fcx, BLEED + 0.82 * inch, GOLD, shadow=True)
     lw = 0.3 * inch
     c.drawImage("assets/logo_gold.png", fcx - lw / 2, BLEED + 0.36 * inch, width=lw, height=lw * 741 / 801, mask="auto")
-    centered(c, "NDCH GOLDEN COAST STUDIOS", "Head", 7, fcx, BLEED + 0.24 * inch, white)
+    centered(c, "NDCH GOLDEN STUDIOS", "Head", 7, fcx, BLEED + 0.24 * inch, white)
 
     # ---------- BACK ----------
     bcx = BLEED + TRIM_W / 2
@@ -130,7 +130,7 @@ def build(art_path, out_pdf):
     c.drawImage("assets/logo_gold.png", BLEED + SAFE + 0.15 * inch, BLEED + SAFE + 0.15 * inch,
                 width=0.4 * inch, height=0.4 * inch * 741 / 801, mask="auto")
     c.setFillColor(white); c.setFont("Head", 8)
-    c.drawString(BLEED + SAFE + 0.65 * inch, BLEED + SAFE + 0.27 * inch, "NDCH GOLDEN COAST STUDIOS")
+    c.drawString(BLEED + SAFE + 0.65 * inch, BLEED + SAFE + 0.27 * inch, "NDCH GOLDEN STUDIOS")
     # bottom right of the back stays empty for KDP's barcode
     c.showPage(); c.save()
 
