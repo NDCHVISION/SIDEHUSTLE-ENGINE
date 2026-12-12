@@ -1,15 +1,15 @@
-# NDCH Golden Coast Studios: books and printables
+# NDCH Golden Studios: books and printables
 
 Running log of what is done, what is live, and what is waiting. Update it every time something ships.
-Imprint and author name on every title: **NDCH Golden Coast Studios** (arch-and-Y logo).
+Imprint and author name on every title: **NDCH Golden Studios** (arch-and-Y logo). Owner's final decision, Dec 12, 2026: "Golden Coast" is retired everywhere.
 
 ## Catalog
 
 | Book | Format | KDP status | Price | Royalty/copy | ISBN |
 |---|---|---|---|---|---|
-| Black History Word Search, Large Print Vol 1 (80 puzzles) | Paperback 8.5x11, 103 pp | In review (submitted Dec 9, 2026) | $9.99 | $3.15 | 9798150824201 |
-| Black History Word Search, Large Print Vol 1 | Hardcover 8.25x11, 104 pp | In review (submitted Dec 9, 2026) | $19.99 | $4.50 | 9798150838338 |
-| Cozy Christmas Critters coloring book | Paperback | In review (submitted Dec 9, 2026) under old author name "Golden Coast Studio" | $9.99 | | |
+| Black History Word Search, Large Print Vol 1 (80 puzzles) | Paperback 8.5x11, 103 pp | Live; author changed to NDCH Golden Studios with new cover and interior, update submitted Dec 12, 2026 | $9.99 | $3.15 | 9798150824201 |
+| Black History Word Search, Large Print Vol 1 | Hardcover 8.25x11, 104 pp | Live; author changed to NDCH Golden Studios with new cover and interior, update in review (Dec 12, 2026) | $19.99 | $4.50 | 9798150838338 |
+| Cozy Christmas Critters coloring book | Paperback 8.5x11, 82 pp | Live; author changed to NDCH Golden Studios with cover v3, update in review (Dec 12, 2026) | $9.99 | $3.15 | 9798150797215 |
 | Black History Word Search for Kids Vol 1 (40 puzzles, ages 8-12) | Paperback 8.5x11, 53 pp | Built and checked, NOT uploaded (waiting for a paperback slot) | $9.99 planned | $3.15 | KDP free ISBN at upload |
 
 KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
@@ -17,8 +17,9 @@ KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
 ## Pending
 
 - **Sat Dec 12, 2026, 6 PM Central:** the weekly paperback slots reset (2 new paperbacks per week, Sunday 00:00 UTC). Upload the kids' edition from `books/black-history-kids-vol1/`. Categories: Children's Books > Activities > Word Search; Children's Books > History > United States; Children's Books > People & Places > United States > African American. Reading age 8 to 12. AI disclosure: texts, entire work, minimal editing (Claude); images, one or a few, minimal editing (Canva AI cover art). Second slot: open.
-- **When Cozy Christmas Critters goes live:** within 72 hours of going live, change the author to NDCH Golden Coast Studios AND upload `books/cozy-christmas-critters/CozyChristmasCritters_Cover_v2.pdf` in the same edit (KDP requires the cover to match the author). Reminders set for Dec 12 7 PM and Dec 17 11:40 AM Central.
-- **Brand name to settle:** the shop is NDCHGoldenStudios / "NDCH Golden Studios", but the Black History books (paperback and hardcover in review) and the kids' book files say NDCH Golden Coast Studios. Decide before the kids' upload on Dec 12.
+- **Dec 12, 2026, done:** all three live titles switched to author NDCH Golden Studios inside KDP's 72-hour window, with matching covers (and the Black History interiors' title and copyright pages). Builders now print NDCH Golden Studios; the kids' edition files were rebuilt with it (puzzles unchanged).
+- **Check by Dec 15:** KDP approves the three updates (Bookshelf shows plain Live, no "Updates in review"); the Amazon pages show the new author and covers.
+- **Etsy Black History printables** still carry "NDCH Golden Coast Studios" on their title and copyright pages: swap in the rebuilt interiors from `books/` the next time those listings are edited.
 - **Etsy (shop NDCHGoldenStudios):** About, announcement and buyer messages done Dec 10. Add a plain photo of one printed page to each listing before Etsy starts enforcing its photo rule in early 2027 (digital listings may only need the page previews they already have; check then).
 - **TikTok:** separate account for the books and printables line (not the NDCH accounts). First video and caption ready in `marketing/tiktok/`; add a trending sound in the app before posting.
 - **Sept 2027:** add a Cozy Christmas Critters hardcover gift edition once the author name is fixed.
