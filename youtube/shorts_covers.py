@@ -81,7 +81,11 @@ IMAGE_MODELS = [m.strip() for m in os.environ.get(
     "gpt-image-2.6-sunburst,gpt-image-2.6-flare,gpt-image-2.5-sunburst,gpt-image-2.5-flare",
 ).split(",") if m.strip()]
 JUDGE_MODELS = [m.strip() for m in os.environ.get(
-    "COVER_JUDGE_MODELS", "gpt-5,gpt-4.1,gpt-4o").split(",") if m.strip()]
+    # gpt-5 shut down 2026-12-11; gpt-4.1 and gpt-4o shut down 2027-01-14. These are OpenAI's
+    # named replacements with no announced shutdown (deprecations page, checked 2026-12-11).
+    # The reference cover is re-scored by the same judge in the same call, so the bar stays
+    # calibrated whichever model answers.
+    "COVER_JUDGE_MODELS", "gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna").split(",") if m.strip()]
 
 COMMON_RULES = (
     "Vertical 2:3 cover art for a YouTube Short. Match the reference image's look exactly: "

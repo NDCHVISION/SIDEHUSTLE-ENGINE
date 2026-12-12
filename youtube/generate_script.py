@@ -21,11 +21,13 @@ import openai
 from locale_us import US_AUDIENCE_RULES, find_non_us_markers
 
 MAX_RETRIES = 3
-# GPT-4o is removed from the API on 2027-01-14; gpt-6-luna is OpenAI's named successor.
-# Override with SCRIPT_MODEL. If the new model errors, the run falls back to gpt-4o
-# (until it is retired) so a day's upload is never lost to the switch.
+# GPT-4o and GPT-4.1 are removed from the API on 2027-01-14; gpt-6-luna is OpenAI's named
+# successor. Override with SCRIPT_MODEL. If it errors or replies empty, the run falls back to
+# FALLBACK_SCRIPT_MODEL, a model of a different generation with no announced shutdown
+# (OpenAI deprecations page, checked 2026-12-11), so a day's upload is never lost to one model.
 SCRIPT_MODEL = os.environ.get("SCRIPT_MODEL", "gpt-6-luna").strip() or "gpt-6-luna"
-FALLBACK_SCRIPT_MODEL = "gpt-4o"
+FALLBACK_SCRIPT_MODEL = (os.environ.get("FALLBACK_SCRIPT_MODEL", "gpt-5.6-luna").strip()
+                         or "gpt-5.6-luna")
 # Headroom for reasoning tokens on top of the visible JSON (empty replies fall back anyway).
 REASONING_TOKEN_MULTIPLIER = 8
 BACKOFF_BASE = 2
@@ -305,7 +307,7 @@ def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: in
 
 
 def _create_script_completion(client, system_prompt: str, user_prompt: str, max_tokens: int):
-    """Call the script model; adapt to newer models' parameters, then fall back to gpt-4o.
+    """Call the script model; adapt to newer models' parameters, then fall back.
 
     Reasoning models count their thinking toward max_completion_tokens. If they run
     out, they return an empty message (finish_reason "length") instead of an error,
@@ -318,9 +320,15 @@ def _create_script_completion(client, system_prompt: str, user_prompt: str, max_
     ]
 
     def _fallback():
+        if FALLBACK_SCRIPT_MODEL.startswith("gpt-4"):  # legacy models: old parameters
+            return client.chat.completions.create(
+                model=FALLBACK_SCRIPT_MODEL, messages=messages, temperature=0.85,
+                max_tokens=max_tokens, response_format={"type": "json_object"},
+            )
         return client.chat.completions.create(
-            model=FALLBACK_SCRIPT_MODEL, messages=messages, temperature=0.85,
-            max_tokens=max_tokens, response_format={"type": "json_object"},
+            model=FALLBACK_SCRIPT_MODEL, messages=messages,
+            max_completion_tokens=max_tokens * REASONING_TOKEN_MULTIPLIER,
+            response_format={"type": "json_object"},
         )
 
     if SCRIPT_MODEL == FALLBACK_SCRIPT_MODEL:
