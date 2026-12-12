@@ -18,6 +18,7 @@ The NDCH reels, FREQ, REALMS and the other hub series follow the same rules in N
 4. **Judge on 7-day views** (owner decision, Dec 2026). Day-1 views stay a secondary column. No cadence or format decision on fewer than 10 Shorts or 3 weeks of data.
 5. **One change at a time, dated.** Every change to topics, voice, length, hook, cover or schedule gets a line in the change log below on the day it ships. Changes that ship together can't be told apart (the Nov 22 bundle).
 6. **Monitoring reports, the owner decides.** The weekly check flags; it never makes a video public, private or reschedules one on its own.
+7. **Slot times come from `docs/POSTING_TIMES.md`** (Dec 12, 2026): Shorts and long-form have separate slots for every day. Shorts keep one a day per channel; their public time follows that table. Moving onto it is a schedule change under rule 5.
 
 ## Weekly trend check (every Monday)
 
@@ -41,3 +42,4 @@ Compare each channel's 7-day median views for Shorts aged 7 to 14 days with the 
 | Dec 9, 2026 | Tech | Instagram Trial Reels on | Dec 30 |
 | Dec 10, 2026 | all | these cadence and trend rules adopted | Dec 31 |
 | Dec 11, 2026 | all | cover judge and script fallback moved off OpenAI models being shut down (gpt-5 today, gpt-4o/gpt-4.1 Jan 14); same prompts, same calibrated bar | Dec 25 |
+| Dec 12, 2026 | all | posting-times rule adopted (`docs/POSTING_TIMES.md`); no slot moved yet, each move gets its own line | Jan 2 |

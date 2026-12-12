@@ -47,3 +47,4 @@ Owner's standing rule (Dec 2, 2026): every video has to be polished and on point
 
 - **`docs/CADENCE_AND_TREND_RULES.md` holds the hard rules** for posting rhythm and the weekly trend check (Dec 10, 2026): fixed slots over volume, judge on 7-day views, one change at a time with a dated line in its change log, and monitoring that reports but never moves or publishes a video by itself.
 - Any change to topics, voice, length, hook, cover or schedule gets its change-log line the day it ships.
+- **Posting times: `docs/POSTING_TIMES.md`** (Dec 12, 2026) sets the slot for every platform and day, with separate YouTube Shorts and long-form slots. Any new or moved schedule uses it; own analytics override it after 10 posts of a format on a channel.
