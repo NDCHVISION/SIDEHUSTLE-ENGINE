@@ -7849,7 +7849,9 @@
     "evaluated_at": "2026-12-06T18:35:45.394556+00:00",
     "views": 6,
     "decision": "kept",
-    "winning_title": "Location History Is Off. What Should You Check?"
+    "winning_title": "Location History Is Off. What Should You Check?",
+    "views_7d": 10,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "jDi5UmmBPco",
@@ -7864,7 +7866,9 @@
     "evaluated_at": "2026-12-06T18:35:45.950505+00:00",
     "views": 927,
     "decision": "kept",
-    "winning_title": "A Birkin Sellout Doesn\u2019t Prove Rarity"
+    "winning_title": "A Birkin Sellout Doesn\u2019t Prove Rarity",
+    "views_7d": 1023,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "e_ZrB0WgQq0",
@@ -7879,7 +7883,9 @@
     "evaluated_at": "2026-12-06T18:35:46.372821+00:00",
     "views": 978,
     "decision": "kept",
-    "winning_title": "Card Approved Doesn't Mean Settled"
+    "winning_title": "Card Approved Doesn't Mean Settled",
+    "views_7d": 1233,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "ox-ujxpsV_Y",
@@ -8130,7 +8136,11 @@
     "public_at": "2026-12-11T15:41:05Z",
     "title_used": "b",
     "uploaded_at": "2026-12-11T13:42:00.356850+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-12T18:39:41.217492+00:00",
+    "views": 12,
+    "decision": "kept",
+    "winning_title": "Your Wi-Fi Password Isn\u2019t Your Admin Password"
   },
   {
     "video_id": "DwpRjfBWZ7o",
@@ -8141,7 +8151,11 @@
     "public_at": "2026-12-11T15:40:03Z",
     "title_used": "b",
     "uploaded_at": "2026-12-11T13:40:06.279452+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-12T18:39:41.928002+00:00",
+    "views": 63,
+    "decision": "kept",
+    "winning_title": "Tutors, Doctors, and Wealthy Family Advisors"
   },
   {
     "video_id": "nj0XrfsNkOs",
@@ -8152,7 +8166,11 @@
     "public_at": "2026-12-11T15:39:40Z",
     "title_used": "a",
     "uploaded_at": "2026-12-11T13:39:42.833394+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-12T18:39:42.461204+00:00",
+    "views": 10,
+    "decision": "kept",
+    "winning_title": "Why Whole Life Costs More Than Term"
   },
   {
     "video_id": "UQuvxCIWlqs",
