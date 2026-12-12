@@ -8153,5 +8153,38 @@
     "title_used": "a",
     "uploaded_at": "2026-12-11T13:39:42.833394+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "UQuvxCIWlqs",
+    "title_a": "Smart Home Devices Can Outlive Security Updates",
+    "title_b": "Check This Date Before Buying a Smart Camera",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-12T15:36:40Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-12T13:37:45.290018+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "_uC1SudAcrc",
+    "title_a": "The Luxury of Controlling Who Finds You",
+    "title_b": "Why Billionaires Pay to Stay Unseen",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-12T15:38:52Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-12T13:38:55.648938+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "qq-ZE5eTKrU",
+    "title_a": "When Should You Buy the Dip? Rebalance Instead",
+    "title_b": "A 401(k) Dip Doesn't Need a Guess",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-12T15:36:37Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-12T13:36:40.779455+00:00",
+    "evaluated": false
   }
 ]
