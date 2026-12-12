@@ -49,7 +49,7 @@ def _choice_resp(content, finish="stop"):
     return r
 
 
-def test_empty_reply_from_new_model_falls_back_to_gpt4o():
+def test_empty_reply_from_new_model_falls_back():
     client = MagicMock()
     client.chat.completions.create.side_effect = [_choice_resp("", "length"), _choice_resp('{"ok": 1}')]
     out = gs._create_script_completion(client, "sys", "user", 900)
@@ -58,6 +58,16 @@ def test_empty_reply_from_new_model_falls_back_to_gpt4o():
     assert calls[0].kwargs["model"] == gs.SCRIPT_MODEL
     assert calls[0].kwargs["max_completion_tokens"] == 900 * gs.REASONING_TOKEN_MULTIPLIER
     assert calls[1].kwargs["model"] == gs.FALLBACK_SCRIPT_MODEL
+    assert "max_completion_tokens" in calls[1].kwargs and "temperature" not in calls[1].kwargs
+
+
+def test_no_default_model_is_one_openai_is_retiring():
+    import shorts_covers as sc
+    retiring = {"gpt-4o", "gpt-4.1", "gpt-4.1-mini", "gpt-4o-mini", "gpt-5", "gpt-5-mini",
+                "gpt-5-nano", "o3"}
+    assert gs.FALLBACK_SCRIPT_MODEL not in retiring
+    assert gs.FALLBACK_SCRIPT_MODEL != gs.SCRIPT_MODEL
+    assert not retiring & set(sc.JUDGE_MODELS)
 
 
 def test_non_empty_reply_is_used_directly():
