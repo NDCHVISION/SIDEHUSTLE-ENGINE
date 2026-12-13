@@ -43,7 +43,7 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - [x] Cozy Christmas Critters coloring book, paperback. Live, ASIN B0HVVPK6HG. The author change to NDCH Golden Studios was in review on Dec 12.
 - [x] Black History Word Search, Large Print Vol 1, paperback. Live, ISBN 9798150824201, ASIN B0HVSTH3W7, $9.99.
 - [x] Black History Word Search, Large Print Vol 1, hardcover. Live, ISBN 9798150838338, ASIN B0HVS6BJW3, $19.99.
-- [~] Black History Word Search for Kids Vol 1, paperback. Submitted Dec 12, 2026, ISBN 9798151663007, $9.99, in review. Mark `[x]` with the ASIN when it goes Live.
+- [~] Black History Word Search for Kids Vol 1, paperback. Submitted Dec 12, 2026, ISBN 9798151663007, ASIN B0HVWFNY3P, $9.99. KDP status "Publishing" as of Dec 13, 2026. Mark `[x]` when it shows Live.
 - [x] Quality gate built from the competitor reviews (`engine/quality_gate.py`). All products pass.
 - [x] All covers stored in the repo (`covers/README.md`).
 - [x] Etsy shop set up: About section, announcement and buyer messages. Two Black History printables listed (adult and kids).
