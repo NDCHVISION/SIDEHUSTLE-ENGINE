@@ -46,7 +46,7 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - [x] Cozy Christmas Critters coloring book, paperback. Live, ASIN B0HVVPK6HG. The author change to NDCH Golden Studios was in review on Dec 12.
 - [x] Black History Word Search, Large Print Vol 1, paperback. Live, ISBN 9798150824201, ASIN B0HVSTH3W7, $9.99.
 - [x] Black History Word Search, Large Print Vol 1, hardcover. Live, ISBN 9798150838338, ASIN B0HVS6BJW3, $19.99.
-- [~] Black History Word Search for Kids Vol 1, paperback. Submitted Dec 12, 2026, ISBN 9798151663007, ASIN B0HVWFNY3P, $9.99. KDP status "Publishing" as of Dec 13, 2026. Mark `[x]` when it shows Live.
+- [x] Black History Word Search for Kids Vol 1, paperback. Live Dec 13, 2026, ISBN 9798151663007, ASIN B0HVWFNY3P, $9.99.
 - [~] Black History Coloring Book for Adults and Seniors, paperback. KDP draft made Dec 12, 2026 (free ISBN 9798151682619, 8.5x11, no files uploaded). The owner's review failed 11 of the 40 pages (`coloring/DEFECTS_LOG.md`), so all 40 get rebuilt in the UCBIS GPT and go through `coloring/ROUTINE.md` before upload. Interior layout, cover (ChatGPT rated it 9.6 front, 9.4 back) and listing copy are done.
 - [x] Coloring page system: UCBIS V1.0 master prompt (`coloring/UCBIS_V1.md`), the page routine and eye-audit checklist (`coloring/ROUTINE.md`), and the machine check `engine/coloring_check.py` with tests. Dec 12, 2026.
 - [x] Quality gate built from the competitor reviews (`engine/quality_gate.py`). All products pass.
@@ -73,7 +73,7 @@ The order follows the niche model's priority score: Year 1 base royalty × moat 
 | 6 | Christmas large-print word search, 2027 season (publish by September) | $272 | [ ] |
 | 7 | Nurse-themed word search gift book | $227 | [ ] |
 | 8 | Large-print criss-cross (fill-in) crosswords for seniors | $265 | [ ] |
-| 9 | Black History Month kids activity book (word search, mazes, coloring) | $227 | [~] The word-search-only kids edition was submitted Dec 12. The full activity book with mazes and coloring is not built. |
+| 9 | Black History Month kids activity book (word search, mazes, coloring) | $227 | [~] The word-search-only kids edition is Live (ASIN B0HVWFNY3P). The full activity book with mazes and coloring is not built. |
 | 10 | Large-print kakuro and number puzzles | $219 | [ ] |
 | 11 | African proverb cryptograms | $178 | [ ] |
 | 12 | Pharmacology and drug-class word search (study aid) | $170 | [ ] |

@@ -13,7 +13,7 @@ BOOKS = [
      "books/black-history-vol1/, books/black-history-vol1-hardcover/, printables/"),
     ("themes_bh_kids", "Black History Word Search for Kids Vol 1 (ages 8 to 12)",
      "40 puzzles, 12x12 grids, words read left to right, top to bottom or diagonally down, never backward; a fun fact on every page",
-     "KDP paperback ISBN 9798151663007 (in review Dec 12, 2026); Etsy printable",
+     "KDP paperback ISBN 9798151663007 (ASIN B0HVWFNY3P, live Dec 13, 2026); Etsy printable",
      "books/black-history-kids-vol1/, printables/"),
 ]
 

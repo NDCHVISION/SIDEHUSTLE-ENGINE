@@ -5,13 +5,15 @@ Imprint and author name on every title: **NDCH Golden Studios** (arch-and-Y logo
 
 ## Catalog
 
-| Book | Format | KDP status | Price | Royalty/copy | ISBN |
-|---|---|---|---|---|---|
-| Black History Word Search, Large Print Vol 1 (80 puzzles) | Paperback 8.5x11, 103 pp | Live; author changed to NDCH Golden Studios with new cover and interior, update submitted Dec 12, 2026 | $9.99 | $3.15 | 9798150824201 |
-| Black History Word Search, Large Print Vol 1 | Hardcover 8.25x11, 104 pp | Live; author changed to NDCH Golden Studios with new cover and interior, update in review (Dec 12, 2026) | $19.99 | $4.50 | 9798150838338 |
-| Cozy Christmas Critters coloring book | Paperback 8.5x11, 82 pp | Live; author changed to NDCH Golden Studios with cover v3, update in review (Dec 12, 2026) | $9.99 | $3.15 | 9798150797215 |
-| Black History Word Search for Kids Vol 1 (40 puzzles) | Paperback 8.5x11, 53 pp, glossy | In review (submitted Dec 12, 2026, 6:45 PM CT) | $9.99 | $3.15 | 9798151663007 |
-| Black History Word Search for Kids Vol 1 (40 puzzles, ages 8-12) | Paperback 8.5x11, 53 pp | Built and checked, NOT uploaded (waiting for a paperback slot) | $9.99 planned | $3.15 | KDP free ISBN at upload |
+| Book | Format | KDP status (checked Dec 12, 2026, 11:30 PM CT) | Price | Royalty/copy | ISBN | ASIN / Amazon link |
+|---|---|---|---|---|---|---|
+| Black History Word Search, Large Print Vol 1 (80 puzzles) | Paperback 8.5x11, 103 pp | Live, author NDCH Golden Studios | $9.99 | $3.15 | 9798150824201 | [B0HVSTH3W7](https://www.amazon.com/dp/B0HVSTH3W7) |
+| Black History Word Search, Large Print Vol 1 | Hardcover 8.25x11, 104 pp | Live, author NDCH Golden Studios | $19.99 | $4.50 | 9798150838338 | [B0HVS6BJW3](https://www.amazon.com/dp/B0HVS6BJW3) |
+| Black History Word Search for Kids Vol 1 (40 puzzles, ages 8-12) | Paperback 8.5x11, 53 pp, glossy | Live (submitted Dec 12, live Dec 13, 2026) | $9.99 | $3.15 | 9798151663007 | [B0HVWFNY3P](https://www.amazon.com/dp/B0HVWFNY3P) |
+| Cozy Christmas Critters coloring book | Paperback 8.5x11, 82 pp | Live; author change to NDCH Golden Studios with cover v3 still in review | $9.99 | $3.15 | 9798150797215 | [B0HVVPK6HG](https://www.amazon.com/dp/B0HVVPK6HG) |
+| Black History Coloring Book for Adults and Seniors (40 scenes) | Paperback 8.5x11 | Draft on KDP, no files uploaded (pages being rebuilt, see Pending) | - | - | 9798151682619 | not assigned until published |
+
+ASINs come from the KDP Bookshelf. The Amazon pages could not be opened from Claude's tools on Dec 12 (Amazon blocks them), so cover, Look Inside and author on the live pages still need a check by eye (Dec 17 scheduled check).
 
 KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
 
@@ -58,6 +60,7 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
 - **Dec 10, 2026:** Etsy About, announcement and order messages filled in; TikTok end card and caption point to NDCHGoldenStudios.
+- **Dec 13, 2026:** Kids' word search is Live, ASIN B0HVWFNY3P. All ASINs saved in the catalog table with Amazon links.
 - **Dec 12, 2026:** Pricing rule: large-print books stay at $9.99 (about $2.90 royalty at 123 pages); test $10.99 only on a new volume once there's sales data.
 - **Dec 12, 2026:** Post-publication audit of the adult book (ChatGPT): 80/80 puzzles and 1,124/1,124 words valid, 9.25/10, keep published. New gate rules from it: large-print sizes (answer key 14 pt), conventional spellings, copyright year, word repetition warning, editorial review on record. Builders now print 2 answers a page and the current year. Published editions are locked and exempt (WARN), and rebuild exactly with the old settings.
 - **Dec 12, 2026:** Hub pointer opened as DreamForge PR #490 (`docs/LIBRARY.md`, codename "the B line"); files stay in this private repo.
