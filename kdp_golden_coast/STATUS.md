@@ -10,13 +10,14 @@ Imprint and author name on every title: **NDCH Golden Studios** (arch-and-Y logo
 | Black History Word Search, Large Print Vol 1 (80 puzzles) | Paperback 8.5x11, 103 pp | Live; author changed to NDCH Golden Studios with new cover and interior, update submitted Dec 12, 2026 | $9.99 | $3.15 | 9798150824201 |
 | Black History Word Search, Large Print Vol 1 | Hardcover 8.25x11, 104 pp | Live; author changed to NDCH Golden Studios with new cover and interior, update in review (Dec 12, 2026) | $19.99 | $4.50 | 9798150838338 |
 | Cozy Christmas Critters coloring book | Paperback 8.5x11, 82 pp | Live; author changed to NDCH Golden Studios with cover v3, update in review (Dec 12, 2026) | $9.99 | $3.15 | 9798150797215 |
+| Black History Word Search for Kids Vol 1 (40 puzzles) | Paperback 8.5x11, 53 pp, glossy | In review (submitted Dec 12, 2026, 6:45 PM CT) | $9.99 | $3.15 | 9798151663007 |
 | Black History Word Search for Kids Vol 1 (40 puzzles, ages 8-12) | Paperback 8.5x11, 53 pp | Built and checked, NOT uploaded (waiting for a paperback slot) | $9.99 planned | $3.15 | KDP free ISBN at upload |
 
 KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
 
 ## Pending
 
-- **Sat Dec 12, 2026, 6 PM Central:** the weekly paperback slots reset (2 new paperbacks per week, Sunday 00:00 UTC). Upload the kids' edition from `books/black-history-kids-vol1/`. Categories: Children's Books > Activities > Word Search; Children's Books > History > United States; Children's Books > People & Places > United States > African American. Reading age 8 to 12. AI disclosure: texts, entire work, minimal editing (Claude); images, one or a few, minimal editing (Canva AI cover art). Second slot: open.
+- **Dec 12, 2026, done:** kids' edition submitted to KDP (title ID P4QMJ5B208F, free ISBN 9798151663007), author NDCH Golden Studios, $9.99, glossy, no Expanded Distribution. Categories: Children's > Activities, Crafts & Games > Games > Word Games and > Puzzles; Children's > History > United States > General (KDP has no Word Search or African American node under Children's). Keywords: black history activity book for kids; african american history for kids; word search for kids ages 8-12; black history month activities; famous inventors and heroes for children; civil rights puzzle book for kids; homeschool history activity workbook. AI disclosure: texts entire work minimal editing (Claude); images one or a few minimal editing (Canva AI). Previewer: no issues. Second paperback slot this week: open.
 - **Dec 12, 2026, done:** all three live titles switched to author NDCH Golden Studios inside KDP's 72-hour window, with matching covers (and the Black History interiors' title and copyright pages). Builders now print NDCH Golden Studios; the kids' edition files were rebuilt with it (puzzles unchanged).
 - **Check by Dec 15:** KDP approves the three updates (Bookshelf shows plain Live, no "Updates in review"); the Amazon pages show the new author and covers.
 - **Etsy Black History printables** still carry "NDCH Golden Coast Studios" on their title and copyright pages: swap in the rebuilt interiors from `books/` the next time those listings are edited.
@@ -55,6 +56,7 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
 - **Dec 10, 2026:** Etsy About, announcement and order messages filled in; TikTok end card and caption point to NDCHGoldenStudios.
+- **Dec 12, 2026:** Kids' edition submitted to KDP (in review).
 - **Dec 12, 2026:** All covers indexed in `covers/README.md`, with the exact files KDP has (`covers/submitted/`), previews, and the coloring book art.
 - **Dec 10, 2026:** Kids' cover redone with painted Canva AI art to match the adult book; Etsy kids listing photos and the TikTok updated.
 - **Dec 9, 2026:** Both Black History printables listed on Etsy; AI disclosure added to the Christmas listing; first TikTok video made.
