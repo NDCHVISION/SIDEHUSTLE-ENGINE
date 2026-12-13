@@ -7,6 +7,7 @@
 - **What's live and every past action:** `STATUS.md`.
 - **The quality rules:** `QUALITY_RULES.md`.
 - **The data behind the plan:** `research/` (the niche model, the forecast and the competitor research).
+- **Every word search puzzle we sell, with its words:** `WORD_SEARCHES.md`. It is built by `engine/word_search_catalog.py`; check it before making a new volume so themes don't repeat.
 
 The owner's live spreadsheet of the same model is "KDP puzzle niche model and sales forecast" on claude.ai: https://claude.ai/artifact/MaDmayarvvV2roZiK1jsbo. The CSV copies in `research/` were exported from it on Dec 12, 2026.
 
@@ -47,7 +48,7 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - [x] Quality gate built from the competitor reviews (`engine/quality_gate.py`). All products pass.
 - [x] All covers stored in the repo (`covers/README.md`).
 - [x] Etsy shop set up: About section, announcement and buyer messages. Two Black History printables listed (adult and kids).
-- [ ] Swap the two Etsy download files for the rebuilt versions, which have the new name and embedded fonts.
+- [ ] Swap the two Etsy download files for the rebuilt versions in `printables/`, which have the new name and embedded fonts.
 - [ ] Post the first TikTok. The video and caption are in `marketing/tiktok/`; add a trending sound in the app.
 - [ ] Dec 17 check: all four Amazon listings show NDCH Golden Studios, the correct covers, and a working Look Inside.
 
