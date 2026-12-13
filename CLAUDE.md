@@ -43,6 +43,7 @@ Owner's standing rule (Dec 2, 2026): every video has to be polished and on point
 - A HOLD blocks the upload. Don't loosen a check to get a product through; fix the product. Add checks freely when a new complaint pattern shows up.
 - New names in word lists are added to `engine/proper_nouns.txt` only after the spelling is confirmed.
 - `kdp_golden_coast/STATUS.md` is the running log of what's live and what's pending.
+- **Coloring pages follow `kdp_golden_coast/coloring/ROUTINE.md`:** made in the owner's UCBIS GPT (`coloring/UCBIS_V1.md`), then the GPT's own review, `engine/coloring_check.py`, and an independent zone-by-zone eye audit against the checklist. A page that fails any step is regenerated, never shipped. Tests: `python -m pytest -q kdp_golden_coast/tests`.
 
 ## Cadence and trend changes
 

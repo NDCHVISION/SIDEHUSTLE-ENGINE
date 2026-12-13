@@ -56,6 +56,22 @@ Each product needs a manifest in `products/` (file paths, trim size, page range,
 | Photos showing items not in the file | "content shown in the description is not in the PDF" | photos are rendered from the actual file, never mockups of extras |
 | No help after purchase | "could not download", "file corrupt" | order message explains where downloads live and how to print at 100%; reply within a day |
 
+## Coloring pages
+
+Every coloring page goes through `coloring/ROUTINE.md`. The defects behind these rules are in `coloring/DEFECTS_LOG.md` (the owner's own review, Dec 12, 2026).
+
+| Never ship | Because | Rule |
+|---|---|---|
+| Gray shading, gradients or fills where buyers should color | not a coloring page | **[check]** `coloring_check.py`: loose gray under 2% of ink |
+| Art touching the page edge | trimmed or cut-off art | **[check]** clear margin on every side |
+| Lines too thin to print | faint or broken lines in print | **[check]** median line weight at the placed size: 0.75 pt minimum, 1.5 pt for seniors and kids |
+| Fuzzy art | "fuzzy and low resolution" | **[check]** hold under 200 ppi, warn under 300 at the placed size |
+| Too many tiny spaces for the audience | frustrating to color, worst for seniors | **[check]** tiny-pocket limit per audience profile |
+| Extra limbs, feet or fingers; wrong animal legs | "weird AI drawings" | eye audit, zone by zone (`ROUTINE.md` checklist) |
+| Objects merged together, tools that can't work, impossible furniture or buildings, invented maps | owner's review | eye audit, zone by zone |
+
+`coloring_check.py` only checks what a machine can. A PASS from it never replaces the eye audit.
+
 ## Brand
 
 - One name everywhere once decided (shop, books, covers, TikTok). Until then, covers, interiors and listings must match whatever is on the KDP author field for that book.
