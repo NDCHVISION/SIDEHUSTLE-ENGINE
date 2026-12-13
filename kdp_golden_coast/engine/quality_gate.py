@@ -31,6 +31,34 @@ FORMATS = {
 }
 EM_DASH = "—"
 
+# Rules added after a product was published. A locked (already published) edition may list a rule
+# under locked_edition.exempt only if it was published on or before the day the rule was added;
+# then the rule reports a WARN for that edition instead of a HOLD. New editions can't be exempted.
+RULE_ADDED = {
+    "large_print_sizes": "2026-12-12",      # Dec 12, 2026 post-publication audit (QUALITY_RULES.md)
+    "conventional_spelling": "2026-12-12",
+    "copyright_year": "2026-12-12",
+    "editorial_review": "2026-12-12",
+}
+# Large-print minimums in points (audit: grid 20, word list 16, answer key 14).
+LP_MIN = {"grid": 20, "list": 16, "answers": 14}
+# Names whose conventional spelling has a space or punctuation the grid drops. Display text must use
+# the right side; the grid word is the same letters without spaces.
+CONVENTIONAL = {"DUBOIS": "DU BOIS"}
+REPEAT_WARN = 5   # warn when one word appears in more puzzles than this across a book
+
+
+def rule_fail(m, rep, rule, msg):
+    """HOLD for a failed rule unless this locked edition is validly exempt from it."""
+    le = m.get("locked_edition") or {}
+    if rule in le.get("exempt", []):
+        if le.get("published", "9999") <= RULE_ADDED[rule]:
+            rep.warn(f"{msg} (locked edition published {le['published']}, before this rule; fix in the next edition)")
+            return
+        rep.hold(f"{msg} (exemption not valid: edition published after the rule was added)")
+        return
+    rep.hold(msg)
+
 
 class Report:
     def __init__(self, name):
@@ -251,6 +279,93 @@ def check_word_search(pages, m, rep):
     check_spelling(themes, rep)
 
 
+def check_large_print(pdf, m, rep):
+    """Large-print books: measured type sizes on puzzle pages and in the answer key."""
+    try:
+        import pdfplumber
+    except ImportError:
+        rule_fail(m, rep, "large_print_sizes", "pdfplumber not installed; large-print sizes not measured"); return
+    n = m["word_search"]["grid"]
+    grid_min, list_sizes, ans_sizes, in_answers = None, [], [], False
+    with pdfplumber.open(pdf) as doc:
+        for page in doc.pages:
+            chars = [c for c in page.chars if c["text"].strip()]
+            text = "".join(c["text"] for c in chars).upper()
+            if re.match(r"(SOLUTIONS|ANSWERS|ANSWERKEY)", text.replace(" ", "")):
+                in_answers = True
+            sizes = Counter(round(c["size"], 1) for c in chars)
+            if in_answers:
+                caps = Counter(round(c["size"], 1) for c in chars if c["text"].isalpha() and c["text"].isupper())
+                if caps:
+                    ans_sizes.append(caps.most_common(1)[0][0])
+                continue
+            if not re.search(r"PUZZLE\d+", text.replace(" ", "")):
+                continue
+            big = [sz for sz, k in sizes.items() if k >= n * n * 0.9]
+            if not big:
+                continue
+            g = max(big)
+            grid_min = g if grid_min is None else min(grid_min, g)
+            rest = Counter({sz: k for sz, k in sizes.items() if sz != g and sz < g})
+            if rest:
+                list_sizes.append(rest.most_common(1)[0][0])
+    found = {"grid": grid_min, "list": min(list_sizes) if list_sizes else None,
+             "answers": min(ans_sizes) if ans_sizes else None}
+    for part, need in LP_MIN.items():
+        got = found[part]
+        if got is None:
+            rule_fail(m, rep, "large_print_sizes", f"large print: could not measure {part} size"); continue
+        if got + 0.05 < need:
+            rule_fail(m, rep, "large_print_sizes", f"large print: {part} letters {got} pt, needs {need} pt or more")
+        else:
+            rep.ok(f"large print: {part} letters {got} pt (min {need})")
+
+
+def check_vocabulary(themes, m, rep):
+    """Conventional name spellings (hold) and words repeated across many puzzles (warn)."""
+    bad = []
+    for i, t in enumerate(themes, 1):
+        for disp, _ in t[1]:
+            key = re.sub(r"[^A-Z]", "", disp.upper())
+            if key in CONVENTIONAL and disp.upper().strip() != CONVENTIONAL[key]:
+                bad.append(f"puzzle {i} lists '{disp}', write '{CONVENTIONAL[key]}'")
+    if bad:
+        rule_fail(m, rep, "conventional_spelling", "conventional spelling: " + "; ".join(bad[:6]))
+    else:
+        rep.ok("names use their conventional spelling")
+    use = Counter()
+    for t in themes:
+        for w in {re.sub(r"[^A-Z]", "", d.upper()) for d, _ in t[1]}:
+            use[w] += 1
+    heavy = [f"{w} x{k}" for w, k in use.most_common() if k > REPEAT_WARN]
+    if heavy:
+        rep.warn(f"words in more than {REPEAT_WARN} puzzles (vary them in the next volume): " + ", ".join(heavy[:8]))
+    else:
+        rep.ok(f"no word repeats in more than {REPEAT_WARN} puzzles")
+
+
+def check_front_matter(pages, m, rep):
+    """Copyright year matches the year the edition is first published; an editorial review is on record."""
+    year = str(m.get("first_published", ""))[:4]
+    txt = " ".join(" ".join(w[4] for w in words) for _, _, words in pages[:4])
+    mm = re.search(r"Copyright\s+(\d{4})", txt)
+    if not year:
+        rule_fail(m, rep, "copyright_year", "manifest has no first_published date to check the copyright year against")
+    elif not mm:
+        rule_fail(m, rep, "copyright_year", "no copyright year found in the front matter")
+    elif mm.group(1) != year:
+        rule_fail(m, rep, "copyright_year", f"copyright says {mm.group(1)} but the edition is first published in {year}")
+    else:
+        rep.ok(f"copyright year {year} matches first publication")
+    er = m.get("editorial_review") or {}
+    if er.get("by") and er.get("date"):
+        rep.ok(f"editorial review on record ({er['by']}, {er['date']})")
+    else:
+        rule_fail(m, rep, "editorial_review",
+                  "no editorial review on record: an independent pass must fact-check names and dates and check each "
+                  "word fits its puzzle's topic (manifest editorial_review: by, date, notes)")
+
+
 def check_spelling(themes, rep):
     try:
         from spellchecker import SpellChecker
@@ -349,6 +464,11 @@ def gate(manifest_path):
         check_text_rules(pages, m, rep)
         if "word_search" in m:
             check_word_search(pages, m, rep)
+            check_vocabulary(importlib.import_module(m["word_search"]["themes_module"]).THEMES, m, rep)
+            if m.get("large_print"):
+                check_large_print(pdf, m, rep)
+        if fmt in ("kdp_paperback", "kdp_hardcover", "printable"):
+            check_front_matter(pages, m, rep)
         if fmt == "tablet" or m.get("min_links"):
             check_links(pdf, m, rep)
     if m.get("cover"):

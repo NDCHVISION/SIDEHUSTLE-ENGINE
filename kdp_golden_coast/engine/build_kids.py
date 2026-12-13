@@ -86,7 +86,7 @@ def build(path, themes, seed=4100):
                   ("Body", 15, "Ages 8 to 12", 230),
                   ("IMG", 80, "assets/logo_black.png", 26),
                   ("Head", 16, "NDCH GOLDEN STUDIOS", 0)])
-    text_page(b, [("Body", 11, "Copyright 2027 NDCH Golden Studios. All rights reserved.", 18),
+    text_page(b, [("Body", 11, f"Copyright {bb.COPYRIGHT_YEAR} NDCH Golden Studios. All rights reserved.", 18),
                   ("Body", 11, "No part of this book may be reproduced without written permission,", 16),
                   ("Body", 11, "except that teachers may copy single pages for their own classroom.", 0)])
     text_page(b, [("Head", 24, "HOW TO PLAY", 44),

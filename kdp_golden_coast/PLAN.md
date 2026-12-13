@@ -88,6 +88,16 @@ Ranks 21 to 27 (bilingual kids, Africa geography, road trip, senior sudoku, anim
 
 ## Phase 2: series (May to Jul 2027)
 
+Every Vol. 2 (and any revised edition) must pass the Dec 12, 2026 audit rules in `QUALITY_RULES.md`:
+- answer key at 14 pt or more
+- conventional spellings
+- copyright year = year of publication
+- an independent editorial pass on record
+- no word in more than 5 puzzles
+
+The target is 9.5/10. For Black History Vol. 2, carry over the Vol. 1 fixes: DU BOIS, full names instead of bare JACKSON or JOHNSON, on-topic words for every puzzle, and full book titles.
+
+
 - [ ] Vol. 2 of the top 10. The model assumes a Vol. 2 sells 80% as well as its Vol. 1.
 - [ ] Vol. 3 of the top 5. The model assumes 65% of Vol. 1.
 - [ ] Hardcover gift editions where the paperback sells. The Cozy Christmas Critters hardcover goes in September 2027.
@@ -115,4 +125,5 @@ Each month, compare actual KDP royalties to the base column. Two months in a row
 
 ## Change log
 
+- **Dec 12, 2026:** Audit lessons added to Phase 2 (quality rules for every new edition).
 - **Dec 12, 2026:** Plan written into the repo from the owner's niche model spreadsheet and the Etsy competitor research. Phase 0 marked to date.

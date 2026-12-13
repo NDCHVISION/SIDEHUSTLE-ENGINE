@@ -57,6 +57,7 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
 - **Dec 10, 2026:** Etsy About, announcement and order messages filled in; TikTok end card and caption point to NDCHGoldenStudios.
+- **Dec 12, 2026:** Post-publication audit of the adult book (ChatGPT): 80/80 puzzles and 1,124/1,124 words valid, 9.25/10, keep published. New gate rules from it: large-print sizes (answer key 14 pt), conventional spellings, copyright year, word repetition warning, editorial review on record. Builders now print 2 answers a page and the current year. Published editions are locked and exempt (WARN), and rebuild exactly with the old settings.
 - **Dec 12, 2026:** Hub pointer opened as DreamForge PR #490 (`docs/LIBRARY.md`, codename "the B line"); files stay in this private repo.
 - **Dec 12, 2026:** Word searches catalogued in `WORD_SEARCHES.md` (all 120 puzzles and their words); Etsy download files stored in `printables/`.
 - **Dec 12, 2026:** Master plan put in `PLAN.md` (niche model, forecast, Etsy lines), with done or pending marks; AGENTS.md, GEMINI.md and the Copilot file point every AI assistant to it.
@@ -70,7 +71,8 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 From `engine/`:
 
 ```
-python build_book.py out.pdf                       # adult large print, 8.5x11
+python build_book.py out.pdf                       # adult large print, 8.5x11 (new editions: 2 answers a page, copyright = this year)
+SOLUTIONS_PER_PAGE=4 COPYRIGHT_YEAR=2027 python build_book.py out.pdf   # rebuilds the published Vol 1 exactly (same for build_kids.py)
 TRIM_W=8.25 python build_book.py out.pdf           # adult hardcover interior
 python build_cover2.py assets/art_v2.jpg cover.pdf # adult paperback cover
 python build_cover_hc.py assets/art_v2.jpg hc.pdf  # adult hardcover cover

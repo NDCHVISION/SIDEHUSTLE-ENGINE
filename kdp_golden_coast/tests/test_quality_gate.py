@@ -36,3 +36,35 @@ def test_listing_without_digital_download_or_ai_note_holds():
     assert any("digital download" in h for h in r.holds)
     assert any("AI" in h for h in r.holds)
     assert any("photos" in h for h in r.holds)
+
+
+# Rules from the Dec 12, 2026 post-publication audit (QUALITY_RULES.md).
+THEMES_DUBOIS = [("Leaders", [("DUBOIS", "DUBOIS"), ("PARKS", "PARKS")])]
+
+
+def test_conventional_spelling_holds_for_a_new_edition():
+    r = qg.Report("spelling")
+    qg.check_vocabulary(THEMES_DUBOIS, {}, r)
+    assert any("DU BOIS" in h for h in r.holds)
+
+
+def test_locked_edition_exemption_only_before_the_rule_date():
+    old = {"locked_edition": {"published": "2026-12-09", "exempt": ["conventional_spelling"]}}
+    new = {"locked_edition": {"published": "2027-01-15", "exempt": ["conventional_spelling"]}}
+    r1, r2 = qg.Report("old"), qg.Report("new")
+    qg.check_vocabulary(THEMES_DUBOIS, old, r1)
+    qg.check_vocabulary(THEMES_DUBOIS, new, r2)
+    assert not r1.holds and r1.warns
+    assert any("not valid" in h for h in r2.holds)
+
+
+def test_copyright_year_and_editorial_review_required():
+    pages = [(612, 792, [(0, 0, 1, 1, "Copyright"), (0, 0, 1, 1, "2027")])]
+    r = qg.Report("front")
+    qg.check_front_matter(pages, {"first_published": "2026-12-20"}, r)
+    assert any("copyright says 2027" in h for h in r.holds)
+    assert any("editorial review" in h for h in r.holds)
+    r2 = qg.Report("front ok")
+    qg.check_front_matter(pages, {"first_published": "2027-02-01",
+                                  "editorial_review": {"by": "editor", "date": "2027-01-30"}}, r2)
+    assert not r2.holds

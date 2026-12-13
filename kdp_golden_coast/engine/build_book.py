@@ -16,6 +16,8 @@ pdfmetrics.registerFont(TTFont("Body", F + "firasans/FiraSans-Regular.ttf"))
 pdfmetrics.registerFont(TTFont("BodyMed", F + "firasans/FiraSans-Medium.ttf"))
 
 W, H = float(os.environ.get("TRIM_W", "8.5")) * inch, 11 * inch
+# Copyright year = the year the edition is first published (Dec 12, 2026 audit). Vol 1 used 2027.
+COPYRIGHT_YEAR = os.environ.get("COPYRIGHT_YEAR", str(__import__("datetime").date.today().year))
 INSIDE, OUTSIDE, TOP, BOTTOM = 0.75 * inch, 0.5 * inch, 0.6 * inch, 0.6 * inch
 GRID_PT, LIST_PT = 20, 16           # large print: grid letters 20 pt, word list 16 pt
 CAPSULE = Color(0.15, 0.15, 0.15, alpha=0.9)
@@ -95,7 +97,7 @@ def puzzle_page(b, num, title, puzzle, display):
     b.finish_page()
 
 
-def solution_block(c, x, y_top, size_pt, num, title, puzzle):
+def solution_block(c, x, y_top, size_pt, num, title, puzzle, letter_scale=0.62):
     n = puzzle["size"]
     cell = size_pt / n
     c.setFont("BodyMed", 12)
@@ -123,25 +125,35 @@ def solution_block(c, x, y_top, size_pt, num, title, puzzle):
         for col in range(n):
             on = (r, col) in hit
             c.setFillColor(black if on else Color(0.72, 0.72, 0.72))
-            c.setFont("Grid" if on else "Body", cell * 0.62)
+            c.setFont("Grid" if on else "Body", cell * letter_scale)
             c.drawCentredString(x + col * cell + cell / 2, y_top - r * cell - cell * 0.72, puzzle["grid"][r][col])
     c.setFillColor(black)
 
 
 def solutions_pages(b, solved):
-    per_page = 4
+    """Answer key. Default 2 per page so answer letters stay >= 14 pt (large-print rule, Dec 12, 2026 audit).
+    SOLUTIONS_PER_PAGE=4 rebuilds the Vol 1 edition exactly as published."""
+    per_page = int(os.environ.get("SOLUTIONS_PER_PAGE", "2"))
     for start in range(0, len(solved), per_page):
         left, right = b.frame()
         c = b.c
         if start == 0:
             c.setFont("Head", 24)
             c.drawCentredString((left + right) / 2, H - TOP - 20, "SOLUTIONS")
-        size = (right - left - 0.5 * inch) / 2
-        for k, (num, title, p) in enumerate(solved[start:start + per_page]):
-            col, row = k % 2, k // 2
-            x = left + col * (size + 0.5 * inch)
-            y_top = H - TOP - 70 - row * (size + 0.75 * inch)
-            solution_block(c, x, y_top, size, num, title, p)
+        if per_page == 4:
+            size = (right - left - 0.5 * inch) / 2
+            for k, (num, title, p) in enumerate(solved[start:start + per_page]):
+                col, row = k % 2, k // 2
+                x = left + col * (size + 0.5 * inch)
+                y_top = H - TOP - 70 - row * (size + 0.75 * inch)
+                solution_block(c, x, y_top, size, num, title, p)
+        else:
+            avail = H - TOP - BOTTOM - 70 - 0.6 * inch
+            size = min(right - left, (avail - 0.5 * inch) / 2)
+            x = (left + right) / 2 - size / 2
+            for k, (num, title, p) in enumerate(solved[start:start + per_page]):
+                y_top = H - TOP - 70 - k * (size + 0.5 * inch)
+                solution_block(c, x, y_top, size, num, title, p, letter_scale=0.8)
         b.finish_page()
 
 
@@ -151,7 +163,7 @@ def build(path, book_title, subtitle, themes, seed=2027):
                   ("Body", 16, "Large Print Edition", 250),
                   ("IMG", 80, "assets/logo_black.png", 26),
                   ("Head", 16, "NDCH GOLDEN STUDIOS", 0)])
-    text_page(b, [("Body", 11, "Copyright 2027 NDCH Golden Studios. All rights reserved.", 18),
+    text_page(b, [("Body", 11, f"Copyright {COPYRIGHT_YEAR} NDCH Golden Studios. All rights reserved.", 18),
                   ("Body", 11, "No part of this book may be reproduced without written permission,", 16),
                   ("Body", 11, "except for brief quotations in reviews.", 0)])
     text_page(b, [("Head", 22, "HOW TO PLAY", 44),
