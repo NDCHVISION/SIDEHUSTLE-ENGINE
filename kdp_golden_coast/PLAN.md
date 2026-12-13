@@ -29,6 +29,8 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 
 ## Fixed facts
 
+- **Codename in public places:** "the B line". The public DreamForge hub only points here (`docs/LIBRARY.md`), and holds no B line files, brand names or listings, because anyone can download from a public repo.
+
 - **Author and imprint on every title:** NDCH Golden Studios. The owner decided this on Dec 12, 2026, and "Golden Coast" is retired. The repo folder is still named `kdp_golden_coast` and stays that way.
 - **Etsy shop:** NDCHGoldenStudios.
 - **Legal entity:** NDCH Enterprises LLC (Wyoming).

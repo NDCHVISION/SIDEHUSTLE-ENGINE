@@ -57,6 +57,7 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
 - **Dec 10, 2026:** Etsy About, announcement and order messages filled in; TikTok end card and caption point to NDCHGoldenStudios.
+- **Dec 12, 2026:** Hub pointer opened as DreamForge PR #490 (`docs/LIBRARY.md`, codename "the B line"); files stay in this private repo.
 - **Dec 12, 2026:** Word searches catalogued in `WORD_SEARCHES.md` (all 120 puzzles and their words); Etsy download files stored in `printables/`.
 - **Dec 12, 2026:** Master plan put in `PLAN.md` (niche model, forecast, Etsy lines), with done or pending marks; AGENTS.md, GEMINI.md and the Copilot file point every AI assistant to it.
 - **Dec 12, 2026:** Kids' edition submitted to KDP (in review).
