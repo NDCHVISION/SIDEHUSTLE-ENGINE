@@ -19,7 +19,7 @@ on:
         required: false
         default: ""
       script_file:
-        description: "Hand-written script, e.g. youtube/handmade_longform/finance/x.json (blank = write with the OpenAI API)"
+        description: "Saved ChatGPT script, e.g. youtube/handmade_longform/finance/x.json (blank = write with the OpenAI API)"
         required: false
         default: ""
 

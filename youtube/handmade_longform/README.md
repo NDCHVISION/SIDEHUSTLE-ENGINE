@@ -1,7 +1,15 @@
-# Hand-written long-form scripts
+# Saved ChatGPT long-form scripts
 
-Scripts written in ChatGPT, with the pipeline's own long-form prompt, for when the
-OpenAI API can't be used. One JSON file per video, under the channel's folder:
+Scripts drafted in ChatGPT with the pipeline's own long-form prompt, then edited and
+fact-checked (each file's `source` field records what was checked), for when the OpenAI
+API can't be used. Nothing here is written from scratch by a person.
+
+When this folder has no unused script for a channel, the scheduled run uses the API
+route instead: Perplexity research (`youtube/research.py`), a draft from the OpenAI
+script model, then a revision pass (`revise_script` in `youtube/longform.py`) that audits
+every claim against the research brief, tightens the first 15 seconds and the open loop,
+keeps a retention rhythm through the body, and enforces the copy rules. If the revision
+breaks any check, the draft is used unchanged. One JSON file per video, under the channel's folder:
 
     youtube/handmade_longform/<channel>/<slug>.json
 
