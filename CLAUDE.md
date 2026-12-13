@@ -37,6 +37,7 @@ Owner's standing rule (Dec 2, 2026): every video has to be polished and on point
 
 ## Books and printables (kdp_golden_coast/)
 
+- **`kdp_golden_coast/PLAN.md` is the master plan**, with every step marked done (`[x]`), partial (`[~]`) or pending (`[ ]`). Read it and `STATUS.md` before suggesting or starting anything. When a step is finished, mark it with the date and proof (ISBN, ASIN, listing number or commit), log it in `STATUS.md`, and push in the same session.
 - **Nothing goes to KDP or Etsy unless `kdp_golden_coast/engine/quality_gate.py` passes it.** The rules and the competitor reviews behind them are in `kdp_golden_coast/QUALITY_RULES.md`.
 - Every product gets a manifest in `kdp_golden_coast/products/`. Run `python quality_gate.py --all` from `kdp_golden_coast/engine` before any upload or listing, and `python -m pytest -q kdp_golden_coast/tests`.
 - A HOLD blocks the upload. Don't loosen a check to get a product through; fix the product. Add checks freely when a new complaint pattern shows up.

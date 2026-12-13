@@ -56,6 +56,7 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
 - **Dec 10, 2026:** Etsy About, announcement and order messages filled in; TikTok end card and caption point to NDCHGoldenStudios.
+- **Dec 12, 2026:** Master plan put in `PLAN.md` (niche model, forecast, Etsy lines), with done or pending marks; AGENTS.md, GEMINI.md and the Copilot file point every AI assistant to it.
 - **Dec 12, 2026:** Kids' edition submitted to KDP (in review).
 - **Dec 12, 2026:** All covers indexed in `covers/README.md`, with the exact files KDP has (`covers/submitted/`), previews, and the coloring book art.
 - **Dec 10, 2026:** Kids' cover redone with painted Canva AI art to match the adult book; Etsy kids listing photos and the TikTok updated.
