@@ -8,6 +8,9 @@ What a machine can check reliably, so a human or AI audit only has to judge what
   - no large solid-black fills
   - not too many tiny enclosed pockets for the book's audience profile
 
+  - open line ends: lines that stop in mid-air instead of closing a region (marked on a PNG
+    for the eye audit with --mark; faces and fold lines are allowed to stay open)
+
 What it can NOT check (always needs the zone-by-zone eye audit in coloring/ROUTINE.md):
   anatomy, extra or missing limbs, merged objects, broken tools, wrong maps, history.
 
@@ -112,12 +115,70 @@ def check_page(path, profile="adults", placed_width_in=7.5, margin_frac=MARGIN_F
     if pockets > p["max_pockets"]:
         holds.append(f"{pockets} tiny pockets under {p['pocket_mm2']} mm2 (limit {p['max_pockets']} for {profile})")
 
+    # 7. Open line ends (endpoints of the ink skeleton away from the page edge)
+    ends = open_ends(b)
+    if ends:
+        notes.append(f"{len(ends)} open line end(s); run with --mark and check each one closes its region or is a face or fold line")
+
     return {
-        "file": str(path), "profile": profile, "size_px": [w, h], "ppi_placed": round(ppi),
+        "file": str(path), "open_ends": ends, "profile": profile, "size_px": [w, h], "ppi_placed": round(ppi),
         "line_pt": round(line_pt, 2), "regions": int(wn), "tiny_pockets": pockets,
         "verdict": "HOLD" if holds else "PASS (machine checks only; eye audit still required)",
         "holds": holds, "notes": notes,
     }
+
+
+def open_ends(b, min_branch_px=30, radius=28, edge_px=6):
+    """Line ends left hanging in open space: skeleton endpoints on a long branch with no other
+    ink nearby (fold lines, faces and star tips end near other ink and are not reported)."""
+    from skimage.morphology import skeletonize
+    sk = skeletonize(b)
+    nb = ndimage.convolve(sk.astype(np.uint8), np.ones((3, 3), np.uint8), mode="constant") - 1
+    ys, xs = np.nonzero(sk & (nb == 1))
+    h, w = b.shape
+    lab, _ = ndimage.label(b, structure=np.ones((3, 3)))
+    ends = []
+    for y, x in zip(ys, xs):
+        if y < edge_px or x < edge_px or y >= h - edge_px or x >= w - edge_px:
+            continue
+        py, px, cy, cx, n, walked = -1, -1, y, x, 0, {(y, x)}
+        while n < min_branch_px:
+            nxt = None
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = cy + dy, cx + dx
+                    if (dy or dx) and 0 <= yy < h and 0 <= xx < w and sk[yy, xx] and (yy, xx) not in walked:
+                        nxt = (yy, xx); break
+                if nxt: break
+            if not nxt or nb[nxt] > 2:
+                break
+            py, px, (cy, cx), n = cy, cx, nxt, n + 1
+            walked.add((cy, cx))
+        if n < min_branch_px:
+            continue
+        # ink in a disc around the end, ignoring the stroke itself (pixels within 6 px of the walked branch)
+        y0, y1, x0, x1 = max(0, y - radius), min(h, y + radius + 1), max(0, x - radius), min(w, x + radius + 1)
+        win = b[y0:y1, x0:x1].copy()
+        yy, xx = np.ogrid[y0:y1, x0:x1]
+        disc = (yy - y) ** 2 + (xx - x) ** 2 <= radius ** 2
+        stroke = np.zeros_like(win)
+        for (sy, sx) in walked:
+            if y0 <= sy < y1 and x0 <= sx < x1:
+                stroke[sy - y0, sx - x0] = True
+        stroke = ndimage.binary_dilation(stroke, iterations=6)
+        other = win & disc & ~stroke
+        if other.sum() < 15:
+            ends.append((int(x), int(y)))
+    return ends
+
+
+def mark(path, ends, out):
+    from PIL import ImageDraw
+    im = Image.open(path).convert("RGB")
+    d = ImageDraw.Draw(im)
+    for x, y in ends:
+        d.ellipse([x - 14, y - 14, x + 14, y + 14], outline=(230, 0, 0), width=4)
+    im.save(out)
 
 
 def main(argv=None):
@@ -127,13 +188,19 @@ def main(argv=None):
     ap.add_argument("--placed-width", type=float, default=7.5, help="art width on the printed page, inches")
     ap.add_argument("--margin", type=float, default=MARGIN_FRAC, help="required clear margin as a share of the image")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--mark", action="store_true", help="save PAGE_ends.png with every open line end circled in red")
     args = ap.parse_args(argv)
     results = [check_page(f, args.profile, args.placed_width, args.margin) for f in args.pages]
+    if args.mark:
+        for r in results:
+            out = r["file"].rsplit(".", 1)[0] + "_ends.png"
+            mark(r["file"], r["open_ends"], out)
+            r["notes"].append(f"open ends marked in {out}")
     if args.json:
-        print(json.dumps(results, indent=2))
+        print(json.dumps(results, indent=2, default=str))
     else:
         for r in results:
-            print(f"{r['verdict'][:4]}  {r['file']}  {r['ppi_placed']} ppi  lines {r['line_pt']} pt  pockets {r['tiny_pockets']}")
+            print(f"{r['verdict'][:4]}  {r['file']}  {r['ppi_placed']} ppi  lines {r['line_pt']} pt  pockets {r['tiny_pockets']}  open ends {len(r['open_ends'])}")
             for x in r["holds"]:
                 print(f"   HOLD  {x}")
             for x in r["notes"]:

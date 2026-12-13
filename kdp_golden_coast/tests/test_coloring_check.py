@@ -71,3 +71,17 @@ def test_tiny_pockets_hold_for_seniors(tmp_path):
 def test_cli_exit_codes(tmp_path):
     assert cc.main([page(tmp_path, "a.png", draw=good), "--profile", "seniors"]) == 0
     assert cc.main([page(tmp_path, "b.png", w=1024, h=1536, draw=good), "--profile", "seniors"]) == 1
+
+
+def test_open_line_end_is_reported(tmp_path):
+    def dangling(d, w, h):
+        good(d, w, h)
+        d.line([w * 0.1, h * 0.9, w * 0.45, h * 0.93], fill=0, width=14)  # a path line that stops in open space
+    r = cc.check_page(page(tmp_path, draw=dangling), "seniors", 7.5)
+    assert len(r["open_ends"]) >= 1
+    assert any("open line end" in x for x in r["notes"])
+
+
+def test_closed_shapes_have_no_open_ends(tmp_path):
+    r = cc.check_page(page(tmp_path, draw=good), "seniors", 7.5)
+    assert r["open_ends"] == []

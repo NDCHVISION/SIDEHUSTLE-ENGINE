@@ -8,7 +8,7 @@ Also unidentified: the owner flagged "books merged with desk" on a page not yet 
 
 | # | Person | Status | Why | GPT review | Machine check | Eye audit |
 |---|---|---|---|---|---|---|
-| 01 | Harriet Tubman | REDO | owner: extra foot under the group |  |  |  |
+| 01 | Harriet Tubman | LOCK (master) | owner: extra foot under the group | skipped review (image mode) | margin and resolution only (layout and upscale fix them) | pass (owner and Claude) |
 | 02 | Frederick Douglass | AUDIT | not flagged; full eye audit before keeping |  |  |  |
 | 03 | Sojourner Truth | AUDIT | not flagged; full eye audit before keeping |  |  |  |
 | 04 | Ida B. Wells | AUDIT | not flagged; full eye audit before keeping |  |  |  |
