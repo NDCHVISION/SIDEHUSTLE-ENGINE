@@ -107,3 +107,17 @@ def test_close_gaps_bridges_a_broken_outline_only(tmp_path):
     b = np.asarray(Image.open(p).convert("L")) < 128
     _, n = ndimage.label(~b)
     assert n >= 2  # inside and outside are now separate regions
+
+
+def test_fill_pockets_only_inside_box(tmp_path):
+    from PIL import Image, ImageDraw
+    from fill_pockets import fill
+    im = Image.new("L", (1024, 1536), 255)
+    d = ImageDraw.Draw(im)
+    for x in (100, 800):  # two small ring pockets, one inside the box, one outside
+        d.ellipse([x, 100, x + 18, 118], outline=0, width=4)
+    p = tmp_path / "p.png"
+    im.save(p)
+    assert fill(str(p), (0, 0, 500, 500)) == 1
+    a = np.array(Image.open(p).convert("L"))
+    assert a[109, 109] < 128 and a[109, 809] > 128
