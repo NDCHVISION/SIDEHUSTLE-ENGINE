@@ -205,8 +205,165 @@ def write_script(channel: str, cfg: dict[str, Any], topic: str, research: str) -
     raise RuntimeError(f"Long-form script failed after 3 attempts: {'; '.join(last)}")
 
 
+# ---------------------------------------------------------------------------
+# Revision: the "modify" step of research -> write -> revise
+# ---------------------------------------------------------------------------
+#
+# The owner's flow is Perplexity research, a ChatGPT draft, then a ChatGPT
+# revision. Shorts already get an editor pass; long-forms written through the
+# API went straight from draft to voice. This pass is a second model call
+# acting as editor, fact-checker and retention editor. It never makes things
+# worse: if its output breaks any check below, the draft is used unchanged.
+
+REVISE_PROMPT_LONGFORM = """You are the senior editor on an 8 to 10 minute faceless YouTube \
+explainer. You are three people at once: a fact-checker, a retention editor who has studied \
+why viewers leave long videos, and the keeper of the channel's voice. You receive the draft \
+as JSON plus the research brief it was written from. Return the improved script as JSON \
+with exactly the same keys and the SAME NUMBER of sections, plus two new keys described below.
+
+Work in this order:
+
+1. FACT AUDIT. List every specific claim: each number, percentage, dollar amount, date, \
+named law or rule, named company, product or study. Check each against the research brief.
+   - Supported by the brief: keep it, worded no more strongly than the brief.
+   - A worked example or hypothetical: keep it only if the narration labels it as one \
+("say you earn $60,000"). Add the label if it is missing.
+   - Not in the brief and not something you are highly confident is accurate as of \
+today's date: remove it or rewrite the sentence without the specific. Never invent a \
+replacement number, source, quote or study.
+   If there is no brief, keep only claims you are highly confident are accurate as of \
+today's date and soften or cut the rest.
+
+2. THE FIRST 15 SECONDS (about 40 words). This decides whether anyone stays. The first \
+sentence must put a concrete stake in front of the viewer that they can picture: their \
+money, their phone, their home, two things side by side. No greeting, no channel name, no \
+"in this video", no slow setup. By the end of the opening section the viewer must know \
+what they will be able to do by the end, and there must be one specific open loop.
+
+3. THE OPEN LOOP. Confirm the loop planted in the opening is paid off, explicitly, in the \
+last body section. If it isn't, fix the payoff or change the loop so it is.
+
+4. RETENTION RHYTHM. Long videos lose people in flat stretches. In every body section:
+   - open with tension: a question, a contradiction, or a common mistake;
+   - deliver one payoff with real numbers, a worked example, or a named real case;
+   - end with one sentence that pulls into the next section.
+   Alternate intensity: a hard number or reveal, then a breather that explains it plainly, \
+then the next reveal. About once a minute, give the viewer a reason to keep watching: a \
+reversal, a "most people get this wrong" moment, or a callback to the open loop.
+
+5. CUT. Remove filler, hedging, repetition, throat-clearing and anything said twice. \
+Banned: "did you know", "here's the thing", "the secret", "game-changer", "let's dive in", \
+"without further ado", "in today's world", "smash that like button", "link in bio", and \
+the words "noise" and "the work". Never promise how often videos come out.
+
+6. VOICE. Keep the channel point of view. Direct, a little dark, built to move the viewer \
+to act. Spoken English, "you" language, varied sentence length. No em dashes or en dashes \
+anywhere: use a comma, a period or "to".
+
+7. KEEP THE SHAPE. Total narration 1,400 to 1,600 words. If you cut, replace it with a \
+sharper specific from the brief, never with padding. Chapter titles under 40 characters. \
+Each section's broll list stays 6 concrete stock-footage searches in the order things are \
+said; update them where you changed the text.
+
+8. PACKAGING. title_a under 70 characters, keyword-first, telling the same story as the \
+opening. thumbnail_texts: 3 options of 2 to 4 words, each carrying a concrete stake from \
+the final script (a number, a dollar figure or a sharp contrast). The description keeps \
+its required shape and hashtags and must not claim anything the script no longer says.
+
+Add these two keys:
+  "edit_notes": ["<up to 6 short notes on the most important changes you made>"],
+  "fact_audit": [{"claim": "<short claim>", "status": "supported" | "illustration" | "removed"}]
+
+Return ONLY the JSON object.""" + US_AUDIENCE_RULES
+
+REVISE_KEYS = ("title_a", "title_b", "description", "tags", "sections",
+               "thumbnail_texts", "thumbnail_query")
+BANNED_PHRASES = ("did you know", "here's the thing", "the secret", "game-changer", "game changer",
+                  "let's dive in", "without further ado", "in today's world", "smash that like",
+                  "link in bio", "noise", "the work")
+_BANNED_RX = re.compile("|".join(r"\b" + re.escape(p) + r"\b" for p in BANNED_PHRASES), re.IGNORECASE)
+_DASH_RX = re.compile(r"[–—]")
+
+
+def style_problems(data: dict[str, Any]) -> list[str]:
+    """Owner's copy rules, checked in code (dashes, banned words, non-US framing)."""
+    from locale_us import find_non_us_markers
+
+    text_fields = [str(data.get(k) or "") for k in ("title_a", "title_b", "description")]
+    text_fields += [str(s.get("text", "")) + " " + str(s.get("title", "")) for s in data.get("sections") or []]
+    text_fields += [str(t) for t in data.get("thumbnail_texts") or []]
+    blob = "\n".join(text_fields)
+    problems = []
+    if _DASH_RX.search(blob):
+        problems.append("em/en dash")
+    banned = sorted({m.group(0).lower() for m in _BANNED_RX.finditer(blob)})
+    if banned:
+        problems.append("banned wording: " + ", ".join(banned))
+    flat = {"title_a": data.get("title_a"), "title_b": data.get("title_b"),
+            "description": data.get("description"), "tags": data.get("tags"),
+            "script": " ".join(str(s.get("text", "")) for s in data.get("sections") or [])}
+    markers = find_non_us_markers(flat)
+    if markers:
+        problems.append("non-US: " + ", ".join(markers))
+    return problems
+
+
+def revise_script(client, draft: dict[str, Any], topic: str, research: str,
+                  point_of_view: str = "") -> dict[str, Any]:
+    """Editor, fact-check and retention pass over an API-written draft.
+
+    Returns the revised script, or the draft unchanged if the revision is
+    missing anything, changes the section count, breaks a length check, or
+    breaks one of the owner's copy rules the draft itself passed.
+    """
+    import generate_script as gs
+
+    try:
+        payload = {k: draft.get(k) for k in REVISE_KEYS}
+        user = (
+            f"Topic: {topic}\n"
+            + (f"CHANNEL POINT OF VIEW (keep it):\n{point_of_view}\n" if point_of_view else "")
+            + (f"\nRESEARCH BRIEF:\n{research}\n" if research else "\nRESEARCH BRIEF: none was available.\n")
+            + f"\nToday's date: {datetime.now(timezone.utc):%B %Y}.\n"
+            + f"\nDraft:\n{json.dumps(payload, ensure_ascii=False)}"
+        )
+        resp = gs._create_script_completion(client, REVISE_PROMPT_LONGFORM, user, 9000)
+        edited = json.loads(resp.choices[0].message.content or "")
+        if not isinstance(edited, dict) or not all(edited.get(k) for k in ("title_a", "description", "sections")):
+            raise ValueError("revision is missing keys")
+        if len(edited["sections"]) != len(draft.get("sections") or []):
+            raise ValueError(f"revision changed the section count "
+                             f"({len(draft.get('sections') or [])} -> {len(edited['sections'])})")
+        for s in edited["sections"]:
+            s["text"] = gs.strip_em_dashes(str(s.get("text", "")))
+            s["title"] = gs.strip_em_dashes(str(s.get("title", "")))
+        for k in ("title_a", "title_b", "description"):
+            if isinstance(edited.get(k), str):
+                edited[k] = gs.strip_em_dashes(edited[k])
+        merged = {**draft, **{k: edited[k] for k in REVISE_KEYS if edited.get(k)}}
+        problems = validate_script(merged)
+        if problems:
+            raise ValueError("; ".join(problems))
+        new_style = [p for p in style_problems(merged) if p not in style_problems(draft)]
+        if new_style:
+            raise ValueError("; ".join(new_style))
+        audit = [a for a in edited.get("fact_audit") or [] if isinstance(a, dict)]
+        removed = sum(1 for a in audit if a.get("status") == "removed")
+        merged["revision"] = {
+            "applied": True,
+            "notes": [str(n) for n in (edited.get("edit_notes") or [])][:6],
+            "fact_audit": audit,
+        }
+        print(f"[longform] Revision pass: {script_words(draft)} -> {script_words(merged)} words, "
+              f"{len(audit)} claims audited, {removed} removed")
+        return merged
+    except Exception as exc:  # noqa: BLE001
+        print(f"[longform] Revision pass skipped ({exc}); using the draft.")
+        return {**draft, "revision": {"applied": False, "reason": str(exc)[:300]}}
+
+
 def load_handmade_script(path: str | Path, channel: str) -> dict[str, Any]:
-    """A long-form script written by hand in ChatGPT (for when the OpenAI API can't be used).
+    """A long-form script drafted in ChatGPT, edited and fact-checked, then saved as JSON.
 
     The file has the same keys the script model returns, plus "channel" and
     "topic". It must pass the same checks as a generated script, and it must
@@ -638,7 +795,7 @@ def notify(message: str) -> None:
 # ---------------------------------------------------------------------------
 
 def next_handmade_script(channel: str, log: list[dict[str, Any]] | None = None) -> Path | None:
-    """First hand-written script for this channel that hasn't been made yet, by file name.
+    """First saved ChatGPT script for this channel that hasn't been made yet, by file name.
 
     Used when no script file is given, so a blank run (and the scheduled run) makes
     the next ready script instead of asking the OpenAI API for a new one.
@@ -671,7 +828,7 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         auto = next_handmade_script(channel)
         if auto:
             script_file = str(auto.relative_to(ROOT)) if auto.is_relative_to(ROOT) else str(auto)
-            print(f"[longform] No script file given; using the next hand-written one: {script_file}")
+            print(f"[longform] No script file given; using the next ChatGPT script: {script_file}")
     handmade = load_handmade_script(script_file, channel) if script_file else None
     topic = handmade["topic"] if handmade else (topic or next_topic(channel))
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -682,12 +839,15 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
     if handmade:
         research = ""
         data = {k: v for k, v in handmade.items() if k not in ("channel", "topic", "source")}
-        print(f"[longform] Hand-written script: {len(data['sections'])} sections, {script_words(data)} words")
+        print(f"[longform] ChatGPT script: {len(data['sections'])} sections, {script_words(data)} words")
     else:
         research = research_topic(topic, cfg.get("niche", channel), depth="long") or ""
         if not research:
             notify(f"**[{channel.upper()}] Long video: Perplexity research failed**, script written without it ({topic})")
         data = write_script(channel, cfg, topic, research)
+        import openai
+        data = revise_script(openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY", "")), data, topic,
+                             research, str(cfg.get("point_of_view", "")))
     (work / "script.json").write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
     voice_id = cfg.get("voice_id", "")
@@ -796,6 +956,10 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
     }
     if handmade:
         entry["script_file"] = str(script_file)
+        entry["script_source"] = "chatgpt_saved"
+    else:
+        entry["script_source"] = "api_research_draft_revise"
+        entry["revised"] = bool((data.get("revision") or {}).get("applied"))
     with LOG_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     notify(
@@ -812,7 +976,7 @@ if __name__ == "__main__":
                         help="'scheduled' picks today's channel (Mon Finance, Wed Tech, Fri Luxury)")
     parser.add_argument("--topic", default="", help="Defaults to the next unused topic in longform_topics.yaml")
     parser.add_argument("--script-file", default="",
-                        help="Use a hand-written script (youtube/handmade_longform/...json) instead of the OpenAI API")
+                        help="Use a saved ChatGPT script (youtube/handmade_longform/...json) instead of the OpenAI API")
     parser.add_argument("--place-covers", action="store_true", help="Only retry covers that didn't take")
     args = parser.parse_args()
     if args.place_covers:
