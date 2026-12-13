@@ -10,7 +10,7 @@ Also unidentified: the owner flagged "books merged with desk" on a page not yet 
 |---|---|---|---|---|---|---|
 | 01 | Harriet Tubman | LOCK (master) | owner: extra foot under the group | skipped review (image mode) | margin and resolution only (layout and upscale fix them) | pass (owner and Claude) |
 | 02 | Frederick Douglass | LOCK | regenerated Dec 12 in locked style; clean |  |  |  |
-| 03 | Sojourner Truth | REDO | regenerated candidate failed: raised hand fingers stacked and hard to count |  |  |  |
+| 03 | Sojourner Truth | LOCK | regenerated v2; five clear fingers |  |  |  |
 | 04 | Ida B. Wells | LOCK | regenerated; clean |  |  |  |
 | 05 | Mary Mcleod Bethune | LOCK | regenerated; Bethune and one student |  |  |  |
 | 06 | Booker T. Washington | LOCK | regenerated; hand-drew the missing wall base line |  |  |  |
@@ -27,7 +27,7 @@ Also unidentified: the owner flagged "books merged with desk" on a page not yet 
 | 17 | Elijah Mccoy | LOCK | owner: cap fused with the background | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
 | 18 | Sarah Boone | LOCK | regenerated; stool rung slightly busy |  |  |  |
 | 19 | Katherine Johnson | LOCK | owner: globe with an invented continent | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); no globe |
-| 20 | Dorothy Vaughan | REDO | regenerated candidate failed: reel cutouts read as radiation symbols, lower reels overlap frames |  |  |  |
+| 20 | Dorothy Vaughan | LOCK | regenerated v2; reels with round holes inside their windows |  |  |  |
 | 21 | Dr. Daniel Hale Williams | LOCK | GPT: period surgical equipment | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
 | 22 | Dr. Rebecca Lee Crumpler | LOCK | GPT: overlapping hands in the exam | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
 | 23 | Mary Eliza Mahoney | LOCK | owner: bed frames | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
@@ -36,18 +36,18 @@ Also unidentified: the owner flagged "books merged with desk" on a page not yet 
 | 26 | Dr. Patricia Bath | LOCK (cable hand-fixed) | GPT: thinner outlines; face style differs | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
 | 27 | Matthew Henson | LOCK | regenerated; one dog, simple fur |  |  |  |
 | 28 | Bessie Coleman | LOCK | regenerated; simple biplane |  |  |  |
-| 29 | Major Taylor | REDO | bicycle wheels at most 8 spokes so tiny pockets fall under 40 | image only, no written review | pass except margin, resolution and pockets (layout and upscale fix margin and resolution) | pass (Claude); 55 tiny pockets (wheel spokes) |
-| 30 | Althea Gibson | LOCK | GPT: dense net and crowd | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); lines 2.4 pt, thicken to master in layout |
-| 31 | Wilma Rudolph | REDO | regenerated candidate failed: back thigh hidden so lower leg seems to grow from the knee; thin lines |  |  |  |
+| 29 | Major Taylor | LOCK | approved art kept; chain and hair pockets filled, lines thickened with face protected | image only, no written review | pass except margin, resolution and pockets (layout and upscale fix margin and resolution) | pass (Claude); 55 tiny pockets (wheel spokes) |
+| 30 | Althea Gibson | LOCK | GPT: dense net and crowd; Dec 13: lines thickened 2.4 to 4.2 pt with face protected, hair and lace pockets filled | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); lines 2.4 pt, thicken to master in layout |
+| 31 | Wilma Rudolph | LOCK | regenerated v2; both legs clear; lines thickened with face protected |  |  |  |
 | 32 | Phillis Wheatley | LOCK | regenerated; clean |  |  |  |
 | 33 | Paul Laurence Dunbar | LOCK | regenerated; clean |  |  |  |
 | 34 | Langston Hughes | LOCK | owner: leg anatomy under the table | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
 | 35 | Zora Neale Hurston | LOCK | regenerated; pockets 30 |  |  |  |
-| 36 | Scott Joplin | REDO | regenerated candidate failed: keyboard black-key pattern wrong |  |  |  |
+| 36 | Scott Joplin | LOCK | regenerated v2; keys mostly hidden by hands, plain staff lines; hair pockets filled |  |  |  |
 | 37 | Duke Ellington | LOCK | GPT: instrument mechanics, hands, crowded background | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); black keys filled solid (small accents) |
 | 38 | Marian Anderson | LOCK | GPT: dense crowd; thin architecture lines | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); v1 interlaced fingers unreadable; v2 hands stacked |
-| 39 | Augusta Savage | REDO | regeneration sent, result not yet collected |  |  |  |
-| 40 | Edmonia Lewis | REDO | not yet regenerated |  |  |  |
+| 39 | Augusta Savage | LOCK | regenerated; harp sculpture with five singers |  |  |  |
+| 40 | Edmonia Lewis | LOCK | regenerated; lines thickened with face protected |  |  |  |
 
 Status key: KEEP? = passed the eye audit but drawn in the older, busier style; owner decides keep or regenerate for a uniform book. REDO = regenerate in the UCBIS GPT. AUDIT = keep only if it passes the full eye audit. LOCK = passed every step.
 
