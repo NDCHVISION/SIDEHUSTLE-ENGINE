@@ -121,3 +121,17 @@ def test_fill_pockets_only_inside_box(tmp_path):
     assert fill(str(p), (0, 0, 500, 500)) == 1
     a = np.array(Image.open(p).convert("L"))
     assert a[109, 109] < 128 and a[109, 809] > 128
+
+
+def test_thicken_keeps_protected_box(tmp_path):
+    from PIL import Image, ImageDraw
+    from thicken_lines import thicken
+    im = Image.new("L", (400, 400), 255)
+    d = ImageDraw.Draw(im)
+    d.line([(50, 50), (50, 350)], fill=0, width=4)
+    d.line([(300, 50), (300, 350)], fill=0, width=4)
+    p = tmp_path / "t.png"
+    im.save(p)
+    thicken(str(p), keep=[(250, 0, 400, 400)])
+    a = np.array(Image.open(p).convert("L")) < 128
+    assert a[200].sum() == 4 + 6  # left line grew by 1 px each side; protected line unchanged
