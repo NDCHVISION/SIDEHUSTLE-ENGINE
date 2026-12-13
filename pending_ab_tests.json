@@ -7900,7 +7900,9 @@
     "evaluated_at": "2026-12-07T18:37:04.989732+00:00",
     "views": 1052,
     "decision": "kept",
-    "winning_title": "What Happens to Your Data in a Phone Trade-In?"
+    "winning_title": "What Happens to Your Data in a Phone Trade-In?",
+    "views_7d": 1200,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "iURH1cOHjzo",
@@ -7915,7 +7917,9 @@
     "evaluated_at": "2026-12-07T18:37:05.740910+00:00",
     "views": 446,
     "decision": "kept",
-    "winning_title": "The Old-Money Blazer Rule: Fit Beats Logos"
+    "winning_title": "The Old-Money Blazer Rule: Fit Beats Logos",
+    "views_7d": 546,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "MWtH6I9ZfRw",
@@ -7930,7 +7934,9 @@
     "evaluated_at": "2026-12-07T18:37:06.216812+00:00",
     "views": 71,
     "decision": "kept",
-    "winning_title": "Where Your Raise Goes Before You Notice"
+    "winning_title": "Where Your Raise Goes Before You Notice",
+    "views_7d": 68,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "sb0MXntmaMI",
@@ -8181,7 +8187,11 @@
     "public_at": "2026-12-12T15:36:40Z",
     "title_used": "b",
     "uploaded_at": "2026-12-12T13:37:45.290018+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-13T18:39:36.250726+00:00",
+    "views": 1,
+    "decision": "kept",
+    "winning_title": "Check This Date Before Buying a Smart Camera"
   },
   {
     "video_id": "_uC1SudAcrc",
@@ -8192,7 +8202,11 @@
     "public_at": "2026-12-12T15:38:52Z",
     "title_used": "a",
     "uploaded_at": "2026-12-12T13:38:55.648938+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-13T18:39:37.148215+00:00",
+    "views": 92,
+    "decision": "kept",
+    "winning_title": "The Luxury of Controlling Who Finds You"
   },
   {
     "video_id": "qq-ZE5eTKrU",
@@ -8203,7 +8217,11 @@
     "public_at": "2026-12-12T15:36:37Z",
     "title_used": "b",
     "uploaded_at": "2026-12-12T13:36:40.779455+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-13T18:39:37.742387+00:00",
+    "views": 56,
+    "decision": "kept",
+    "winning_title": "A 401(k) Dip Doesn't Need a Guess"
   },
   {
     "video_id": "k7T0dki6pPs",
