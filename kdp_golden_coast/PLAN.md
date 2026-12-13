@@ -35,7 +35,7 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - **Etsy shop:** NDCHGoldenStudios.
 - **Legal entity:** NDCH Enterprises LLC (Wyoming).
 - **KDP upload limit:** 2 new paperbacks and 2 new hardcovers a week. The count resets Sunday 00:00 UTC, which is Saturday 6 PM Central.
-- **Pricing:** $9.99 or more earns a 60% royalty, below that 50%. Printing an 8.5x11 black-ink book costs $2.84 up to 110 pages.
+- **Pricing:** $9.99 or more earns a 60% royalty, below that 50%. Large-print books stay at $9.99 even when the bigger answer key takes them over 110 pages. Test $10.99 only on a new volume once there's sales data (`QUALITY_RULES.md`). Printing an 8.5x11 black-ink book costs $2.84 up to 110 pages.
 - **Puzzle and coloring books:**
   - no Expanded Distribution
   - no Kindle ebook (it doesn't suit puzzles)

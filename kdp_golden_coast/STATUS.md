@@ -57,6 +57,7 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
 - **Dec 10, 2026:** Etsy About, announcement and order messages filled in; TikTok end card and caption point to NDCHGoldenStudios.
+- **Dec 12, 2026:** Pricing rule: large-print books stay at $9.99 (about $2.90 royalty at 123 pages); test $10.99 only on a new volume once there's sales data.
 - **Dec 12, 2026:** Post-publication audit of the adult book (ChatGPT): 80/80 puzzles and 1,124/1,124 words valid, 9.25/10, keep published. New gate rules from it: large-print sizes (answer key 14 pt), conventional spellings, copyright year, word repetition warning, editorial review on record. Builders now print 2 answers a page and the current year. Published editions are locked and exempt (WARN), and rebuild exactly with the old settings.
 - **Dec 12, 2026:** Hub pointer opened as DreamForge PR #490 (`docs/LIBRARY.md`, codename "the B line"); files stay in this private repo.
 - **Dec 12, 2026:** Word searches catalogued in `WORD_SEARCHES.md` (all 120 puzzles and their words); Etsy download files stored in `printables/`.

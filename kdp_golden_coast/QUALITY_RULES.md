@@ -84,4 +84,15 @@ An independent review (ChatGPT, in the owner's crossword production project) che
 
 **Editions already out.** A rule added after a book was published can't fail that edition. Its manifest lists the rule under `locked_edition.exempt`, and the gate reports a WARN instead of a HOLD, but only if the edition was published on or before the day the rule was added. Fix those items in the next volume or a revised edition. Don't republish a working book for minor items.
 
-**Cost of the bigger answer key.** Two solutions a page adds about 20 pages: the 80-puzzle book grows from 103 to 123 pages. Over 110 pages the 8.5x11 print cost rises from $2.84 to about $3.09, so royalty at $9.99 drops from $3.15 to about $2.90 a copy. Consider $10.99 for large-print books of more than 110 pages.
+**Cost of the bigger answer key, and pricing (owner's decision, Dec 12, 2026).** Two solutions a page adds about 20 pages: the 80-puzzle book grows from 103 to 123 pages. Over 110 pages the 8.5x11 print cost rises from $2.84 to about $3.09.
+
+| Option | Pages | Royalty a copy |
+|---|---|---|
+| 80 puzzles, $9.99, small answer key (Vol 1 as published) | 103 | $3.15 |
+| **80 puzzles, $9.99, large answer key (default for new editions)** | 123 | **$2.90** |
+| 80 puzzles, $10.99, large answer key | 123 | $3.50 |
+| 70 puzzles, $9.99, large answer key | about 110 | $3.15 |
+
+- **Keep $9.99 by default.** Large-print buyers are price-sensitive and $9.99 is a threshold. 80 puzzles sells better than 70. A readable answer key is worth 25 cents a copy, because it earns reviews.
+- **Test $10.99 only with data:** once a title has steady sales and good reviews, raise one new volume (for example Vol 2) to $10.99 for a few weeks. Compare units and royalties against the $9.99 title, and keep the price that earns more. Log the test and its result in `STATUS.md`.
+- Never raise the price of a live title without that test.
