@@ -8204,5 +8204,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-12T13:36:40.779455+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "k7T0dki6pPs",
+    "title_a": "The Fake $1.99 USPS Redelivery Text",
+    "title_b": "Why Fake Delivery Texts Ask for $1.99",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-13T15:37:08Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-13T13:37:55.293164+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "daD-WDIqk0M",
+    "title_a": "What Staff Notice in a $50,000 Suite",
+    "title_b": "How a $50,000 Suite Remembers Preferences",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-13T15:36:25Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-13T13:36:27.612361+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "qHIjar8olIo",
+    "title_a": "A $5,000 Salary Is Not $5,000 to Spend",
+    "title_b": "Calculate Your Fixed-Cost Floor",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-13T15:37:05Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-13T13:37:08.230492+00:00",
+    "evaluated": false
   }
 ]
