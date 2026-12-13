@@ -30,5 +30,14 @@
    "kids_3.jpg",
    "kids_4.jpg"
   ]
+ },
+ "first_published": "2026-12-09",
+ "locked_edition": {
+  "published": "2026-12-09",
+  "exempt": [
+   "copyright_year",
+   "editorial_review"
+  ],
+  "why": "Listed on Etsy Dec 9, 2026 with copyright 2027, before these rules were added; fix in the next edition."
  }
 }

@@ -77,3 +77,38 @@ Every coloring page goes through `coloring/ROUTINE.md`. The defects behind these
 - One name everywhere once decided (shop, books, covers, TikTok). Until then, covers, interiors and listings must match whatever is on the KDP author field for that book.
 - Every cover carries the arch-and-Y logo.
 - No em dashes in captions or listing copy.
+
+## Lessons from the Dec 12, 2026 post-publication audit
+
+An independent review (ChatGPT, in the owner's crossword production project) checked the published adult book. It found 80 of 80 puzzles and 1,124 of 1,124 words valid, scored it 9.25 out of 10, and said to keep it published. Its findings became rules for every future edition. The quality target for a new edition is 9.5 or better.
+
+| Finding | Rule now |
+|---|---|
+| Answer key letters were 10 pt (4 solutions a page), weak for seniors | **[gate]** large-print books (`"large_print": true`): grid letters 20 pt or more, word lists 16 pt or more, answer key 14 pt or more, measured from the PDF. `build_book.py` now prints 2 solutions a page at about 15 pt. |
+| DUBOIS instead of DU BOIS | **[gate]** conventional spellings in word lists (`CONVENTIONAL` in `quality_gate.py`; add names as they come up) |
+| Copyright 2027 on a book published in 2026 | **[gate]** the copyright year matches `first_published` in the manifest. The builders default to the current year. |
+| JACKSON in 12 puzzles, JOHNSON in 10, and WALKER, TUSKEGEE and ROBINSON in 6 each | **[gate, warn]** flags any word in more than 5 puzzles. Vary them, or use full names (MAHALIA JACKSON, KATHERINE JOHNSON) so a surname isn't ambiguous. |
+| Words off-topic for their puzzle (traffic lights and gas masks in "Inventions Around the House"; general vocabulary in "STEM Careers") | **[gate]** an editorial review must be on record before upload (`editorial_review`: by, date, notes). See the checklist below. |
+| Book titles abbreviated without explanation | Same editorial pass: use full titles, or say they're shortened. |
+
+**Editorial checklist.** Someone other than the builder does this before every upload, and the manifest records it:
+1. Every name and date is fact-checked against a reliable source, and names use their conventional spelling.
+2. Every word fits its puzzle's title. A household-inventions puzzle holds household items, and a careers puzzle holds job titles.
+3. Surnames shared by several famous people are written in full, or the puzzle's theme makes clear who is meant.
+4. No abbreviation without a note.
+5. Words repeated across the book are deliberate.
+
+**Editions already out.** A rule added after a book was published can't fail that edition. Its manifest lists the rule under `locked_edition.exempt`, and the gate reports a WARN instead of a HOLD, but only if the edition was published on or before the day the rule was added. Fix those items in the next volume or a revised edition. Don't republish a working book for minor items.
+
+**Cost of the bigger answer key, and pricing (owner's decision, Dec 12, 2026).** Two solutions a page adds about 20 pages: the 80-puzzle book grows from 103 to 123 pages. Over 110 pages the 8.5x11 print cost rises from $2.84 to about $3.09.
+
+| Option | Pages | Royalty a copy |
+|---|---|---|
+| 80 puzzles, $9.99, small answer key (Vol 1 as published) | 103 | $3.15 |
+| **80 puzzles, $9.99, large answer key (default for new editions)** | 123 | **$2.90** |
+| 80 puzzles, $10.99, large answer key | 123 | $3.50 |
+| 70 puzzles, $9.99, large answer key | about 110 | $3.15 |
+
+- **Keep $9.99 by default.** Large-print buyers are price-sensitive and $9.99 is a threshold. 80 puzzles sells better than 70. A readable answer key is worth 25 cents a copy, because it earns reviews.
+- **Test $10.99 only with data:** once a title has steady sales and good reviews, raise one new volume (for example Vol 2) to $10.99 for a few weeks. Compare units and royalties against the $9.99 title, and keep the price that earns more. Log the test and its result in `STATUS.md`.
+- Never raise the price of a live title without that test.

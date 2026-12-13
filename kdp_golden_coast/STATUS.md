@@ -18,6 +18,7 @@ KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
 ## Pending
 
 - **Dec 12, 2026, done:** kids' edition submitted to KDP (title ID P4QMJ5B208F, free ISBN 9798151663007), author NDCH Golden Studios, $9.99, glossy, no Expanded Distribution. Categories: Children's > Activities, Crafts & Games > Games > Word Games and > Puzzles; Children's > History > United States > General (KDP has no Word Search or African American node under Children's). Keywords: black history activity book for kids; african american history for kids; word search for kids ages 8-12; black history month activities; famous inventors and heroes for children; civil rights puzzle book for kids; homeschool history activity workbook. AI disclosure: texts entire work minimal editing (Claude); images one or a few minimal editing (Canva AI). Previewer: no issues. Second paperback slot this week: open.
+- **Dec 13, 2026:** kids' edition passed review and is Publishing on KDP: ASIN B0HVWFNY3P, $9.99. Not Live yet; Hardcover and Kindle not created.
 - **Dec 12, 2026, done:** all three live titles switched to author NDCH Golden Studios inside KDP's 72-hour window, with matching covers (and the Black History interiors' title and copyright pages). Builders now print NDCH Golden Studios; the kids' edition files were rebuilt with it (puzzles unchanged).
 - **Check by Dec 15:** KDP approves the three updates (Bookshelf shows plain Live, no "Updates in review"); the Amazon pages show the new author and covers.
 - **Etsy Black History printables** still carry "NDCH Golden Coast Studios" on their title and copyright pages: swap in the rebuilt interiors from `books/` the next time those listings are edited.
@@ -57,6 +58,10 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
 - **Dec 10, 2026:** Etsy About, announcement and order messages filled in; TikTok end card and caption point to NDCHGoldenStudios.
+- **Dec 12, 2026:** Pricing rule: large-print books stay at $9.99 (about $2.90 royalty at 123 pages); test $10.99 only on a new volume once there's sales data.
+- **Dec 12, 2026:** Post-publication audit of the adult book (ChatGPT): 80/80 puzzles and 1,124/1,124 words valid, 9.25/10, keep published. New gate rules from it: large-print sizes (answer key 14 pt), conventional spellings, copyright year, word repetition warning, editorial review on record. Builders now print 2 answers a page and the current year. Published editions are locked and exempt (WARN), and rebuild exactly with the old settings.
+- **Dec 12, 2026:** Hub pointer opened as DreamForge PR #490 (`docs/LIBRARY.md`, codename "the B line"); files stay in this private repo.
+- **Dec 12, 2026:** Word searches catalogued in `WORD_SEARCHES.md` (all 120 puzzles and their words); Etsy download files stored in `printables/`.
 - **Dec 12, 2026:** Master plan put in `PLAN.md` (niche model, forecast, Etsy lines), with done or pending marks; AGENTS.md, GEMINI.md and the Copilot file point every AI assistant to it.
 - **Dec 12, 2026:** Kids' edition submitted to KDP (in review).
 - **Dec 12, 2026:** All covers indexed in `covers/README.md`, with the exact files KDP has (`covers/submitted/`), previews, and the coloring book art.
@@ -68,7 +73,8 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 From `engine/`:
 
 ```
-python build_book.py out.pdf                       # adult large print, 8.5x11
+python build_book.py out.pdf                       # adult large print, 8.5x11 (new editions: 2 answers a page, copyright = this year)
+SOLUTIONS_PER_PAGE=4 COPYRIGHT_YEAR=2027 python build_book.py out.pdf   # rebuilds the published Vol 1 exactly (same for build_kids.py)
 TRIM_W=8.25 python build_book.py out.pdf           # adult hardcover interior
 python build_cover2.py assets/art_v2.jpg cover.pdf # adult paperback cover
 python build_cover_hc.py assets/art_v2.jpg hc.pdf  # adult hardcover cover

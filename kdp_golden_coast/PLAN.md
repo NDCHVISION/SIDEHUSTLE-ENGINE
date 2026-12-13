@@ -7,6 +7,7 @@
 - **What's live and every past action:** `STATUS.md`.
 - **The quality rules:** `QUALITY_RULES.md`.
 - **The data behind the plan:** `research/` (the niche model, the forecast and the competitor research).
+- **Every word search puzzle we sell, with its words:** `WORD_SEARCHES.md`. It is built by `engine/word_search_catalog.py`; check it before making a new volume so themes don't repeat.
 
 The owner's live spreadsheet of the same model is "KDP puzzle niche model and sales forecast" on claude.ai: https://claude.ai/artifact/MaDmayarvvV2roZiK1jsbo. The CSV copies in `research/` were exported from it on Dec 12, 2026.
 
@@ -28,11 +29,13 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 
 ## Fixed facts
 
+- **Codename in public places:** "the B line". The public DreamForge hub only points here (`docs/LIBRARY.md`), and holds no B line files, brand names or listings, because anyone can download from a public repo.
+
 - **Author and imprint on every title:** NDCH Golden Studios. The owner decided this on Dec 12, 2026, and "Golden Coast" is retired. The repo folder is still named `kdp_golden_coast` and stays that way.
 - **Etsy shop:** NDCHGoldenStudios.
 - **Legal entity:** NDCH Enterprises LLC (Wyoming).
 - **KDP upload limit:** 2 new paperbacks and 2 new hardcovers a week. The count resets Sunday 00:00 UTC, which is Saturday 6 PM Central.
-- **Pricing:** $9.99 or more earns a 60% royalty, below that 50%. Printing an 8.5x11 black-ink book costs $2.84 up to 110 pages.
+- **Pricing:** $9.99 or more earns a 60% royalty, below that 50%. Large-print books stay at $9.99 even when the bigger answer key takes them over 110 pages. Test $10.99 only on a new volume once there's sales data (`QUALITY_RULES.md`). Printing an 8.5x11 black-ink book costs $2.84 up to 110 pages.
 - **Puzzle and coloring books:**
   - no Expanded Distribution
   - no Kindle ebook (it doesn't suit puzzles)
@@ -43,13 +46,13 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - [x] Cozy Christmas Critters coloring book, paperback. Live, ASIN B0HVVPK6HG. The author change to NDCH Golden Studios was in review on Dec 12.
 - [x] Black History Word Search, Large Print Vol 1, paperback. Live, ISBN 9798150824201, ASIN B0HVSTH3W7, $9.99.
 - [x] Black History Word Search, Large Print Vol 1, hardcover. Live, ISBN 9798150838338, ASIN B0HVS6BJW3, $19.99.
-- [~] Black History Word Search for Kids Vol 1, paperback. Submitted Dec 12, 2026, ISBN 9798151663007, $9.99, in review. Mark `[x]` with the ASIN when it goes Live.
+- [~] Black History Word Search for Kids Vol 1, paperback. Submitted Dec 12, 2026, ISBN 9798151663007, ASIN B0HVWFNY3P, $9.99. KDP status "Publishing" as of Dec 13, 2026. Mark `[x]` when it shows Live.
 - [~] Black History Coloring Book for Adults and Seniors, paperback. KDP draft made Dec 12, 2026 (free ISBN 9798151682619, 8.5x11, no files uploaded). The owner's review failed 11 of the 40 pages (`coloring/DEFECTS_LOG.md`), so all 40 get rebuilt in the UCBIS GPT and go through `coloring/ROUTINE.md` before upload. Interior layout, cover (ChatGPT rated it 9.6 front, 9.4 back) and listing copy are done.
 - [x] Coloring page system: UCBIS V1.0 master prompt (`coloring/UCBIS_V1.md`), the page routine and eye-audit checklist (`coloring/ROUTINE.md`), and the machine check `engine/coloring_check.py` with tests. Dec 12, 2026.
 - [x] Quality gate built from the competitor reviews (`engine/quality_gate.py`). All products pass.
 - [x] All covers stored in the repo (`covers/README.md`).
 - [x] Etsy shop set up: About section, announcement and buyer messages. Two Black History printables listed (adult and kids).
-- [ ] Swap the two Etsy download files for the rebuilt versions, which have the new name and embedded fonts.
+- [ ] Swap the two Etsy download files for the rebuilt versions in `printables/`, which have the new name and embedded fonts.
 - [ ] Post the first TikTok. The video and caption are in `marketing/tiktok/`; add a trending sound in the app.
 - [ ] Dec 17 check: all four Amazon listings show NDCH Golden Studios, the correct covers, and a working Look Inside.
 
@@ -87,6 +90,16 @@ Ranks 21 to 27 (bilingual kids, Africa geography, road trip, senior sudoku, anim
 
 ## Phase 2: series (May to Jul 2027)
 
+Every Vol. 2 (and any revised edition) must pass the Dec 12, 2026 audit rules in `QUALITY_RULES.md`:
+- answer key at 14 pt or more
+- conventional spellings
+- copyright year = year of publication
+- an independent editorial pass on record
+- no word in more than 5 puzzles
+
+The target is 9.5/10. For Black History Vol. 2, carry over the Vol. 1 fixes: DU BOIS, full names instead of bare JACKSON or JOHNSON, on-topic words for every puzzle, and full book titles.
+
+
 - [ ] Vol. 2 of the top 10. The model assumes a Vol. 2 sells 80% as well as its Vol. 1.
 - [ ] Vol. 3 of the top 5. The model assumes 65% of Vol. 1.
 - [ ] Hardcover gift editions where the paperback sells. The Cozy Christmas Critters hardcover goes in September 2027.
@@ -114,6 +127,6 @@ Each month, compare actual KDP royalties to the base column. Two months in a row
 
 ## Change log
 
+- **Dec 12, 2026:** Audit lessons added to Phase 2 (quality rules for every new edition).
 - **Dec 12, 2026:** Coloring pages now follow `coloring/ROUTINE.md` (UCBIS GPT, machine check, independent eye audit) after the owner caught 11 bad pages in the first Black History coloring build.
-
 - **Dec 12, 2026:** Plan written into the repo from the owner's niche model spreadsheet and the Etsy competitor research. Phase 0 marked to date.

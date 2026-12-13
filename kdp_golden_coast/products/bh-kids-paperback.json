@@ -27,5 +27,14 @@
   "directions": "kids",
   "puzzles": 40,
   "answers_per_page": 4
+ },
+ "first_published": "2026-12-12",
+ "locked_edition": {
+  "published": "2026-12-12",
+  "exempt": [
+   "copyright_year",
+   "editorial_review"
+  ],
+  "why": "Submitted to KDP Dec 12, 2026 with copyright 2027, before these rules were added; fix in the next edition."
  }
 }

@@ -26,5 +26,20 @@
   "directions": "easy",
   "puzzles": 80,
   "answers_per_page": 4
- }
+ },
+ "first_published": "2026-12-09",
+ "large_print": true,
+ "locked_edition": {
+  "published": "2026-12-09",
+  "exempt": [
+   "large_print_sizes",
+   "conventional_spelling",
+   "copyright_year",
+   "editorial_review"
+  ],
+  "why": "Published Dec 9, 2026 with a 10 pt answer key (4 per page), DUBOIS without the space and copyright 2027. Not worth republishing for minor issues (audit: keep published); fixed in Vol 2 and any revised edition."
+ },
+ "audits": [
+  "Dec 12, 2026 ChatGPT post-publication audit: 80/80 puzzles and 1,124/1,124 words valid, score 9.25/10, keep published; it did not fact-check every reference (see QUALITY_RULES.md)."
+ ]
 }
