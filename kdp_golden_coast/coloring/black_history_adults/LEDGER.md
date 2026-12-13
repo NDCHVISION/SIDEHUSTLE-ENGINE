@@ -18,34 +18,34 @@ Also unidentified: the owner flagged "books merged with desk" on a page not yet 
 | 08 | Robert Smalls | AUDIT | not flagged; full eye audit before keeping |  |  |  |
 | 09 | Hiram Revels | AUDIT | not flagged; full eye audit before keeping |  |  |  |
 | 10 | Shirley Chisholm | AUDIT | not flagged; full eye audit before keeping |  |  |  |
-| 11 | Benjamin Banneker | REDO | owner: screwdriver with no tip; odd fingers |  |  |  |
+| 11 | Benjamin Banneker | LOCK | owner: screwdriver with no tip; odd fingers | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
 | 12 | Madam C. J. Walker | AUDIT | not flagged; full eye audit before keeping |  |  |  |
-| 13 | George Washington Carver | REDO | owner: odd fingers on the plant hand; odd roots |  |  |  |
-| 14 | Garrett Morgan | REDO | owner: horse legs and hooves; GPT: check the traffic signal against his 1923 patent |  |  |  |
-| 15 | Lewis Latimer | REDO | owner: odd window and door frames; odd filament |  |  |  |
-| 16 | Granville T. Woods | REDO | owner: uneven locomotive top |  |  |  |
-| 17 | Elijah Mccoy | REDO | owner: cap fused with the background |  |  |  |
+| 13 | George Washington Carver | LOCK | owner: odd fingers on the plant hand; odd roots | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
+| 14 | Garrett Morgan | LOCK | owner: horse legs and hooves; GPT: check the traffic signal against his 1923 patent | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); v1 had modern 3-lens stoplight; v2 plain box per 1923 patent |
+| 15 | Lewis Latimer | LOCK | owner: odd window and door frames; odd filament | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); bulb sketch on paper has a doubled outline (reads as a design drawing) |
+| 16 | Granville T. Woods | LOCK | owner: uneven locomotive top | image only, no written review | pass except margin, resolution and pockets (layout and upscale fix margin and resolution) | pass (Claude); 45 tiny pockets (wheel spokes) |
+| 17 | Elijah Mccoy | LOCK | owner: cap fused with the background | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
 | 18 | Sarah Boone | AUDIT | not flagged; full eye audit before keeping |  |  |  |
-| 19 | Katherine Johnson | REDO | owner: globe with an invented continent |  |  |  |
+| 19 | Katherine Johnson | LOCK | owner: globe with an invented continent | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); no globe |
 | 20 | Dorothy Vaughan | AUDIT | not flagged; full eye audit before keeping |  |  |  |
-| 21 | Dr. Daniel Hale Williams | REDO | GPT: period surgical equipment |  |  |  |
-| 22 | Dr. Rebecca Lee Crumpler | REDO | GPT: overlapping hands in the exam |  |  |  |
-| 23 | Mary Eliza Mahoney | REDO | owner: bed frames |  |  |  |
+| 21 | Dr. Daniel Hale Williams | LOCK | GPT: period surgical equipment | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
+| 22 | Dr. Rebecca Lee Crumpler | LOCK | GPT: overlapping hands in the exam | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
+| 23 | Mary Eliza Mahoney | LOCK | owner: bed frames | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
 | 24 | Dr. Charles Drew | AUDIT | not flagged; full eye audit before keeping |  |  |  |
-| 25 | Vivien Thomas | REDO | GPT: outlines thinner than the rest |  |  |  |
-| 26 | Dr. Patricia Bath | REDO | GPT: thinner outlines; face style differs |  |  |  |
+| 25 | Vivien Thomas | LOCK | GPT: outlines thinner than the rest | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); v1 legs passed through the bench; v2 solid bench front (large plain panel) |
+| 26 | Dr. Patricia Bath | LOCK | GPT: thinner outlines; face style differs | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
 | 27 | Matthew Henson | AUDIT | not flagged; full eye audit before keeping |  |  |  |
 | 28 | Bessie Coleman | AUDIT | not flagged; full eye audit before keeping |  |  |  |
-| 29 | Major Taylor | REDO | GPT: dense crowd, spokes and tiny spaces |  |  |  |
-| 30 | Althea Gibson | REDO | GPT: dense net and crowd |  |  |  |
+| 29 | Major Taylor | LOCK | GPT: dense crowd, spokes and tiny spaces | image only, no written review | pass except margin, resolution and pockets (layout and upscale fix margin and resolution) | pass (Claude); 55 tiny pockets (wheel spokes) |
+| 30 | Althea Gibson | LOCK | GPT: dense net and crowd | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); lines 2.4 pt, thicken to master in layout |
 | 31 | Wilma Rudolph | AUDIT | not flagged; full eye audit before keeping |  |  |  |
 | 32 | Phillis Wheatley | AUDIT | not flagged; full eye audit before keeping |  |  |  |
 | 33 | Paul Laurence Dunbar | AUDIT | not flagged; full eye audit before keeping |  |  |  |
-| 34 | Langston Hughes | REDO | owner: leg anatomy under the table |  |  |  |
+| 34 | Langston Hughes | LOCK | owner: leg anatomy under the table | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude) |
 | 35 | Zora Neale Hurston | AUDIT | not flagged; full eye audit before keeping |  |  |  |
 | 36 | Scott Joplin | AUDIT | not flagged; full eye audit before keeping |  |  |  |
-| 37 | Duke Ellington | REDO | GPT: instrument mechanics, hands, crowded background |  |  |  |
-| 38 | Marian Anderson | REDO | GPT: dense crowd; thin architecture lines |  |  |  |
+| 37 | Duke Ellington | LOCK | GPT: instrument mechanics, hands, crowded background | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); black keys filled solid (small accents) |
+| 38 | Marian Anderson | LOCK | GPT: dense crowd; thin architecture lines | image only, no written review | pass except margin, resolution (layout and upscale fix margin and resolution) | pass (Claude); v1 interlaced fingers unreadable; v2 hands stacked |
 | 39 | Augusta Savage | AUDIT | not flagged; full eye audit before keeping |  |  |  |
 | 40 | Edmonia Lewis | AUDIT | not flagged; full eye audit before keeping |  |  |  |
 
