@@ -180,3 +180,86 @@ def test_next_handmade_script_skips_made_ones(tmp_path, monkeypatch):
     log.append({"channel": "finance", "script_file": "c-third.json"})
     assert longform.next_handmade_script("finance", log) is None
     assert longform.next_handmade_script("luxury", log) is None
+
+
+# --- Revision pass (research -> draft -> revise) ---------------------------------
+
+def _resp(obj):
+    from unittest.mock import MagicMock
+    r = MagicMock()
+    r.choices[0].message.content = json.dumps(obj) if not isinstance(obj, str) else obj
+    r.choices[0].finish_reason = "stop"
+    return r
+
+
+def _revise_with(monkeypatch, reply, draft=None):
+    import generate_script as gs
+    from unittest.mock import MagicMock
+    draft = draft or {**_script(), "title_b": "B", "tags": ["cars"]}
+    monkeypatch.setattr(gs, "_create_script_completion", lambda *a, **k: _resp(reply))
+    return draft, lf.revise_script(MagicMock(), draft, "New car depreciation", "brief: cars lose value")
+
+
+def test_revision_applied_and_audit_kept(monkeypatch):
+    edited = {**_script(words_per_section=240), "title_a": "New Car Depreciation: The First Year",
+              "edit_notes": ["sharper hook", "loop paid off"],
+              "fact_audit": [{"claim": "20% first year", "status": "supported"},
+                             {"claim": "made-up stat", "status": "removed"}]}
+    draft, out = _revise_with(monkeypatch, edited)
+    assert out["title_a"] == "New Car Depreciation: The First Year"
+    assert out["revision"]["applied"] is True
+    assert len(out["revision"]["fact_audit"]) == 2
+    assert out["title_b"] == "B"                      # keys the editor left out stay from the draft
+    assert "edit_notes" not in out and "fact_audit" not in out
+
+
+def test_revision_dashes_are_stripped_not_rejected(monkeypatch):
+    edited = _script(words_per_section=240)
+    edited["sections"][0]["text"] = "Two cars — one loses 20% " + edited["sections"][0]["text"]
+    _, out = _revise_with(monkeypatch, edited)
+    assert out["revision"]["applied"] is True
+    assert "—" not in out["sections"][0]["text"]
+
+
+def test_revision_falls_back_on_section_count_change(monkeypatch):
+    draft, out = _revise_with(monkeypatch, _script(words_per_section=300, n=5))
+    assert out["revision"]["applied"] is False
+    assert out["sections"] == draft["sections"]
+
+
+def test_revision_falls_back_when_too_short(monkeypatch):
+    draft, out = _revise_with(monkeypatch, _script(words_per_section=100))
+    assert out["revision"]["applied"] is False and out["sections"] == draft["sections"]
+
+
+def test_revision_falls_back_on_new_banned_wording_or_non_us(monkeypatch):
+    edited = _script(words_per_section=240)
+    edited["sections"][1]["text"] += " Cut through the noise."
+    draft, out = _revise_with(monkeypatch, edited)
+    assert out["revision"]["applied"] is False
+    edited = _script(words_per_section=240)
+    edited["sections"][1]["text"] += " It costs £300 a year."
+    draft, out = _revise_with(monkeypatch, edited)
+    assert out["revision"]["applied"] is False
+
+
+def test_revision_falls_back_on_bad_json(monkeypatch):
+    draft, out = _revise_with(monkeypatch, "not json")
+    assert out["revision"]["applied"] is False and out["title_a"] == draft["title_a"]
+
+
+def test_style_problems_flags_owner_rules():
+    good = _script()
+    assert lf.style_problems(good) == []
+    bad = _script()
+    bad["title_a"] = "Cars – a trap"
+    bad["sections"][0]["text"] += " Let's dive in."
+    probs = lf.style_problems(bad)
+    assert any("dash" in p for p in probs) and any("let's dive in" in p for p in probs)
+
+
+def test_api_route_runs_revision_and_saved_scripts_skip_it():
+    src = Path(lf.__file__).read_text()
+    api = src.index("data = write_script(channel, cfg, topic, research)")
+    assert src.index("data = revise_script(", api) < src.index('(work / "script.json")', api)
+    assert '"api_research_draft_revise"' in src and '"chatgpt_saved"' in src
