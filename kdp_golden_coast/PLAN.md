@@ -25,7 +25,7 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - Read this file and `STATUS.md` before suggesting or starting work, so you never redo something already done.
 - If the plan changes, edit it here and say why, with the date. Don't keep a second plan somewhere else.
 
-**Quality gate.** Nothing goes to KDP or Etsy unless `engine/quality_gate.py` passes it (see `QUALITY_RULES.md`).
+**Quality gate.** Nothing goes to KDP or Etsy unless `engine/quality_gate.py` passes it (see `QUALITY_RULES.md`). Every coloring page also goes through `coloring/ROUTINE.md`: made in the UCBIS GPT, then the GPT review, `engine/coloring_check.py` and an independent eye audit.
 
 ## Fixed facts
 
@@ -47,6 +47,8 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - [x] Black History Word Search, Large Print Vol 1, paperback. Live, ISBN 9798150824201, ASIN B0HVSTH3W7, $9.99.
 - [x] Black History Word Search, Large Print Vol 1, hardcover. Live, ISBN 9798150838338, ASIN B0HVS6BJW3, $19.99.
 - [~] Black History Word Search for Kids Vol 1, paperback. Submitted Dec 12, 2026, ISBN 9798151663007, ASIN B0HVWFNY3P, $9.99. KDP status "Publishing" as of Dec 13, 2026. Mark `[x]` when it shows Live.
+- [~] Black History Coloring Book for Adults and Seniors, paperback. KDP draft made Dec 12, 2026 (free ISBN 9798151682619, 8.5x11, no files uploaded). The owner's review failed 11 of the 40 pages (`coloring/DEFECTS_LOG.md`), so all 40 get rebuilt in the UCBIS GPT and go through `coloring/ROUTINE.md` before upload. Interior layout, cover (ChatGPT rated it 9.6 front, 9.4 back) and listing copy are done.
+- [x] Coloring page system: UCBIS V1.0 master prompt (`coloring/UCBIS_V1.md`), the page routine and eye-audit checklist (`coloring/ROUTINE.md`), and the machine check `engine/coloring_check.py` with tests. Dec 12, 2026.
 - [x] Quality gate built from the competitor reviews (`engine/quality_gate.py`). All products pass.
 - [x] All covers stored in the repo (`covers/README.md`).
 - [x] Etsy shop set up: About section, announcement and buyer messages. Two Black History printables listed (adult and kids).
@@ -126,4 +128,5 @@ Each month, compare actual KDP royalties to the base column. Two months in a row
 ## Change log
 
 - **Dec 12, 2026:** Audit lessons added to Phase 2 (quality rules for every new edition).
+- **Dec 12, 2026:** Coloring pages now follow `coloring/ROUTINE.md` (UCBIS GPT, machine check, independent eye audit) after the owner caught 11 bad pages in the first Black History coloring build.
 - **Dec 12, 2026:** Plan written into the repo from the owner's niche model spreadsheet and the Etsy competitor research. Phase 0 marked to date.

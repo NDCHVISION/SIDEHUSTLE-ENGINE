@@ -52,6 +52,7 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 
 ## Log
 
+- **Dec 12, 2026:** Black History Coloring Book (adults and seniors): KDP paperback draft created with details, categories and a free ISBN (9798151682619). Upload stopped after the owner found defects on 11 pages. Coloring system added: `coloring/UCBIS_V1.md`, `coloring/ROUTINE.md`, `coloring/DEFECTS_LOG.md` and `engine/coloring_check.py`.
 - **Dec 9, 2026:** KDP account set up. Cozy Christmas Critters paperback submitted. Black History Word Search large print paperback built (80 puzzles, verified) and submitted. Cover art via Canva AI.
 - **Dec 9, 2026:** Coloring cover v2 made with NDCH Golden Coast Studios branding (waits for the book to go live).
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
