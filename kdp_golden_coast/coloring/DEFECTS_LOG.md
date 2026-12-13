@@ -24,3 +24,11 @@ The 40 pages were generated in plain ChatGPT, before UCBIS existed, and audited 
 **What went wrong in the process:** the audit looked only at hands, faces and the page edge. It never checked objects, backgrounds, animals, furniture or feet. The KDP draft was stopped before upload, so nothing reached buyers.
 
 **The fix:** all 40 pages get rebuilt in the UCBIS GPT and go through the full routine in `ROUTINE.md`.
+
+## Same book, rebuilt pages (owner review, Dec 12, 2026)
+
+| Defect the owner saw | Kind | Fix |
+|---|---|---|
+| Patricia Bath's probe cable runs into her coat edge and goes nowhere | cords and wires | cable redrawn by hand to run behind the coat and out of frame |
+| (found in the follow-up audit) Granville Woods's key wires form a closed loop back to the key | cords and wires | regenerated with the wires running off the right edge |
+| Small gaps in outlines | closed contours | `close_gaps.py` proposed 33 bridges; 13 kept after eye review |

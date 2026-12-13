@@ -85,3 +85,25 @@ def test_open_line_end_is_reported(tmp_path):
 def test_closed_shapes_have_no_open_ends(tmp_path):
     r = cc.check_page(page(tmp_path, draw=good), "seniors", 7.5)
     assert r["open_ends"] == []
+
+
+def test_close_gaps_bridges_a_broken_outline_only(tmp_path):
+    import close_gaps as cg
+    def broken(d, w, h):
+        # a big box whose right side has a 10 px break: color would leak between inside and outside
+        x0, y0, x1, y1 = int(w * .2), int(h * .2), int(w * .8), int(h * .6)
+        d.line([x0, y0, x1, y0], fill=0, width=12); d.line([x0, y1, x1, y1], fill=0, width=12)
+        d.line([x0, y0, x0, y1], fill=0, width=12)
+        mid = (y0 + y1) // 2
+        d.line([x1, y0, x1, mid - 5], fill=0, width=12); d.line([x1, mid + 5, x1, y1], fill=0, width=12)
+        # a fold line inside the box that stops short of the outline: must NOT be bridged
+        d.line([x0 + 200, y0 + 300, x0 + 200, y1 - 15], fill=0, width=8)
+    p = page(tmp_path, draw=broken)
+    gaps = cg.close_page(p)
+    assert len(gaps) == 1
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+    b = np.asarray(Image.open(p).convert("L")) < 128
+    _, n = ndimage.label(~b)
+    assert n >= 2  # inside and outside are now separate regions

@@ -22,6 +22,7 @@ The standing routine for making NDCH Golden Studios coloring pages. Any assistan
    ```
    It checks gray shading, the margin, line weight, resolution, solid black fills and tiny pockets. A HOLD means fix or regenerate.
    Add `--mark` to save `PAGE_ends.png` with every line that stops in open space circled in red. Each circle must be a fold or face line; a contour that should close (a path, a tree, a garment edge) goes back to the GPT as a FIX.
+5b. **Close real gaps.** Run `python close_gaps.py PAGE.png --mark` and look at every blue circle in `PAGE_gaps.png`. It only bridges breaks where two line ends face each other and closing the break seals off two large coloring areas. Keep a bridge only if it closes a real outline; undo any that joins droplets, bubbles or fold lines (the original is kept as `PAGE.orig.png`).
 6. **Independent eye audit (a second assistant or the owner, never the one that wrote the prompt).** Zoom to each fifth of the page (top left, top right, center, bottom left, bottom right) and tick every line of the checklist below. One miss fails the page.
 7. **Log it** in the book's page ledger (`coloring/<book>/LEDGER.md`): page number, subject, file name, GPT verdict, machine verdict, audit verdict, and the date.
 8. **Before layout,** upscale to at least 300 ppi at the placed size (2250 px wide for 7.5 in of art) and run `coloring_check.py` again on the upscaled file.
@@ -42,6 +43,7 @@ Each line is a defect the owner actually caught. Check every page for every one.
 - [ ] **Plants:** leaves and stems attach. Roots, pods and vines grow from the plant, not from a hand.
 - [ ] **Faces:** dignified, realistic proportions, never caricatured.
 - [ ] **History:** clothing, tools and setting match the person and the era.
+- [ ] **Cords, wires and cables go somewhere:** to a device, a wall or out of frame. Never a loop back to where it started, never vanishing into a coat edge.
 - [ ] **Print:** no text, letters, numbers or signatures. Pure black lines, no gray, art clear of the margin.
 
 ## Prompts to paste into the GPT
@@ -130,5 +132,6 @@ FIX: [the defect, for example "the screwdriver has no tip"]. Change only that el
 
 ## Change log
 
+- **Dec 12, 2026:** Owner caught a probe cable that went nowhere (Bath). Added the cords checklist line, fixed it by hand (the cable now runs out of frame), found and fixed the same problem on Woods (a wire loop), and added `engine/close_gaps.py`. 13 of 33 proposed bridges kept after review.
 - **Dec 12, 2026:** Open-line check added (`--mark`) after the owner caught unclosed path lines on the Tubman master. The owner then had the GPT lock a closed-contour standard for all future pages. Tubman master approved (the owner-fixed version from the architect chat).
 - **Dec 12, 2026:** Routine written. The UCBIS V1.0 master prompt came from the owner's GPT. The eye-audit checklist comes from the owner's review of the first Black History book. `engine/coloring_check.py` added as the machine check.
