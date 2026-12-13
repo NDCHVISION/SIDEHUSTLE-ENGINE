@@ -128,15 +128,19 @@ def check_page(path, profile="adults", placed_width_in=7.5, margin_frac=MARGIN_F
     }
 
 
-def open_ends(b, min_branch_px=30, radius=28, edge_px=6):
+def open_ends(b, min_branch_px=30, radius=28, edge_px=20):
     """Line ends left hanging in open space: skeleton endpoints on a long branch with no other
     ink nearby (fold lines, faces and star tips end near other ink and are not reported)."""
     from skimage.morphology import skeletonize
     sk = skeletonize(b)
-    nb = ndimage.convolve(sk.astype(np.uint8), np.ones((3, 3), np.uint8), mode="constant") - 1
+    k = np.ones((3, 3), np.uint8)
+    # prune short spurs and the little forks a thick line's skeleton grows at its end
+    for _ in range(10):
+        nb = ndimage.convolve(sk.astype(np.uint8), k, mode="constant") - 1
+        sk = sk & ~(nb <= 1)
+    nb = ndimage.convolve(sk.astype(np.uint8), k, mode="constant") - 1
     ys, xs = np.nonzero(sk & (nb == 1))
     h, w = b.shape
-    lab, _ = ndimage.label(b, structure=np.ones((3, 3)))
     ends = []
     for y, x in zip(ys, xs):
         if y < edge_px or x < edge_px or y >= h - edge_px or x >= w - edge_px:
@@ -156,7 +160,6 @@ def open_ends(b, min_branch_px=30, radius=28, edge_px=6):
             walked.add((cy, cx))
         if n < min_branch_px:
             continue
-        # ink in a disc around the end, ignoring the stroke itself (pixels within 6 px of the walked branch)
         y0, y1, x0, x1 = max(0, y - radius), min(h, y + radius + 1), max(0, x - radius), min(w, x + radius + 1)
         win = b[y0:y1, x0:x1].copy()
         yy, xx = np.ogrid[y0:y1, x0:x1]
@@ -165,8 +168,11 @@ def open_ends(b, min_branch_px=30, radius=28, edge_px=6):
         for (sy, sx) in walked:
             if y0 <= sy < y1 and x0 <= sx < x1:
                 stroke[sy - y0, sx - x0] = True
-        stroke = ndimage.binary_dilation(stroke, iterations=6)
-        other = win & disc & ~stroke
+        # ink in the disc that is NOT connected (inside the disc) to this stroke is "other ink"
+        inside = win & disc
+        lab2, n2 = ndimage.label(inside, structure=np.ones((3, 3)))
+        own = set(np.unique(lab2[stroke & inside])) - {0}
+        other = inside & ~np.isin(lab2, list(own))
         if other.sum() < 15:
             ends.append((int(x), int(y)))
     return ends
