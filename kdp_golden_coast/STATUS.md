@@ -51,6 +51,7 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 | Black History Month Word Search for Kids, 40 printable puzzles | $4.99 |
 | Large Print Black History Word Search, 80 printable puzzles | $6.99 |
 | Black History Coloring Pages for Adults and Seniors, 40 printable scenes ([4639809569](https://www.etsy.com/listing/4639809569)) | $6.99 |
+| Black History Printable Bundle: large print word search, kids word search, coloring pages ([4640424820](https://www.etsy.com/listing/4640424820)) | $12.99 |
 
 ## Log
 
@@ -61,6 +62,7 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 - **Dec 9, 2026:** Coloring cover v2 made with NDCH Golden Coast Studios branding (waits for the book to go live).
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
+- **Dec 14, 2026:** Black History printable bundle live on Etsy at $12.99, listing 4640424820: large print word search + kids word search + adult coloring pages (3 PDFs, 212 pages), 6 photos, 13 tags, AI use disclosed generically. Made as a copy of the adult word search listing, so category and attributes match.
 - **Dec 14, 2026:** Word search listing photos replaced (adult 4636762860, kids 4636762659): photos 1 and 4 still showed "NDCH Golden Coast Studios" (cover footer and What You Get footer). Rebuilt from repo files with `make_imgs.py`, all 4 re-uploaded in order. Christmas listing 4636699714 photo 1 still shows the old name on the cover; its photo files and PDFs are not in the repo. Bundle listing built (`products/etsy-bh-bundle-printable.json`, photos `marketing/etsy/bundle_*.jpg`), gate PASS, waiting on the owner's OK to publish at $12.99. The gate now checks bundles (every component must pass on its own, page total must match).
 - **Dec 14, 2026:** Etsy word search downloads swapped for the rebuilt files (NDCH Golden Studios name, embedded fonts): adult listing 4636762860, kids listing 4636762659. Quality gate 7/7 PASS and 21 tests passed first. Both descriptions now say the cover art "was also made with AI tools" instead of naming the tool. Coloring (4639809569) and Christmas (4636699714) descriptions already generic; the Christmas PDFs are not in the repo, so their inside name is unchecked.
 - **Dec 14, 2026:** New Etsy shop banner (ChatGPT 9.4) and shop icon (9.3) live on NDCHGoldenStudios, replacing the old "Golden Coast Studios" icon; TikTok profile updated to match. Templates and the exact published files in `marketing/etsy/brand/`.
