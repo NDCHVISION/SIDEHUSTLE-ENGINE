@@ -47,7 +47,7 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - [x] Black History Word Search, Large Print Vol 1, paperback. Live, ISBN 9798150824201, ASIN B0HVSTH3W7, $9.99.
 - [x] Black History Word Search, Large Print Vol 1, hardcover. Live, ISBN 9798150838338, ASIN B0HVS6BJW3, $19.99.
 - [x] Black History Word Search for Kids Vol 1, paperback. Live Dec 13, 2026, ISBN 9798151663007, ASIN B0HVWFNY3P, $9.99.
-- [~] Black History Coloring Book for Adults and Seniors, paperback. KDP draft made Dec 12, 2026 (free ISBN 9798151682619, 8.5x11, no files uploaded). The owner's review failed 11 of the 40 pages (`coloring/DEFECTS_LOG.md`), so all 40 get rebuilt in the UCBIS GPT and go through `coloring/ROUTINE.md` before upload. Interior layout, cover (ChatGPT rated it 9.6 front, 9.4 back) and listing copy are done.
+- [x] Black History Coloring Book for Adults and Seniors, paperback. Submitted Dec 13, 2026 (in review; ISBN 9798151682619; 40/40 pages locked, previewer clean). History: KDP draft made Dec 12, 2026 (free ISBN 9798151682619, 8.5x11, no files uploaded). The owner's review failed 11 of the 40 pages (`coloring/DEFECTS_LOG.md`), so all 40 get rebuilt in the UCBIS GPT and go through `coloring/ROUTINE.md` before upload. Interior layout, cover (ChatGPT rated it 9.6 front, 9.4 back) and listing copy are done.
 - [x] Coloring page system: UCBIS V1.0 master prompt (`coloring/UCBIS_V1.md`), the page routine and eye-audit checklist (`coloring/ROUTINE.md`), and the machine check `engine/coloring_check.py` with tests. Dec 12, 2026.
 - [x] Quality gate built from the competitor reviews (`engine/quality_gate.py`). All products pass.
 - [x] All covers stored in the repo (`covers/README.md`).
