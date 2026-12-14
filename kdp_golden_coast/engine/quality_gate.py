@@ -454,6 +454,8 @@ def check_bingo(cards, pool, rep, cells=24):
 def gate(manifest_path):
     m = json.load(open(manifest_path))
     base = os.path.dirname(os.path.abspath(manifest_path))
+    if m["format"] == "bundle":
+        return gate_bundle(m, base)
     rep = Report(m["name"])
     fmt = m["format"]
     pdf = os.path.normpath(os.path.join(base, m["interior"]))
@@ -487,6 +489,32 @@ def gate(manifest_path):
                     rep.hold(f'cover contains "{bad}"')
         else:
             rep.hold(f"cover missing: {cov}")
+    check_listing(m, rep)
+    return rep.print()
+
+
+def gate_bundle(m, base):
+    """A bundle sells files that each have their own manifest. It passes only
+    if every component passes the full gate on its own, every component file
+    is listed in the bundle, the page count it states matches, and the bundle
+    listing passes the listing checks."""
+    comps = m.get("components", [])
+    results = [gate(os.path.normpath(os.path.join(base, c))) for c in comps]
+    rep = Report(m["name"])
+    if len(comps) < 2:
+        rep.hold("a bundle needs at least 2 component manifests")
+    for c, ok in zip(comps, results):
+        (rep.ok if ok else rep.hold)(f"component {os.path.basename(c)} {'passes' if ok else 'is held'}")
+    total = 0
+    for c in comps:
+        cm = json.load(open(os.path.normpath(os.path.join(base, c))))
+        pdf = os.path.normpath(os.path.join(base, os.path.dirname(c), cm["interior"]))
+        info = run(["pdfinfo", pdf])
+        mm = re.search(r"Pages:\s+(\d+)", info)
+        total += int(mm.group(1)) if mm else 0
+    want = m.get("total_pages")
+    if want is not None:
+        (rep.ok if want == total else rep.hold)(f"bundle page total {total} (listing says {want})")
     check_listing(m, rep)
     return rep.print()
 

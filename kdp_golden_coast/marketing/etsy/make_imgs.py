@@ -1,4 +1,6 @@
-import subprocess
+import os, subprocess
+KGC=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+J=lambda *a: os.path.join(KGC,*a)
 from PIL import Image, ImageDraw, ImageFont
 F="/usr/share/fonts/truetype/google-fonts/ofl/"
 HEAD=lambda s: ImageFont.truetype(F+"archivoblack/ArchivoBlack-Regular.ttf", s)
@@ -38,12 +40,12 @@ def make(prefix, cover, interior, pages, title, sub, bullets):
         d.ellipse((260,y+14,290,y+44),fill=GOLD); d.text((330,y),b,font=BODY(56),fill=(255,255,255)); y+=130
     d.text((W//2,H-110),"Instant download  |  Print at home or school  |  NDCH Golden Studios",font=BODY(40),fill=GOLD,anchor="mm")
     c.save(f"{prefix}_4.jpg",quality=92)
-make("kids","/home/claude/kdp_upload/kids/BlackHistoryWordSearchKids_Vol1_Cover.pdf",
-     "/home/claude/kdp_upload/kids/BlackHistoryWordSearchKids_Vol1_Interior.pdf",[4,9,46],
+make("kids",J("books","black-history-kids-vol1","BlackHistoryWordSearchKids_Vol1_Cover.pdf"),
+     J("printables","Black History Word Search for Kids - 40 Puzzles.pdf"),[4,9,46],
      "BLACK HISTORY FOR KIDS","40 printable word searches, ages 8 to 12",
      ["40 word search puzzles (PDF, US Letter)","A \"Did you know?\" fact on every page","Easy 12 x 12 grids, no backwards words","Name line and word check boxes","Answer keys for every puzzle","OK to copy for your own classroom"])
-make("adult","/home/claude/kdp_upload/BlackHistoryWordSearch_Vol1_Cover_v2.pdf",
-     "/home/claude/kdp_upload/BlackHistoryWordSearch_Vol1_Interior.pdf",[4,30,85],
+make("adult",J("books","black-history-vol1","BlackHistoryWordSearch_Vol1_Cover_v2.pdf"),
+     J("printables","Black History Word Search Large Print - 80 Puzzles.pdf"),[4,30,85],
      "BLACK HISTORY WORD SEARCH","80 large print printable puzzles",
      ["80 large print puzzles (PDF, US Letter)","Big 20 point letters on 15 x 15 grids","Inventors, leaders, music, HBCUs and more","No backwards words","Answer keys for every puzzle","Print one page or the whole book"])
 print("ok")
