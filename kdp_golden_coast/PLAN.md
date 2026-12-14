@@ -54,8 +54,8 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - [x] All covers stored in the repo (`covers/README.md`).
 - [x] Etsy shop set up: About section, announcement and buyer messages. Two Black History printables listed (adult and kids).
 - [ ] Swap the two Etsy download files for the rebuilt versions in `printables/`, which have the new name and embedded fonts.
-- [ ] Post the first TikTok. The video and caption are in `marketing/tiktok/`; add a trending sound in the app.
-- [ ] Post the coloring book TikTok (`marketing/tiktok/black-history-coloring-book-adults-tiktok.mp4`, caption in `CAPTION.md`); add a trending sound in the app.
+- [ ] Post the first three TikToks on the schedule in `marketing/tiktok/CAPTION.md`: Bessie Coleman (Dec 14), word search (Dec 16), Color History #2 Dr. Charles Drew (Dec 18), all 7:00 PM CT.
+- [ ] Get an EIN for NDCH Enterprises LLC, then switch TikTok to Business and add the Etsy link to the bio.
 - [ ] Dec 17 check: all four Amazon listings show NDCH Golden Studios, the correct covers, and a working Look Inside.
 
 ## Phase 1: Vol. 1 of the top 20 niches (Jan to Apr 2027, 5 new paperbacks a month)
