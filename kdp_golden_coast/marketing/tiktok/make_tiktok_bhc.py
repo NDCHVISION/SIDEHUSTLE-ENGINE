@@ -5,7 +5,7 @@ NDCH logo footer, text centred at x=480 to stay clear of TikTok's right-side but
 trending sound in TikTok before posting.
 
 Run from kdp_golden_coast/:  python marketing/tiktok/make_tiktok_bhc.py
-Writes marketing/tiktok/black-history-coloring-book-adults-tiktok.mp4
+SCENE=coleman (default) or SCENE=drew picks the page; output name is in SCENES.
 """
 import os, subprocess, random
 import numpy as np
@@ -21,7 +21,6 @@ CX = 480
 LOGO = Image.open("engine/assets/logo_gold.png").convert("RGBA")
 PDF = "printables/Black History Coloring Book for Adults - 40 Printable Pages.pdf"
 COVER = "books/black-history-coloring-adults/BlackHistoryColoring_Adults_Cover.pdf"
-OUT = "marketing/tiktok/black-history-coloring-book-adults-tiktok.mp4"
 
 
 def bg():
@@ -67,9 +66,38 @@ def cover_front(dpi=90):
     return im.crop((im.width // 2, 0, im.width, im.height))
 
 
-# ---- hook: the Bessie Coleman page colors itself in, region by region ----
+# ---- hook: one page colors itself in, region by region ----
+# Each scene lists its page in the printable PDF and the color of each region (label ids from
+# connectedComponents on the 860 px render), so the finished page looks carefully colored by hand.
+SKIN, SKY, CLOUD = (141, 92, 62), (196, 224, 245), (236, 240, 248)
+LEATHER, DARK, KHAKI, BOOT = (150, 96, 60), (92, 60, 40), (196, 176, 128), (110, 74, 48)
+RED, CREAM, NAVY, WOOD = (176, 62, 50), (232, 214, 176), (70, 92, 130), (170, 118, 70)
+BRASS, WALL, COAT, SHIRT = (214, 180, 90), (238, 226, 204), (212, 226, 238), (184, 206, 230)
+SCENES = {
+    "coleman": dict(
+        page=32, bg=SKY, top_band=(0.17, CLOUD), default=CREAM,
+        hook=("COLOR HISTORY", "ONE PAGE AT A TIME"), hold=("BESSIE COLEMAN", "PILOT'S LICENSE, 1921"),
+        sub="1 of 40 legacy scenes", out="black-history-coloring-book-adults-tiktok.mp4",
+        pick=[((18, 56, 57, 94, 113), SKIN), ((19, 54), DARK), ((8,), CREAM),
+              ((59, 61, 62, 65, 87, 98, 101, 104, 107, 108), LEATHER), ((89, 95), DARK), ((92,), BRASS),
+              ((121, 122), KHAKI), ((133, 134, 161), BOOT),
+              ((4, 9, 123), RED), ((64, 66, 77), NAVY), ((43, 88, 82, 85), WOOD),
+              ((45, 47, 51, 124, 125, 126, 127, 73), SKY)]),
+    "drew": dict(
+        page=28, bg=WALL, top_band=None, default=(150, 160, 172),
+        hook=("COLOR THE MAN", "BEHIND BLOOD BANKS"), hold=("DR. CHARLES DREW", "BLOOD BANK PIONEER"),
+        sub="Color History #2", out="color-history-02-charles-drew-tiktok.mp4",
+        pick=[((17, 63, 33, 39, 113), (120, 78, 52)), ((64, 65, 67, 68, 76, 77, 108), COAT), ((66, 69, 72, 73), SHIRT),
+              ((71, 74), (128, 40, 48)), ((9, 30), (196, 132, 56)),
+              ((3, 5, 7, 8, 75), (176, 124, 80)), ((54, 55), BRASS),
+              ((79, 83, 87, 90, 110, 111, 112, 131), (60, 72, 96)),
+              ((100, 96, 97, 98), (214, 232, 238)), ((116, 118, 120, 122), (178, 40, 40)),
+              ((109, 114, 117, 119, 121, 124, 132, 138), (150, 100, 64)), ((139,), (120, 84, 56))]),
+}
+SC = SCENES[os.environ.get("SCENE", "coleman")]
+OUT = "marketing/tiktok/" + SC["out"]
 PW = 860
-page = pdf_page(32, dpi=110).resize((PW, int(PW * 11 / 8.5)), Image.LANCZOS)
+page = pdf_page(SC["page"], dpi=110).resize((PW, int(PW * 11 / 8.5)), Image.LANCZOS)
 PH = page.height
 g = np.array(page.convert("L"))
 art_bottom = int(PH * 0.79)                       # stop above the name banner
@@ -77,20 +105,7 @@ free = (g > 200).astype(np.uint8)
 free[art_bottom:] = 0
 n_lab, lab, stats, _ = cv2.connectedComponentsWithStats(free, connectivity=4)
 bg_label = lab[5, 5]
-SKIN, SKY, CLOUD = (141, 92, 62), (196, 224, 245), (236, 240, 248)
-LEATHER, DARK, KHAKI, BOOT = (150, 96, 60), (92, 60, 40), (196, 176, 128), (110, 74, 48)
-RED, CREAM, NAVY, WOOD = (176, 62, 50), (232, 214, 176), (70, 92, 130), (170, 118, 70)
-# Colors set per region of this page (label ids from connectedComponents on the 860 px render) so the
-# finished page looks carefully colored: skin on face, neck and hands, leather jacket, khaki breeches,
-# brown boots, red wings, cream fuselage, navy engine, wooden propeller.
-PICK = {}
-for ks, c in [((18, 56, 57, 94, 113), SKIN), ((19, 54), DARK), ((8,), CREAM),
-              ((59, 61, 62, 65, 87, 98, 101, 104, 107, 108), LEATHER), ((89, 95), DARK), ((92,), (214, 180, 90)),
-              ((121, 122), KHAKI), ((133, 134, 161), BOOT),
-              ((4, 9, 123), RED), ((64, 66, 77), NAVY), ((43, 88, 82, 85), WOOD),
-              ((45, 47, 51, 124, 125, 126, 127, 73), SKY)]:
-    for k in ks:
-        PICK[k] = c
+PICK = {k: c for ks, c in SC["pick"] for k in ks}
 regions = []
 for k in range(1, n_lab):
     area = stats[k, cv2.CC_STAT_AREA]
@@ -98,13 +113,13 @@ for k in range(1, n_lab):
         continue
     ys = stats[k, cv2.CC_STAT_TOP] + stats[k, cv2.CC_STAT_HEIGHT] / 2
     if k == bg_label:
-        col = SKY
-    elif ys < PH * 0.17:                          # clouds
-        col = CLOUD
+        col = SC["bg"]
+    elif SC["top_band"] and ys < PH * SC["top_band"][0] and k not in PICK:
+        col = SC["top_band"][1]
     else:
-        col = PICK.get(k, CREAM)
+        col = PICK.get(k, SC["default"])
     regions.append((k, area, ys, col))
-# sky first, then top to bottom so it reads like someone coloring down the page
+# background first, then top to bottom so it reads like someone coloring down the page
 regions.sort(key=lambda r: (r[0] != bg_label, r[2]))
 base = np.array(page)
 rank = np.full(lab.shape, 10**6, np.int32)        # fill order of each pixel's region
@@ -184,11 +199,11 @@ count = 0
 for i in range(int(7 * FPS)):
     t = i / FPS
     prog = max(0.0, (t - 0.5) / 6.0) ** 0.9 * N
-    emit(hook_frame(colored_page(prog), ("COLOR HISTORY", "ONE PAGE AT A TIME"))); count += 1
+    emit(hook_frame(colored_page(prog), SC["hook"])); count += 1
 done = colored_page(N + 1)
 # 7-8.5 s: hold the finished page
 for i in range(int(1.5 * FPS)):
-    emit(hook_frame(done, ("BESSIE COLEMAN", "PILOT'S LICENSE, 1921"), "1 of 40 legacy scenes")); count += 1
+    emit(hook_frame(done, SC["hold"], SC["sub"])); count += 1
 # 8.5-13 s: scenes
 for i in range(int(4.5 * FPS)):
     emit(card_frame([("40 LEGACY SCENES", 72, WHITE), ("INVENTORS, HEALERS", 58, GOLD), ("LEADERS AND ARTISTS", 58, GOLD)],

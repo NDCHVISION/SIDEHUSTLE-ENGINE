@@ -128,9 +128,10 @@ def cover_front(pdf, dpi=90):
     return im.crop((im.width // 2, 0, im.width, im.height))
 
 
-KIDS = "/home/claude/kdp_upload/kids/BlackHistoryWordSearchKids_Vol1_Interior.pdf"
-KIDS_C = "/home/claude/kdp_upload/kids/BlackHistoryWordSearchKids_Vol1_Cover.pdf"
-ADULT_C = "/home/claude/kdp_upload/BlackHistoryWordSearch_Vol1_Cover_v2.pdf"
+R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "books"))
+KIDS = R + "/black-history-kids-vol1/BlackHistoryWordSearchKids_Vol1_Interior.pdf"
+KIDS_C = R + "/black-history-kids-vol1/BlackHistoryWordSearchKids_Vol1_Cover.pdf"
+ADULT_C = R + "/black-history-vol1/BlackHistoryWordSearch_Vol1_Cover_v2.pdf"
 kid_pages = [pdf_page(KIDS, n) for n in (12, 4, 21)]
 covers = [cover_front(KIDS_C), cover_front(ADULT_C)]
 
@@ -152,8 +153,11 @@ for i in range(int(4.5 * FPS)):
     frames.append(card_frame([("FOR KIDS", 70, WHITE), ("AND LARGE PRINT", 64, GOLD), ("FOR GROWN-UPS", 64, GOLD)], i / (4.5 * FPS), covers))
 # 17-21 s: call to action
 for i in range(int(4 * FPS)):
-    frames.append(card_frame([("PRINT IT TONIGHT", 72, WHITE), ("ETSY: NDCHGOLDENSTUDIOS", 44, GOLD), ("BOOKS COMING TO AMAZON", 46, WHITE),
+    frames.append(card_frame([("PRINT IT TONIGHT", 72, WHITE), ("ETSY: NDCHGOLDENSTUDIOS", 44, GOLD), ("AND ON AMAZON NOW", 46, WHITE),
                               ("BLACK HISTORY MONTH", 50, GOLD), ("STARTS FEB 1", 50, GOLD)], i / (4 * FPS)))
 for k, f in enumerate(frames):
     f.save(f"{OUT}/f{k:04d}.png")
 print(len(frames), "frames")
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "black-history-word-search-books-tiktok.mp4")
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", f"{OUT}/f%04d.png", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], check=True)
+print(out)
