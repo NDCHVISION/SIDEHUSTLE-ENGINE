@@ -78,7 +78,7 @@ SCENES = {
         page=32, bg=SKY, top_band=(0.17, CLOUD), default=CREAM,
         hook=("COLOR HISTORY", "ONE PAGE AT A TIME"), hold=("BESSIE COLEMAN", "PILOT'S LICENSE, 1921"),
         sub="1 of 40 legacy scenes", out="black-history-coloring-book-adults-tiktok.mp4",
-        pick=[((18, 56, 57, 94, 113), SKIN), ((19, 54), DARK), ((8,), CREAM),
+        pick=[((18, 56, 57, 94, 113), SKIN), ((19, 54), DARK), ((8,), (186, 212, 232)),
               ((59, 61, 62, 65, 87, 98, 101, 104, 107, 108), LEATHER), ((89, 95), DARK), ((92,), BRASS),
               ((121, 122), KHAKI), ((133, 134, 161), BOOT),
               ((4, 9, 123), RED), ((64, 66, 77), NAVY), ((43, 88, 82, 85), WOOD),
@@ -99,12 +99,14 @@ SCENES = {
         sub="Color History #2", out="color-history-02-shirley-chisholm-tiktok.mp4",
         pick=[((138, 112, 182, 180, 46, 60, 215), (126, 82, 56)),
               ((185, 199, 181, 191, 183, 184, 207, 201, 217), (58, 92, 160)), ((210, 214), BRASS),
-              ((131, 133, 125, 130), (220, 232, 240)), ((202, 200), (246, 244, 238)),
+              ((131, 133, 125, 130), (186, 212, 232)), ((202, 200), (246, 244, 238)),
+              ((170,), (132, 62, 60)), ((179,), (250, 250, 248)), ((176, 178), BRASS),
+              ((186, 188, 189, 190, 192), (238, 232, 216)),
               ((204, 205, 208, 212, 218), (70, 74, 84)),
               ((219, 226, 227, 228, 229, 230, 231), (150, 100, 64)),
               ((4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 36, 15, 17, 53), (246, 238, 214))],
         # the banner's background and the O touch the page background, so split the banner box off it
-        bg_box=((165, 45, 700, 265), (246, 238, 214))),
+        bg_box=((165, 45, 700, 265), (246, 238, 214)), small_default=(62, 52, 50)),
 }
 SC = SCENES[os.environ.get("SCENE", "coleman")]
 OUT = "marketing/tiktok/" + SC["out"]
@@ -126,17 +128,37 @@ if SC.get("bg_box"):
     PICK[n_lab] = c
     n_lab += 1
 regions = []
+small = []
 for k in range(1, n_lab):
     area = stats[k, cv2.CC_STAT_AREA]
-    if area < 260:
-        continue
+    if area < 15:
+        continue                                  # specks inside lines
     ys = stats[k, cv2.CC_STAT_TOP] + stats[k, cv2.CC_STAT_HEIGHT] / 2
     if k == bg_label:
         col = SC["bg"]
-    elif SC["top_band"] and ys < PH * SC["top_band"][0] and k not in PICK:
+    elif k in PICK:
+        col = PICK[k]
+    elif area < 260:
+        small.append((k, area, ys))               # colored below from its surroundings
+        continue
+    elif SC["top_band"] and ys < PH * SC["top_band"][0]:
         col = SC["top_band"][1]
     else:
-        col = PICK.get(k, SC["default"])
+        col = SC["default"]
+    regions.append((k, area, ys, col))
+# Small shapes (hair highlights, gaps between fingers, bits of trim) were left white before, which read as
+# unfinished. Each now takes the color of the big region that surrounds most of it, or the scene's
+# small_default when nothing big is near (for example highlights inside solid black hair).
+colmap = {k: c for k, _a, _y, c in regions}
+kern = np.ones((9, 9), np.uint8)
+for k, area, ys in small:
+    m = (lab == k).astype(np.uint8)
+    ring = (cv2.dilate(m, kern) > 0) & (m == 0)
+    near = [l for l in lab[ring] if l in colmap and l != bg_label]
+    if SC.get("small_default") is not None:
+        col = SC["small_default"] if len(near) < ring.sum() * 0.25 else colmap[max(set(near), key=near.count)]
+    else:
+        col = colmap[max(set(near), key=near.count)] if near else SC["default"]
     regions.append((k, area, ys, col))
 # background first, then top to bottom so it reads like someone coloring down the page
 regions.sort(key=lambda r: (r[0] != bg_label, r[2]))

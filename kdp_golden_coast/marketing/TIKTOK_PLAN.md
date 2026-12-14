@@ -1,0 +1,35 @@
+# TikTok growth plan (NDCH Golden Studios, @ndchgoldencoast)
+
+Set Dec 14, 2026 with the owner. Hard rules for anyone (person or AI) posting for this account. Change a rule only with a dated line in the change log at the bottom.
+
+## Who buys (seniors mostly aren't on TikTok)
+
+1. **Teachers** planning Black History Month (plan in early to mid January). Tags: #teachersoftiktok #classroomideas. Angle: "40 printable pages, ready for your bulletin board."
+2. **Adult children and activity directors** buying for parents, grandparents, care homes. Tags: #caregiver #memorycare #seniorliving. Angle: "something my grandma can actually do."
+3. **Adult colorers**. Tags: #coloringtok #adultcoloring #coloringtherapy.
+4. **Black history learners** (edutainment). Lead with the surprising true story; every fact checked.
+
+## Formats
+
+- **Main: "Color History with me."** Real hands, real markers, phone overhead, 20 to 40 s sped up. One on-screen line in the first second that opens a story ("Flight schools wouldn't take her. So she went to France."), the story in short text lines while the page fills, no face or voice needed. One page = three posts: the story, a fast time-lapse, the finished page asking "what should I color next?"
+- **Support: the animated videos** from `marketing/tiktok/` (about one a week), and word search challenges that invite answers in the comments.
+
+## Rules
+
+- **Never silent.** Marker sound (ASMR), a trending sound, or the narrated version.
+- **Search words in the first second and the caption** ("Black History coloring pages", "printable"). People search TikTok like Google.
+- **Complete coloring only.** Every shape gets a deliberate color: lips, lenses, earrings, small gaps and hair highlights included. Anything left white has to be meant (teeth, eye whites). `make_tiktok_bhc.py` colors small shapes from their surroundings; still look at the finished frame at full size, face first, before posting.
+- **Only clean pages.** A page the owner flags (Dr. Charles Drew, Dec 14) is not used until it is redone through `coloring/ROUTINE.md`.
+- **Captions:** story hook, one question to drive comments, the shop name, 💪, 10 to 12 hashtags across the four buyer groups, no em dashes, no heart emojis, no posting-cadence promises.
+- **Rhythm:** at least 4 posts a week, daily from mid January through February. Evening slot (7:00 PM CT) until the account's own analytics say otherwise.
+- **Judge on** saves, profile visits and Etsy visits from TikTok (Etsy Stats, traffic sources), not likes.
+
+## Timeline
+
+- **Now to Dec 31:** launch set (`tiktok/CAPTION.md`), film the first "Color History with me" videos.
+- **Early January:** EIN for NDCH Enterprises LLC, then Business account and the Etsy link in the bio. Teacher angle starts.
+- **Mid January to February:** daily posts; gift angle for families in February.
+
+## Change log
+
+- 2026-12-14: plan set; Drew page dropped; small-shape fill added to the coloring videos after the owner flagged uncolored lips, lenses and highlights.
