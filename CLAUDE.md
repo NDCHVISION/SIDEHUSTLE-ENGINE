@@ -13,6 +13,8 @@ Owner's standing rule (Dec 2, 2026): every video has to be polished and on point
   - a script outside 60–120 words
   - fewer than 4 distinct clips
   - the same topic or title already went out on that YouTube channel
+  - the script shares 30%+ of its 5-word runs with any Short from the last 30 days on any channel (or, for older log rows without a script, the opening line is 60%+ the same), via `youtube/cross_channel.py`. Rotation topics need their own script per channel.
+- **Rotation uploads don't notify subscribers.** When a niche's Short posts to another channel (`youtube/experiment.yaml`), the upload sets `notifySubscribers=False`, so the first test audience isn't subscribers of a different lane.
 - **Reported, but not held:** stock-only footage, and a topic from the fallback generator.
 - **Don't weaken the gate** (thresholds, holds turned into notes, or `POLISH_GATE=warn` in a workflow) without the owner's explicit OK in writing. Add checks freely. If the gate itself errors, the video is held, never waved through.
 - **Anything else you release** (long-form, a re-upload, a manual post) gets the same bar before it goes public: check it yourself, and if you can't, keep it private and say why.

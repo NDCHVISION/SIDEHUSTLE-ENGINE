@@ -22,6 +22,8 @@ Holds (each one keeps the video private):
   * fewer than MIN_CLIPS distinct footage clips
   * the same topic or title already went out on this YouTube channel
     (youtube/channel_catalog.py, listed in docs/YOUTUBE_SCHEDULE.md)
+  * the script (or, for older logs, the opening line) is too close to a
+    Short from the last 30 days on any channel (youtube/cross_channel.py)
 Notes (reported, do not hold):
   * stock footage only (AI footage not generated)
   * the topic came from the fallback generator because the v2 queue was empty
@@ -75,7 +77,8 @@ def assess(qa: dict[str, Any], qa_warnings: list[str], ctx: dict[str, Any]) -> t
 
     qa: final_qa measurements plus optional 'black' / 'freeze' lists of (start, duration).
     ctx: word_count, clip_count, footage_source ('ai'|'stock'), topic_fallback (bool),
-    repeat_of (earlier uploads of this topic/title on the same YouTube channel).
+    repeat_of (earlier uploads of this topic/title on the same YouTube channel),
+    near_duplicates (cross_channel.check matches on any channel).
     """
     holds: list[str] = [f"final check: {w}" for w in qa_warnings]
     notes: list[str] = []
@@ -105,6 +108,10 @@ def assess(qa: dict[str, Any], qa_warnings: list[str], ctx: dict[str, Any]) -> t
     repeat = ctx.get("repeat_of") or []
     if repeat:
         holds.append(f"already published on this channel: {', '.join(repeat[:3])}")
+
+    dupes = ctx.get("near_duplicates") or []
+    if dupes:
+        holds.append("too close to an earlier Short (rewrite the angle): " + "; ".join(dupes[:2]))
 
     if ctx.get("footage_source") == "stock":
         notes.append("stock footage only (AI footage not generated)")

@@ -434,6 +434,7 @@ def _run_from_queue(channel: str, entry: dict[str, Any]) -> bool:
             channel=upload_channel,
             category_id=str(_load_channel_config(channel).get("youtube_category_id") or "") or None,
             publish_at=public_at,
+            notify_subscribers=(upload_channel == channel),
         )
         print(f"[pipeline] Queue: YouTube video_id={video_id}")
         complete_upload_attempt(storage, intent, succeeded=True, youtube_video_id=video_id)
@@ -704,6 +705,7 @@ def run_pipeline(channel: str) -> None:
         log_entry["title_b"] = script_data.get("title_b")
         # What the video actually says first (the "hook" field is only the style example).
         log_entry["opening_line"] = _first_sentence(script_data.get("script", ""))
+        log_entry["script"] = " ".join(str(script_data.get("script", "")).split())
     except Exception as exc:
         _send_discord(f"[{channel}] Step 6 FAILED (generate script): {exc}", is_error=True)
         raise
@@ -834,6 +836,8 @@ def run_pipeline(channel: str) -> None:
             "footage_source": log_entry.get("footage_source"),
             "topic_fallback": bool(log_entry.get("topic_fallback")),
             "repeat_of": __import__("channel_catalog").published_before(upload_channel, topic, chosen_title),
+            "near_duplicates": __import__("cross_channel").check(
+                str(script_data.get("script", "")), str(log_entry.get("opening_line") or "")),
         })
         log_entry["polish"] = {"holds": held_reasons, "notes": polish_notes, "enforced": polish_gate.enforced()}
         print(f"[polish_gate] holds={held_reasons or 'none'} notes={polish_notes or 'none'}")
@@ -862,6 +866,7 @@ def run_pipeline(channel: str) -> None:
             privacy_status="private" if held else "public",
             category_id=str(cfg.get("youtube_category_id") or "") or None,
             publish_at=public_at,
+            notify_subscribers=(upload_channel == channel),
         )
         print(f"[pipeline] YouTube video_id: {video_id}")
         log_entry["youtube_video_id"] = video_id
