@@ -42,3 +42,4 @@ Compare each channel's 7-day median views for Shorts aged 7 to 14 days with the 
 | Dec 10, 2026 | all | these cadence and trend rules adopted | Dec 31 |
 | Dec 11, 2026 | all | cover judge and script fallback moved off OpenAI models being shut down (gpt-5 today, gpt-4o/gpt-4.1 Jan 14); same prompts, same calibrated bar | Dec 25 |
 | Dec 12, 2026 | all | long-form API route gains a revision pass (fact audit against the Perplexity brief, first-15-seconds hook, open-loop payoff, retention rhythm, copy rules); ChatGPT-saved scripts unchanged | first API-written long-form + 7 days |
+| Dec 14, 2026 | Luxury | Clash fix: Michelin long-form moved Sat Dec 19 to Sun Dec 20 10:00 CT, Private Island Sat Dec 26 to Sun Dec 27 10:00 CT (each pair now 65 h apart); teasers unchanged | Jan 3 |

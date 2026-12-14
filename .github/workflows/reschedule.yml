@@ -1,0 +1,55 @@
+name: Reschedule Video
+
+# Moves one scheduled (private + publish time) video to a new go-public time.
+# It never makes anything public now and leaves public videos alone.
+# After a live run, update docs/longform_releases.md (and any teaser JSON) to match.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: finance, tech or luxury
+        required: true
+        type: choice
+        options: [finance, tech, luxury]
+      video_id:
+        description: YouTube video id
+        required: true
+      to:
+        description: 'New go-public time, Central (YYYY-MM-DD HH:MM)'
+        required: true
+      dry_run:
+        description: Preview only
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  YOUTUBE_CLIENT_ID:             ${{ secrets.YOUTUBE_CLIENT_ID }}
+  YOUTUBE_CLIENT_SECRET:         ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+  YOUTUBE_REFRESH_TOKEN_FINANCE: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FINANCE }}
+  YOUTUBE_REFRESH_TOKEN_TECH:    ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
+  YOUTUBE_REFRESH_TOKEN_LUXURY:  ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install --prefer-binary -r requirements.txt
+      - name: Move
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          VIDEO_ID: ${{ inputs.video_id }}
+          TO: ${{ inputs.to }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--channel "$CHANNEL" --video-id "$VIDEO_ID" --to "$TO")
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          python youtube/reschedule.py "${args[@]}"
