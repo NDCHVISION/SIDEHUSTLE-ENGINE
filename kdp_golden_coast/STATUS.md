@@ -51,9 +51,11 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 | Christmas Coloring Pages for Kids, 40 printable (AI disclosure added Dec 9) | $4.99 |
 | Black History Month Word Search for Kids, 40 printable puzzles | $4.99 |
 | Large Print Black History Word Search, 80 printable puzzles | $6.99 |
+| Black History Coloring Pages for Adults and Seniors, 40 printable scenes ([4639809569](https://www.etsy.com/listing/4639809569)) | $6.99 |
 
 ## Log
 
+- **Dec 14, 2026:** Black History Coloring Book printable live on Etsy at $6.99 (listing 4639809569, AI use disclosed generically). Shop-wide digital buyer note fixed: "Puzzle books include answer keys at the back" instead of claiming every file has them. Coloring book TikTok made (`marketing/tiktok/make_tiktok_bhc.py`), same format as the word search video.
 - **Dec 13, 2026:** Black History Coloring Book submitted to KDP: all 40 pages locked (`coloring/black_history_adults/LEDGER.md`), 96-page interior and cover rebuilt, previewer clean, AI disclosure images only (ChatGPT, minimal editing), $9.99 with 60% royalty in every marketplace. No Kindle eBook: coloring books don't work on Kindle.
 - **Dec 12, 2026:** Black History Coloring Book (adults and seniors): KDP paperback draft created with details, categories and a free ISBN (9798151682619). Upload stopped after the owner found defects on 11 pages. Coloring system added: `coloring/UCBIS_V1.md`, `coloring/ROUTINE.md`, `coloring/DEFECTS_LOG.md` and `engine/coloring_check.py`.
 - **Dec 9, 2026:** KDP account set up. Cozy Christmas Critters paperback submitted. Black History Word Search large print paperback built (80 puzzles, verified) and submitted. Cover art via Canva AI.

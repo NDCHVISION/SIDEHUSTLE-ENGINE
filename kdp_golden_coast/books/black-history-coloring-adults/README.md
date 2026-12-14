@@ -52,5 +52,6 @@ Captions, bios and years are in `build/people.py`. Banner text must stay at 16 p
 ## Pending
 
 - [ ] Copy the description in once live; add the ASIN
-- [~] Etsy printable PDF version: built Dec 14, 2026 (`printables/`, gate PASS, photos and copy ready); listing to be created on Etsy
+- [x] Etsy printable PDF version: live Dec 14, 2026 at $6.99, listing 4639809569 (https://www.etsy.com/listing/4639809569)
+- [ ] TikTok promo made (`marketing/tiktok/black-history-coloring-book-adults-tiktok.mp4`); post it with a trending sound
 - [ ] Hardcover edition (needs a hardcover cover wrap)
