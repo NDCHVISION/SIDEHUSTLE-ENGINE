@@ -101,6 +101,7 @@ def upload_video(
     category_id: str | None = None,
     publish_at: str | None = None,
     is_short: bool = True,
+    notify_subscribers: bool = True,
 ) -> str:
     """
     Upload a video to YouTube.
@@ -122,6 +123,12 @@ def upload_video(
         publish_at: RFC 3339 UTC time ("2026-11-23T22:00:00Z"). When set, the
             video uploads as private and YouTube makes it public at that time,
             so processing and copyright/ad-suitability checks finish first.
+
+        notify_subscribers: False keeps the upload out of subscribers'
+            feeds and notifications. The pipeline passes False for rotation
+            uploads (a topic posted on a channel that isn't its home), so the
+            first viewers YouTube tests it on aren't subscribers who signed
+            up for a different lane.
 
     Returns:
         YouTube video_id string.
@@ -160,7 +167,10 @@ def upload_video(
         body["status"]["publishAt"] = publish_at
 
     media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
-    insert_request = youtube.videos().insert(part=",".join(body.keys()), body=body, media_body=media)
+    insert_request = youtube.videos().insert(
+        part=",".join(body.keys()), body=body, media_body=media,
+        notifySubscribers=bool(notify_subscribers),
+    )
 
     video_id = _resumable_upload(insert_request)
     when = f" (scheduled public at {publish_at})" if publish_at else ""
