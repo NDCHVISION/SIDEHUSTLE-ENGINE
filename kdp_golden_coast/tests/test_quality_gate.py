@@ -68,3 +68,27 @@ def test_copyright_year_and_editorial_review_required():
     qg.check_front_matter(pages, {"first_published": "2027-02-01",
                                   "editorial_review": {"by": "editor", "date": "2027-01-30"}}, r2)
     assert not r2.holds
+
+
+def _bundle(tmp_path, comps, total, photos=4):
+    import json
+    prod = os.path.join(os.path.dirname(__file__), "..", "products")
+    m = {"name": "test bundle", "format": "bundle",
+         "components": [os.path.relpath(os.path.join(prod, c), tmp_path) for c in comps],
+         "total_pages": total, "uses_ai": True,
+         "listing": {"title": "Test Bundle, Large Print, PDF",
+                     "description": "Made with AI tools, then checked. US Letter (8.5 x 11 in). This is a digital download.",
+                     "photos": ["p.jpg"] * photos}}
+    p = tmp_path / "b.json"; p.write_text(json.dumps(m)); return str(p)
+
+
+def test_bundle_passes_when_components_pass(tmp_path):
+    assert qg.gate(_bundle(tmp_path, ["etsy-bh-adult-printable.json", "etsy-bh-kids-printable.json"], 156))
+
+
+def test_bundle_holds_on_wrong_page_total(tmp_path):
+    assert not qg.gate(_bundle(tmp_path, ["etsy-bh-adult-printable.json", "etsy-bh-kids-printable.json"], 150))
+
+
+def test_bundle_holds_with_one_component(tmp_path):
+    assert not qg.gate(_bundle(tmp_path, ["etsy-bh-kids-printable.json"], 53))
