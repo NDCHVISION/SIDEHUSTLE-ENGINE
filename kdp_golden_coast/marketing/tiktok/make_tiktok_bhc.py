@@ -1,0 +1,205 @@
+"""Vertical TikTok promo (1080x1920, 30 fps) for the Black History Coloring Book for Adults and Seniors.
+
+Same format as make_tiktok.py (word search video): satisfying hook, two product cards, call to action,
+NDCH logo footer, text centred at x=480 to stay clear of TikTok's right-side buttons. Silent: add a
+trending sound in TikTok before posting.
+
+Run from kdp_golden_coast/:  python marketing/tiktok/make_tiktok_bhc.py
+Writes marketing/tiktok/black-history-coloring-book-adults-tiktok.mp4
+"""
+import os, subprocess, random
+import numpy as np
+import cv2
+from PIL import Image, ImageDraw, ImageFont
+
+W, H, FPS = 1080, 1920, 30
+F = "/usr/share/fonts/truetype/google-fonts/ofl/"
+HEAD = lambda s: ImageFont.truetype(F + "archivoblack/ArchivoBlack-Regular.ttf", s)
+BODY = lambda s: ImageFont.truetype(F + "firasans/FiraSans-SemiBold.ttf", s)
+NIGHT, NIGHT2, GOLD, WHITE = (10, 14, 28), (26, 34, 70), (242, 193, 78), (255, 255, 255)
+CX = 480
+LOGO = Image.open("engine/assets/logo_gold.png").convert("RGBA")
+PDF = "printables/Black History Coloring Book for Adults - 40 Printable Pages.pdf"
+COVER = "books/black-history-coloring-adults/BlackHistoryColoring_Adults_Cover.pdf"
+OUT = "marketing/tiktok/black-history-coloring-book-adults-tiktok.mp4"
+
+
+def bg():
+    im = Image.new("RGB", (W, H), NIGHT)
+    d = ImageDraw.Draw(im)
+    for y in range(H):
+        t = y / H
+        d.line([(0, y), (W, y)], fill=tuple(int(NIGHT[i] + (NIGHT2[i] - NIGHT[i]) * t) for i in range(3)))
+    rng = random.Random(5)
+    for _ in range(140):
+        x, y, r = rng.randrange(W), rng.randrange(H), rng.choice([1, 1, 2, 2, 3])
+        v = rng.randint(120, 230)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(v, v, int(v * 0.9)))
+    return im
+
+
+BG = bg()
+
+
+def text_c(d, y, s, font, fill=WHITE):
+    d.text((CX, y), s, font=font, fill=fill, anchor="mm")
+
+
+def ease(t):
+    t = max(0.0, min(1.0, t))
+    return 1 - (1 - t) ** 3
+
+
+def logo_footer(im):
+    lg = LOGO.resize((70, int(70 * LOGO.height / LOGO.width)))
+    im.paste(lg, (CX - lg.width // 2, H - 520), lg)
+    ImageDraw.Draw(im).text((CX, H - 425), "NDCH GOLDEN STUDIOS", font=HEAD(26), fill=WHITE, anchor="mm")
+
+
+def pdf_page(n, dpi=80, pdf=PDF):
+    subprocess.run(["pdftoppm", "-r", str(dpi), "-f", str(n), "-l", str(n), "-png", "-singlefile", pdf, "/tmp/ttp"], check=True)
+    return Image.open("/tmp/ttp.png").convert("RGB")
+
+
+def cover_front(dpi=90):
+    subprocess.run(["pdftoppm", "-r", str(dpi), "-png", "-singlefile", COVER, "/tmp/ttc"], check=True)
+    im = Image.open("/tmp/ttc.png").convert("RGB")
+    return im.crop((im.width // 2, 0, im.width, im.height))
+
+
+# ---- hook: the Bessie Coleman page colors itself in, region by region ----
+PW = 860
+page = pdf_page(32, dpi=110).resize((PW, int(PW * 11 / 8.5)), Image.LANCZOS)
+PH = page.height
+g = np.array(page.convert("L"))
+art_bottom = int(PH * 0.79)                       # stop above the name banner
+free = (g > 200).astype(np.uint8)
+free[art_bottom:] = 0
+n_lab, lab, stats, _ = cv2.connectedComponentsWithStats(free, connectivity=4)
+bg_label = lab[5, 5]
+SKIN, SKY, CLOUD = (141, 92, 62), (196, 224, 245), (236, 240, 248)
+LEATHER, DARK, KHAKI, BOOT = (150, 96, 60), (92, 60, 40), (196, 176, 128), (110, 74, 48)
+RED, CREAM, NAVY, WOOD = (176, 62, 50), (232, 214, 176), (70, 92, 130), (170, 118, 70)
+# Colors set per region of this page (label ids from connectedComponents on the 860 px render) so the
+# finished page looks carefully colored: skin on face, neck and hands, leather jacket, khaki breeches,
+# brown boots, red wings, cream fuselage, navy engine, wooden propeller.
+PICK = {}
+for ks, c in [((18, 56, 57, 94, 113), SKIN), ((19, 54), DARK), ((8,), CREAM),
+              ((59, 61, 62, 65, 87, 98, 101, 104, 107, 108), LEATHER), ((89, 95), DARK), ((92,), (214, 180, 90)),
+              ((121, 122), KHAKI), ((133, 134, 161), BOOT),
+              ((4, 9, 123), RED), ((64, 66, 77), NAVY), ((43, 88, 82, 85), WOOD),
+              ((45, 47, 51, 124, 125, 126, 127, 73), SKY)]:
+    for k in ks:
+        PICK[k] = c
+regions = []
+for k in range(1, n_lab):
+    area = stats[k, cv2.CC_STAT_AREA]
+    if area < 260:
+        continue
+    ys = stats[k, cv2.CC_STAT_TOP] + stats[k, cv2.CC_STAT_HEIGHT] / 2
+    if k == bg_label:
+        col = SKY
+    elif ys < PH * 0.17:                          # clouds
+        col = CLOUD
+    else:
+        col = PICK.get(k, CREAM)
+    regions.append((k, area, ys, col))
+# sky first, then top to bottom so it reads like someone coloring down the page
+regions.sort(key=lambda r: (r[0] != bg_label, r[2]))
+base = np.array(page)
+rank = np.full(lab.shape, 10**6, np.int32)        # fill order of each pixel's region
+for i, (k, *_r) in enumerate(regions):
+    rank[lab == k] = i
+lut = np.array([c for *_r, c in regions] + [(0, 0, 0)], np.float32)
+lines_mask = g < 140
+N = len(regions)
+
+
+def colored_page(progress):
+    """progress = number of regions filled (float; the region being filled fades in)."""
+    full = int(progress)
+    a = np.clip(progress - rank, 0, 1)[..., None]  # 1 for done, fraction for current, 0 later
+    r = np.minimum(rank, N)
+    out = base * (1 - a) + lut[r] * a
+    out = out.astype(np.uint8)
+    out[lines_mask] = base[lines_mask]
+    return Image.fromarray(out)
+
+
+def hook_frame(pg, caption, sub=None):
+    im = BG.copy()
+    d = ImageDraw.Draw(im)
+    text_c(d, 230, caption[0], HEAD(76), WHITE)
+    f2 = HEAD(76)
+    while d.textlength(caption[1], font=f2) > 860:
+        f2 = HEAD(f2.size - 2)
+    text_c(d, 325, caption[1], f2, GOLD)
+    s = 0.86
+    p = pg.resize((int(PW * s), int(PH * s)))
+    x, y = CX - p.width // 2, 420
+    d.rounded_rectangle((x - 14, y - 14, x + p.width + 14, y + p.height + 14), 18, fill=WHITE)
+    im.paste(p, (x, y))
+    if sub:
+        text_c(d, y + p.height + 70, sub, BODY(48), WHITE)
+    return im
+
+
+def card_frame(lines, t, pages=None):
+    im = BG.copy()
+    d = ImageDraw.Draw(im)
+    y = 330
+    for k, (s, size, col) in enumerate(lines):
+        a = ease(t * 3 - k * 0.4)
+        if a <= 0:
+            continue
+        text_c(d, y + int((1 - a) * 40), s, HEAD(size), col)
+        y += int(size * 1.35)
+    if pages:
+        for k, pg in enumerate(pages):
+            a = ease(t * 2.2 - 0.5 - k * 0.25)
+            if a <= 0:
+                continue
+            pw = 370
+            p = pg.resize((pw, int(pw * pg.height / pg.width)))
+            ang = ((-6, 6) if len(pages) == 2 else (-8, 0, 8))[k]
+            p = p.convert("RGBA").rotate(ang, expand=True, resample=Image.BICUBIC)
+            offs = (-215, 155) if len(pages) == 2 else (-280, -40, 200)
+            x = CX + 60 - p.width // 2 + offs[k]
+            yy = 700 + int((1 - a) * 600) + (40, 0, 40)[k % 3]
+            im.paste(p, (x, yy), p)
+    logo_footer(im)
+    return im
+
+
+scene_pages = [pdf_page(n) for n in (5, 28, 43)]         # Tubman, Drew, Savage
+cover_bio = [cover_front(), pdf_page(45)]
+
+ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                       "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                       "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
+emit = lambda im: ff.stdin.write(im.tobytes())
+N = len(regions)
+count = 0
+# 0-7 s: hook, the page colors itself in
+for i in range(int(7 * FPS)):
+    t = i / FPS
+    prog = max(0.0, (t - 0.5) / 6.0) ** 0.9 * N
+    emit(hook_frame(colored_page(prog), ("COLOR HISTORY", "ONE PAGE AT A TIME"))); count += 1
+done = colored_page(N + 1)
+# 7-8.5 s: hold the finished page
+for i in range(int(1.5 * FPS)):
+    emit(hook_frame(done, ("BESSIE COLEMAN", "PILOT'S LICENSE, 1921"), "1 of 40 legacy scenes")); count += 1
+# 8.5-13 s: scenes
+for i in range(int(4.5 * FPS)):
+    emit(card_frame([("40 LEGACY SCENES", 72, WHITE), ("INVENTORS, HEALERS", 58, GOLD), ("LEADERS AND ARTISTS", 58, GOLD)],
+                    i / (4.5 * FPS), scene_pages)); count += 1
+# 13-17.5 s: large print + biographies
+for i in range(int(4.5 * FPS)):
+    emit(card_frame([("LARGE PRINT", 80, WHITE), ("BOLD LINES, SHORT", 58, GOLD), ("BIOGRAPHIES", 58, GOLD)],
+                    i / (4.5 * FPS), cover_bio)); count += 1
+# 17.5-21.5 s: call to action
+for i in range(int(4 * FPS)):
+    emit(card_frame([("PRINT IT TONIGHT", 72, WHITE), ("ETSY: NDCHGOLDENSTUDIOS", 44, GOLD), ("PAPERBACK COMING TO AMAZON", 42, WHITE),
+                     ("BLACK HISTORY MONTH", 50, GOLD), ("STARTS FEB 1", 50, GOLD)], i / (4 * FPS))); count += 1
+ff.stdin.close(); ff.wait()
+print(count, "frames,", N, "regions ->", OUT)

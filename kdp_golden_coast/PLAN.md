@@ -48,13 +48,14 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - [x] Black History Word Search, Large Print Vol 1, hardcover. Live, ISBN 9798150838338, ASIN B0HVS6BJW3, $19.99.
 - [x] Black History Word Search for Kids Vol 1, paperback. Live Dec 13, 2026, ISBN 9798151663007, ASIN B0HVWFNY3P, $9.99.
 - [x] Black History Coloring Book for Adults and Seniors, paperback. Submitted Dec 13, 2026 (in review; ISBN 9798151682619; 40/40 pages locked, previewer clean). History: KDP draft made Dec 12, 2026 (free ISBN 9798151682619, 8.5x11, no files uploaded). The owner's review failed 11 of the 40 pages (`coloring/DEFECTS_LOG.md`), so all 40 get rebuilt in the UCBIS GPT and go through `coloring/ROUTINE.md` before upload. Interior layout, cover (ChatGPT rated it 9.6 front, 9.4 back) and listing copy are done.
-- [~] Black History Coloring Book, Etsy printable ($6.99). Built Dec 14, 2026: 56-page PDF without blank backs, 5 photos, title, tags and description (`products/etsy-bhc-adult-printable.json`, gate PASS). Next: create the Etsy listing.
+- [x] Black History Coloring Book, Etsy printable ($6.99). Live Dec 14, 2026, listing 4639809569 (https://www.etsy.com/listing/4639809569): 56-page PDF without blank backs, 5 photos, title, tags and description (`products/etsy-bhc-adult-printable.json`, gate PASS).
 - [x] Coloring page system: UCBIS V1.0 master prompt (`coloring/UCBIS_V1.md`), the page routine and eye-audit checklist (`coloring/ROUTINE.md`), and the machine check `engine/coloring_check.py` with tests. Dec 12, 2026.
 - [x] Quality gate built from the competitor reviews (`engine/quality_gate.py`). All products pass.
 - [x] All covers stored in the repo (`covers/README.md`).
 - [x] Etsy shop set up: About section, announcement and buyer messages. Two Black History printables listed (adult and kids).
 - [ ] Swap the two Etsy download files for the rebuilt versions in `printables/`, which have the new name and embedded fonts.
 - [ ] Post the first TikTok. The video and caption are in `marketing/tiktok/`; add a trending sound in the app.
+- [ ] Post the coloring book TikTok (`marketing/tiktok/black-history-coloring-book-adults-tiktok.mp4`, caption in `CAPTION.md`); add a trending sound in the app.
 - [ ] Dec 17 check: all four Amazon listings show NDCH Golden Studios, the correct covers, and a working Look Inside.
 
 ## Phase 1: Vol. 1 of the top 20 niches (Jan to Apr 2027, 5 new paperbacks a month)
