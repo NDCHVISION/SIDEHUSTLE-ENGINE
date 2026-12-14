@@ -11,7 +11,7 @@ Imprint and author name on every title: **NDCH Golden Studios** (arch-and-Y logo
 | Black History Word Search, Large Print Vol 1 | Hardcover 8.25x11, 104 pp | Live, author NDCH Golden Studios | $19.99 | $4.50 | 9798150838338 | [B0HVS6BJW3](https://www.amazon.com/dp/B0HVS6BJW3) |
 | Black History Word Search for Kids Vol 1 (40 puzzles, ages 8-12) | Paperback 8.5x11, 53 pp, glossy | Live (submitted Dec 12, live Dec 13, 2026) | $9.99 | $3.15 | 9798151663007 | [B0HVWFNY3P](https://www.amazon.com/dp/B0HVWFNY3P) |
 | Cozy Christmas Critters coloring book | Paperback 8.5x11, 82 pp | Live; author NDCH Golden Studios with cover v3 (update cleared by Dec 13) | $9.99 | $3.15 | 9798150797215 | [B0HVVPK6HG](https://www.amazon.com/dp/B0HVVPK6HG) |
-| Black History Coloring Book for Adults and Seniors (40 scenes) | Paperback 8.5x11, 96 pp | Submitted Dec 13, 2026, in review (activity books can take 3-4 weeks) | $9.99 (UK £7.99, EU €9.99, SE 110 kr for 60%) | $3.15 | 9798151682619 | not assigned until live |
+| Black History Coloring Book for Adults and Seniors (40 scenes) | Paperback 8.5x11, 96 pp | Submitted Dec 13, 2026, in review (activity books can take 3-4 weeks); files, build and listing record in `books/black-history-coloring-adults/` | $9.99 (UK £7.99, EU €9.99, SE 110 kr for 60%) | $3.15 | 9798151682619 | not assigned until live |
 
 ASINs come from the KDP Bookshelf. The Amazon pages could not be opened from Claude's tools on Dec 12 (Amazon blocks them), so cover, Look Inside and author on the live pages still need a check by eye (Dec 17 scheduled check).
 
