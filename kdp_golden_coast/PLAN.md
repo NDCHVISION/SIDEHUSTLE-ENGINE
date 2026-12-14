@@ -80,7 +80,7 @@ The order follows the niche model's priority score: Year 1 base royalty × moat 
 | 6 | Christmas large-print word search, 2027 season (publish by September) | $272 | [ ] |
 | 7 | Nurse-themed word search gift book | $227 | [ ] |
 | 8 | Large-print criss-cross (fill-in) crosswords for seniors | $265 | [ ] |
-| 9 | Black History Month kids activity book (word search, mazes, coloring) | $227 | [~] The word-search-only kids edition is Live (ASIN B0HVWFNY3P). The full activity book with mazes and coloring is not built. |
+| 9 | Black History Month kids activity book (word search, mazes, coloring) | $227 | [~] The word-search-only kids edition is Live (ASIN B0HVWFNY3P). Activity book Vol. 1 (ages 6 to 10, 20 heroes) started Dec 14, 2026, target live Jan 5, 2027: plan in `books/black-history-activity-kids/PLAN.md`. |
 | 10 | Large-print kakuro and number puzzles | $219 | [ ] |
 | 11 | African proverb cryptograms | $178 | [ ] |
 | 12 | Pharmacology and drug-class word search (study aid) | $170 | [ ] |
