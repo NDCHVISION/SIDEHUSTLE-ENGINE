@@ -1,0 +1,53 @@
+{
+ "name": "Etsy printable: Black History Coloring Book for Adults and Seniors (40 pages)",
+ "format": "printable",
+ "interior": "../printables/Black History Coloring Book for Adults - 40 Printable Pages.pdf",
+ "trim_in": [
+  8.5,
+  11
+ ],
+ "pages": [
+  56,
+  56
+ ],
+ "uses_ai": true,
+ "must_contain": [
+  "All rights reserved",
+  "Personal use",
+  "TEST YOUR COLORS HERE"
+ ],
+ "first_published": "2026-12-14",
+ "large_print": true,
+ "editorial_review": {
+  "by": "ChatGPT fact-check plus Claude",
+  "date": "2026-12-12",
+  "notes": "Same pages and text as the KDP paperback (products/bhc-adult-paperback.json); printable build drops blank backs and uses home-print wording."
+ },
+ "listing": {
+  "title": "Black History Coloring Pages for Adults and Seniors, 40 Large Print Printable Scenes with Biographies, Black History Month Activity, PDF",
+  "description": "40 large print Black History coloring pages for adults and seniors, from Harriet Tubman and Frederick Douglass to Bessie Coleman, Dr. Charles Drew and Augusta Savage. Each page has bold outlines, big open spaces and the person's name, years and one-line legacy in large print. Short biographies of all 40 people are at the back.\n\nWHAT YOU GET\n- 1 PDF, 56 pages, US Letter (8.5 x 11 in)\n- 40 coloring pages, one scene per page\n- Short biographies of all 40 people\n- Color test page and a further reading list\n- No blank backs, so you print only what you need\n\nEASY TO COLOR\nMade for adults and seniors: large print, bold lines and no tiny details. Good for Black History Month, Juneteenth, senior centers, memory care activities, classrooms and family time.\n\nHOW IT WAS MADE\nThe illustrations were made with AI tools (ChatGPT) and every page was then checked by hand for anatomy, closed outlines and historical detail; some pages were touched up. Names, dates and facts follow published museum, government and university sources. The biographies were written and checked by us.\n\nThis is a digital download. No physical item will be shipped. Print at home or at a print shop on regular or cardstock paper.\n\nPersonal use: print as many copies as you like for your own home or classroom. Please do not share or resell the file.",
+  "price_usd": 6.99,
+  "tags": [
+   "black history",
+   "coloring pages",
+   "adult coloring",
+   "senior activities",
+   "large print",
+   "black history month",
+   "juneteenth",
+   "printable coloring",
+   "african american",
+   "memory care",
+   "coloring book pdf",
+   "history gift",
+   "classroom activity"
+  ],
+  "photos": [
+   "bhc_1.jpg",
+   "bhc_2.jpg",
+   "bhc_3.jpg",
+   "bhc_4.jpg",
+   "bhc_5.jpg"
+  ]
+ }
+}
