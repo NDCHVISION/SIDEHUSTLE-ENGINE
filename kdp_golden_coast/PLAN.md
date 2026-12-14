@@ -58,6 +58,8 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - [x] TikTok growth plan set Dec 14, 2026: `marketing/TIKTOK_PLAN.md` (buyers, formats, rules, timeline). Follow it for every post.
 - [ ] Post the first three TikToks on the schedule in `marketing/tiktok/CAPTION.md`: Bessie Coleman (Dec 14), word search (Dec 16), Color History #2 Shirley Chisholm (Dec 18), all 7:00 PM CT.
 - [~] Black History printable bundle on Etsy (3 PDFs, 212 pages, $12.99 vs $18.97 separately). Built and gate PASS Dec 14, 2026 (`products/etsy-bh-bundle-printable.json`); not listed yet.
+- [ ] File the Wyoming annual report for NDCH Enterprises LLC (2025-001836000): due Dec 1, 2026, and the state dissolves the LLC if it isn't received within 60 days (about Jan 30, 2027). About $62.25 at wyobiz.wyo.gov. The owner plans it after the next paycheck, together with settling the business address. Reminders set for Jan 15 and Jan 26, 2027.
+- [ ] Sort the ZenBusiness renewal (registered agent kept, Worry Free Compliance cancelled); ZenBusiness asked for a call time on Dec 9.
 - [ ] Get an EIN for NDCH Enterprises LLC, then switch TikTok to Business and add the Etsy link to the bio.
 - [ ] Dec 17 check: all four Amazon listings show NDCH Golden Studios, the correct covers, and a working Look Inside.
 
