@@ -54,7 +54,7 @@ The owner's live spreadsheet of the same model is "KDP puzzle niche model and sa
 - [x] All covers stored in the repo (`covers/README.md`).
 - [x] Etsy shop set up: About section, announcement and buyer messages. Two Black History printables listed (adult and kids).
 - [x] Storefront brand kit: Etsy shop banner and shop icon (ChatGPT loop, banner 9.4, icon 9.3), uploaded Dec 14, 2026; TikTok profile switched to the new icon the same day. Files and template rules in `marketing/etsy/brand/README.md`.
-- [ ] Swap the two Etsy download files for the rebuilt versions in `printables/`, which have the new name and embedded fonts.
+- [x] Swap the two Etsy download files for the rebuilt versions in `printables/`, which have the new name and embedded fonts. Done Dec 14, 2026: listings 4636762860 (adult, 487.15 KB) and 4636762659 (kids, 235.64 KB) now deliver the rebuilt files; old files removed; gate 7/7 PASS first.
 - [x] TikTok growth plan set Dec 14, 2026: `marketing/TIKTOK_PLAN.md` (buyers, formats, rules, timeline). Follow it for every post.
 - [ ] Post the first three TikToks on the schedule in `marketing/tiktok/CAPTION.md`: Bessie Coleman (Dec 14), word search (Dec 16), Color History #2 Shirley Chisholm (Dec 18), all 7:00 PM CT.
 - [ ] Get an EIN for NDCH Enterprises LLC, then switch TikTok to Business and add the Etsy link to the bio.

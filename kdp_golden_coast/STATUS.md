@@ -23,7 +23,6 @@ KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
 - **Dec 13, 2026:** kids' edition passed review and is Publishing on KDP: ASIN B0HVWFNY3P, $9.99. Not Live yet; Hardcover and Kindle not created.
 - **Dec 12, 2026, done:** all three live titles switched to author NDCH Golden Studios inside KDP's 72-hour window, with matching covers (and the Black History interiors' title and copyright pages). Builders now print NDCH Golden Studios; the kids' edition files were rebuilt with it (puzzles unchanged).
 - **Check by Dec 15:** KDP approves the three updates (Bookshelf shows plain Live, no "Updates in review"); the Amazon pages show the new author and covers.
-- **Etsy Black History printables** still carry "NDCH Golden Coast Studios" on their title and copyright pages: swap in the rebuilt interiors from `books/` the next time those listings are edited.
 - **Etsy (shop NDCHGoldenStudios):** About, announcement and buyer messages done Dec 10. Add a plain photo of one printed page to each listing before Etsy starts enforcing its photo rule in early 2027 (digital listings may only need the page previews they already have; check then).
 - **TikTok:** separate account for the books and printables line (not the NDCH accounts). First video and caption ready in `marketing/tiktok/`; add a trending sound in the app before posting.
 - **Sept 2027:** add a Cozy Christmas Critters hardcover gift edition once the author name is fixed.
@@ -32,7 +31,7 @@ KDP title ID for the Black History paperback and hardcover: A4RZGTDF4NW.
 ## Quality gate
 
 Every product must pass `engine/quality_gate.py` (rules in `QUALITY_RULES.md`). Dec 10: all 5 current products pass.
-The gate found that every PDF carried an unembedded Helvetica font from the PDF library's default; all builders now start pages with an embedded font, and every book file was rebuilt (puzzles unchanged). The copies already submitted to KDP still carry it; if KDP flags fonts, upload the rebuilt files from `books/`. The two Etsy downloads also still use the earlier files; swap them in next time the listings are edited.
+The gate found that every PDF carried an unembedded Helvetica font from the PDF library's default; all builders now start pages with an embedded font, and every book file was rebuilt (puzzles unchanged). The copies already submitted to KDP still carry it; if KDP flags fonts, upload the rebuilt files from `books/`.
 
 ## Rules learned
 
@@ -62,6 +61,7 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 - **Dec 9, 2026:** Coloring cover v2 made with NDCH Golden Coast Studios branding (waits for the book to go live).
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
+- **Dec 14, 2026:** Etsy word search downloads swapped for the rebuilt files (NDCH Golden Studios name, embedded fonts): adult listing 4636762860, kids listing 4636762659. Quality gate 7/7 PASS and 21 tests passed first. Both descriptions now say the cover art "was also made with AI tools" instead of naming the tool. Coloring (4639809569) and Christmas (4636699714) descriptions already generic; the Christmas PDFs are not in the repo, so their inside name is unchecked.
 - **Dec 14, 2026:** New Etsy shop banner (ChatGPT 9.4) and shop icon (9.3) live on NDCHGoldenStudios, replacing the old "Golden Coast Studios" icon; TikTok profile updated to match. Templates and the exact published files in `marketing/etsy/brand/`.
 - **Dec 10, 2026:** Etsy About, announcement and order messages filled in; TikTok end card and caption point to NDCHGoldenStudios.
 - **Dec 13, 2026:** Kids' word search is Live, ASIN B0HVWFNY3P. All ASINs saved in the catalog table with Amazon links.
