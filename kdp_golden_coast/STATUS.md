@@ -62,6 +62,7 @@ The gate found that every PDF carried an unembedded Helvetica font from the PDF 
 - **Dec 9, 2026:** Coloring cover v2 made with NDCH Golden Coast Studios branding (waits for the book to go live).
 - **Dec 9, 2026:** Black History hardcover built at 8.25x11 (puzzles re-verified from the hardcover PDF) and submitted at $19.99.
 - **Dec 9, 2026:** Kids' edition built: 40 puzzles, 336 words, all verified; cover drawn in code.
+- **Dec 14, 2026:** New Etsy shop banner (ChatGPT 9.4) and shop icon (9.3) live on NDCHGoldenStudios, replacing the old "Golden Coast Studios" icon; TikTok profile updated to match. Templates and the exact published files in `marketing/etsy/brand/`.
 - **Dec 10, 2026:** Etsy About, announcement and order messages filled in; TikTok end card and caption point to NDCHGoldenStudios.
 - **Dec 13, 2026:** Kids' word search is Live, ASIN B0HVWFNY3P. All ASINs saved in the catalog table with Amazon links.
 - **Dec 12, 2026:** Pricing rule: large-print books stay at $9.99 (about $2.90 royalty at 123 pages); test $10.99 only on a new volume once there's sales data.
