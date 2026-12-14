@@ -44,7 +44,7 @@ c, d = base("SHORT BIOGRAPHIES", "Every person's story, in large print")
 p = tall(page(45, 150), 1330); shadowed(c, p, ((W - p.width) // 2, 230)); c.save("bhc_4.jpg", quality=92)
 c, d = base("WHAT YOU GET"); y = 320
 for b in ["40 coloring pages (PDF, US Letter 8.5 x 11 in)", "Large print names and captions", "Short biographies of all 40 people",
-          "Color test page and a further reading list", "No blank backs: print only what you need", "AI-assisted art, checked by hand page by page"]:
+          "Color test page and a further reading list", "No blank backs: print only what you need", "Every page checked by hand"]:
     d.ellipse((230, y + 16, 262, y + 48), fill=GOLD); d.text((300, y), b, font=BODY(54), fill=(255, 255, 255)); y += 125
 d.text((W // 2, H - 110), "Instant download  |  Print at home  |  NDCH Golden Studios", font=BODY(40), fill=GOLD, anchor="mm")
 c.save("bhc_5.jpg", quality=92)
