@@ -52,5 +52,5 @@ Captions, bios and years are in `build/people.py`. Banner text must stay at 16 p
 ## Pending
 
 - [ ] Copy the description in once live; add the ASIN
-- [ ] Etsy printable PDF version
+- [~] Etsy printable PDF version: built Dec 14, 2026 (`printables/`, gate PASS, photos and copy ready); listing to be created on Etsy
 - [ ] Hardcover edition (needs a hardcover cover wrap)
