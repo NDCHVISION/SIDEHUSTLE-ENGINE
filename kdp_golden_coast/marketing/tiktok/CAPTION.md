@@ -10,9 +10,9 @@ Every other evening, so each video gets its own first-day test audience before t
 |---|---|---|---|
 | 1 | Bessie Coleman coloring | `black-history-coloring-book-adults-tiktok.mp4` | Mon Dec 14, 7:00 PM |
 | 2 | Word search challenge | `black-history-word-search-books-tiktok.mp4` | Wed Dec 16, 7:00 PM |
-| 3 | Color History #2, Dr. Charles Drew | `color-history-02-charles-drew-tiktok.mp4` | Fri Dec 18, 7:00 PM |
+| 3 | Color History #2, Shirley Chisholm | `color-history-02-shirley-chisholm-tiktok.mp4` | Fri Dec 18, 7:00 PM |
 
-Rebuild: `python marketing/tiktok/make_tiktok_bhc.py` (Coleman), `SCENE=drew python marketing/tiktok/make_tiktok_bhc.py` (Drew), both from `kdp_golden_coast/`; word search from `kdp_golden_coast/engine` with `PYTHONPATH=. python ../marketing/tiktok/make_tiktok.py`.
+Rebuild: `python marketing/tiktok/make_tiktok_bhc.py` (Coleman), `SCENE=chisholm python marketing/tiktok/make_tiktok_bhc.py` (Chisholm), both from `kdp_golden_coast/`; word search from `kdp_golden_coast/engine` with `PYTHONPATH=. python ../marketing/tiktok/make_tiktok.py`.
 
 ## 1. Bessie Coleman
 
@@ -30,10 +30,12 @@ Black History word searches with a fun fact on every page: one for kids, one in 
 
 #wordsearch #blackhistory #blackhistorymonth #mlk #puzzles #brainteaser #teachersoftiktok #homeschool #classroomideas #largeprint #printables #etsyfinds
 
-## 3. Color History #2: Dr. Charles Drew
+## 3. Color History #2: Shirley Chisholm
 
-Before blood banks were everywhere, Dr. Charles Drew worked out how to process and store plasma on a large scale and ran major blood banks in World War II 🩸 Then he spoke out against separating blood by race. Who should we color next? 👇
+In 1968, Shirley Chisholm became the first Black woman elected to Congress. Her campaign slogan said it all: Unbought and Unbossed 🎨 Four years later, she ran for president. Who should we color next? 👇
 
 From our large print Black History coloring book for adults and seniors. Etsy: NDCHGoldenStudios 💪
 
-#blackhistory #blackhistorymonth #charlesdrew #medicalhistory #blooddonor #coloringbook #adultcoloring #largeprint #coloringforseniors #satisfying #printables #etsyfinds
+#blackhistory #blackhistorymonth #shirleychisholm #womenshistory #unboughtandunbossed #coloringbook #adultcoloring #largeprint #coloringforseniors #satisfying #printables #etsyfinds
+
+Dr. Charles Drew was dropped from the launch set on Dec 14: the user flagged his page (book page 28) as poorly drawn; it goes back through the coloring ROUTINE before it is used anywhere.

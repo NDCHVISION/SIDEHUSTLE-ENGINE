@@ -93,6 +93,18 @@ SCENES = {
               ((79, 83, 87, 90, 110, 111, 112, 131), (60, 72, 96)),
               ((100, 96, 97, 98), (214, 232, 238)), ((116, 118, 120, 122), (178, 40, 40)),
               ((109, 114, 117, 119, 121, 124, 132, 138), (150, 100, 64)), ((139,), (120, 84, 56))]),
+    "chisholm": dict(
+        page=14, bg=(226, 232, 240), top_band=(0.24, (246, 238, 214)), default=(240, 232, 214),
+        hook=("UNBOUGHT", "AND UNBOSSED"), hold=("SHIRLEY CHISHOLM", "FIRST BLACK CONGRESSWOMAN"),
+        sub="Color History #2", out="color-history-02-shirley-chisholm-tiktok.mp4",
+        pick=[((138, 112, 182, 180, 46, 60, 215), (126, 82, 56)),
+              ((185, 199, 181, 191, 183, 184, 207, 201, 217), (58, 92, 160)), ((210, 214), BRASS),
+              ((131, 133, 125, 130), (220, 232, 240)), ((202, 200), (246, 244, 238)),
+              ((204, 205, 208, 212, 218), (70, 74, 84)),
+              ((219, 226, 227, 228, 229, 230, 231), (150, 100, 64)),
+              ((4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 36, 15, 17, 53), (246, 238, 214))],
+        # the banner's background and the O touch the page background, so split the banner box off it
+        bg_box=((165, 45, 700, 265), (246, 238, 214))),
 }
 SC = SCENES[os.environ.get("SCENE", "coleman")]
 OUT = "marketing/tiktok/" + SC["out"]
@@ -106,6 +118,13 @@ free[art_bottom:] = 0
 n_lab, lab, stats, _ = cv2.connectedComponentsWithStats(free, connectivity=4)
 bg_label = lab[5, 5]
 PICK = {k: c for ks, c in SC["pick"] for k in ks}
+if SC.get("bg_box"):
+    (x0, y0, x1, y1), c = SC["bg_box"]
+    box = np.zeros(lab.shape, bool); box[y0:y1, x0:x1] = True
+    lab[(lab == bg_label) & box] = n_lab
+    stats = np.vstack([stats, [x0, y0, x1 - x0, y1 - y0, int(((lab == n_lab)).sum())]])
+    PICK[n_lab] = c
+    n_lab += 1
 regions = []
 for k in range(1, n_lab):
     area = stats[k, cv2.CC_STAT_AREA]
@@ -144,7 +163,10 @@ def colored_page(progress):
 def hook_frame(pg, caption, sub=None):
     im = BG.copy()
     d = ImageDraw.Draw(im)
-    text_c(d, 230, caption[0], HEAD(76), WHITE)
+    f1 = HEAD(76)
+    while d.textlength(caption[0], font=f1) > 860:
+        f1 = HEAD(f1.size - 2)
+    text_c(d, 230, caption[0], f1, WHITE)
     f2 = HEAD(76)
     while d.textlength(caption[1], font=f2) > 860:
         f2 = HEAD(f2.size - 2)
