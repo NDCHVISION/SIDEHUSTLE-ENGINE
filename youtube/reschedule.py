@@ -58,6 +58,24 @@ def new_status(status: dict, new_utc: str) -> dict:
     return body
 
 
+def youtube_service(channel: str):
+    """YouTube Data API client for one channel (same credentials as the uploader)."""
+    # The uploader's credentials ask for the upload scope only, which can't read
+    # or edit a video's status. Ask for the full youtube scope, as longform.py does.
+    import google.oauth2.credentials  # type: ignore[import]
+    from googleapiclient.discovery import build  # type: ignore[import]
+
+    from upload_youtube import _get_credentials  # type: ignore[import]
+
+    c = _get_credentials(channel)
+    creds = google.oauth2.credentials.Credentials(
+        token=None, refresh_token=c.refresh_token, token_uri=c.token_uri,
+        client_id=c.client_id, client_secret=c.client_secret,
+        scopes=["https://www.googleapis.com/auth/youtube"],
+    )
+    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--channel", required=True, choices=CHANNELS)
@@ -66,10 +84,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
-    from upload_youtube import _get_authenticated_service  # type: ignore[import]
-
     new_utc = to_utc(args.to)
-    service = _get_authenticated_service(args.channel)
+    service = youtube_service(args.channel)
     items = service.videos().list(part="status,snippet", id=args.video_id).execute().get("items", [])
     if not items:
         print(f"::error::{args.video_id} not found on {args.channel}")

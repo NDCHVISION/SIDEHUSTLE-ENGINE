@@ -40,3 +40,10 @@ def test_new_status_keeps_settings_and_stays_private():
     assert body["license"] == "youtube"
     for field in rs.READ_ONLY_STATUS:
         assert field not in body
+
+
+def test_uses_a_helper_the_uploader_really_has():
+    import upload_youtube as uy
+
+    assert callable(getattr(uy, "_get_credentials", None))
+    assert callable(rs.youtube_service)
