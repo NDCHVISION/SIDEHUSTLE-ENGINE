@@ -104,14 +104,14 @@ SCENES = {
         sub="Color History #2", out="color-history-02-shirley-chisholm-tiktok.mp4",
         pick=[((138, 112, 182, 180, 46, 60, 215), (126, 82, 56)),
               ((185, 199, 181, 191, 183, 184, 207, 201, 217), (58, 92, 160)), ((210, 214), BRASS),
-              ((131, 133, 125, 130), (186, 212, 232)), ((202, 200), (246, 244, 238)),
+              ((131, 133, 125, 130), (186, 212, 232)), ((202, 200), (236, 200, 150)),
               ((170,), (132, 62, 60)), ((179,), (250, 250, 248)), ((176, 178), BRASS),
               ((186, 188, 189, 190, 192), (238, 232, 216)),
               ((204, 205, 208, 212, 218), (70, 74, 84)),
               ((219, 226, 227, 228, 229, 230, 231), (150, 100, 64)),
               ((4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 36, 15, 17, 53), (246, 238, 214))],
         # the banner's background and the O touch the page background, so split the banner box off it
-        bg_box=((165, 45, 700, 265), (246, 238, 214)), small_default=(62, 52, 50)),
+        bg_box=((165, 45, 700, 265), (246, 238, 214)), small_default=(62, 52, 50), letters=((165, 45, 700, 265), (176, 52, 52))),
 }
 SC = SCENES[os.environ.get("SCENE", "coleman")]
 OUT = "marketing/tiktok/" + SC["out"]
@@ -123,8 +123,32 @@ art_bottom = int(PH * 0.79)                       # stop above the name banner
 free = (g > 200).astype(np.uint8)
 free[art_bottom:] = 0
 n_lab, lab, stats, _ = cv2.connectedComponentsWithStats(free, connectivity=4)
+if SC.get("letters"):
+    # Sign lettering: the outlines have hairline gaps (the O leaks into the background), so find the
+    # letters on a copy with 1 px thicker lines, then give each letter a new label id. Other ids stay put.
+    (x0, y0, x1, y1), lcol = SC["letters"]
+    sub = free[y0:y1, x0:x1].copy()
+    closed = (cv2.dilate((sub == 0).astype(np.uint8), np.ones((3, 3), np.uint8)) == 0).astype(np.uint8)
+    m, sl, sst, _ = cv2.connectedComponentsWithStats(closed, connectivity=4)
+    big = max(range(1, m), key=lambda i: sst[i, 4])               # the sign's own background
+    LETTER_IDS = []
+    for i in range(1, m):
+        bx, by, bw, bh = sst[i, :4]
+        if i == big or sst[i, 4] < 900:                           # skip grommets and specks
+            continue
+        if bx == 0 or by == 0 or bx + bw >= x1 - x0 or by + bh >= y1 - y0:
+            continue                                              # wall outside the sign
+        mask = np.zeros(free.shape, bool)
+        grow = cv2.dilate((sl == i).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        mask[y0:y1, x0:x1] = grow & (sub > 0)
+        lab[mask] = n_lab
+        stats = np.vstack([stats, [x0, y0, x1 - x0, y1 - y0, int(mask.sum())]])
+        LETTER_IDS.append(n_lab)
+        n_lab += 1
 bg_label = lab[5, 5]
 PICK = {k: c for ks, c in SC["pick"] for k in ks}
+for k in (LETTER_IDS if SC.get("letters") else []):
+    PICK[k] = SC["letters"][1]
 if SC.get("bg_box"):
     (x0, y0, x1, y1), c = SC["bg_box"]
     box = np.zeros(lab.shape, bool); box[y0:y1, x0:x1] = True
