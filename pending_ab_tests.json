@@ -7951,7 +7951,9 @@
     "evaluated_at": "2026-12-08T18:36:03.352061+00:00",
     "views": 14,
     "decision": "kept",
-    "winning_title": "Incognito Doesn't Block Trackers\u2014Try This Setting"
+    "winning_title": "Incognito Doesn't Block Trackers\u2014Try This Setting",
+    "views_7d": 33,
+    "views_7d_age_days": 7.5
   },
   {
     "video_id": "3PLNu3RC78Y",
@@ -7966,7 +7968,9 @@
     "evaluated_at": "2026-12-08T18:36:04.122262+00:00",
     "views": 124,
     "decision": "kept",
-    "winning_title": "Why Many Millionaires Skip the Mercedes Badge"
+    "winning_title": "Why Many Millionaires Skip the Mercedes Badge",
+    "views_7d": 194,
+    "views_7d_age_days": 7.5
   },
   {
     "video_id": "dXFGWBHJLdA",
@@ -7981,7 +7985,9 @@
     "evaluated_at": "2026-12-08T18:36:04.746305+00:00",
     "views": 19,
     "decision": "kept",
-    "winning_title": "FDIC Insurance: Check Ownership, Not Account Count"
+    "winning_title": "FDIC Insurance: Check Ownership, Not Account Count",
+    "views_7d": 23,
+    "views_7d_age_days": 7.5
   },
   {
     "video_id": "mVRgUL8z05w",
@@ -7996,7 +8002,9 @@
     "evaluated_at": "2026-12-09T00:49:11.744606+00:00",
     "views": 8,
     "decision": "kept",
-    "winning_title": "What Stolen Tap Data Can\u2019t Do"
+    "winning_title": "What Stolen Tap Data Can\u2019t Do",
+    "views_7d": 9,
+    "views_7d_age_days": 7.2
   },
   {
     "video_id": "qUstkC0wGiI",
@@ -8232,7 +8240,11 @@
     "public_at": "2026-12-13T15:37:08Z",
     "title_used": "b",
     "uploaded_at": "2026-12-13T13:37:55.293164+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-15T02:30:47.720563+00:00",
+    "views": 3,
+    "decision": "kept",
+    "winning_title": "Why Fake Delivery Texts Ask for $1.99"
   },
   {
     "video_id": "daD-WDIqk0M",
@@ -8243,7 +8255,11 @@
     "public_at": "2026-12-13T15:36:25Z",
     "title_used": "b",
     "uploaded_at": "2026-12-13T13:36:27.612361+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-15T02:30:48.899501+00:00",
+    "views": 887,
+    "decision": "kept",
+    "winning_title": "How a $50,000 Suite Remembers Preferences"
   },
   {
     "video_id": "qHIjar8olIo",
@@ -8254,6 +8270,10 @@
     "public_at": "2026-12-13T15:37:05Z",
     "title_used": "a",
     "uploaded_at": "2026-12-13T13:37:08.230492+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-15T02:30:49.364158+00:00",
+    "views": 476,
+    "decision": "kept",
+    "winning_title": "A $5,000 Salary Is Not $5,000 to Spend"
   }
 ]
