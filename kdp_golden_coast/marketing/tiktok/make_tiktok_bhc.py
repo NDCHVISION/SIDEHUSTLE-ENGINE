@@ -75,7 +75,7 @@ RED, CREAM, NAVY, WOOD = (176, 62, 50), (232, 214, 176), (70, 92, 130), (170, 11
 BRASS, WALL, COAT, SHIRT = (214, 180, 90), (238, 226, 204), (212, 226, 238), (184, 206, 230)
 SCENES = {
     "coleman": dict(
-        page=32, bg=SKY, top_band=(0.17, CLOUD), default=CREAM,
+        page=32, bg=SKY, top_band=(0.17, CLOUD), default=CREAM, ground=(0.66, (150, 178, 104)),
         hook=("COLOR HISTORY", "ONE PAGE AT A TIME"), hold=("BESSIE COLEMAN", "PILOT'S LICENSE, 1921"),
         sub="1 of 40 legacy scenes", out="black-history-coloring-book-adults-tiktok.mp4",
         pick=[((18, 56, 57, 94, 113), SKIN), ((19, 54), DARK), ((8,), (186, 212, 232)),
@@ -162,6 +162,13 @@ for k, area, ys in small:
     regions.append((k, area, ys, col))
 # background first, then top to bottom so it reads like someone coloring down the page
 regions.sort(key=lambda r: (r[0] != bg_label, r[2]))
+if SC.get("ground"):
+    gy, gcol = SC["ground"]
+    gl = n_lab
+    sel = (lab == bg_label); sel[: int(gy * PH)] = False
+    lab[sel] = gl
+    regions.insert(1, (gl, int(sel.sum()), gy * PH + 1, gcol))   # right after the sky
+    n_lab += 1
 base = np.array(page)
 rank = np.full(lab.shape, 10**6, np.int32)        # fill order of each pixel's region
 for i, (k, *_r) in enumerate(regions):
@@ -171,12 +178,24 @@ lines_mask = g < 140
 N = len(regions)
 
 
+# Soft shading: each shape is a little darker toward its bottom edge, so fills read as round,
+# colored-pencil style rather than flat paint-bucket.
+ys_idx = np.arange(PH)[:, None].repeat(PW, 1)
+lab_r = lab.copy()
+top = np.zeros(lab.max() + 1); hgt = np.ones(lab.max() + 1)
+for k in np.unique(lab_r):
+    rows = np.nonzero((lab_r == k).any(1))[0]
+    if len(rows):
+        top[k], hgt[k] = rows[0], max(1, rows[-1] - rows[0])
+shade = (1 - 0.16 * np.clip((ys_idx - top[lab_r]) / hgt[lab_r], 0, 1))[..., None].astype(np.float32)
+shade[lab_r == bg_label] = 1.0                     # flat sky / wall
+
+
 def colored_page(progress):
     """progress = number of regions filled (float; the region being filled fades in)."""
-    full = int(progress)
     a = np.clip(progress - rank, 0, 1)[..., None]  # 1 for done, fraction for current, 0 later
     r = np.minimum(rank, N)
-    out = base * (1 - a) + lut[r] * a
+    out = base * (1 - a) + lut[r] * shade * a
     out = out.astype(np.uint8)
     out[lines_mask] = base[lines_mask]
     return Image.fromarray(out)

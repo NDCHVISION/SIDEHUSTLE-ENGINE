@@ -33,3 +33,4 @@ Set Dec 14, 2026 with the owner. Hard rules for anyone (person or AI) posting fo
 ## Change log
 
 - 2026-12-14: plan set; Drew page dropped; small-shape fill added to the coloring videos after the owner flagged uncolored lips, lenses and highlights.
+- 2026-12-14: coloring videos get a ground color below the horizon (Coleman stood in the sky) and soft shading on every shape; owner asked whether the flat fill was intentional (it was not).
