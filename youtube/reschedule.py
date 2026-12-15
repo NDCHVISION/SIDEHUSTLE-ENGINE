@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -48,6 +49,15 @@ def problem(status: dict, new_utc: str, now: datetime | None = None) -> str | No
     if _parse_utc(new_utc) <= now:
         return f"the new time {new_utc} is in the past"
     return None
+
+
+READBACK_WAITS = (0, 10, 20, 30)
+
+
+def moved(status: dict, new_utc: str) -> bool:
+    """True if the video is still private and now has the new publish time."""
+    at = status.get("publishAt")
+    return status.get("privacyStatus") == "private" and bool(at) and _parse_utc(at) == _parse_utc(new_utc)
 
 
 def new_status(status: dict, new_utc: str) -> dict:
@@ -101,10 +111,19 @@ def main(argv: list[str] | None = None) -> int:
         print("dry run: nothing changed")
         return 0
 
-    service.videos().update(part="status", body={"id": args.video_id, "status": new_status(status, new_utc)}).execute()
-    check = service.videos().list(part="status", id=args.video_id).execute()["items"][0]["status"]
-    if check.get("privacyStatus") != "private" or _parse_utc(check.get("publishAt", "1970-01-01T00:00:00Z")) != _parse_utc(new_utc):
-        print(f"::error::{args.video_id} reads back as {check.get('privacyStatus')} / {check.get('publishAt')}")
+    resp = service.videos().update(part="status", body={"id": args.video_id, "status": new_status(status, new_utc)}).execute()
+    print(f"update answered: {resp.get('status', {}).get('privacyStatus')} / {resp.get('status', {}).get('publishAt')}")
+    # A read right after the update can still return the old time for a short
+    # while (seen Dec 14: both moves read back stale, then showed the new time a
+    # minute later), so read back a few times before calling it a failure.
+    check: dict = {}
+    for wait in READBACK_WAITS:
+        time.sleep(wait)
+        check = service.videos().list(part="status", id=args.video_id).execute()["items"][0]["status"]
+        if moved(check, new_utc):
+            break
+    if not moved(check, new_utc):
+        print(f"::error::{args.video_id} still reads back as {check.get('privacyStatus')} / {check.get('publishAt')}")
         return 1
     print(f"done: {args.video_id} now goes public {args.to} CT")
     return 0
