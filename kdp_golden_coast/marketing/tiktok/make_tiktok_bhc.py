@@ -78,10 +78,15 @@ SCENES = {
         page=32, bg=SKY, top_band=(0.17, CLOUD), default=CREAM, ground=(0.66, (150, 178, 104)),
         hook=("COLOR HISTORY", "ONE PAGE AT A TIME"), hold=("BESSIE COLEMAN", "PILOT'S LICENSE, 1921"),
         sub="1 of 40 legacy scenes", out="black-history-coloring-book-adults-tiktok.mp4",
-        pick=[((18, 56, 57, 94, 113), SKIN), ((19, 54), DARK), ((8,), (186, 212, 232)),
-              ((59, 61, 62, 65, 87, 98, 101, 104, 107, 108), LEATHER), ((89, 95), DARK), ((92,), BRASS),
-              ((121, 122), KHAKI), ((133, 134, 161), BOOT),
-              ((4, 9, 123), RED), ((64, 66, 77), NAVY), ((43, 88, 82, 85), WOOD),
+        # Every shape that belongs to one object gets that object's color (owner flagged split colors
+        # on Dec 15: half-beige engine, beige jacket panels). Ids from the 860 px label map.
+        pick=[((18, 56, 57, 94, 113, 116, 119), SKIN), ((41,), (110, 58, 52)),
+              ((11, 16, 19, 24, 15, 54), DARK), ((7, 8), (186, 212, 232)), ((5, 6, 10), (170, 174, 182)),
+              ((49, 53, 55, 57, 59, 61, 62, 65, 79, 80, 83, 87, 98, 101, 102, 104, 107, 108, 95), LEATHER),
+              ((89, 92, 97, 99, 103, 105, 106, 109, 110, 111, 114), DARK), ((90, 93), BRASS),
+              ((121, 122), KHAKI), ((133, 134, 136, 138, 139, 140, 141, 142, 144, 145, 146, 151, 153, 161, 163), BOOT),
+              ((4, 9, 123), RED), ((63, 64, 66, 70, 77, 112), NAVY), ((43, 88, 82, 85, 86), WOOD),
+              ((129,), (72, 72, 78)), ((131,), CREAM), ((132,), BRASS),
               ((45, 47, 51, 124, 125, 126, 127, 73), SKY)]),
     "drew": dict(
         page=28, bg=WALL, top_band=None, default=(150, 160, 172),
@@ -131,8 +136,8 @@ regions = []
 small = []
 for k in range(1, n_lab):
     area = stats[k, cv2.CC_STAT_AREA]
-    if area < 15:
-        continue                                  # specks inside lines
+    if area < 4:
+        continue                                  # single-pixel specks inside lines
     ys = stats[k, cv2.CC_STAT_TOP] + stats[k, cv2.CC_STAT_HEIGHT] / 2
     if k == bg_label:
         col = SC["bg"]
