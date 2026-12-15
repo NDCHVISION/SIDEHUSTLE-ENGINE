@@ -8275,5 +8275,27 @@
     "views": 476,
     "decision": "kept",
     "winning_title": "A $5,000 Salary Is Not $5,000 to Spend"
+  },
+  {
+    "video_id": "vOyMC-uaKVk",
+    "title_a": "Why Memorizing Passwords Can Backfire",
+    "title_b": "One Passphrase, Unique Logins",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-15T19:06:50Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-15T17:07:55.325196+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "tmUlMupwFT0",
+    "title_a": "How a 1% Fee Costs About $28,000",
+    "title_b": "The 20-Year Cost of Fund Fees",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-15T19:06:26Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-15T17:06:28.784550+00:00",
+    "evaluated": false
   }
 ]
