@@ -56,6 +56,17 @@ Each product needs a manifest in `products/` (file paths, trim size, page range,
 | Photos showing items not in the file | "content shown in the description is not in the PDF" | photos are rendered from the actual file, never mockups of extras |
 | No help after purchase | "could not download", "file corrupt" | order message explains where downloads live and how to print at 100%; reply within a day |
 
+## Kids activity books (from the Dec 14, 2026 research in `books/black-history-activity-kids/RESEARCH.md`)
+
+| Never ship | Because buyers said | Rule |
+|---|---|---|
+| Coloring pages where the people all look alike | "the pictures all pretty much looked the same" | eye audit: each hero recognizable without the caption (face, hair, signature object or setting) |
+| A maze with no way through, or a shortcut that skips the maze | (standard maze complaint) | **[gate]** solver proves one route, start to finish |
+| A scramble that is already the word, or spells another listed word | (standard scramble complaint) | **[gate]** scramble differs from the word and from every other word in the list |
+| Coloring on the back of another activity | "markers bleed through", ink transfer | **[gate]** in print books, every coloring page has a blank back |
+| Wrong dates in kid facts | "incorrect information ... Tuskegee" | every fact sourced and logged before layout |
+| Everything at one difficulty | "too basic for my 6 year old" | difficulty labelled per page, rising through the book |
+
 ## Coloring pages
 
 Every coloring page goes through `coloring/ROUTINE.md`. The defects behind these rules are in `coloring/DEFECTS_LOG.md` (the owner's own review, Dec 12, 2026).
