@@ -12,4 +12,8 @@ Spec: `books/black-history-activity-kids/COLORING_SPEC.md`. Machine check: `colo
 | 5 | George Washington Carver | in ChatGPT chat, 3rd draft (1024x1536) | LOCK Dec 14, 2026 (GPT 9.5/10) after the GPT caught a third hand on draft 2 | pre-screen at 7.5 in: margin ok, 9 tiny pockets, 137 ppi, so upscale needed | two hands only (one on the stem, one on the crate), face, flower, peanuts on the roots pass | Dec 14, 2026 |
 | 6 | Madam C. J. Walker | in ChatGPT chat, 2nd draft (zoom-out FIX) | verdict asked, not yet read | pre-screen at 7.5 in: margin ok, 9 tiny pockets, 137 ppi | face, hair, brooch, hand on counter, hand at waist, tins pass | Dec 14, 2026 |
 
-Open: page 7 (Garrett Morgan) was sent to the GPT on Dec 14, 2026 and the chat tab then stopped responding; check it when the chat is reopened. Bessie Coleman (page 9) still needs its goggles FIX.
+Page 6 (Walker): GPT LOCK on Dec 14, 2026.
+
+**Dec 15, 2026, real files:** pages 1 to 6 downloaded (owner OK'd the download) to `pages/` and upscaled with `engine/upscale_lineart.py` to 2250 px wide (300 ppi at 7.5 in) in `pages/print/`. `coloring_check.py --profile kids --placed-width 7.5` gives **PASS on all 6**: Tubman 12 pockets, Douglass 13, Truth 7, Banneker 11, Carver 8, Walker 9; lines 3.4 to 4.1 pt; no gray, margins clear. Every open line end was checked on the `--mark` sheet: all are fold lines (skirt, curtain and coat creases) or the ends of roots, none an outline that should close.
+
+Open: page 7 (Garrett Morgan) got a GPT FIX (open street outlines, margin, small pivot circles on the signal arms). Bessie Coleman (page 9) still needs its goggles FIX.
