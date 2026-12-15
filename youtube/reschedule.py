@@ -58,6 +58,15 @@ def new_status(status: dict, new_utc: str) -> dict:
     return body
 
 
+def youtube_service(channel: str):
+    """YouTube Data API client for one channel (same credentials as the uploader)."""
+    from googleapiclient.discovery import build  # type: ignore[import]
+
+    from upload_youtube import _get_credentials  # type: ignore[import]
+
+    return build("youtube", "v3", credentials=_get_credentials(channel), cache_discovery=False)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--channel", required=True, choices=CHANNELS)
@@ -66,10 +75,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
-    from upload_youtube import _get_authenticated_service  # type: ignore[import]
-
     new_utc = to_utc(args.to)
-    service = _get_authenticated_service(args.channel)
+    service = youtube_service(args.channel)
     items = service.videos().list(part="status,snippet", id=args.video_id).execute().get("items", [])
     if not items:
         print(f"::error::{args.video_id} not found on {args.channel}")
