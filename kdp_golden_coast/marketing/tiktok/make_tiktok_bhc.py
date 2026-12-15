@@ -114,6 +114,9 @@ SCENES = {
         bg_box=((165, 45, 700, 265), (246, 238, 214)), small_default=(62, 52, 50), letters=((165, 45, 700, 265), (176, 52, 52))),
 }
 SC = SCENES[os.environ.get("SCENE", "coleman")]
+if os.environ.get("SIGN") == "red" and SC.get("letters"):
+    SC["bg_box"] = (SC["bg_box"][0], (176, 52, 52))
+    SC["letters"] = (SC["letters"][0], (246, 238, 214))
 OUT = "marketing/tiktok/" + SC["out"]
 PW = 860
 page = pdf_page(SC["page"], dpi=110).resize((PW, int(PW * 11 / 8.5)), Image.LANCZOS)
@@ -153,6 +156,15 @@ if SC.get("bg_box"):
     (x0, y0, x1, y1), c = SC["bg_box"]
     box = np.zeros(lab.shape, bool); box[y0:y1, x0:x1] = True
     lab[(lab == bg_label) & box] = n_lab
+    # keep only the sign's inside: pieces of wall caught in the box go back to the wall
+    # (lines thickened by 1 px first, so a hairline gap in the frame can't join wall to sign)
+    inbox = (lab == n_lab)
+    thick = cv2.dilate((g <= 200).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    cm_n, cm_l, cm_s, _ = cv2.connectedComponentsWithStats((inbox & ~thick).astype(np.uint8), connectivity=4)
+    if cm_n > 2:
+        keep = 1 + int(np.argmax(cm_s[1:, 4]))
+        kept = cv2.dilate((cm_l == keep).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        lab[inbox & ~kept] = bg_label
     stats = np.vstack([stats, [x0, y0, x1 - x0, y1 - y0, int(((lab == n_lab)).sum())]])
     PICK[n_lab] = c
     n_lab += 1
