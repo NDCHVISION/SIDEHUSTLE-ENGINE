@@ -85,3 +85,7 @@ On top of every line in `ROUTINE.md`:
 ## Fallback
 
 If a page fails twice in the GPT, simplify the page line: drop the setting to 2 shapes, put both hands on the signature object, or switch to a three-quarter view. Log the change in the ledger.
+
+## Change log
+
+- Dec 14, 2026: retired the "bottom 12% blank" rule from Message 1. The name banner is placed below the art in layout instead, so the art keeps its full height. The 6% margin on every side still applies. Every page line now ends with "The whole scene complete inside the 6% margin, every outline closed, nothing cut by an edge." because the first Tubman draft ran its trees off the page.
