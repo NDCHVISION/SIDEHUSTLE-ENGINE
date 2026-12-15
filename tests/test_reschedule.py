@@ -47,3 +47,10 @@ def test_uses_a_helper_the_uploader_really_has():
 
     assert callable(getattr(uy, "_get_credentials", None))
     assert callable(rs.youtube_service)
+
+
+def test_moved_only_when_private_with_the_new_time():
+    assert rs.moved({"privacyStatus": "private", "publishAt": "2026-12-20T16:00:00.000Z"}, "2026-12-20T16:00:00Z")
+    assert not rs.moved({"privacyStatus": "private", "publishAt": "2026-12-19T16:00:00Z"}, "2026-12-20T16:00:00Z")
+    assert not rs.moved({"privacyStatus": "public", "publishAt": "2026-12-20T16:00:00Z"}, "2026-12-20T16:00:00Z")
+    assert not rs.moved({"privacyStatus": "private"}, "2026-12-20T16:00:00Z")
