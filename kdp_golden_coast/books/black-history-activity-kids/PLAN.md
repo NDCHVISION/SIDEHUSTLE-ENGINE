@@ -81,8 +81,9 @@ The long pole is the coloring pages. If they slip, the fallback is to ship on ti
 ## Status
 
 - [x] Plan written, Dec 14, 2026.
-- [ ] Hero list approved.
-- [ ] Generators and gate checks.
+- [x] Hero list approved (owner, Dec 14, 2026). Ages 6 to 10, $9.99 paperback, $6.99 Etsy.
+- [x] Competitor research and new quality rules (`RESEARCH.md`, `QUALITY_RULES.md`), Dec 14, 2026.
+- [~] Generators and gate checks: mazes, scrambles and match-it built with proofs and tests (`engine/activities.py`, `tests/test_activities.py`, 51 tests pass), sample maze page in `samples/`. Still to do: wire them into the gate as a manifest type, fact-box reading-level check, blank-back check for coloring pages.
 - [ ] Fact boxes verified.
 - [ ] Coloring pages.
 - [ ] Interior.
