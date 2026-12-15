@@ -165,3 +165,38 @@ def verify_match(pairs, right):
         raise ActivityError("an answer sits straight across from its person")
     if not 3 <= len(pairs) <= 6:
         raise ActivityError("match-it needs 3 to 6 pairs for this age")
+
+
+# ---- Reading level (kids fact boxes) ----------------------------------------
+import re as _re
+
+def _syllables(word):
+    w = _re.sub(r"[^a-z]", "", word.lower())
+    if not w:
+        return 0
+    if len(w) <= 3:
+        return 1
+    w = _re.sub(r"(?:[^laeiouy]es|ed|[^laeiouy]e)$", "", w)
+    w = _re.sub(r"^y", "", w)
+    return max(1, len(_re.findall(r"[aeiouy]{1,2}", w)))
+
+
+def reading_grade(text):
+    """Flesch-Kincaid grade and the longest sentence (in words)."""
+    sents = [s for s in _re.split(r"[.!?]+", text) if _re.search(r"[A-Za-z]", s)]
+    words = _re.findall(r"[A-Za-z']+", text)
+    if not sents or not words:
+        raise ActivityError("empty text")
+    grade = 0.39 * len(words) / len(sents) + 11.8 * sum(map(_syllables, words)) / len(words) - 15.59
+    longest = max(len(_re.findall(r"[A-Za-z']+", s)) for s in sents)
+    return grade, longest
+
+
+def verify_fact_box(text, max_grade=6.0, max_words=18):
+    """HOLD a kids fact box that reads above grade 6 or has a sentence over 18 words."""
+    grade, longest = reading_grade(text)
+    if grade > max_grade:
+        raise ActivityError(f"reads at grade {grade:.1f} (max {max_grade})")
+    if longest > max_words:
+        raise ActivityError(f"a sentence has {longest} words (max {max_words})")
+    return grade

@@ -83,8 +83,8 @@ The long pole is the coloring pages. If they slip, the fallback is to ship on ti
 - [x] Plan written, Dec 14, 2026.
 - [x] Hero list approved (owner, Dec 14, 2026). Ages 6 to 10, $9.99 paperback, $6.99 Etsy.
 - [x] Competitor research and new quality rules (`RESEARCH.md`, `QUALITY_RULES.md`), Dec 14, 2026.
-- [~] Generators and gate checks: mazes, scrambles and match-it built with proofs and tests (`engine/activities.py`, `tests/test_activities.py`, 51 tests pass), sample maze page in `samples/`. Still to do: wire them into the gate as a manifest type, fact-box reading-level check, blank-back check for coloring pages.
-- [ ] Fact boxes verified.
+- [~] Generators and gate checks: mazes, scrambles and match-it built with proofs and tests (`engine/activities.py`, `tests/test_activities.py`, 51 tests pass), sample maze page in `samples/`. Fact-box reading-level check added Dec 14, 2026. Still to do: wire them into the gate as a manifest type, blank-back check for coloring pages.
+- [x] Fact boxes verified, Dec 14, 2026: all 20 checked against NPS, NASA, Smithsonian, Library of Congress, National Archives, Nobel Prize, MLB and similar sources (`FACTS.md`; copy in `engine/themes_bh_activity.py`). Every box reads at grade 6 or below, checked by `verify_fact_box` in `tests/test_bh_activity_content.py`.
 - [~] Coloring pages: book spec written Dec 14, 2026 (`COLORING_SPEC.md`: book setup message, 20 page lines with face, setting and signature object, kids audit additions); ledger started. Next: master page (Bessie Coleman) in the UCBIS GPT.
 - [ ] Interior.
 - [ ] Cover.
