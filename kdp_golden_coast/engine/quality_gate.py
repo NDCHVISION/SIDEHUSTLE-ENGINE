@@ -449,6 +449,63 @@ def check_bingo(cards, pool, rep, cells=24):
     (rep.hold if len(pool) < 2 * cells else rep.ok)(f"calling pool of {len(pool)} items (need at least {2 * cells})")
 
 
+def page_ink(pdf, page, dpi=72):
+    """Share of dark pixels on one page, rendered small with pdftoppm (text, art and lines all count)."""
+    out = subprocess.run(["pdftoppm", "-gray", "-r", str(dpi), "-f", str(page), "-l", str(page), pdf],
+                         capture_output=True).stdout
+    # pdftoppm writes PGM (P5): header, width, height, maxval, then bytes
+    parts = out.split(b"\n", 3)
+    if len(parts) < 4 or not parts[0].startswith(b"P5"):
+        return None
+    data = parts[3]
+    return sum(1 for b in data if b < 128) / max(1, len(data))
+
+
+def check_activity_book(pdf, m, rep, fmt):
+    """Kids activity books (QUALITY_RULES.md, "Kids activity books"): every fact box at grade 6 or below
+    and sourced, every maze proved to have exactly one route, every scramble and match-it valid, and in
+    print every coloring page with a blank back so markers can't ruin another activity."""
+    from activities import (ActivityError, make_good_maze, verify_maze, make_scramble, verify_scramble,
+                            make_match, verify_match, verify_fact_box)
+    ab = m["activity_book"]
+    mod = importlib.import_module(ab["themes_module"])
+    heroes = mod.HEROES
+    want = ab.get("units")
+    if want is not None:
+        (rep.ok if len(heroes) == want else rep.hold)(f"{len(heroes)} hero units (manifest says {want})")
+    bad = []
+    for i, h in enumerate(heroes):
+        try:
+            verify_fact_box(h["meet"] + " " + h["did_you_know"])
+            if not h.get("sources"):
+                raise ActivityError("no sources logged")
+            if EM_DASH in h["meet"] + h["did_you_know"]:
+                raise ActivityError("em dash in copy")
+            kind = h["puzzle"]
+            if kind == "maze":
+                rows, cols = ab.get("maze_size", [12, 10])
+                verify_maze(make_good_maze(rows, cols, ab.get("seed", 1) * 100 + i))
+            elif kind == "scramble":
+                verify_scramble(make_scramble(h["words"].split("|"), ab.get("seed", 1) * 100 + i))
+            elif kind == "match":
+                pairs = mod.MATCHES[h["match"]]
+                verify_match(pairs, make_match(pairs, ab.get("seed", 1) * 100 + i))
+            elif kind != "wordsearch":
+                raise ActivityError(f"unknown puzzle type {kind}")
+        except (ActivityError, KeyError) as e:
+            bad.append(f"{h.get('name', i)}: {e}")
+    (rep.hold if bad else rep.ok)("fact boxes, sources and puzzles" + (": " + "; ".join(bad[:5]) if bad else " all valid"))
+    if fmt in ("kdp_paperback", "kdp_hardcover"):
+        backs = []
+        for pg in ab.get("coloring_pages", []):
+            ink = page_ink(pdf, pg + 1)
+            if ink is None or ink > 0:
+                backs.append(pg)
+        (rep.hold if backs else rep.ok)(
+            f"{len(ab.get('coloring_pages', []))} coloring pages with blank backs" +
+            (f" (not blank behind pages {backs[:8]})" if backs else ""))
+
+
 # ---------------------------------------------------------------- driver
 
 def gate(manifest_path):
@@ -469,6 +526,8 @@ def gate(manifest_path):
             check_vocabulary(importlib.import_module(m["word_search"]["themes_module"]).THEMES, m, rep)
             if m.get("large_print"):
                 check_large_print(pdf, m, rep)
+        if "activity_book" in m:
+            check_activity_book(pdf, m, rep, fmt)
         if fmt in ("kdp_paperback", "kdp_hardcover", "printable"):
             check_front_matter(pages, m, rep)
         if fmt == "tablet" or m.get("min_links"):
