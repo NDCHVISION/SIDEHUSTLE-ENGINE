@@ -179,3 +179,18 @@ def test_draw_falls_through_models_and_omits_fidelity_on_new_models(monkeypatch)
     monkeypatch.setattr(sc, "IMAGE_MODELS", ["gone", "gpt-image-2.6-sunburst"])
     assert sc.draw(client, "luxury", "p") == b"img"
     assert calls == [("gone", False), ("gpt-image-2.6-sunburst", False)]
+
+
+def test_hero_has_text_flags_writing_on_the_hero():
+    import shorts_covers as sc
+    assert sc.hero_has_text("cardboard parcel folded into a mousetrap with a $1.99 price sticker")
+    assert sc.hero_has_text("glass bottle with a neck tag that reads 'Still, no ice'")
+    assert sc.hero_has_text("a gold paycheck with cutouts labeled TAX and BILLS")
+    assert not sc.hero_has_text("a cardboard parcel folded into a spring-loaded mousetrap")
+
+
+def test_channel_examples_have_text_free_heroes():
+    import shorts_covers as sc
+    for examples in sc.EXAMPLES.values():
+        for *_, hero in examples:
+            assert not sc.hero_has_text(hero), hero
