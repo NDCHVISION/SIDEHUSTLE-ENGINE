@@ -38,6 +38,7 @@ import base64
 import io
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -294,6 +295,17 @@ def _chat_json(client, messages: list[dict[str, Any]], max_tokens: int = 600) ->
     raise RuntimeError(f"No text model worked: {last}")
 
 
+_HERO_TEXT_CUES = re.compile(
+    r"[\"'\u2018\u2019\u201c\u201d$\u20ac\u00a3%0-9]|\b(labell?ed|reads?|reading|says|written|writing|"
+    r"inscribed|engraved with|stamped|lettering|words?|text|sticker|tag|label|sign|caption|logo)\b",
+    re.IGNORECASE)
+
+
+def hero_has_text(hero: str) -> bool:
+    """True when a hero description asks the art for writing, which the no-text rule forbids."""
+    return bool(_HERO_TEXT_CUES.search(hero or ""))
+
+
 def cover_words(client, template: str, title: str, hook: str, topic: str) -> dict[str, str]:
     shots = "\n".join(f'Title: "{t}" -> {{"line1": "{a}", "line2": "{b}", "hero": "{h}"}}'
                       for t, a, b, h in EXAMPLES[template])
@@ -301,12 +313,20 @@ def cover_words(client, template: str, title: str, hook: str, topic: str) -> dic
         "Write the cover words for a YouTube Short.\n"
         "line1: 1-3 words, all caps. line2: the payoff, 1-3 words, all caps. Together at most 5 words "
         "and 24 characters, plain words a viewer reads in a glance, true to the video, no clickbait lies, "
-        "no brand names. hero: one concrete, original object (no brands, no faces) that shows the idea.\n"
+        "no brand names. hero: one concrete, original object (no brands, no faces) that shows the idea. "
+        "The art carries no text, so describe the hero with no writing on it: no labels, tags, stickers, "
+        "price tags, signs, numbers, currency symbols or quoted words; show the idea through shape instead.\n"
         f"Examples for this channel:\n{shots}\n\n"
         f'Title: "{title}"\nHook: "{hook}"\nTopic: "{topic}"\n'
         'Reply as JSON: {"line1": "...", "line2": "...", "hero": "..."}'
     )
     d = _chat_json(client, [{"role": "user", "content": msg}])
+    if hero_has_text(str(d.get("hero", ""))):
+        # One retry: a hero that carries writing fails the cover grader every time.
+        d = _chat_json(client, [{"role": "user", "content": msg},
+                                {"role": "assistant", "content": json.dumps(d)},
+                                {"role": "user", "content": "The hero has writing, numbers or a label on it. "
+                                 "Rewrite only the hero as one object with no text of any kind. Same JSON."}])
     words = {k: str(d.get(k, "")).strip() for k in ("line1", "line2", "hero")}
     if not words["line1"] or not words["line2"] or not words["hero"]:
         raise RuntimeError(f"Cover words incomplete: {d}")
