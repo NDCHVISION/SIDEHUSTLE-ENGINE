@@ -10,7 +10,7 @@ Every other evening, so each video gets its own first-day test audience before t
 |---|---|---|---|
 | 1 | Bessie Coleman coloring | `black-history-coloring-book-adults-tiktok-narrated.mp4` | POSTED Tue Dec 15, 7:20 PM CT (custom cover, "Your brand" + AI-generated labels on) |
 | 2 | Word search challenge | `black-history-word-search-books-tiktok-narrated.mp4` + cover `covers/cover-word-search-challenge-mlk.png` | Thu Dec 17, 7:00 PM (to be scheduled ahead in TikTok Studio) |
-| 3 | Color History #2, Shirley Chisholm | `color-history-02-shirley-chisholm-tiktok.mp4` | Sat Dec 19, 7:00 PM |
+| 3 | Color History #2, Shirley Chisholm | `color-history-02-shirley-chisholm-tiktok-narrated.mp4` (red sign, `SIGN=red`) + cover `covers/cover-color-history-02-shirley-chisholm.png` | Sat Dec 19, 7:00 PM (to be scheduled ahead) |
 
 Rebuild: `python marketing/tiktok/make_tiktok_bhc.py` (Coleman), `SCENE=chisholm python marketing/tiktok/make_tiktok_bhc.py` (Chisholm), both from `kdp_golden_coast/`; word search from `kdp_golden_coast/engine` with `PYTHONPATH=. python ../marketing/tiktok/make_tiktok.py`.
 
