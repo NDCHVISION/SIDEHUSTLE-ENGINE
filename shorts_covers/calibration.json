@@ -1,0 +1,56 @@
+{
+  "judge": "gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna",
+  "date": "2026-12-16T08:07:55+00:00",
+  "tolerance": 1.2,
+  "floor": 7.8,
+  "covers": [
+    {
+      "video_id": "emabC1r6Yq4",
+      "then": 8.7,
+      "now": 7.7,
+      "ref_now": 9.2
+    },
+    {
+      "video_id": "ljagn2r6NW0",
+      "then": 8.8,
+      "now": 8.2,
+      "ref_now": 9.1
+    },
+    {
+      "video_id": "NOs4KINOMKc",
+      "then": 9.0,
+      "now": 7.8,
+      "ref_now": 9.1
+    },
+    {
+      "video_id": "AahqlIaUQTg",
+      "then": 8.9,
+      "now": 8.3,
+      "ref_now": 9.2
+    },
+    {
+      "video_id": "dTL_knZTg1s",
+      "then": 9.0,
+      "now": 8.2,
+      "ref_now": 9.4
+    },
+    {
+      "video_id": "nj0XrfsNkOs",
+      "then": 8.8,
+      "now": 7.8,
+      "ref_now": 9.3
+    },
+    {
+      "video_id": "JZ3jVHQrAA0",
+      "then": 9.0,
+      "now": 7.8,
+      "ref_now": 9.1
+    },
+    {
+      "video_id": "DwpRjfBWZ7o",
+      "then": 8.8,
+      "now": 8.0,
+      "ref_now": 9.3
+    }
+  ]
+}
