@@ -20,3 +20,7 @@ Bed from 0.3 s, volume 0.55, sidechain-ducked under the voice (threshold 0.03, r
 ## Word search video (Dec 15, 2026)
 
 Same bed (take 1) and voice. Lines in `wordsearch_vo_lines.txt`, placed at 0.3, 8.3, 12.9, 16.9 s; the silent video's last frame is held 0.6 s so the call to action finishes (21.6 s total). Same duck and loudnorm chain. Result: -14.5 LUFS, peak -1.4 dBFS. Output `black-history-word-search-books-tiktok-narrated.mp4` (not committed; mp4s are gitignored). Cover: `covers/cover-word-search-challenge-mlk.png` via make_cover.py with AT/CROP/PW/TOP (see its docstring).
+
+## Chisholm video (Dec 15, 2026)
+
+Sign variant B (red sign, cream letters), chosen for feed contrast against her blue suit. Necklace fixed: pearl regions 187 and 193-197 had been left dark, so half the strand was cream and half dark; all now one cream. Lines in `chisholm_vo_lines.txt` at 0.2, 5.5, 8.4, 14.0, 17.7 s; same bed and chain. Result -13.8 LUFS, peak -1.3 dBFS. Rebuild: `SIGN=red SCENE=chisholm python marketing/tiktok/make_tiktok_bhc.py`.
