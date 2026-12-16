@@ -53,6 +53,6 @@ Captions, bios and years are in `build/people.py`. Banner text must stay at 16 p
 
 - [ ] Copy the description in once live; add the ASIN
 - [x] Etsy printable PDF version: live Dec 14, 2026 at $6.99, listing 4639809569 (https://www.etsy.com/listing/4639809569)
-- [~] Dr. Charles Drew page (scene 24) flagged by the owner Dec 14, 2026: regenerated Dec 16 through `coloring/ROUTINE.md` (LEDGER row 24). KDP interior (page 51) and Etsy PDF (page 28) rebuilt, only that page changed; quality gate 8/8 PASS; `contact_sheet_40_pages.png` and Etsy photo `bhc_3.jpg` updated. Pending: re-upload the Etsy file and photo, and the KDP interior
+- [~] Dr. Charles Drew page (scene 24) flagged by the owner Dec 14, 2026: regenerated Dec 16 through `coloring/ROUTINE.md` (LEDGER row 24). KDP interior (page 51) and Etsy PDF (page 28) rebuilt, only that page changed; quality gate 8/8 PASS; `contact_sheet_40_pages.png` and Etsy photo `bhc_3.jpg` updated. Etsy file, photo and bundle file re-uploaded Dec 16. Pending: KDP interior
 - [ ] TikTok promo made (`marketing/tiktok/black-history-coloring-book-adults-tiktok.mp4`); post it with a trending sound
 - [ ] Hardcover edition (needs a hardcover cover wrap)
