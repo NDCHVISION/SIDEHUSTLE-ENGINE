@@ -84,9 +84,15 @@ def grid_frame(found_progress, hook_alpha, caption):
             d.text((gx + c * cell + cell / 2, gy + r * cell + cell / 2), P["grid"][r][c], font=f, fill=INK, anchor="mm")
     text_c(d, 250, caption[0], HEAD(78), WHITE)
     text_c(d, 345, caption[1], HEAD(78), GOLD)
-    # found counter
-    found = min(len(order), int(found_progress))
-    text_c(d, gy + cell * n + 80, f"{found} / {len(order)} FOUND", BODY(54), WHITE)
+    # the 9 words, 3 x 3, struck through in their highlight color once found (pause-and-play needs the list on screen)
+    fw = HEAD(38)
+    for k, (w, _) in enumerate(order):
+        cx = 180 + (k % 3) * 300; cy = gy + cell * n + 82 + (k // 3) * 58
+        done = found_progress - k >= 1
+        d.text((cx, cy), w, font=fw, fill=(150, 156, 176) if done else WHITE, anchor="mm")
+        if done:
+            tw = d.textlength(w, font=fw)
+            d.line((cx - tw / 2 - 6, cy, cx + tw / 2 + 6, cy), fill=POP[k % len(POP)], width=6)
     return im
 
 
