@@ -68,7 +68,15 @@ MAX_TRIES = 4
 MAX_ROUNDS = 2         # runs a video may fail the bar before it's given up
 # Rounds failed under the old fixed 9.3 bar (Dec 2-6, 2026, when the judge never
 # reached 9.3) don't count, so those Shorts get covers under the calibrated bar.
-BAR_VERSION = "calibrated-v2"
+BAR_VERSION = "calibrated-v3"
+# v3 (Dec 16, 2026): the bar is re-anchored on covers that already passed, whenever the judge
+# model list changes. The gpt-5 judge passed 37 covers at 8.7-9.1; its replacement (Dec 11)
+# scored the reference the same but every new cover 0.3-0.9 lower, so 14 straight covers
+# missed. Rounds failed under v2 don't count, so those Shorts get covers under v3.
+CALIBRATION_FILE = Path(__file__).parent.parent / "shorts_covers" / "calibration.json"
+CAL_SAMPLE = 8          # known-good covers re-scored when the judge changes
+CAL_TOLERANCE_MAX = 1.2  # never accept a cover further below the reference than this
+CAL_FLOOR_MIN = 7.8     # and never below this absolute score, whatever the calibration says
 MAX_SET_FAILS = 6      # non-limit set errors before a finished cover is given up
 
 START = os.environ.get("SHORTS_COVERS_START", "2026-11-30T12:00:00Z")
@@ -414,9 +422,71 @@ def score(client, template: str, words: dict[str, str], cover_jpeg: bytes) -> di
             "issues": str(d.get("issues", "")), "improved_prompt": str(d.get("improved_prompt", ""))}
 
 
-def bar_for(ref_score: float) -> float:
-    """The pass mark for one judging: as good as the reference, on this judge's scale."""
-    return max(PASS_FLOOR, min(ref_score, PASS_SCORE) - PASS_TOLERANCE)
+def _judge_key() -> str:
+    return ",".join(JUDGE_MODELS)
+
+
+def load_calibration() -> dict[str, Any] | None:
+    """The calibration for the current judge model list, or None if there isn't one yet."""
+    try:
+        cal = json.loads(CALIBRATION_FILE.read_text())
+    except (OSError, ValueError):
+        return None
+    return cal if cal.get("judge") == _judge_key() else None
+
+
+def calibration_from(pairs: list[tuple[float, float]]) -> dict[str, float]:
+    """Tolerance and floor that pass the typical known-good cover on this judge's scale.
+
+    ``pairs`` are (score, ref_score) for covers that already passed and went live. The
+    tolerance is the median gap to the reference (never less than PASS_TOLERANCE, never more
+    than CAL_TOLERANCE_MAX). The floor is the lower-quartile known-good score (never above
+    PASS_FLOOR, never below CAL_FLOOR_MIN). A new cover has to look like the covers that are
+    already live, as this judge sees them.
+    """
+    gaps = sorted(r - sc for sc, r in pairs)
+    scores = sorted(sc for sc, _ in pairs)
+    mid = gaps[len(gaps) // 2] if len(gaps) % 2 else (gaps[len(gaps) // 2 - 1] + gaps[len(gaps) // 2]) / 2
+    tol = min(max(mid, PASS_TOLERANCE), CAL_TOLERANCE_MAX)
+    floor = min(max(scores[len(scores) // 4], CAL_FLOOR_MIN), PASS_FLOOR)
+    return {"tolerance": round(tol, 2), "floor": round(floor, 2)}
+
+
+def calibrate(client, covers_log: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Re-score the newest covers that already passed with the current judge and save the bar."""
+    known = [r for r in covers_log if r.get("status") == "set" and r.get("preview")
+             and (ROOT / r["preview"]).exists() and r.get("template") in STYLES and r.get("words")]
+    known = known[-CAL_SAMPLE:]
+    if len(known) < 4:
+        print("[shorts_covers] not enough live covers to calibrate the judge; keeping the fixed bar")
+        return None
+    pairs, detail = [], []
+    for r in known:
+        j = score(client, r["template"], r["words"], (ROOT / r["preview"]).read_bytes())
+        if j["score"] <= 0 or j["ref_score"] <= 0:
+            continue
+        pairs.append((j["score"], j["ref_score"]))
+        detail.append({"video_id": r["video_id"], "then": r.get("score"), "now": j["score"],
+                       "ref_now": j["ref_score"]})
+    if len(pairs) < 4:
+        print("[shorts_covers] judge calibration got too few scores; keeping the fixed bar")
+        return None
+    cal = {"judge": _judge_key(), "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+           **calibration_from(pairs), "covers": detail}
+    CALIBRATION_FILE.parent.mkdir(parents=True, exist_ok=True)
+    CALIBRATION_FILE.write_text(json.dumps(cal, indent=2) + "\n")
+    print(f"[shorts_covers] judge calibrated on {len(pairs)} live covers: tolerance {cal['tolerance']}, "
+          f"floor {cal['floor']}")
+    return cal
+
+
+def bar_for(ref_score: float, cal: dict[str, Any] | None = None) -> float:
+    """The pass mark for one judging: as good as the reference (or, once calibrated, as good
+    as the covers already live), on this judge's scale."""
+    cal = cal if cal is not None else load_calibration()
+    tol = float(cal["tolerance"]) if cal else PASS_TOLERANCE
+    floor = float(cal["floor"]) if cal else PASS_FLOOR
+    return max(floor, min(ref_score, PASS_SCORE) - tol)
 
 
 def passes(j: dict[str, Any]) -> bool:
@@ -643,6 +713,15 @@ def run(items: list[dict[str, Any]], dry_run: bool = False) -> list[dict[str, An
     used = images_today(log_rows)
     results = []
     client = None
+    if items and not dry_run and load_calibration() is None and os.environ.get("OPENAI_API_KEY"):
+        client = _client()
+        try:
+            calibrate(client, log_rows)
+        except NoCredits:
+            print("::error::The OpenAI account has no credits left; add credits on OpenAI's billing page and the next run catches up")
+            return [{"video_id": items[0]["video_id"], "status": "error", "error": "no_credits"}]
+        except Exception as exc:  # noqa: BLE001 - a failed calibration keeps the fixed bar
+            print(f"[shorts_covers] judge calibration failed ({exc}); keeping the fixed bar")
     for item in items[:MAX_PER_RUN]:
         if item.get("pending_file") and (ROOT / item["pending_file"]).exists():
             row = {"video_id": item["video_id"], "template": item["template"],

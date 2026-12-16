@@ -194,3 +194,37 @@ def test_channel_examples_have_text_free_heroes():
     for examples in sc.EXAMPLES.values():
         for *_, hero in examples:
             assert not sc.hero_has_text(hero), hero
+
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _no_saved_calibration(tmp_path, monkeypatch):
+    # Tests use the fixed bar unless they set a calibration themselves.
+    monkeypatch.setattr(sc, "CALIBRATION_FILE", tmp_path / "calibration.json")
+
+
+def test_calibration_passes_the_typical_live_cover():
+    # The new judge scores live covers ~0.7 under the reference.
+    pairs = [(8.6, 9.3), (8.5, 9.2), (8.7, 9.4), (8.4, 9.2), (8.6, 9.3), (8.3, 9.2)]
+    cal = sc.calibration_from(pairs)
+    assert cal["tolerance"] == 0.7
+    assert cal["floor"] == 8.4
+    assert sc.bar_for(9.3, cal) == pytest.approx(8.6)
+
+
+def test_calibration_is_clamped():
+    loose = sc.calibration_from([(7.0, 9.5)] * 4)
+    assert loose["tolerance"] == sc.CAL_TOLERANCE_MAX and loose["floor"] == sc.CAL_FLOOR_MIN
+    tight = sc.calibration_from([(9.4, 9.3)] * 4)
+    assert tight["tolerance"] == sc.PASS_TOLERANCE and tight["floor"] == sc.PASS_FLOOR
+
+
+def test_saved_calibration_only_applies_to_its_judge(monkeypatch):
+    import json
+    sc.CALIBRATION_FILE.write_text(json.dumps({"judge": sc._judge_key(), "tolerance": 0.8, "floor": 8.2}))
+    assert sc.bar_for(9.3) == pytest.approx(8.5)
+    monkeypatch.setattr(sc, "JUDGE_MODELS", ["some-other-judge"])
+    assert sc.load_calibration() is None
+    assert sc.bar_for(9.3) == pytest.approx(8.8)
