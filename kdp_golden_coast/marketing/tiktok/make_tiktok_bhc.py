@@ -1,7 +1,7 @@
 """Vertical TikTok promo (1080x1920, 30 fps) for the Black History Coloring Book for Adults and Seniors.
 
 Same format as make_tiktok.py (word search video): satisfying hook, two product cards, call to action,
-NDCH logo footer, text centred at x=480 to stay clear of TikTok's right-side buttons. Silent: add a
+NDCH logo footer, text centred at x=540 (Dec 15: was 480, owner flagged it as off-center). Silent: add a
 trending sound in TikTok before posting.
 
 Run from kdp_golden_coast/:  python marketing/tiktok/make_tiktok_bhc.py
@@ -17,7 +17,7 @@ F = "/usr/share/fonts/truetype/google-fonts/ofl/"
 HEAD = lambda s: ImageFont.truetype(F + "archivoblack/ArchivoBlack-Regular.ttf", s)
 BODY = lambda s: ImageFont.truetype(F + "firasans/FiraSans-SemiBold.ttf", s)
 NIGHT, NIGHT2, GOLD, WHITE = (10, 14, 28), (26, 34, 70), (242, 193, 78), (255, 255, 255)
-CX = 480
+CX = 540
 LOGO = Image.open("engine/assets/logo_gold.png").convert("RGBA")
 PDF = "printables/Black History Coloring Book for Adults - 40 Printable Pages.pdf"
 COVER = "books/black-history-coloring-adults/BlackHistoryColoring_Adults_Cover.pdf"
@@ -283,14 +283,14 @@ def card_frame(lines, t, pages=None):
             ang = ((-6, 6) if len(pages) == 2 else (-8, 0, 8))[k]
             p = p.convert("RGBA").rotate(ang, expand=True, resample=Image.BICUBIC)
             offs = (-215, 155) if len(pages) == 2 else (-280, -40, 200)
-            x = CX + 60 - p.width // 2 + offs[k]
+            x = CX - p.width // 2 + offs[k]
             yy = 700 + int((1 - a) * 600) + (40, 0, 40)[k % 3]
             im.paste(p, (x, yy), p)
     logo_footer(im)
     return im
 
 
-scene_pages = [pdf_page(n) for n in (5, 28, 43)]         # Tubman, Drew, Savage
+scene_pages = [pdf_page(n) for n in (5, 32, 43)]         # Tubman, Coleman, Savage (Drew, p28, flagged Dec 14: never show)
 cover_bio = [cover_front(), pdf_page(45)]
 
 ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",

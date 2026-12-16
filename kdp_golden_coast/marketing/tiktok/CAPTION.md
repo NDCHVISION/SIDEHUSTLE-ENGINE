@@ -9,8 +9,8 @@ Every other evening, so each video gets its own first-day test audience before t
 | # | Post | Video | When |
 |---|---|---|---|
 | 1 | Bessie Coleman coloring | `black-history-coloring-book-adults-tiktok-narrated.mp4` | POSTED Tue Dec 15, 7:20 PM CT (custom cover, "Your brand" + AI-generated labels on) |
-| 2 | Word search challenge | `black-history-word-search-books-tiktok-narrated-v2.mp4` (word list on screen) + cover `covers/cover-word-search-challenge-mlk-v2.png` (word list shown) | Thu Dec 17, 7:00 PM (to be scheduled ahead in TikTok Studio) |
-| 3 | Color History #2, Shirley Chisholm | `color-history-02-shirley-chisholm-tiktok-narrated.mp4` (red sign, `SIGN=red`) + cover `covers/cover-color-history-02-shirley-chisholm.png` | Sat Dec 19, 7:00 PM (to be scheduled ahead) |
+| 2 | Word search challenge | `black-history-word-search-books-tiktok-narrated-v3.mp4` (centered, word list on screen) + cover `covers/cover-word-search-challenge-mlk-v3.png` | Thu Dec 17, 7:00 PM (to be scheduled ahead in TikTok Studio) |
+| 3 | Color History #2, Shirley Chisholm | `color-history-02-shirley-chisholm-tiktok-narrated-v2.mp4` (red sign, centered, no Drew page) + cover `covers/cover-color-history-02-shirley-chisholm-v2.png` | Sat Dec 19, 7:00 PM (to be scheduled ahead) |
 
 Rebuild: `python marketing/tiktok/make_tiktok_bhc.py` (Coleman), `SCENE=chisholm python marketing/tiktok/make_tiktok_bhc.py` (Chisholm), both from `kdp_golden_coast/`; word search from `kdp_golden_coast/engine` with `PYTHONPATH=. python ../marketing/tiktok/make_tiktok.py`.
 
