@@ -8309,5 +8309,27 @@
     "title_used": "b",
     "uploaded_at": "2026-12-15T17:06:28.784550+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "nppyZTGZkm0",
+    "title_a": "Stolen Phone? Your Bank App May Still Open",
+    "title_b": "What Your Phone Passcode Leaves Exposed",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-16T23:57:18Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-16T21:58:27.791124+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "FMII1KlKl94",
+    "title_a": "Why Bond Prices Fall When Rates Rise",
+    "title_b": "Check Bond Fund Duration Before You Invest",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-16T23:57:22Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-16T21:57:27.844441+00:00",
+    "evaluated": false
   }
 ]
