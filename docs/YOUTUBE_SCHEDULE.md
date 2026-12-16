@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-185 Shorts on this channel (63 different topics), 11 long-form.
+186 Shorts on this channel (64 different topics), 11 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -58,6 +58,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-16 15:51 | finance | Why bond prices fall when interest rates rise | Check Bond Fund Duration Before You Invest | [FMII1KlKl94](https://youtu.be/FMII1KlKl94) | uploaded |
 | 2026-12-15 11:01 | finance | How a 1% fee quietly costs you tens of thousands over decades | The 20-Year Cost of Fund Fees | [tmUlMupwFT0](https://youtu.be/tmUlMupwFT0) | uploaded |
 | 2026-12-13 07:29 | finance | The real gap between your take-home pay and your fixed costs | A $5,000 Salary Is Not $5,000 to Spend | [qHIjar8olIo](https://youtu.be/qHIjar8olIo) | uploaded |
 | 2026-12-12 07:30 | finance | The best time to buy the dip | A 401(k) Dip Doesn't Need a Guess | [qq-ZE5eTKrU](https://youtu.be/qq-ZE5eTKrU) | uploaded |
@@ -246,7 +247,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-217 Shorts on this channel (58 different topics), 8 long-form.
+218 Shorts on this channel (59 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -279,6 +280,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-16 15:51 | tech | How a stolen phone gets into your bank app even with a passcode | What Your Phone Passcode Leaves Exposed | [nppyZTGZkm0](https://youtu.be/nppyZTGZkm0) | uploaded |
 | 2026-12-15 11:01 | tech | How a password manager works and why it is safer than memory | Why Memorizing Passwords Can Backfire | [vOyMC-uaKVk](https://youtu.be/vOyMC-uaKVk) | uploaded |
 | 2026-12-13 07:29 | tech | How a fake package-delivery text gets you to pay a $1.99 "redelivery … | Why Fake Delivery Texts Ask for $1.99 | [k7T0dki6pPs](https://youtu.be/k7T0dki6pPs) | uploaded |
 | 2026-12-12 07:30 | tech | Why smart home devices without updates are a weak spot | Check This Date Before Buying a Smart Camera | [UQuvxCIWlqs](https://youtu.be/UQuvxCIWlqs) | uploaded |
@@ -499,10 +501,11 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-216 Shorts on this channel (57 different topics), 9 long-form.
+217 Shorts on this channel (57 different topics), 9 long-form.
 
-**Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
+**Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
+- ×2 Why luxury brands rarely discount, and what it tells you: [FlgiwNNpLb0](https://youtu.be/FlgiwNNpLb0) 2026-12-15, [lp3DP93GS24](https://youtu.be/lp3DP93GS24) 2026-12-16
 - ×2 How luxury hotels make a room feel calm without you noticing: [RD-wXxS5qYU](https://youtu.be/RD-wXxS5qYU) 2026-12-01, [gF3xhTWpGF4](https://youtu.be/gF3xhTWpGF4) 2026-12-01
 - ×17 the mindset shift that changed everything: [oOaC0I0sFuw](https://youtu.be/oOaC0I0sFuw) 2026-09-13, [smA1fqeVMYU](https://youtu.be/smA1fqeVMYU) 2026-09-21, [Z_iXyahSSI4](https://youtu.be/Z_iXyahSSI4) 2026-09-26, [f7vPtoOAKNU](https://youtu.be/f7vPtoOAKNU) 2026-10-09
 - ×12 luxury brands that are actually worth it: [hmM5ZFk0UR8](https://youtu.be/hmM5ZFk0UR8) 2026-08-19, [dSxroN5LE_A](https://youtu.be/dSxroN5LE_A) 2026-09-02, [YgPSbwZTw0g](https://youtu.be/YgPSbwZTw0g) 2026-09-04, [yH5ef75DPTQ](https://youtu.be/yH5ef75DPTQ) 2026-10-08
@@ -533,6 +536,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-16 15:52 | luxury | Why luxury brands rarely discount, and what it tells you | When Luxury Discounts Hurt Status | [lp3DP93GS24](https://youtu.be/lp3DP93GS24) | held for review |
 | 2026-12-15 11:01 | luxury | Why luxury brands rarely discount, and what it tells you | Outlet Tags Reveal a Different Luxury Rule | [FlgiwNNpLb0](https://youtu.be/FlgiwNNpLb0) | held for review |
 | 2026-12-13 07:29 | luxury | What the staff at a $50,000-a-night suite are trained to notice | How a $50,000 Suite Remembers Preferences | [daD-WDIqk0M](https://youtu.be/daD-WDIqk0M) | uploaded |
 | 2026-12-12 07:30 | luxury | What the wealthy pay for that you never see: privacy, time and quiet | The Luxury of Controlling Who Finds You | [_uC1SudAcrc](https://youtu.be/_uC1SudAcrc) | uploaded |
