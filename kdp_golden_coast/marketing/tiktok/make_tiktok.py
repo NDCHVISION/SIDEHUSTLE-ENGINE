@@ -5,6 +5,7 @@ from wordsearch import generate
 from themes_bh_kids import THEMES
 
 W, H, FPS = 1080, 1920, 30
+CX = W // 2
 F = "/usr/share/fonts/truetype/google-fonts/ofl/"
 HEAD = lambda s: ImageFont.truetype(F + "archivoblack/ArchivoBlack-Regular.ttf", s)
 BODY = lambda s: ImageFont.truetype(F + "firasans/FiraSans-SemiBold.ttf", s)
@@ -33,7 +34,7 @@ BG = bg()
 
 
 def text_c(d, y, s, font, fill=WHITE, w=W):
-    d.text((480, y), s, font=font, fill=fill, anchor="mm")
+    d.text((CX, y), s, font=font, fill=fill, anchor="mm")
 
 
 def ease(t):
@@ -43,8 +44,8 @@ def ease(t):
 
 def logo_footer(im):
     lg = LOGO.resize((70, int(70 * LOGO.height / LOGO.width)))
-    im.paste(lg, (480 - lg.width // 2, H - 520), lg)
-    ImageDraw.Draw(im).text((480, H - 425), "NDCH GOLDEN STUDIOS", font=HEAD(26), fill=WHITE, anchor="mm")
+    im.paste(lg, (CX - lg.width // 2, H - 520), lg)
+    ImageDraw.Draw(im).text((CX, H - 425), "NDCH GOLDEN STUDIOS", font=HEAD(26), fill=WHITE, anchor="mm")
 
 
 # puzzle 3 (Dr. King) from the kids book, same seed as the printed page
@@ -57,8 +58,8 @@ order = sorted(P["placements"].items(), key=lambda kv: -len(kv[0]))
 def grid_frame(found_progress, hook_alpha, caption):
     im = BG.copy()
     d = ImageDraw.Draw(im)
-    cell, n = 66, 12
-    gx, gy = 70, 560
+    cell, n = 60, 12
+    gx, gy = CX - 60 * 12 // 2, 580
     d.rounded_rectangle((gx - 24, gy - 24, gx + cell * n + 24, gy + cell * n + 24), 30, fill=(255, 255, 255))
     over = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(over)
@@ -78,7 +79,7 @@ def grid_frame(found_progress, hook_alpha, caption):
             od.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=col)
     im = Image.alpha_composite(im.convert("RGBA"), over).convert("RGB")
     d = ImageDraw.Draw(im)
-    f = HEAD(40)
+    f = HEAD(37)
     for r in range(n):
         for c in range(n):
             d.text((gx + c * cell + cell / 2, gy + r * cell + cell / 2), P["grid"][r][c], font=f, fill=INK, anchor="mm")
@@ -87,7 +88,7 @@ def grid_frame(found_progress, hook_alpha, caption):
     # the 9 words, 3 x 3, struck through in their highlight color once found (pause-and-play needs the list on screen)
     fw = HEAD(38)
     for k, (w, _) in enumerate(order):
-        cx = 180 + (k % 3) * 300; cy = gy + cell * n + 82 + (k // 3) * 58
+        cx = CX - 270 + (k % 3) * 270; cy = gy + cell * n + 82 + (k // 3) * 58
         done = found_progress - k >= 1
         d.text((cx, cy), w, font=fw, fill=(150, 156, 176) if done else WHITE, anchor="mm")
         if done:
