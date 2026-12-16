@@ -16,3 +16,7 @@ Piper TTS, voice `en_US-ryan-high`, length scale 0.92. Lines in `coleman_vo_line
 ## Mix
 
 Bed from 0.3 s, volume 0.55, sidechain-ducked under the voice (threshold 0.03, ratio 6, attack 20 ms, release 350 ms), fade out from 20.0 s, then loudnorm to -14 LUFS, TP -1.5. Result: -13.8 LUFS integrated, bed about 9 dB under the voice between lines.
+
+## Word search video (Dec 15, 2026)
+
+Same bed (take 1) and voice. Lines in `wordsearch_vo_lines.txt`, placed at 0.3, 8.3, 12.9, 16.9 s; the silent video's last frame is held 0.6 s so the call to action finishes (21.6 s total). Same duck and loudnorm chain. Result: -14.5 LUFS, peak -1.4 dBFS. Output `black-history-word-search-books-tiktok-narrated.mp4` (not committed; mp4s are gitignored). Cover: `covers/cover-word-search-challenge-mlk.png` via make_cover.py with AT/CROP/PW/TOP (see its docstring).
