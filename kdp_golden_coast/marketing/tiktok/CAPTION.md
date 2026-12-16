@@ -8,7 +8,7 @@ Every other evening, so each video gets its own first-day test audience before t
 
 | # | Post | Video | When |
 |---|---|---|---|
-| 1 | Bessie Coleman coloring | `black-history-coloring-book-adults-tiktok-narrated.mp4` | Tue Dec 15, 7:00 PM (moved from Dec 14) |
+| 1 | Bessie Coleman coloring | `black-history-coloring-book-adults-tiktok-narrated.mp4` | POSTED Tue Dec 15, 7:20 PM CT (custom cover, "Your brand" + AI-generated labels on) |
 | 2 | Word search challenge | `black-history-word-search-books-tiktok.mp4` | Thu Dec 17, 7:00 PM |
 | 3 | Color History #2, Shirley Chisholm | `color-history-02-shirley-chisholm-tiktok.mp4` | Sat Dec 19, 7:00 PM |
 
