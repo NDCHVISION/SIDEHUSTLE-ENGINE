@@ -501,7 +501,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-217 Shorts on this channel (57 different topics), 9 long-form.
+218 Shorts on this channel (58 different topics), 9 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -536,6 +536,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-16 17:16 | luxury | What a luxury watch dealer asks before selling you the watch you want | What Rolex Dealers Ask Before Allocating a Watch | [0ve1rFGxBsk](https://youtu.be/0ve1rFGxBsk) | uploaded |
 | 2026-12-16 15:52 | luxury | Why luxury brands rarely discount, and what it tells you | When Luxury Discounts Hurt Status | [lp3DP93GS24](https://youtu.be/lp3DP93GS24) | held for review |
 | 2026-12-15 11:01 | luxury | Why luxury brands rarely discount, and what it tells you | Outlet Tags Reveal a Different Luxury Rule | [FlgiwNNpLb0](https://youtu.be/FlgiwNNpLb0) | held for review |
 | 2026-12-13 07:29 | luxury | What the staff at a $50,000-a-night suite are trained to notice | How a $50,000 Suite Remembers Preferences | [daD-WDIqk0M](https://youtu.be/daD-WDIqk0M) | uploaded |
