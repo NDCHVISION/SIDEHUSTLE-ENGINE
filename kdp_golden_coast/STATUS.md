@@ -92,3 +92,4 @@ python build_kids.py kids.pdf                      # kids interior
 python build_cover_kids2.py assets/kids_art.jpg kids_cover.pdf  # kids cover (painted art; build_cover_kids.py is the older code-drawn version)
 ```
 - **Dec 16, 2026:** Etsy listing videos made for the 4 Black History listings without one (coloring 4639809569, kids word search 4636762659, large print word search 4636762860, bundle 4640424820) via `marketing/etsy/make_etsy_videos.py`: silent, 1600x1280 (photos' 5:4), 12.6-13 s, under 5 MB. Christmas listing 4636699714 already had a video. Upload pending (owner, Etsy listing editor > Photos and video).
+- **Dec 16, 2026:** Dr. Drew page regenerated (owner flag Dec 14) and swapped into the KDP interior and Etsy coloring PDF; only that page changed; gate 8/8 PASS. Re-upload pending: Etsy listing 4639809569 (digital file + photo 3) and KDP draft PADZ0894J38 interior.
