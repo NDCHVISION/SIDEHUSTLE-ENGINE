@@ -248,7 +248,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-219 Shorts on this channel (60 different topics), 8 long-form.
+220 Shorts on this channel (61 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -281,6 +281,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-17 14:51 | tech | How to tell if an AI answer is making things up | How to Fact-Check an AI Citation | [eGIAi12ar88](https://youtu.be/eGIAi12ar88) | uploaded |
 | 2026-12-17 12:32 | tech | Why your phone number is the master key to your accounts | Why SMS Login Codes Can Fail | [TaPrBzLoiDw](https://youtu.be/TaPrBzLoiDw) | held for review |
 | 2026-12-16 15:51 | tech | How a stolen phone gets into your bank app even with a passcode | What Your Phone Passcode Leaves Exposed | [nppyZTGZkm0](https://youtu.be/nppyZTGZkm0) | uploaded |
 | 2026-12-15 11:01 | tech | How a password manager works and why it is safer than memory | Why Memorizing Passwords Can Backfire | [vOyMC-uaKVk](https://youtu.be/vOyMC-uaKVk) | uploaded |
