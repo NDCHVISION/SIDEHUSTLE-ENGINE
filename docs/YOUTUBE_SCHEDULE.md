@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-186 Shorts on this channel (64 different topics), 11 long-form.
+187 Shorts on this channel (65 different topics), 11 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -58,6 +58,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-17 12:32 | finance | Credit union vs. big bank — the actual structural difference | Credit Union vs. Bank: Who Gets a Vote? | [TLSl2GrXmwQ](https://youtu.be/TLSl2GrXmwQ) | uploaded |
 | 2026-12-16 15:51 | finance | Why bond prices fall when interest rates rise | Check Bond Fund Duration Before You Invest | [FMII1KlKl94](https://youtu.be/FMII1KlKl94) | uploaded |
 | 2026-12-15 11:01 | finance | How a 1% fee quietly costs you tens of thousands over decades | The 20-Year Cost of Fund Fees | [tmUlMupwFT0](https://youtu.be/tmUlMupwFT0) | uploaded |
 | 2026-12-13 07:29 | finance | The real gap between your take-home pay and your fixed costs | A $5,000 Salary Is Not $5,000 to Spend | [qHIjar8olIo](https://youtu.be/qHIjar8olIo) | uploaded |
@@ -247,7 +248,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-218 Shorts on this channel (59 different topics), 8 long-form.
+219 Shorts on this channel (60 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -280,6 +281,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-17 12:32 | tech | Why your phone number is the master key to your accounts | Why SMS Login Codes Can Fail | [TaPrBzLoiDw](https://youtu.be/TaPrBzLoiDw) | held for review |
 | 2026-12-16 15:51 | tech | How a stolen phone gets into your bank app even with a passcode | What Your Phone Passcode Leaves Exposed | [nppyZTGZkm0](https://youtu.be/nppyZTGZkm0) | uploaded |
 | 2026-12-15 11:01 | tech | How a password manager works and why it is safer than memory | Why Memorizing Passwords Can Backfire | [vOyMC-uaKVk](https://youtu.be/vOyMC-uaKVk) | uploaded |
 | 2026-12-13 07:29 | tech | How a fake package-delivery text gets you to pay a $1.99 "redelivery … | Why Fake Delivery Texts Ask for $1.99 | [k7T0dki6pPs](https://youtu.be/k7T0dki6pPs) | uploaded |
@@ -501,7 +503,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-218 Shorts on this channel (58 different topics), 9 long-form.
+219 Shorts on this channel (59 different topics), 9 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -536,6 +538,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-17 12:32 | luxury | Why the rich never carry much cash and never flash cards | The Quiet Rule for Cash and Cards | [ZoNVivFRpt4](https://youtu.be/ZoNVivFRpt4) | uploaded |
 | 2026-12-16 17:16 | luxury | What a luxury watch dealer asks before selling you the watch you want | What Rolex Dealers Ask Before Allocating a Watch | [0ve1rFGxBsk](https://youtu.be/0ve1rFGxBsk) | uploaded |
 | 2026-12-16 15:52 | luxury | Why luxury brands rarely discount, and what it tells you | When Luxury Discounts Hurt Status | [lp3DP93GS24](https://youtu.be/lp3DP93GS24) | held for review |
 | 2026-12-15 11:01 | luxury | Why luxury brands rarely discount, and what it tells you | Outlet Tags Reveal a Different Luxury Rule | [FlgiwNNpLb0](https://youtu.be/FlgiwNNpLb0) | held for review |
