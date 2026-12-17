@@ -8297,7 +8297,11 @@
     "public_at": "2026-12-15T19:06:50Z",
     "title_used": "a",
     "uploaded_at": "2026-12-15T17:07:55.325196+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-17T00:31:30.686702+00:00",
+    "views": 3,
+    "decision": "kept",
+    "winning_title": "Why Memorizing Passwords Can Backfire"
   },
   {
     "video_id": "tmUlMupwFT0",
@@ -8308,7 +8312,11 @@
     "public_at": "2026-12-15T19:06:26Z",
     "title_used": "b",
     "uploaded_at": "2026-12-15T17:06:28.784550+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-17T00:31:31.277380+00:00",
+    "views": 81,
+    "decision": "kept",
+    "winning_title": "The 20-Year Cost of Fund Fees"
   },
   {
     "video_id": "nppyZTGZkm0",
