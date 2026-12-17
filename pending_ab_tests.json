@@ -8350,5 +8350,27 @@
     "title_used": "b",
     "uploaded_at": "2026-12-16T23:22:50.221108+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "ZoNVivFRpt4",
+    "title_a": "Why Wealthy People Keep Their Wallets Quiet",
+    "title_b": "The Quiet Rule for Cash and Cards",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-17T20:38:00Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-17T18:38:03.037859+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "TLSl2GrXmwQ",
+    "title_a": "Credit Union vs. Bank: Who Gets a Vote?",
+    "title_b": "Credit Union Ownership, Explained",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-17T20:36:28Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-17T18:36:31.377681+00:00",
+    "evaluated": false
   }
 ]
