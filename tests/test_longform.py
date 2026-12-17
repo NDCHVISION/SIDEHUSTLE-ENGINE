@@ -263,3 +263,121 @@ def test_api_route_runs_revision_and_saved_scripts_skip_it():
     api = src.index("data = write_script(channel, cfg, topic, research)")
     assert src.index("data = revise_script(", api) < src.index('(work / "script.json")', api)
     assert '"api_research_draft_revise"' in src and '"chatgpt_saved"' in src
+
+
+# --- Long-form inventory: selection and preflight must not spend credits. ---
+
+def test_available_topics_keep_order_and_compare_both_titles(tmp_path):
+    f = tmp_path / "queue.yaml"
+    f.write_text("""tech:
+  - "Phone storage: changed brief"
+  - "Can I trust this backup? New example"
+  - "My router's update"
+  - "One new choice? Original"
+  - "ONE new choice? Same question, new copy"
+  - "Another option"
+""")
+    log = [{"channel": "tech", "topic": "PHONE STORAGE: old angle",
+            "title": "Can I trust this backup?", "title_b": "My router’s update!"},
+           {"channel": "finance", "topic": "Another option"}]
+    assert lf.available_topics("tech", f, log) == ["One new choice? Original", "Another option"]
+
+
+def test_reviewed_aliases_match_older_saved_scripts():
+    aliases = [
+        ("Debt avalanche vs. snowball: the math, the psychology, and which to pick",
+         "Debt avalanche vs debt snowball: which pays off debt faster and cheaper"),
+        ("High-yield savings vs. money market funds: where your emergency fund should live",
+         "High-yield savings vs money market account vs money market fund: where to park cash"),
+        ("What Michelin inspectors actually look for, from the first bite to the bill",
+         "Michelin inspectors: how anonymous inspectors award stars"),
+        ("Why the ultra-wealthy avoid logos: quiet luxury and the signals only insiders read",
+         "Quiet luxury: why the most expensive brands hide their logos"),
+        ("The tipping and service habits of the very wealthy, and what they reveal",
+         "The tipping habits of the wealthy: who they tip"),
+    ]
+    for old, new in aliases:
+        assert lf._topic_keys(old) & lf._topic_keys(new)
+
+
+def test_low_water_warning_and_hard_stop(tmp_path, capsys):
+    import pytest
+    f = tmp_path / "q.yaml"
+    f.write_text("tech:\n" + "".join(f"  - Brief {i}\n" for i in range(lf.REFILL_AT + 2)))
+    assert lf.next_topic("tech", f, []) == "Brief 0"
+    assert "warning" not in capsys.readouterr().out
+    log = [{"channel": "tech", "topic": f"Brief {i}"} for i in range(lf.REFILL_AT + 2)]
+    assert lf.next_topic("tech", f, log[:1]) == "Brief 1"
+    assert f"Only {lf.REFILL_AT} tech briefs" in capsys.readouterr().out
+    with pytest.raises(RuntimeError, match="No unused"):
+        lf.next_topic("tech", f, log)
+
+
+def test_saved_priority_renames_and_preview_agree(tmp_path, monkeypatch, capsys):
+    import pytest
+    folder = tmp_path / "tech"
+    folder.mkdir()
+    log = [{"channel": "tech", "topic": "Done", "script_file": "old.json"}]
+    monkeypatch.setattr(lf, "_selection_log", lambda: log)
+    monkeypatch.setattr(lf, "HANDMADE_DIR", tmp_path)
+    monkeypatch.setattr(lf, "TOPICS_FILE", tmp_path / "t.yaml")
+    lf.TOPICS_FILE.write_text("tech:\n  - Done\n  - Fresh\n  - New brief\n")
+    for name, label in [("copy", "DONE!"), ("next", "Fresh"), ("same", "Fresh")]:
+        (folder / f"{name}.json").write_text(json.dumps({**_script(), "channel": "tech", "topic": label}))
+    assert lf.show_topic_queue("tech")
+    preview = capsys.readouterr().out
+    assert "2 unused (saved: 1, briefs: 1)" in preview and "Next: next.json" in preview
+    chosen, path, data = lf._choose_input("tech", None, None, log)
+    assert chosen == "Fresh" and Path(path).name == "next.json" and data["topic"] == chosen
+    with pytest.raises(RuntimeError, match="Already uploaded"):
+        lf.make_long_video("tech", script_file="old.json")
+    with pytest.raises(RuntimeError, match="repeated"):
+        lf.make_long_video("tech", script_file=str(folder / "copy.json"))
+    log.append({"channel": "tech", "topic": "Fresh", "script_file": path})
+    assert lf._choose_input("tech", None, None, log) == ("New brief", None, None)
+
+
+def test_preflight_stops_before_services_and_reports_empty(tmp_path, monkeypatch, capsys):
+    import pytest
+    monkeypatch.setattr(lf, "HANDMADE_DIR", tmp_path)
+    monkeypatch.setattr(lf, "LOG_FILE", tmp_path / "history.jsonl")
+    monkeypatch.setattr(lf, "TOPICS_FILE", tmp_path / "queue.yaml")
+    lf.TOPICS_FILE.write_text('tech:\n  - "Used"\n')
+    with pytest.raises(RuntimeError, match="verify the catalog"):
+        lf.make_long_video("tech")
+    lf.LOG_FILE.write_text(json.dumps({"channel": "tech", "topic": "Used"}))
+    assert not lf.show_topic_queue("tech")
+    assert "EMPTY" in capsys.readouterr().out
+    with pytest.raises(RuntimeError, match="No unused"):
+        lf.make_long_video("tech")
+    with pytest.raises(RuntimeError, match="repeated"):
+        lf.make_long_video("tech", topic="USED!")
+    lf.TOPICS_FILE.write_text("tech:\n  - null\n")
+    with pytest.raises(ValueError, match="Invalid tech brief"):
+        lf.make_long_video("tech")
+
+
+def test_cli_inventory_uses_no_generation(monkeypatch, capsys):
+    import runpy
+    import pytest
+    monkeypatch.setattr(sys, "argv", ["longform.py", "--topic-queue"])
+    # Isolate the CLI from the live catalog so normal production depletion
+    # never breaks this test, and fail if preview tries to reach the network.
+    from unittest.mock import patch
+    real = Path.read_text
+
+    def fixture(path, *args, **kwargs):
+        if path == lf.LOG_FILE:
+            return json.dumps({"channel": "tech", "topic": "Old"})
+        if path == lf.TOPICS_FILE:
+            return "tech: [New]\nfinance: [Savings]\nluxury: [Suite]\n"
+        return real(path, *args, **kwargs)
+
+    with patch.object(Path, "read_text", fixture), patch.object(Path, "glob", return_value=[]), \
+         patch.object(lf.requests.sessions.Session, "request", side_effect=AssertionError("unexpected network")):
+        with pytest.raises(SystemExit) as exit_status:
+            runpy.run_path(lf.__file__, run_name="__main__")
+    assert exit_status.value.code == 0
+    output = capsys.readouterr().out
+    assert "tech: 1 unused" in output and "Next: New" in output
+    assert "finance: 1 unused" in output and "luxury: 1 unused" in output
