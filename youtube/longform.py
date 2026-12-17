@@ -133,14 +133,76 @@ def read_log(path: Path = LOG_FILE) -> list[dict[str, Any]]:
         return []
 
 
-def next_topic(channel: str, topics_file: Path = TOPICS_FILE, log: list[dict[str, Any]] | None = None) -> str:
-    """First topic in longform_topics.yaml this channel hasn't made yet."""
+# Keep reviewed aliases narrow: the keys are normalized opening questions, not
+# broad keywords. These descriptions referred to the same episodes under
+# different wording in the original YAML and the saved-script catalog.
+_ALIASES = {
+    "debt avalanche vs snowball": "debt avalanche vs debt snowball",
+    "high yield savings vs money market funds": "high yield savings vs money market account vs money market fund",
+    "what michelin inspectors actually look for from the first bite to the bill": "michelin inspectors",
+    "why the ultra wealthy avoid logos": "quiet luxury",
+    "the tipping and service habits of the very wealthy and what they reveal": "the tipping habits of the wealthy",
+}
+REFILL_AT = 8
+
+
+def _topic_keys(*labels: str | None) -> set[str]:
+    """Compare full labels and stable premises, ignoring punctuation and case."""
+    keys = set()
+    for text in labels:
+        if not text:
+            continue
+        # Keep the initial question when the research notes after it change.
+        lead = re.split(r"[:?]\s+", text.strip(), maxsplit=1)[0]
+        for phrase in (text, lead):
+            key = " ".join(re.findall(r"[a-z0-9]+", phrase.casefold().replace("’", "").replace("'", "")))
+            if key:
+                keys.add(_ALIASES.get(key, key))
+    return keys
+
+
+def _seen(channel: str, log: list[dict[str, Any]]) -> set[str]:
+    seen = set()
+    for row in log:
+        if row.get("channel") == channel:
+            seen.update(_topic_keys(row.get("topic"), row.get("title"), row.get("title_a"), row.get("title_b")))
+    return seen
+
+
+def _selection_log() -> list[dict[str, Any]]:
+    # This is an established catalog. Treat missing history as an error, not a
+    # blank slate. A caller can still pass log=[] for a new catalog in tests.
+    log = read_log(LOG_FILE)
+    if not log:
+        raise RuntimeError(f"No long-form history in {LOG_FILE.name}; verify the catalog before generating.")
+    return log
+
+
+def available_topics(channel: str, topics_file: Path, log: list[dict[str, Any]]) -> list[str]:
     topics = (yaml.safe_load(topics_file.read_text(encoding="utf-8")) or {}).get(channel) or []
-    done = {e.get("topic") for e in (log if log is not None else read_log()) if e.get("channel") == channel}
-    for t in topics:
-        if t not in done:
-            return t
-    raise RuntimeError(f"No unused long-form topics left for {channel}; add more to {topics_file.name}.")
+    if not isinstance(topics, list):
+        raise ValueError(f"Expected a list for {channel} in {topics_file.name}")
+    seen = _seen(channel, log)
+    unused = []
+    for topic in topics:
+        if not isinstance(topic, str) or not (keys := _topic_keys(topic)):
+            raise ValueError(f"Invalid {channel} brief in {topics_file.name}: {topic!r}")
+        if seen.isdisjoint(keys):
+            unused.append(topic.strip())
+            seen.update(keys)
+    return unused
+
+
+def next_topic(channel: str, topics_file: Path = TOPICS_FILE, log: list[dict[str, Any]] | None = None) -> str:
+    """First unused research brief; warn well before the list runs out."""
+    unused = available_topics(channel, topics_file, _selection_log() if log is None else log)
+    if not unused:
+        raise RuntimeError(f"No unused long-form topics left for {channel}; add more to {topics_file.name}.")
+    remaining = len(unused) - 1
+    if remaining <= REFILL_AT:
+        print(f"::warning::Only {remaining} {channel} briefs left after this pick. "
+              f"Review fresh topics for {topics_file.name}; do not reset the log.")
+    return unused[0]
 
 
 # ---------------------------------------------------------------------------
@@ -794,24 +856,64 @@ def notify(message: str) -> None:
 # Main
 # ---------------------------------------------------------------------------
 
-def next_handmade_script(channel: str, log: list[dict[str, Any]] | None = None) -> Path | None:
-    """First saved ChatGPT script for this channel that hasn't been made yet, by file name.
-
-    Used when no script file is given, so a blank run (and the scheduled run) makes
-    the next ready script instead of asking the OpenAI API for a new one.
-    """
-    folder = HANDMADE_DIR / channel
-    if not folder.is_dir():
-        return None
-    done = {Path(str(e["script_file"])).name for e in (log if log is not None else read_log())
+def _saved_queue(channel: str, log: list[dict[str, Any]]):
+    """Saved scripts still take priority. Skip renamed copies as well as used filenames."""
+    done = {Path(str(e["script_file"])).name for e in log
             if e.get("channel") == channel and e.get("script_file")}
-    for f in sorted(folder.glob("*.json")):
-        if f.name not in done:
-            return f
-    return None
+    seen = _seen(channel, log)
+    for path in sorted((HANDMADE_DIR / channel).glob("*.json")):
+        if path.name in done:
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        keys = _topic_keys(data.get("topic"), data.get("title_a"), data.get("title_b"))
+        if seen.isdisjoint(keys):
+            seen.update(keys)
+            yield path
+
+
+def next_handmade_script(channel: str, log: list[dict[str, Any]] | None = None) -> Path | None:
+    queue = _saved_queue(channel, _selection_log() if log is None else log)
+    return next(queue, None)
+
+
+def show_topic_queue(channel: str) -> bool:
+    """Read-only preflight. No credentials, research, generation or uploads."""
+    log = _selection_log()
+    ready = True
+    for name in ([channel] if channel else ["finance", "tech", "luxury"]):
+        saved = list(_saved_queue(name, log))
+        topics = available_topics(name, TOPICS_FILE, log + [load_handmade_script(path, name) for path in saved])
+        count = len(saved) + len(topics)
+        next_up = saved[0].name if saved else (topics[0] if topics else "EMPTY")
+        print(f"{name}: {count} unused (saved: {len(saved)}, briefs: {len(topics)})"
+              f"{' (REFILL)' if count <= REFILL_AT else ''}\n  Next: {next_up}")
+        ready = ready and count > 0
+    return ready
+
+
+def _choose_input(channel: str, topic: str | None, script_file: str | None,
+                  log: list[dict[str, Any]]) -> tuple[str, str | None, dict[str, Any] | None]:
+    if not script_file and not topic:
+        auto = next_handmade_script(channel, log)
+        if auto:
+            script_file = str(auto.relative_to(ROOT)) if auto.is_relative_to(ROOT) else str(auto)
+            print(f"[longform] No script file given; using the next ChatGPT script: {script_file}")
+    if script_file and any(row.get("channel") == channel and row.get("script_file")
+                           and Path(row["script_file"]).name == Path(script_file).name for row in log):
+        raise RuntimeError(f"Already uploaded this saved script on {channel}: {script_file}")
+    handmade = load_handmade_script(script_file, channel) if script_file else None
+    selected = handmade["topic"] if handmade else (topic or next_topic(channel, TOPICS_FILE, log))
+    titles = handmade or {}
+    keys = _topic_keys(selected, titles.get("title_a"), titles.get("title_b"))
+    if not keys or not _seen(channel, log).isdisjoint(keys):
+        raise RuntimeError(f"Empty or repeated long-form topic/title on {channel}: {selected}")
+    return selected, script_file, handmade
 
 
 def make_long_video(channel: str, topic: str | None = None, script_file: str | None = None) -> dict[str, Any]:
+    log = _selection_log()
+    topic, script_file, handmade = _choose_input(channel, topic, script_file, log)
+
     from fetch_footage import fetch_footage
     from generate_video import generate_video
     from generate_voice import generate_voice
@@ -824,13 +926,6 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
     if bound and expected and bound[1].strip().lower() != expected.lower():
         raise RuntimeError(f"YOUTUBE_REFRESH_TOKEN_{channel.upper()} posts to '{bound[1]}', not '{expected}'.")
 
-    if not script_file and not topic:
-        auto = next_handmade_script(channel)
-        if auto:
-            script_file = str(auto.relative_to(ROOT)) if auto.is_relative_to(ROOT) else str(auto)
-            print(f"[longform] No script file given; using the next ChatGPT script: {script_file}")
-    handmade = load_handmade_script(script_file, channel) if script_file else None
-    topic = handmade["topic"] if handmade else (topic or next_topic(channel))
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     work = WORK_DIR / f"{channel}_{stamp}"
     work.mkdir(parents=True, exist_ok=True)
@@ -848,6 +943,8 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         import openai
         data = revise_script(openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY", "")), data, topic,
                              research, str(cfg.get("point_of_view", "")))
+    if not _seen(channel, log).isdisjoint(_topic_keys(data.get("title_a"), data.get("title_b"))):
+        raise RuntimeError(f"Repeated long-form title on {channel}; stopping before narration.")
     (work / "script.json").write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
     voice_id = cfg.get("voice_id", "")
@@ -974,11 +1071,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Make one 8–10 minute long-form video (uploads private).")
     parser.add_argument("--channel", default="", choices=["", "finance", "tech", "luxury", "scheduled"],
                         help="'scheduled' picks today's channel (Mon Finance, Wed Tech, Fri Luxury)")
-    parser.add_argument("--topic", default="", help="Defaults to the next unused topic in longform_topics.yaml")
+    parser.add_argument("--topic", default="", help="Defaults to an unused saved script, then the next fresh YAML brief")
     parser.add_argument("--script-file", default="",
                         help="Use a saved ChatGPT script (youtube/handmade_longform/...json) instead of the OpenAI API")
     parser.add_argument("--place-covers", action="store_true", help="Only retry covers that didn't take")
+    parser.add_argument("--topic-queue", action="store_true",
+                        help="Show unused long-form inventory only; no API calls or uploads")
     args = parser.parse_args()
+    if args.topic_queue:
+        if args.channel == "scheduled" or args.topic or args.script_file or args.place_covers:
+            parser.error("--topic-queue accepts only an optional named --channel")
+        sys.exit(0 if show_topic_queue(args.channel) else 1)
     if args.place_covers:
         print(f"[longform] Covers placed: {place_pending_covers()}")
         sys.exit(0)
