@@ -8333,7 +8333,11 @@
     "public_at": "2026-12-16T23:57:18Z",
     "title_used": "b",
     "uploaded_at": "2026-12-16T21:58:27.791124+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-18T05:48:07.585654+00:00",
+    "views": 806,
+    "decision": "kept",
+    "winning_title": "What Your Phone Passcode Leaves Exposed"
   },
   {
     "video_id": "FMII1KlKl94",
@@ -8344,7 +8348,11 @@
     "public_at": "2026-12-16T23:57:22Z",
     "title_used": "b",
     "uploaded_at": "2026-12-16T21:57:27.844441+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-18T05:48:08.054540+00:00",
+    "views": 12,
+    "decision": "kept",
+    "winning_title": "Check Bond Fund Duration Before You Invest"
   },
   {
     "video_id": "0ve1rFGxBsk",
@@ -8355,7 +8363,11 @@
     "public_at": "2026-12-17T01:22:47Z",
     "title_used": "b",
     "uploaded_at": "2026-12-16T23:22:50.221108+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-18T05:48:08.524569+00:00",
+    "views": 73,
+    "decision": "kept",
+    "winning_title": "What Rolex Dealers Ask Before Allocating a Watch"
   },
   {
     "video_id": "ZoNVivFRpt4",
