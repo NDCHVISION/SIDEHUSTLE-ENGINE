@@ -8401,5 +8401,27 @@
     "title_used": "b",
     "uploaded_at": "2026-12-17T20:57:59.812251+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "46LuLOAcMpQ",
+    "title_a": "Stop Gmail From Loading Tracking Images",
+    "title_b": "Block External Images in Gmail",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-18T20:19:40Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-18T18:21:29.540907+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "bY-HBjHIHJE",
+    "title_a": "When a $50,000 Hotel Night Takes Two",
+    "title_b": "What a $50,000 Hotel Quote Really Includes",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-18T20:18:34Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-18T18:18:37.790845+00:00",
+    "evaluated": false
   }
 ]
