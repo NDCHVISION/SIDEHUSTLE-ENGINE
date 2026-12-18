@@ -8172,7 +8172,9 @@
     "evaluated_at": "2026-12-12T18:39:41.217492+00:00",
     "views": 12,
     "decision": "kept",
-    "winning_title": "Your Wi-Fi Password Isn\u2019t Your Admin Password"
+    "winning_title": "Your Wi-Fi Password Isn\u2019t Your Admin Password",
+    "views_7d": 19,
+    "views_7d_age_days": 7.3
   },
   {
     "video_id": "DwpRjfBWZ7o",
@@ -8187,7 +8189,9 @@
     "evaluated_at": "2026-12-12T18:39:41.928002+00:00",
     "views": 63,
     "decision": "kept",
-    "winning_title": "Tutors, Doctors, and Wealthy Family Advisors"
+    "winning_title": "Tutors, Doctors, and Wealthy Family Advisors",
+    "views_7d": 63,
+    "views_7d_age_days": 7.3
   },
   {
     "video_id": "nj0XrfsNkOs",
@@ -8202,7 +8206,9 @@
     "evaluated_at": "2026-12-12T18:39:42.461204+00:00",
     "views": 10,
     "decision": "kept",
-    "winning_title": "Why Whole Life Costs More Than Term"
+    "winning_title": "Why Whole Life Costs More Than Term",
+    "views_7d": 16,
+    "views_7d_age_days": 7.3
   },
   {
     "video_id": "UQuvxCIWlqs",
@@ -8378,7 +8384,11 @@
     "public_at": "2026-12-17T20:38:00Z",
     "title_used": "b",
     "uploaded_at": "2026-12-17T18:38:03.037859+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-18T22:20:42.426444+00:00",
+    "views": 1010,
+    "decision": "kept",
+    "winning_title": "The Quiet Rule for Cash and Cards"
   },
   {
     "video_id": "TLSl2GrXmwQ",
@@ -8389,7 +8399,11 @@
     "public_at": "2026-12-17T20:36:28Z",
     "title_used": "a",
     "uploaded_at": "2026-12-17T18:36:31.377681+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-18T22:20:42.989814+00:00",
+    "views": 8,
+    "decision": "kept",
+    "winning_title": "Credit Union vs. Bank: Who Gets a Vote?"
   },
   {
     "video_id": "eGIAi12ar88",
