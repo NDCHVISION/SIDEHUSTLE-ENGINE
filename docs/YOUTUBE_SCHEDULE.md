@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-188 Shorts on this channel (66 different topics), 11 long-form.
+189 Shorts on this channel (67 different topics), 11 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -58,6 +58,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 14:51 | finance | How an HSA's triple tax advantage actually compounds | HSA Investing: Spend Now or Save Receipts? | [QfRAmK-wpAs](https://youtu.be/QfRAmK-wpAs) | uploaded |
 | 2026-12-18 12:14 | finance | Why losing $500 hurts more than gaining $500 feels good | The Stock-Selling Bias Behind Getting Even | [u5_r9Jvc6YU](https://youtu.be/u5_r9Jvc6YU) | held for review |
 | 2026-12-17 12:32 | finance | Credit union vs. big bank — the actual structural difference | Credit Union vs. Bank: Who Gets a Vote? | [TLSl2GrXmwQ](https://youtu.be/TLSl2GrXmwQ) | uploaded |
 | 2026-12-16 15:51 | finance | Why bond prices fall when interest rates rise | Check Bond Fund Duration Before You Invest | [FMII1KlKl94](https://youtu.be/FMII1KlKl94) | uploaded |
