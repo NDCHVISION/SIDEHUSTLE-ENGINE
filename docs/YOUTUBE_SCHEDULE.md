@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-189 Shorts on this channel (67 different topics), 11 long-form.
+190 Shorts on this channel (68 different topics), 11 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -58,6 +58,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 11:44 | finance | How the IRS forces you to withdraw from retirement accounts | Miss a $20,000 RMD? The Tax Could Be $5,000 | [MAUQnJ4Wons](https://youtu.be/MAUQnJ4Wons) | uploaded |
 | 2026-12-18 14:51 | finance | How an HSA's triple tax advantage actually compounds | HSA Investing: Spend Now or Save Receipts? | [QfRAmK-wpAs](https://youtu.be/QfRAmK-wpAs) | uploaded |
 | 2026-12-18 12:14 | finance | Why losing $500 hurts more than gaining $500 feels good | The Stock-Selling Bias Behind Getting Even | [u5_r9Jvc6YU](https://youtu.be/u5_r9Jvc6YU) | held for review |
 | 2026-12-17 12:32 | finance | Credit union vs. big bank — the actual structural difference | Credit Union vs. Bank: Who Gets a Vote? | [TLSl2GrXmwQ](https://youtu.be/TLSl2GrXmwQ) | uploaded |
@@ -250,7 +251,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-221 Shorts on this channel (62 different topics), 8 long-form.
+222 Shorts on this channel (63 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
 
@@ -283,6 +284,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 11:44 | tech | How to stop your phone from showing private texts on the lock screen | Hide Lock Screen Text on iPhone and Android | [s_a-wOe1gu0](https://youtu.be/s_a-wOe1gu0) | uploaded |
 | 2026-12-18 12:14 | tech | How to stop your email from loading tracking images | Block External Images in Gmail | [46LuLOAcMpQ](https://youtu.be/46LuLOAcMpQ) | uploaded |
 | 2026-12-17 14:51 | tech | How to tell if an AI answer is making things up | How to Fact-Check an AI Citation | [eGIAi12ar88](https://youtu.be/eGIAi12ar88) | uploaded |
 | 2026-12-17 12:32 | tech | Why your phone number is the master key to your accounts | Why SMS Login Codes Can Fail | [TaPrBzLoiDw](https://youtu.be/TaPrBzLoiDw) | held for review |
@@ -507,7 +509,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-220 Shorts on this channel (60 different topics), 10 long-form.
+221 Shorts on this channel (61 different topics), 10 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -543,6 +545,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 11:44 | luxury | How wealthy families pass down rules, not just money | How Wealthy Families Prepare Heirs | [7eJpc3vl6uk](https://youtu.be/7eJpc3vl6uk) | uploaded |
 | 2026-12-18 12:14 | luxury | What a $50,000 hotel night buys that a normal room never will | What a $50,000 Hotel Quote Really Includes | [bY-HBjHIHJE](https://youtu.be/bY-HBjHIHJE) | uploaded |
 | 2026-12-17 12:32 | luxury | Why the rich never carry much cash and never flash cards | The Quiet Rule for Cash and Cards | [ZoNVivFRpt4](https://youtu.be/ZoNVivFRpt4) | uploaded |
 | 2026-12-16 17:16 | luxury | What a luxury watch dealer asks before selling you the watch you want | What Rolex Dealers Ask Before Allocating a Watch | [0ve1rFGxBsk](https://youtu.be/0ve1rFGxBsk) | uploaded |
