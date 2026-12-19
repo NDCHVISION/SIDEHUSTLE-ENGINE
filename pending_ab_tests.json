@@ -8452,5 +8452,38 @@
     "title_used": "a",
     "uploaded_at": "2026-12-18T20:55:32.571181+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "MAUQnJ4Wons",
+    "title_a": "RMDs at 73: When IRA Withdrawals Become Required",
+    "title_b": "Miss a $20,000 RMD? The Tax Could Be $5,000",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-19T19:49:28Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-19T17:49:31.213050+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "s_a-wOe1gu0",
+    "title_a": "Hide Text Previews, Keep Alerts",
+    "title_b": "Hide Lock Screen Text on iPhone and Android",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-19T19:48:23Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-19T17:49:19.627432+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "7eJpc3vl6uk",
+    "title_a": "How Wealthy Families Prepare Heirs",
+    "title_b": "The Inheritance Test Before the Inheritance",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-19T19:47:57Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-19T17:48:00.702185+00:00",
+    "evaluated": false
   }
 ]
