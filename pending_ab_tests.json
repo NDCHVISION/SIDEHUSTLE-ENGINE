@@ -8223,7 +8223,9 @@
     "evaluated_at": "2026-12-13T18:39:36.250726+00:00",
     "views": 1,
     "decision": "kept",
-    "winning_title": "Check This Date Before Buying a Smart Camera"
+    "winning_title": "Check This Date Before Buying a Smart Camera",
+    "views_7d": 1,
+    "views_7d_age_days": 7.3
   },
   {
     "video_id": "_uC1SudAcrc",
@@ -8238,7 +8240,9 @@
     "evaluated_at": "2026-12-13T18:39:37.148215+00:00",
     "views": 92,
     "decision": "kept",
-    "winning_title": "The Luxury of Controlling Who Finds You"
+    "winning_title": "The Luxury of Controlling Who Finds You",
+    "views_7d": 90,
+    "views_7d_age_days": 7.2
   },
   {
     "video_id": "qq-ZE5eTKrU",
@@ -8253,7 +8257,9 @@
     "evaluated_at": "2026-12-13T18:39:37.742387+00:00",
     "views": 56,
     "decision": "kept",
-    "winning_title": "A 401(k) Dip Doesn't Need a Guess"
+    "winning_title": "A 401(k) Dip Doesn't Need a Guess",
+    "views_7d": 62,
+    "views_7d_age_days": 7.3
   },
   {
     "video_id": "k7T0dki6pPs",
@@ -8429,7 +8435,11 @@
     "public_at": "2026-12-18T20:19:40Z",
     "title_used": "b",
     "uploaded_at": "2026-12-18T18:21:29.540907+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-19T21:37:16.378101+00:00",
+    "views": 27,
+    "decision": "kept",
+    "winning_title": "Block External Images in Gmail"
   },
   {
     "video_id": "bY-HBjHIHJE",
@@ -8440,7 +8450,11 @@
     "public_at": "2026-12-18T20:18:34Z",
     "title_used": "b",
     "uploaded_at": "2026-12-18T18:18:37.790845+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-19T21:37:16.991320+00:00",
+    "views": 18,
+    "decision": "kept",
+    "winning_title": "What a $50,000 Hotel Quote Really Includes"
   },
   {
     "video_id": "QfRAmK-wpAs",
