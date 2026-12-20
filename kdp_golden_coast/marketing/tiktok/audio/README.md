@@ -24,3 +24,7 @@ Same bed (take 1) and voice. Lines in `wordsearch_vo_lines.txt`, placed at 0.3, 
 ## Chisholm video (Dec 15, 2026)
 
 Sign variant B (red sign, cream letters), chosen for feed contrast against her blue suit. Necklace fixed: pearl regions 187 and 193-197 had been left dark, so half the strand was cream and half dark; all now one cream. Lines in `chisholm_vo_lines.txt` at 0.2, 5.5, 8.4, 14.0, 17.7 s; same bed and chain. Result -13.8 LUFS, peak -1.3 dBFS. Rebuild: `SIGN=red SCENE=chisholm python marketing/tiktok/make_tiktok_bhc.py`.
+
+## Tubman video (Dec 19, 2026)
+
+First video with the payoff opening (`OPEN=payoff`). Lines in `tubman_vo_lines.txt` at 0.2, 1.9, 8.6, 14.0, 17.7 s (ends 1.65, 7.79, 13.77, 17.11, 20.82). Same bed (from 0.3 s, 0.55) and duck/loudnorm chain. Result -14.0 LUFS, peak -1.4 dBFS, 21.5 s, 1080x1920. Page colors: night sky, canopies and trunks masked by geometry (`trees` boxes; the outlines are open to the sky), lantern glass glowing, stars gold. Rebuild: `SCENE=tubman OPEN=payoff python marketing/tiktok/make_tiktok_bhc.py`.

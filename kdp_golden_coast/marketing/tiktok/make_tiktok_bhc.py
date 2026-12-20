@@ -112,6 +112,31 @@ SCENES = {
               ((4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 36, 15, 17, 53), (246, 238, 214))],
         # the banner's background and the O touch the page background, so split the banner box off it
         bg_box=((165, 45, 700, 265), (246, 238, 214)), small_default=(62, 52, 50), letters=((165, 45, 700, 265), (176, 52, 52))),
+    "tubman": dict(
+        page=5, bg=(52, 66, 112), top_band=None, default=(214, 200, 170),
+        hook=("SHE NEVER LOST", "A PASSENGER"), hold=("HARRIET TUBMAN", "UNDERGROUND RAILROAD"),
+        sub="Color History #3", out="color-history-03-harriet-tubman-tiktok.mp4", close=True, ground=(0.47, (58, 82, 66)),
+        trees=dict(boxes=[((150, 45, 425, 200), (46, 84, 64)), ((150, 195, 238, 525), (92, 66, 48)), ((585, 240, 715, 352), (46, 84, 64)), ((620, 345, 715, 530), (92, 66, 48))], canopy=(46, 84, 64)),
+        small_default=(60, 50, 46),
+        pick=[((3, 4, 11), (250, 212, 104)),                                     # North Star and stars
+              ((12, 19, 20, 23, 34, 143, 146), SKIN),                                    # Tubman skin
+              ((21, 22, 28, 37), (236, 226, 204)),                                 # head wrap
+              ((24, 29, 39, 45, 91), (126, 148, 178)),                             # blouse
+              ((54, 85, 90), (150, 82, 56)),                                       # shawl
+              ((94, 96, 110), (78, 58, 46)),                                       # sash
+              ((104, 106, 107, 112, 113, 157, 202), (84, 76, 98)),                 # skirt
+              ((217, 219, 222, 223, 224, 225, 230), BOOT),
+              ((165, 168, 196, 199), (74, 76, 86)), ((171, 178, 179, 185), (255, 210, 116)),   # lantern
+              ((31, 44, 78), SKIN), ((25, 27), (112, 86, 60)),                    # man
+              ((48, 52, 69, 75, 76, 80), (196, 182, 150)), ((77,), (82, 72, 64)),
+              ((68, 87, 88, 102), (108, 120, 92)), ((70,), (176, 150, 104)), ((46, 50, 55), (96, 72, 52)),
+              ((116,), (70, 52, 40)), ((119, 150), (88, 98, 124)), ((197, 198, 200, 203), BOOT),
+              ((42, 74, 159, 166), SKIN), ((35, 40, 49), (88, 130, 126)),         # woman
+              ((82, 83), (232, 226, 214)), ((84, 118, 131, 120, 124), (112, 90, 116)), ((114,), (74, 58, 84)),
+              ((204, 205), BOOT),
+              ((98, 161), SKIN), ((92, 93), (98, 98, 108)),                       # boy
+              ((129, 130, 132, 135, 136, 141, 142, 145, 158), (204, 188, 152)), ((156, 182), (112, 86, 62)),
+              ((209, 210, 212), BOOT)],),
 }
 SC = SCENES[os.environ.get("SCENE", "coleman")]
 if os.environ.get("SIGN") == "red" and SC.get("letters"):
@@ -125,7 +150,24 @@ g = np.array(page.convert("L"))
 art_bottom = int(PH * 0.79)                       # stop above the name banner
 free = (g > 200).astype(np.uint8)
 free[art_bottom:] = 0
-n_lab, lab, stats, _ = cv2.connectedComponentsWithStats(free, connectivity=4)
+if SC.get("close"):
+    # Hairline gaps in outlines (Tubman's tree canopies) let the background leak in. Find shapes on a copy
+    # with lines 1 px thicker each side, then hand the 1 px slivers next to lines back to their neighbors.
+    thick_lines = cv2.dilate((g <= 200).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    free2 = free.copy(); free2[thick_lines] = 0
+    n_lab, lab, _st, _ = cv2.connectedComponentsWithStats(free2, connectivity=4)
+    lab = lab.astype(np.int32)
+    for _ in range(3):
+        grown = cv2.dilate(lab.astype(np.float32), np.ones((3, 3), np.uint8)).astype(np.int32)
+        hole = (lab == 0) & (free > 0)
+        lab[hole] = grown[hole]
+    stats = np.zeros((n_lab, 5), np.int64)
+    for k in range(n_lab):
+        ys_, xs_ = np.nonzero(lab == k)
+        if len(ys_):
+            stats[k] = [xs_.min(), ys_.min(), xs_.max() - xs_.min() + 1, ys_.max() - ys_.min() + 1, len(ys_)]
+else:
+    n_lab, lab, stats, _ = cv2.connectedComponentsWithStats(free, connectivity=4)
 if SC.get("letters"):
     # Sign lettering: the outlines have hairline gaps (the O leaks into the background), so find the
     # letters on a copy with 1 px thicker lines, then give each letter a new label id. Other ids stay put.
@@ -203,6 +245,26 @@ for k, area, ys in small:
     regions.append((k, area, ys, col))
 # background first, then top to bottom so it reads like someone coloring down the page
 regions.sort(key=lambda r: (r[0] != bg_label, r[2]))
+if SC.get("trees"):
+    # Trees whose outlines are open to the sky: inside each tree's box, a big close of the line art gives a
+    # solid silhouette; background pixels inside it become that tree (canopy above split_y, trunk below).
+    for (x0, y0, x1, y1), col in SC["trees"]["boxes"]:
+        ln = np.zeros(lab.shape, np.uint8); ln[y0:y1, x0:x1] = (g[y0:y1, x0:x1] <= 200)
+        blob = cv2.morphologyEx(ln, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))) > 0
+        ff_ = blob.astype(np.uint8).copy(); msk = np.zeros((PH + 2, PW + 2), np.uint8)
+        cv2.floodFill(ff_, msk, (0, 0), 2); blob = blob | (ff_ == 0)          # fill holes in the silhouette
+        box = np.zeros(lab.shape, bool); box[y0:y1, x0:x1] = True
+        sel = (lab == bg_label) & blob & box
+        lab[sel] = n_lab
+        regions.insert(1, (n_lab, int(sel.sum()), y0 + 1, col)); n_lab += 1
+        if col == SC["trees"]["canopy"]:
+            # closed foliage pieces inside the canopy (unpicked shapes whose center is in the box) go green too
+            for j, (k, a, yy, c) in enumerate(regions):
+                if k in PICK or k == bg_label or k >= len(stats):
+                    continue
+                cx_ = stats[k, 0] + stats[k, 2] / 2
+                if x0 <= cx_ < x1 and y0 <= yy < y1:
+                    regions[j] = (k, a, yy, col)
 if SC.get("ground"):
     gy, gcol = SC["ground"]
     gl = n_lab
@@ -210,6 +272,22 @@ if SC.get("ground"):
     lab[sel] = gl
     regions.insert(1, (gl, int(sel.sum()), gy * PH + 1, gcol))   # right after the sky
     n_lab += 1
+if os.environ.get("PROBE"):
+    big = cv2.resize(np.array(page.convert("RGB")), (PW * 2, PH * 2), interpolation=cv2.INTER_NEAREST)
+    rng = np.random.default_rng(1)
+    tint = rng.integers(120, 255, (n_lab + 1, 3)).astype(np.uint8)
+    lb = cv2.resize(lab.astype(np.int32).astype(np.float32), (PW * 2, PH * 2), interpolation=cv2.INTER_NEAREST).astype(int)
+    over = tint[lb]; over[lb == bg_label] = 255
+    big = np.where((np.array(page.convert("L")).repeat(2, 0).repeat(2, 1) < 140)[..., None], 0, over)
+    for k in range(1, n_lab):
+        if k >= len(stats) or stats[k, 4] < 60 or k == bg_label:
+            continue
+        ys_, xs_ = np.nonzero(lab == k)
+        i = len(ys_) // 2
+        cv2.putText(big, str(k), (int(xs_[i]) * 2 - 10, int(ys_[i]) * 2 + 6), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 2)
+        cv2.putText(big, str(k), (int(xs_[i]) * 2 - 10, int(ys_[i]) * 2 + 6), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1)
+    cv2.imwrite("/tmp/probe.png", cv2.cvtColor(big.astype(np.uint8), cv2.COLOR_RGB2BGR))
+    print("bg", bg_label, "labels", n_lab); raise SystemExit
 base = np.array(page)
 rank = np.full(lab.shape, 10**6, np.int32)        # fill order of each pixel's region
 for i, (k, *_r) in enumerate(regions):
@@ -240,6 +318,16 @@ def colored_page(progress):
     out = out.astype(np.uint8)
     out[lines_mask] = base[lines_mask]
     return Image.fromarray(out)
+
+
+if os.environ.get("STILL"):
+    colored_page(len(regions) + 1).save("/tmp/still.png")
+    for q in os.environ.get("AT", "").split(";"):
+        if q:
+            x_, y_ = map(int, q.split(","))
+            win = lab[y_ - 4:y_ + 5, x_ - 4:x_ + 5]
+            print((x_, y_), "label", lab[y_, x_], "near", sorted(set(win.ravel().tolist())))
+    raise SystemExit
 
 
 def hook_frame(pg, caption, sub=None):
@@ -290,7 +378,7 @@ def card_frame(lines, t, pages=None):
     return im
 
 
-scene_pages = [pdf_page(n) for n in (5, 32, 43)]         # Tubman, Coleman, Savage (Drew, p28, flagged Dec 14: never show)
+scene_pages = [pdf_page(n) for n in ((14, 32, 43) if SC["page"] == 5 else (5, 32, 43))]   # Tubman/Chisholm, Coleman, Savage (Drew, p28, flagged Dec 14: never show)
 cover_bio = [cover_front(), pdf_page(45)]
 
 ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
@@ -299,12 +387,23 @@ ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "
 emit = lambda im: ff.stdin.write(im.tobytes())
 N = len(regions)
 count = 0
-# 0-7 s: hook, the page colors itself in
-for i in range(int(7 * FPS)):
-    t = i / FPS
-    prog = max(0.0, (t - 0.5) / 6.0) ** 0.9 * N
-    emit(hook_frame(colored_page(prog), SC["hook"])); count += 1
 done = colored_page(N + 1)
+if os.environ.get("OPEN") == "payoff":
+    # Dec 19 test (one variable: the opening). Coleman and the word search lost most viewers at 0:01 with a
+    # near-blank page in frame 1, so frame 1 is now the finished page; the color drains fast, then fills back.
+    for i in range(int(0.9 * FPS)):
+        emit(hook_frame(done, SC["hook"])); count += 1
+    for i in range(int(0.5 * FPS)):
+        emit(hook_frame(colored_page(N * (1 - ease(i / (0.5 * FPS)))), SC["hook"])); count += 1
+    for i in range(int(5.6 * FPS)):
+        prog = (i / (5.6 * FPS)) ** 0.9 * N
+        emit(hook_frame(colored_page(prog), SC["hook"])); count += 1
+else:
+    # 0-7 s: hook, the page colors itself in
+    for i in range(int(7 * FPS)):
+        t = i / FPS
+        prog = max(0.0, (t - 0.5) / 6.0) ** 0.9 * N
+        emit(hook_frame(colored_page(prog), SC["hook"])); count += 1
 # 7-8.5 s: hold the finished page
 for i in range(int(1.5 * FPS)):
     emit(hook_frame(done, SC["hold"], SC["sub"])); count += 1
