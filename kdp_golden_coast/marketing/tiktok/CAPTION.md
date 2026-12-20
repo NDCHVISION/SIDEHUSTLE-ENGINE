@@ -12,6 +12,7 @@ Every other evening, so each video gets its own first-day test audience before t
 | 2 | Word search challenge | `black-history-word-search-books-tiktok-narrated-v3.mp4` (centered, word list on screen) + cover `covers/cover-word-search-challenge-mlk-v3.png` | SCHEDULED Thu Dec 17, 7:00 PM CT (set Dec 15; v3 video + v3 cover, Your brand + AI labels) |
 | 3 | Color History #2, Shirley Chisholm | `color-history-02-shirley-chisholm-tiktok-narrated-v2.mp4` (red sign, centered, no Drew page) + cover `covers/cover-color-history-02-shirley-chisholm-v2.png` | SCHEDULED Sat Dec 19, 7:00 PM CT (set Dec 15; v2 video + v2 cover, Your brand + AI labels) |
 | 4 | Color History #3, Harriet Tubman | `color-history-03-harriet-tubman-tiktok-narrated.mp4` (OPEN=payoff: finished page in frame 1) + cover `covers/cover-color-history-03-harriet-tubman.png` | SCHEDULED Mon Dec 21, 7:00 PM CT (set Dec 19; video + cover, Your brand + AI labels) |
+| 5 | Color History #4, Garrett Morgan | `color-history-04-garrett-morgan-tiktok-narrated.mp4` (OPEN=payoff) + cover `covers/cover-color-history-04-garrett-morgan.png` | To schedule: Wed Dec 23, 7:00 PM CT |
 
 Rebuild: `python marketing/tiktok/make_tiktok_bhc.py` (Coleman), `SCENE=chisholm python marketing/tiktok/make_tiktok_bhc.py` (Chisholm), both from `kdp_golden_coast/`; word search from `kdp_golden_coast/engine` with `PYTHONPATH=. python ../marketing/tiktok/make_tiktok.py`.
 
@@ -46,3 +47,11 @@ Dr. Charles Drew was dropped from the launch set on Dec 14: the user flagged his
 She never lost a passenger 🎨 Harriet Tubman escaped slavery in 1849, then went back again and again and guided about 70 people to freedom on the Underground Railroad. Who should we color next? 👇 From our large print Black History coloring book for adults and seniors. Etsy: NDCHGoldenStudios 💪 #blackhistory #blackhistorymonth #harriettubman #undergroundrailroad #coloringbook #adultcoloring #largeprint #coloringforseniors #satisfying #coloringtherapy #printables #etsyfinds
 
 First comment (within a minute of going live): Who should we color next? Drop a name below and they could be Color History #4 👇💪
+
+## 5. Color History #4: Garrett Morgan
+
+He told traffic to slow down 🎨 In 1923, Garrett Morgan patented a traffic signal with a warning position, so drivers had time to stop. He also invented a safety hood and used it in a 1916 tunnel rescue. Who should we color next? 👇 Large print Black History coloring book for adults and seniors, link in bio 💪 #blackhistory #blackhistorymonth #garrettmorgan #inventor #blackinventors #coloringbook #adultcoloring #largeprint #coloringforseniors #satisfying #printables #etsyfinds
+
+(If the Business account bio link isn't live yet, swap "link in bio" for "Etsy: NDCHGoldenStudios".)
+
+First comment: Who should we color next? Drop a name below and they could be Color History #5 👇💪

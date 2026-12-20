@@ -28,3 +28,7 @@ Sign variant B (red sign, cream letters), chosen for feed contrast against her b
 ## Tubman video (Dec 19, 2026)
 
 First video with the payoff opening (`OPEN=payoff`). Lines in `tubman_vo_lines.txt` at 0.2, 1.9, 8.6, 14.0, 17.7 s (ends 1.65, 7.79, 13.77, 17.11, 20.82). Same bed (from 0.3 s, 0.55) and duck/loudnorm chain. Result -14.0 LUFS, peak -1.4 dBFS, 21.5 s, 1080x1920. Page colors: night sky, canopies and trunks masked by geometry (`trees` boxes; the outlines are open to the sky), lantern glass glowing, stars gold. Rebuild: `SCENE=tubman OPEN=payoff python marketing/tiktok/make_tiktok_bhc.py`.
+
+## Morgan video (Dec 19, 2026)
+
+Payoff opening. Lines in `morgan_vo_lines.txt` (0.2, 1.9, 8.6, 14.0, 17.7 s; last ends 20.7). Same bed and chain: -13.9 LUFS, peak -1.5 dBFS. Facade and car body filled by `polys` (outlines open to the sky). Rebuild: `SCENE=morgan OPEN=payoff python marketing/tiktok/make_tiktok_bhc.py`.
