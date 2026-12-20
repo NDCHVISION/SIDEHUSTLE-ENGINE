@@ -62,7 +62,7 @@ Matthew Henson was an explorer from Maryland. He went on many trips to the icy A
 *Did you know?* In 1909 he was on the team that said it reached the North Pole.
 
 **9. Bessie Coleman** (1892 to 1926)  
-Bessie Coleman was born in Texas. Flying schools in America would not teach her because she was Black and a woman, so she learned French and went to France. She became a pilot and did daring tricks in the sky.  
+Bessie Coleman was born in Texas. Flying schools in America would not teach her because she was Black and a woman. So she learned French and went to France. She became a pilot and did daring tricks in the sky.  
 *Did you know?* In 1921 she became the first African American woman to earn a pilot's license.
 
 **10. The Tuskegee Airmen** (1941 to 1949)  

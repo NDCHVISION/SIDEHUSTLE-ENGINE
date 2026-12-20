@@ -45,7 +45,7 @@ HEROES = [
   puzzle="maze", maze=dict(title="To the North Pole", sub="Help Matthew Henson's dog sled cross the ice.", start="START", finish="NORTH POLE"),
   sources=["https://www.bowdoin.edu/arctic-museum/educational-resources/arctic-biographies/henson.html", "https://www.nationalgeographic.com/adventure/article/the-legacy-of-arctic-explorer-matthew-henson"]),
  dict(name="Bessie Coleman", years="1892 to 1926",
-  meet="Bessie Coleman was born in Texas. Flying schools in America would not teach her because she was Black and a woman, so she learned French and went to France. She became a pilot and did daring tricks in the sky.",
+  meet="Bessie Coleman was born in Texas. Flying schools in America would not teach her because she was Black and a woman. So she learned French and went to France. She became a pilot and did daring tricks in the sky.",
   did_you_know="In 1921 she became the first African American woman to earn a pilot's license.",
   puzzle="maze", maze=dict(title="Fly to the Airfield", sub="Help Bessie Coleman fly her plane to the landing field.", start="START", finish="LAND"),
   sources=["https://www.airandspace.si.edu/stories/editorial/celebrating-centennial-bessie-coleman"]),
