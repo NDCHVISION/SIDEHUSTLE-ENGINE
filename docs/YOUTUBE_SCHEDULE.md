@@ -42,7 +42,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
-| 2026-12-07 07:43 | Wire Transfer vs ACH vs Zelle: Fees, Speed and Safety | 10.5 | [yvjG2OZi6oo](https://youtu.be/yvjG2OZi6oo) | private for review |
+| 2026-12-07 07:43 | Wire Transfer vs ACH vs Zelle: Fees, Speed and Safety | 10.5 | [yvjG2OZi6oo](https://youtu.be/yvjG2OZi6oo) | scheduled 2026-12-29 17:00 CT |
 | 2026-12-03 02:07 | Tax Credit vs Tax Deduction: How Much Do You Really Save? | 10.3 | [Y3vyDO8k-FY](https://youtu.be/Y3vyDO8k-FY) | scheduled 2026-12-24 17:00 CT |
 | 2026-12-03 00:47 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.1 | [b1fBU2UCXas](https://youtu.be/b1fBU2UCXas) | scheduled 2026-12-05 10:00 CT |
 | 2026-12-02 23:15 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.0 | [JKGxj-OqpxU](https://youtu.be/JKGxj-OqpxU) | private for review |
@@ -271,7 +271,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
-| 2026-12-09 07:52 | Two-Factor Authentication Ranked: SMS vs Apps vs Security Keys | 10.8 | [cYVazc6WHEw](https://youtu.be/cYVazc6WHEw) | private for review |
+| 2026-12-09 07:52 | Two-Factor Authentication Ranked: SMS vs Apps vs Security Keys | 10.8 | [cYVazc6WHEw](https://youtu.be/cYVazc6WHEw) | scheduled 2026-12-29 17:00 CT |
 | 2026-12-03 02:18 | Home Wi-Fi Router Security: The Settings to Change Tonight | 10.8 | [rcHThwp_elI](https://youtu.be/rcHThwp_elI) | scheduled 2026-12-24 17:00 CT |
 | 2026-12-02 23:18 | How to Remove GPS Location Data From iPhone and Android Photos | 10.4 | [aEBoHIpDnYw](https://youtu.be/aEBoHIpDnYw) | scheduled 2026-12-22 17:00 CT |
 | 2026-12-02 21:35 | Juice Jacking in 2026: How to Charge Your Phone Safely | 11.2 | [u86XB2xI38Q](https://youtu.be/u86XB2xI38Q) | scheduled 2026-12-17 17:00 CT |
@@ -531,8 +531,8 @@ Nothing queued. The daily Short is generated on the day.
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
 | 2026-12-18 13:18 | Luxury Tipping Etiquette: Who the Wealthy Tip and How Much | 9.9 | [Q4Moxnd3sSY](https://youtu.be/Q4Moxnd3sSY) | private for review |
-| 2026-12-11 08:28 | Superyacht Ownership Costs: What a $20 Million Yacht Costs Yearly | 11.1 | [AdoZ4dOQiIw](https://youtu.be/AdoZ4dOQiIw) | private for review |
-| 2026-12-04 08:27 | Quiet Luxury Explained: Why Expensive Brands Hide Their Logos | 10.8 | [xZTTwVm_6k0](https://youtu.be/xZTTwVm_6k0) | private for review |
+| 2026-12-11 08:28 | Superyacht Ownership Costs: What a $20 Million Yacht Costs Yearly | 11.1 | [AdoZ4dOQiIw](https://youtu.be/AdoZ4dOQiIw) | scheduled 2027-01-10 10:00 CT |
+| 2026-12-04 08:27 | Quiet Luxury Explained: Why Expensive Brands Hide Their Logos | 10.8 | [xZTTwVm_6k0](https://youtu.be/xZTTwVm_6k0) | scheduled 2027-01-03 10:00 CT |
 | 2026-12-03 00:46 | Private Island Ownership Costs: What It Really Takes | 10.8 | [9weq2kl3OaM](https://youtu.be/9weq2kl3OaM) | scheduled 2026-12-27 10:00 CT |
 | 2026-12-02 23:08 | Why the Plainest Luxury Watches Are Often the Most Valuable | 9.8 | [hK74u5MMyfc](https://youtu.be/hK74u5MMyfc) | scheduled 2026-12-24 17:00 CT |
 | 2026-12-02 21:39 | Michelin Stars Explained: How Anonymous Inspectors Judge Restaurants | 10.5 | [wYO3FrcWYks](https://youtu.be/wYO3FrcWYks) | scheduled 2026-12-20 10:00 CT |
