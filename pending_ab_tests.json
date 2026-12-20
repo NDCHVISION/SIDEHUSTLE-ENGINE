@@ -8465,7 +8465,11 @@
     "public_at": "2026-12-18T22:55:29Z",
     "title_used": "a",
     "uploaded_at": "2026-12-18T20:55:32.571181+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-20T05:31:29.307938+00:00",
+    "views": 3,
+    "decision": "kept",
+    "winning_title": "HSA Investing: Spend Now or Save Receipts?"
   },
   {
     "video_id": "MAUQnJ4Wons",
