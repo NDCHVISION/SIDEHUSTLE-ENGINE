@@ -10,3 +10,16 @@ This file is for Codex, Cursor, Gemini, Copilot, ChatGPT and any other assistant
    - Commit and push in the same session.
    - For partial work, mark `[~]` and note what's left.
 4. **Never weaken a quality gate** (`youtube/polish_gate.py`, `kdp_golden_coast/engine/quality_gate.py`) to get something through. Fix the product instead.
+
+## Review guidelines (Codex code review and any PR reviewer)
+
+Flag as P0 or P1 when a change:
+
+- loosens `youtube/polish_gate.py`, `youtube/final_qa.py` or `kdp_golden_coast/engine/quality_gate.py` (a threshold moved the lenient way, a hold turned into a note, or `POLISH_GATE=warn` in a workflow) without the owner's written OK;
+- lets a gate error wave a video or product through instead of holding it;
+- commits a key, token or OAuth file, or exposes a secret to a `pull_request` workflow;
+- copies B line files or names into a public repo;
+- edits generated files by hand (`docs/YOUTUBE_SCHEDULE.md`, `docs/TRIAL_REELS.md`);
+- uploads outside the pipeline without logging it, or makes rotation uploads notify subscribers.
+
+Plan for GPT-6.3 Astra and Codex here: `docs/ASTRA_PLAN.md`.
