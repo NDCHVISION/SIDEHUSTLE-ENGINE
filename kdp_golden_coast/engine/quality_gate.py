@@ -371,7 +371,7 @@ def check_front_matter(pages, m, rep):
     """Copyright year matches the year the edition is first published; an editorial review is on record."""
     year = str(m.get("first_published", ""))[:4]
     txt = " ".join(" ".join(w[4] for w in words) for _, _, words in pages[:4])
-    mm = re.search(r"Copyright\s+(\d{4})", txt)
+    mm = re.search(r"Copyright\s+(?:\u00a9\s*|\(c\)\s*)?(\d{4})", txt)
     if not year:
         rule_fail(m, rep, "copyright_year", "manifest has no first_published date to check the copyright year against")
     elif not mm:

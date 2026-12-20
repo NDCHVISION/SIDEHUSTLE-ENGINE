@@ -25,3 +25,14 @@ def test_clean_page_passes(tmp_path):
     rep = q.Report("t")
     q.check_hidden_text(q.bbox_pages(_pdf(str(tmp_path / "b.pdf"), False)), rep)
     assert not rep.holds
+
+
+def test_copyright_symbol_is_read(tmp_path):
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    path = str(tmp_path / "c.pdf")
+    c = canvas.Canvas(path, pagesize=(612, 792)); c.setFont("Helvetica", 10)
+    c.drawString(72, 100, "Copyright \u00a9 2027 NDCH Golden Studios. All rights reserved."); c.showPage(); c.save()
+    rep = q.Report("t")
+    q.check_front_matter(q.bbox_pages(path), {"first_published": "2027-01-05"}, rep)
+    assert any("copyright year 2027 matches" in ok for ok in rep.passes), (rep.passes, rep.holds)
