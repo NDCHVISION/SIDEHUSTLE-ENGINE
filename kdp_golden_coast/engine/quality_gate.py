@@ -184,6 +184,29 @@ def check_images(pdf, rep, fmt, label):
     else: rep.ok(f"{label}: image resolution fine ({len(lines)} images)")
 
 
+def check_hidden_text(pages, rep):
+    """Two different words drawn on the same spot mean old text was covered instead of removed (white boxes over
+    an earlier draft). Printers and KDP treat hidden objects as a defect, and text search finds both versions.
+    Added Dec 19, 2026 after the second-check audit of the Black History Activity Book (QUALITY_RULES.md)."""
+    hits = []
+    for i, (_, _, words) in enumerate(pages, 1):
+        ws = sorted(words, key=lambda w: (w[1], w[0]))
+        for a in range(len(ws)):
+            ax0, ay0, ax1, ay1, at = ws[a]
+            for b in range(a + 1, len(ws)):
+                bx0, by0, bx1, by1, bt = ws[b]
+                if by0 > ay1:
+                    break
+                ix = min(ax1, bx1) - max(ax0, bx0)
+                iy = min(ay1, by1) - max(ay0, by0)
+                if ix <= 0 or iy <= 0 or at == bt:
+                    continue
+                small = min((ax1 - ax0) * (ay1 - ay0), (bx1 - bx0) * (by1 - by0)) or 1
+                if ix * iy / small > 0.5:
+                    hits.append(f"p{i} '{at}' under '{bt}'")
+    (rep.hold if hits else rep.ok)("no hidden or overlapping text" + (": " + "; ".join(hits[:6]) if hits else ""))
+
+
 def check_margins(pages, rep, fmt, skip_pages=()):
     """KDP minimums: 0.25 in on the outside, top and bottom; the inside (gutter) needs more as pages grow.
     Printables and tablet files use one margin all round."""
@@ -520,6 +543,7 @@ def gate(manifest_path):
         pages = bbox_pages(pdf)
         check_images(pdf, rep, fmt, "interior")
         check_margins(pages, rep, fmt, skip_pages=set(m.get("margin_skip_pages", [])))
+        check_hidden_text(pages, rep)
         check_text_rules(pages, m, rep)
         if "word_search" in m:
             check_word_search(pages, m, rep)
