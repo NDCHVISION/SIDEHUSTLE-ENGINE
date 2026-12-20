@@ -8503,5 +8503,27 @@
     "title_used": "a",
     "uploaded_at": "2026-12-19T17:48:00.702185+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "tgP6jI9rDvQ",
+    "title_a": "Homeowners Insurance: Check This Before a Fire",
+    "title_b": "Actual Cash Value Can Leave a Rebuild Short",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-20T19:57:11Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-20T17:57:14.033067+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "V8YecufnVm0",
+    "title_a": "Why Rolex Owners Repair, Not Replace",
+    "title_b": "Vintage Watch Owners Protect This Detail",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-20T19:57:06Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-20T17:57:09.158924+00:00",
+    "evaluated": false
   }
 ]
