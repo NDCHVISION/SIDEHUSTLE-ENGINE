@@ -13,7 +13,7 @@ Paperback only (no Kindle eBook: kids write and color in it). Files: final inter
 - **Print:** black and white, white paper, 8.5 x 11 in, no bleed, glossy cover (matches Word Search for Kids)
 - **Price:** $9.99 US; set UK, EU and SE the same way as the adult coloring book so every store pays 60%. Printing about $2.84, royalty about $3.15 a US sale (repo figures for a ~100 page 8.5 x 11 book; confirm in KDP's calculator)
 - **Expanded Distribution:** off (same as the other titles)
-- **AI disclosure:** Texts: entire work, AI-written then fact-checked and edited (choose the editing level KDP offers that fits: the four corrected fact boxes were rewritten by hand-review). Images: many AI-generated (20 coloring pages and the cover art), with minimal editing (four plates resized at layout). Translations: none.
+- **AI disclosure:** Texts: entire work, AI-written then fact-checked and edited (pick the editing level that fits: four fact boxes were corrected by hand after the audit). Images: many AI-generated (20 coloring pages and the cover art), with minimal editing (four plates resized at layout). Translations: none.
 
 ## Categories (pick the closest nodes in KDP's category picker)
 
