@@ -62,11 +62,11 @@ Matthew Henson was an explorer from Maryland. He went on many trips to the icy A
 *Did you know?* In 1909 he was on the team that said it reached the North Pole.
 
 **9. Bessie Coleman** (1892 to 1926)  
-Bessie Coleman was born in Texas. Flying schools in America would not teach her, so she learned French and went to France. She became a pilot and did daring tricks in the sky.  
+Bessie Coleman was born in Texas. Flying schools in America would not teach her because she was Black and a woman. So she learned French and went to France. She became a pilot and did daring tricks in the sky.  
 *Did you know?* In 1921 she became the first African American woman to earn a pilot's license.
 
 **10. The Tuskegee Airmen** (1941 to 1949)  
-The Tuskegee Airmen were the first Black pilots in the United States military. They trained in Tuskegee, Alabama, starting in 1941. They flew bravely in World War II.  
+The Tuskegee Airmen included the first Black pilots in the United States military. Mechanics, nurses and many others helped them fly. They trained in Tuskegee, Alabama, and served in World War II.  
 *Did you know?* They were called the Red Tails because they painted the tails of their planes red.
 
 **11. Jesse Owens** (1913 to 1980)  
@@ -74,7 +74,7 @@ Jesse Owens was a runner and jumper. He grew up in Cleveland, Ohio. He was one o
 *Did you know?* At the 1936 Olympic Games in Berlin, he won four gold medals.
 
 **12. Jackie Robinson** (1919 to 1972)  
-Jackie Robinson was a great baseball player. In 1947 he became the first Black player in modern big league baseball. He played for the Brooklyn Dodgers. He won Rookie of the Year.  
+Jackie Robinson played for the Brooklyn Dodgers. In 1947 he broke the color line in big league baseball. He opened the door for other Black players. He won Rookie of the Year.  
 *Did you know?* Every year on April 15, all big league players wear his number, 42.
 
 **13. Wilma Rudolph** (1940 to 1994)  
@@ -90,7 +90,7 @@ Langston Hughes was a poet. He was born in Joplin, Missouri, and later lived in 
 *Did you know?* His first book of poems came out in 1926. It was called The Weary Blues.
 
 **16. Thurgood Marshall** (1908 to 1993)  
-Thurgood Marshall was a lawyer who fought for fair treatment for all. He won a big case in 1954 that said schools could not keep children apart by race. Later he became a judge.  
+Thurgood Marshall was a lawyer who fought for fair treatment for all. In 1954 he helped win a big case that said public schools could not separate children by race. Later he became a judge.  
 *Did you know?* In 1967 he became the first Black justice on the United States Supreme Court.
 
 **17. Rosa Parks** (1913 to 2005)  
@@ -108,3 +108,7 @@ Katherine Johnson was a math genius from West Virginia. She worked at NASA. In 1
 **20. Ronald McNair** (1950 to 1986)  
 Ronald McNair grew up in Lake City, South Carolina. He studied physics and became a NASA astronaut. In 1984 he flew on the space shuttle Challenger.  
 *Did you know?* When he was nine, he would not leave his town's library until they let him borrow books. He also played the saxophone in space.
+
+## Change log
+
+- Dec 19, 2026: second-check audit (owner's "NDCH Publication Quality Inspection" GPT, hub rule 40) corrected three boxes. Tuskegee Airmen now covers the ground crew and nurses, not only pilots (NPS). Jackie Robinson now "broke the color line" with the Dodgers, not "first Black player", since MLB counts the 1920 to 1948 Negro Leagues as major leagues. Thurgood Marshall's 1954 case is now limited to public schools (National Archives, Brown v. Board). Bessie Coleman's box now says why the schools refused her: she was Black and a woman (National Women's History Museum, Smithsonian).
