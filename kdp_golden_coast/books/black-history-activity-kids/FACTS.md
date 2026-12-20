@@ -62,7 +62,7 @@ Matthew Henson was an explorer from Maryland. He went on many trips to the icy A
 *Did you know?* In 1909 he was on the team that said it reached the North Pole.
 
 **9. Bessie Coleman** (1892 to 1926)  
-Bessie Coleman was born in Texas. Flying schools in America would not teach her, so she learned French and went to France. She became a pilot and did daring tricks in the sky.  
+Bessie Coleman was born in Texas. Flying schools in America would not teach her because she was Black and a woman, so she learned French and went to France. She became a pilot and did daring tricks in the sky.  
 *Did you know?* In 1921 she became the first African American woman to earn a pilot's license.
 
 **10. The Tuskegee Airmen** (1941 to 1949)  
@@ -111,4 +111,4 @@ Ronald McNair grew up in Lake City, South Carolina. He studied physics and becam
 
 ## Change log
 
-- Dec 19, 2026: second-check audit (owner's "NDCH Publication Quality Inspection" GPT, hub rule 40) corrected three boxes. Tuskegee Airmen now covers the ground crew and nurses, not only pilots (NPS). Jackie Robinson now "broke the color line" with the Dodgers, not "first Black player", since MLB counts the 1920 to 1948 Negro Leagues as major leagues. Thurgood Marshall's 1954 case is now limited to public schools (National Archives, Brown v. Board).
+- Dec 19, 2026: second-check audit (owner's "NDCH Publication Quality Inspection" GPT, hub rule 40) corrected three boxes. Tuskegee Airmen now covers the ground crew and nurses, not only pilots (NPS). Jackie Robinson now "broke the color line" with the Dodgers, not "first Black player", since MLB counts the 1920 to 1948 Negro Leagues as major leagues. Thurgood Marshall's 1954 case is now limited to public schools (National Archives, Brown v. Board). Bessie Coleman's box now says why the schools refused her: she was Black and a woman (National Women's History Museum, Smithsonian).
