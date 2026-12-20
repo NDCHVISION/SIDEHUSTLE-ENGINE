@@ -137,6 +137,25 @@ SCENES = {
               ((98, 161), SKIN), ((92, 93), (98, 98, 108)),                       # boy
               ((129, 130, 132, 135, 136, 141, 142, 145, 158), (204, 188, 152)), ((156, 182), (112, 86, 62)),
               ((209, 210, 212), BOOT)],),
+    "morgan": dict(
+        page=18, bg=(198, 222, 240), top_band=None, default=(214, 200, 170), close=True,
+        hook=("HE TOLD TRAFFIC", "TO SLOW DOWN"), hold=("GARRETT MORGAN", "INVENTOR, 1923 SIGNAL PATENT"),
+        sub="Color History #4", out="color-history-04-garrett-morgan-tiktok.mp4",
+        ground=(0.575, (176, 172, 164)), small_default=(60, 52, 48),
+        polys=[([(535, 108), (707, 62), (707, 352), (535, 352)], (206, 184, 150)),               # facade
+               ([(588, 380), (708, 352), (708, 615), (588, 615)], (58, 76, 112))],                # car body
+        pick=[((11,), (244, 190, 72)), ((14, 17), (178, 52, 48)), ((15, 18), (64, 132, 84)),           # lamp glass, STOP / GO arms
+              ((2, 4, 6, 8, 12, 13, 19, 22, 41, 43, 45, 59, 62, 126, 188, 189, 193, 195, 196, 197, 198, 200, 201, 204), (48, 82, 66)),
+              ((113, 114, 118, 124, 127), (200, 160, 80)),                                  # crank
+              ((38, 54, 69, 115, 132), SKIN), ((31, 42), (42, 36, 34)),
+              ((74, 75, 82, 83, 110), (238, 234, 226)), ((80, 85), (122, 40, 50)),
+              ((72, 77, 79, 81, 86, 89, 90, 92, 122), (56, 62, 88)), ((98,), (198, 222, 240)),
+              ((146, 142, 185), (72, 68, 64)),
+              ((199, 203, 209, 216, 217, 220, 223), (46, 40, 38)),
+              ((10, 21, 24, 29, 40, 46, 61, 67, 76, 84, 93, 95, 97, 103, 109, 111, 119), (164, 82, 62)),
+              ((3, 5, 7), (214, 204, 186)), ((20, 23, 25, 27, 68, 94), (236, 228, 210)), ((26, 28, 44, 48, 70, 71), (78, 102, 128)),
+              ((108, 106), (168, 198, 214)), ((120, 130), (58, 76, 112)), ((133,), (40, 38, 40)),
+              ((167,), (150, 140, 128)), ((190, 191, 192, 194), (176, 172, 164)), ((221,), (150, 146, 140))],),
 }
 SC = SCENES[os.environ.get("SCENE", "coleman")]
 if os.environ.get("SIGN") == "red" and SC.get("letters"):
@@ -265,6 +284,12 @@ if SC.get("trees"):
                 cx_ = stats[k, 0] + stats[k, 2] / 2
                 if x0 <= cx_ < x1 and y0 <= yy < y1:
                     regions[j] = (k, a, yy, col)
+for pts, pcol in SC.get("polys", []):
+    # background pixels inside a polygon (page px) become their own region, e.g. a facade or car body
+    # whose outline is open to the sky
+    pm = np.zeros(lab.shape, np.uint8); cv2.fillPoly(pm, [np.array(pts, np.int32)], 1)
+    sel = (lab == bg_label) & (pm > 0)
+    lab[sel] = n_lab; regions.insert(1, (n_lab, int(sel.sum()), min(y for _x, y in pts) + 1, pcol)); n_lab += 1
 if SC.get("ground"):
     gy, gcol = SC["ground"]
     gl = n_lab
