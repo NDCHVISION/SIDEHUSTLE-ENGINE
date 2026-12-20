@@ -123,3 +123,22 @@ An independent review (ChatGPT, in the owner's crossword production project) che
 - **Keep $9.99 by default.** Large-print buyers are price-sensitive and $9.99 is a threshold. 80 puzzles sells better than 70. A readable answer key is worth 25 cents a copy, because it earns reviews.
 - **Test $10.99 only with data:** once a title has steady sales and good reviews, raise one new volume (for example Vol 2) to $10.99 for a few weeks. Compare units and royalties against the $9.99 title, and keep the price that earns more. Log the test and its result in `STATUS.md`.
 - Never raise the price of a live title without that test.
+
+## Lessons from the Dec 19, 2026 second-check audit (Black History Activity Book for Kids, Vol. 1)
+
+The owner's "NDCH Publication Quality Inspection" GPT (hub rule 40, `docs/SECOND_CHECK_GPT.md` in NDCH-DREAMFORGE-ENGINE) audited the complete 98-page review proof. Puzzles scored 10/10 (93 of 93 answers, every maze unique). Overall 8.7/10, verdict FIX. Every finding was fixed in the proof the same day. These rules make the next book start where this one ended.
+
+| Finding | Rule now |
+|---|---|
+| Old text (six-scene index, old page numbers, "6 coloring pages") hidden under white boxes, still in the PDF | **[gate]** `check_hidden_text`: two different words drawn on the same spot HOLD the upload. Change a page by removing the old objects and re-placing text, never by covering. |
+| Tuskegee Airmen described as pilots only | Group profiles name who the group included (pilots, mechanics, nurses), checked against NPS. |
+| "First Black player in modern big league baseball" | No bare "first" claims. Check every first against recognized history (MLB counts the 1920 to 1948 Negro Leagues as major leagues), and prefer the precise event: "broke the color line". |
+| 1954 ruling stated as "schools" | Rulings and laws keep their real scope (public schools). |
+| Bessie Coleman "turned away" with no reason | When a barrier explains the achievement, name it in kid words (because she was Black and a woman), still at grade 6 or below. |
+| No copyright or publisher line | Copyright and publisher line in the first four pages from the first draft (`check_front_matter`), year = the planned publication year. |
+| No sources for grown-ups | Every fact-based kids book ends with a sources page for parents and teachers, built from the themes module's `sources`. |
+| Plates 1 and 2 in a different image shape from the rest | All coloring plates share one image ratio (2:3) and one placement box from the first plate. Plate faces stay in one consistent style across the book (the audit found Louis Armstrong more cartoonish than the others). |
+| Advanced level reused the scramble and match formats | Plan a new activity type for the hardest level, and room for one comprehension question per hero, in the layout before the interior is built. |
+| Proof built outside the repo, so fixes had to be patched onto the PDF | The builder for every interior lives in this repo. Art and private proofs stay out of the public repo until published. |
+
+**Release checklist for kids activity books:** second-check GPT audit on the complete proof, every finding triaged, an archival-photo likeness check of the plates, a physical proof copy, then the final file (no proof label, copyright line, clean metadata) through `quality_gate.py`.
