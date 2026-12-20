@@ -32,3 +32,7 @@ it is booked to go public).
 | rcHThwp_elI | tech | Home Wi-Fi Router Security: The Settings to Change Tonight | scheduled | 2026-12-24 17:00 |
 | hK74u5MMyfc | luxury | Why the Plainest Luxury Watches Are Often the Most Valuable | scheduled | 2026-12-24 17:00 |
 | 9weq2kl3OaM | luxury | Private Island Ownership Costs: What It Really Takes | scheduled | 2026-12-27 10:00 |
+| cYVazc6WHEw | tech | Two-Factor Authentication Ranked: SMS vs Apps vs Security Keys | scheduled | 2026-12-29 17:00 |
+| yvjG2OZi6oo | finance | Wire Transfer vs ACH vs Zelle: Fees, Speed and Safety | scheduled | 2026-12-29 17:00 |
+| xZTTwVm_6k0 | luxury | Quiet Luxury Explained: Why Expensive Brands Hide Their Logos | scheduled | 2027-01-03 10:00 |
+| AdoZ4dOQiIw | luxury | Superyacht Ownership Costs: What a $20 Million Yacht Costs Yearly | scheduled | 2027-01-10 10:00 |
