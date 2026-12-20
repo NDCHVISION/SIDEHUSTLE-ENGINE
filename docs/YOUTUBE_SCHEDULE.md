@@ -252,7 +252,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-223 Shorts on this channel (63 different topics), 8 long-form.
+224 Shorts on this channel (64 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -286,6 +286,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 14:20 | tech | The privacy settings to change on a new phone in five minutes | Three Phone Privacy Mistakes to Fix Right Away | [Ad0fWaNxsMg](https://youtu.be/Ad0fWaNxsMg) | uploaded |
 | 2026-12-20 11:51 | tech | Why your phone number is the master key to your accounts | How SIM Swaps Redirect Login Texts | [B5pju9OrkrM](https://youtu.be/B5pju9OrkrM) | held for review |
 | 2026-12-19 11:44 | tech | How to stop your phone from showing private texts on the lock screen | Hide Lock Screen Text on iPhone and Android | [s_a-wOe1gu0](https://youtu.be/s_a-wOe1gu0) | uploaded |
 | 2026-12-18 12:14 | tech | How to stop your email from loading tracking images | Block External Images in Gmail | [46LuLOAcMpQ](https://youtu.be/46LuLOAcMpQ) | uploaded |
