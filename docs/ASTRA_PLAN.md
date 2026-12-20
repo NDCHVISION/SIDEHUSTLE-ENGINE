@@ -11,7 +11,7 @@ Mark each step `[x]` with the date and proof when done. `[~]` = partial. Nothing
 
 - [ ] **Codex code review on for this repo** (owner: Codex settings > Code review > this repo, Automatic
       reviews on). Codex reads the Review guidelines in `AGENTS.md` (added with this plan).
-- [ ] **Hand test in ChatGPT on 5 Shorts**: the 2 best and 2 weakest by `averageViewPercentage` in
+- [~] **Hand test in ChatGPT on 5 Shorts** (kit ready 2026-12-19: `docs/ASTRA_SHORTS_TRIAL_KIT.md`; waiting on the owner's run): the 2 best and 2 weakest by `averageViewPercentage` in
       `analytics_*.json`, plus 1 recent Short that the polish gate held. Ask Astra, blind, to mark where a
       viewer would swipe away and why. Compare against what actually happened in the retention data. Record in
       `docs/ASTRA_TRIAL_<date>.md`. Continue only if it points at real drop points more often than not.
