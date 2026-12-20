@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-190 Shorts on this channel (68 different topics), 11 long-form.
+191 Shorts on this channel (69 different topics), 11 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -58,6 +58,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 11:51 | finance | How insurance turns one disaster into something affordable | Homeowners Insurance: Check This Before a Fire | [tgP6jI9rDvQ](https://youtu.be/tgP6jI9rDvQ) | uploaded |
 | 2026-12-19 11:44 | finance | How the IRS forces you to withdraw from retirement accounts | Miss a $20,000 RMD? The Tax Could Be $5,000 | [MAUQnJ4Wons](https://youtu.be/MAUQnJ4Wons) | uploaded |
 | 2026-12-18 14:51 | finance | How an HSA's triple tax advantage actually compounds | HSA Investing: Spend Now or Save Receipts? | [QfRAmK-wpAs](https://youtu.be/QfRAmK-wpAs) | uploaded |
 | 2026-12-18 12:14 | finance | Why losing $500 hurts more than gaining $500 feels good | The Stock-Selling Bias Behind Getting Even | [u5_r9Jvc6YU](https://youtu.be/u5_r9Jvc6YU) | held for review |
@@ -251,10 +252,11 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-222 Shorts on this channel (63 different topics), 8 long-form.
+223 Shorts on this channel (63 different topics), 8 long-form.
 
-**Repeated topics on this channel:** 11 topics, 159 extra uploads. Most recent first:
+**Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
+- ×2 Why your phone number is the master key to your accounts: [TaPrBzLoiDw](https://youtu.be/TaPrBzLoiDw) 2026-12-17, [B5pju9OrkrM](https://youtu.be/B5pju9OrkrM) 2026-12-20
 - ×2 How QR code scams work and how to check a code before you scan: [UbK58CwXmoA](https://youtu.be/UbK58CwXmoA) 2026-12-01, [fnLEu8tQSzw](https://youtu.be/fnLEu8tQSzw) 2026-12-01
 - ×25 how to make money with AI in 2025: [TiRFcdGO_KY](https://youtu.be/TiRFcdGO_KY) 2026-09-11, [UTN0FQoe8RI](https://youtu.be/UTN0FQoe8RI) 2026-09-15, [0fCLSY150TE](https://youtu.be/0fCLSY150TE) 2026-10-07, [0aGl41wtd8s](https://youtu.be/0aGl41wtd8s) 2026-10-09
 - ×9 how to automate your income with AI: [4U4_5acZ_eo](https://youtu.be/4U4_5acZ_eo) 2026-09-09, [J0zlJBNKAOc](https://youtu.be/J0zlJBNKAOc) 2026-09-24, [eH0qCHfwPwk](https://youtu.be/eH0qCHfwPwk) 2026-09-26, [A8aVOwEARAU](https://youtu.be/A8aVOwEARAU) 2026-10-08
@@ -284,6 +286,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 11:51 | tech | Why your phone number is the master key to your accounts | How SIM Swaps Redirect Login Texts | [B5pju9OrkrM](https://youtu.be/B5pju9OrkrM) | held for review |
 | 2026-12-19 11:44 | tech | How to stop your phone from showing private texts on the lock screen | Hide Lock Screen Text on iPhone and Android | [s_a-wOe1gu0](https://youtu.be/s_a-wOe1gu0) | uploaded |
 | 2026-12-18 12:14 | tech | How to stop your email from loading tracking images | Block External Images in Gmail | [46LuLOAcMpQ](https://youtu.be/46LuLOAcMpQ) | uploaded |
 | 2026-12-17 14:51 | tech | How to tell if an AI answer is making things up | How to Fact-Check an AI Citation | [eGIAi12ar88](https://youtu.be/eGIAi12ar88) | uploaded |
@@ -509,7 +512,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-221 Shorts on this channel (61 different topics), 10 long-form.
+222 Shorts on this channel (62 different topics), 10 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -545,6 +548,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 11:51 | luxury | Why the rich repair expensive things instead of replacing them | Vintage Watch Owners Protect This Detail | [V8YecufnVm0](https://youtu.be/V8YecufnVm0) | uploaded |
 | 2026-12-19 11:44 | luxury | How wealthy families pass down rules, not just money | How Wealthy Families Prepare Heirs | [7eJpc3vl6uk](https://youtu.be/7eJpc3vl6uk) | uploaded |
 | 2026-12-18 12:14 | luxury | What a $50,000 hotel night buys that a normal room never will | What a $50,000 Hotel Quote Really Includes | [bY-HBjHIHJE](https://youtu.be/bY-HBjHIHJE) | uploaded |
 | 2026-12-17 12:32 | luxury | Why the rich never carry much cash and never flash cards | The Quiet Rule for Cash and Cards | [ZoNVivFRpt4](https://youtu.be/ZoNVivFRpt4) | uploaded |
