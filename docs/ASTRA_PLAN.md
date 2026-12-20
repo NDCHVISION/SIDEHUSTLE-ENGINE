@@ -38,7 +38,7 @@ Mark each step `[x]` with the date and proof when done. `[~]` = partial. Nothing
 ## Phase 2: agents (Codex cloud, codex-action, persistent mode)
 
 - [ ] **Gate guard** (`codex-action` on PRs touching `youtube/polish_gate.py`, `youtube/final_qa.py`,
-      `kdp_golden_coast/engine/quality_gate.py` or their tests): warn in the PR if a threshold loosens or a
+      or their tests; the B line quality gate now lives in the private `NDCH-B-LINE` repo): warn in the PR if a threshold loosens or a
       hold becomes a note. Both gates forbid that without the owner's written OK; this checks it by machine.
 - [ ] **Topic library refill (persistent mode, monthly).** A Codex cloud task: read
       `docs/YOUTUBE_SCHEDULE.md`, the analytics files and `docs/RETENTION_AUTOPSY.md`, then open one PR

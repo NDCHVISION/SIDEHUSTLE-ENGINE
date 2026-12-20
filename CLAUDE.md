@@ -37,15 +37,9 @@ Owner's standing rule (Dec 2, 2026): every video has to be polished and on point
 - If Instagram refuses trials (account not eligible yet), the Short posts as a normal Reel and variants are dropped.
 - Tests: `PYTHONPATH=youtube python -m pytest tests/test_trial_reels.py`.
 
-## Books and printables (kdp_golden_coast/)
+## Books and printables (the B line)
 
-- **`kdp_golden_coast/PLAN.md` is the master plan**, with every step marked done (`[x]`), partial (`[~]`) or pending (`[ ]`). Read it and `STATUS.md` before suggesting or starting anything. When a step is finished, mark it with the date and proof (ISBN, ASIN, listing number or commit), log it in `STATUS.md`, and push in the same session.
-- **Nothing goes to KDP or Etsy unless `kdp_golden_coast/engine/quality_gate.py` passes it.** The rules and the competitor reviews behind them are in `kdp_golden_coast/QUALITY_RULES.md`.
-- Every product gets a manifest in `kdp_golden_coast/products/`. Run `python quality_gate.py --all` from `kdp_golden_coast/engine` before any upload or listing, and `python -m pytest -q kdp_golden_coast/tests`.
-- A HOLD blocks the upload. Don't loosen a check to get a product through; fix the product. Add checks freely when a new complaint pattern shows up.
-- New names in word lists are added to `engine/proper_nouns.txt` only after the spelling is confirmed.
-- `kdp_golden_coast/STATUS.md` is the running log of what's live and what's pending.
-- **Coloring pages follow `kdp_golden_coast/coloring/ROUTINE.md`:** made in the owner's UCBIS GPT (`coloring/UCBIS_V1.md`), then the GPT's own review, `engine/coloring_check.py`, and an independent zone-by-zone eye audit against the checklist. A page that fails any step is regenerated, never shipped. Tests: `python -m pytest -q kdp_golden_coast/tests`.
+- **They live in the private repo `NDCHVISION/NDCH-B-LINE`** (moved Dec 19, 2026, because this repo is public). Its `AGENTS.md` holds the plan, status log and the quality gate rules. Never put B line files, names, PDFs or listings back here.
 
 ## Cadence and trend changes
 

@@ -7,7 +7,7 @@ Every video is AI-written, AI-voiced, auto-edited, and cross-posted to TikTok & 
 
 ---
 
-> 📚 **Books and printables (KDP and Etsy):** the master plan, with each step marked done or pending, is [`kdp_golden_coast/PLAN.md`](kdp_golden_coast/PLAN.md). What's live: [`kdp_golden_coast/STATUS.md`](kdp_golden_coast/STATUS.md). AI assistants: see [`AGENTS.md`](AGENTS.md).
+> 📚 **Books and printables:** moved to a private repo on Dec 19, 2026. AI assistants: see [`AGENTS.md`](AGENTS.md).
 
 > 📋 **Channel reviews:** Studio findings, posting plans and open action items live in [`docs/channel_reviews/`](docs/channel_reviews/). Latest: [2026-10-25](docs/channel_reviews/2026-10-25_channel_review.md).
 
