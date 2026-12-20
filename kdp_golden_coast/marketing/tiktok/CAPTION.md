@@ -12,7 +12,7 @@ Every other evening, so each video gets its own first-day test audience before t
 | 2 | Word search challenge | `black-history-word-search-books-tiktok-narrated-v3.mp4` (centered, word list on screen) + cover `covers/cover-word-search-challenge-mlk-v3.png` | SCHEDULED Thu Dec 17, 7:00 PM CT (set Dec 15; v3 video + v3 cover, Your brand + AI labels) |
 | 3 | Color History #2, Shirley Chisholm | `color-history-02-shirley-chisholm-tiktok-narrated-v2.mp4` (red sign, centered, no Drew page) + cover `covers/cover-color-history-02-shirley-chisholm-v2.png` | SCHEDULED Sat Dec 19, 7:00 PM CT (set Dec 15; v2 video + v2 cover, Your brand + AI labels) |
 | 4 | Color History #3, Harriet Tubman | `color-history-03-harriet-tubman-tiktok-narrated.mp4` (OPEN=payoff: finished page in frame 1) + cover `covers/cover-color-history-03-harriet-tubman.png` | SCHEDULED Mon Dec 21, 7:00 PM CT (set Dec 19; video + cover, Your brand + AI labels) |
-| 5 | Color History #4, Garrett Morgan | `color-history-04-garrett-morgan-tiktok-narrated.mp4` (OPEN=payoff) + cover `covers/cover-color-history-04-garrett-morgan.png` | To schedule: Wed Dec 23, 7:00 PM CT |
+| 5 | Color History #4, Garrett Morgan | `color-history-04-garrett-morgan-tiktok-narrated.mp4` (OPEN=payoff) + cover `covers/cover-color-history-04-garrett-morgan.png` | SCHEDULED Wed Dec 23, 7:00 PM CT (set Dec 19; video + cover, Your brand + AI labels; caption uses "Etsy: NDCHGoldenStudios", bio link not live yet) |
 
 Rebuild: `python marketing/tiktok/make_tiktok_bhc.py` (Coleman), `SCENE=chisholm python marketing/tiktok/make_tiktok_bhc.py` (Chisholm), both from `kdp_golden_coast/`; word search from `kdp_golden_coast/engine` with `PYTHONPATH=. python ../marketing/tiktok/make_tiktok.py`.
 
