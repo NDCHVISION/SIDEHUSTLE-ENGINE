@@ -2,7 +2,7 @@ name: tmp narrate (NDCH Legacy)
 on:
   push:
     branches: [tmp-narrate-legacy]
-    paths: ["narrate/*.txt"]
+    paths: ["narrate/*.txt", ".github/workflows/tmp_narrate.yml"]
 permissions:
   contents: write
 jobs:
@@ -15,11 +15,17 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           python3 - <<'PY'
-          import os, json, glob, urllib.request
+          import os, json, glob, urllib.request, urllib.error, traceback
+          os.makedirs("narrate/out", exist_ok=True)
+          def fail(msg):
+              open("narrate/out/error.txt", "w").write(msg); raise SystemExit(msg)
           key = os.environ["ELEVENLABS_API_KEY"].strip()
           H = {"xi-api-key": key, "Content-Type": "application/json"}
           req = urllib.request.Request("https://api.elevenlabs.io/v1/voices", headers=H)
-          voices = json.load(urllib.request.urlopen(req))["voices"]
+          try:
+              voices = json.load(urllib.request.urlopen(req))["voices"]
+          except urllib.error.HTTPError as e:
+              fail(f"voices list HTTP {e.code}: {e.read()[:300]!r} key_len={len(key)}")
           names = [v["name"] for v in voices]
           match = [v for v in voices if "legacy" in v["name"].lower()]
           os.makedirs("narrate/out", exist_ok=True)
@@ -34,7 +40,10 @@ jobs:
                   body = json.dumps({"text": text, "model_id": "eleven_multilingual_v2",
                       "voice_settings": {"stability": 0.45, "similarity_boost": 0.85, "style": 0.15, "use_speaker_boost": True}}).encode()
                   r = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_192", data=body, headers=H)
-                  open(f"narrate/out/{base}_{i}.mp3", "wb").write(urllib.request.urlopen(r).read())
+                  try:
+                      open(f"narrate/out/{base}_{i}.mp3", "wb").write(urllib.request.urlopen(r).read())
+                  except urllib.error.HTTPError as e:
+                      fail(f"tts {base} {i} HTTP {e.code}: {e.read()[:300]!r}")
                   print(base, i, "ok")
           PY
       - name: Commit audio back
