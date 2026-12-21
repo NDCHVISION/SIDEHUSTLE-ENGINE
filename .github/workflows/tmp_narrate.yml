@@ -21,18 +21,7 @@ jobs:
               open("narrate/out/error.txt", "w").write(msg); raise SystemExit(msg)
           key = os.environ["ELEVENLABS_API_KEY"].strip()
           H = {"xi-api-key": key, "Content-Type": "application/json"}
-          req = urllib.request.Request("https://api.elevenlabs.io/v1/voices", headers=H)
-          try:
-              voices = json.load(urllib.request.urlopen(req))["voices"]
-          except urllib.error.HTTPError as e:
-              fail(f"voices list HTTP {e.code}: {e.read()[:300]!r} key_len={len(key)}")
-          names = [v["name"] for v in voices]
-          match = [v for v in voices if "legacy" in v["name"].lower()]
-          os.makedirs("narrate/out", exist_ok=True)
-          json.dump({"voices": names, "picked": match[0]["name"] if match else None}, open("narrate/out/voices.json", "w"), indent=1)
-          if not match:
-              raise SystemExit("no voice named Legacy")
-          vid = match[0]["voice_id"]
+          vid = "C9Uh5MFptuXa176UlaXE"   # NDCH Legacy Engineered Voice
           for f in glob.glob("narrate/*.txt"):
               base = os.path.basename(f)[:-4]
               for i, line in enumerate(open(f).read().strip().split("\n")):
