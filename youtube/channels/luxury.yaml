@@ -9,6 +9,10 @@ point_of_view: "The view from inside wealth, shown to everyone else: how the ric
 # around Dec 21 against the Nov 22-Dec 6 Luxury baseline before changing anything else here.
 title_words_allowed: ["secret", "secrets"]   # capped: at most 1 title in every 5 (variety.py)
 editor_keeps_voice: true    # the editor pass keeps this point of view instead of flattening it
+# Length test from Dec 22, 2026 (docs/channel_reviews/2026-12-21_luxury_voice_verdict.md): ~40 s
+# Shorts (100-120 words) against the ~30 s default (70-90). Only this changes; judge on 7-day views
+# on Jan 5 against the Dec 7-20 Luxury median (90). Remove this line to revert.
+script_words: [100, 120]
 target_audience: "US"
 publishing:
   paused: false         # true = stop publishing (no API spend)

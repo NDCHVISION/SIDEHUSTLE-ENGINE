@@ -45,6 +45,7 @@ Compare each channel's 7-day median views for Shorts aged 7 to 14 days with the 
 | Dec 14, 2026 | Luxury | Clash fix: Michelin long-form moved Sat Dec 19 to Sun Dec 20 10:00 CT, Private Island Sat Dec 26 to Sun Dec 27 10:00 CT (each pair now 65 h apart); teasers unchanged | Jan 3 |
 | Dec 14, 2026 | all | Shorts cover heroes are written with no text on them (no labels, tags, prices); fix, not a test, after all 3 covers on Dec 15 missed the bar on stray text | Dec 21 |
 | Dec 16, 2026 | all | Shorts cover bar re-anchored for the new judge model: it re-scores 8 covers already live and passes new covers that score like them (tolerance and floor clamped); Shorts given up under the old bar get fresh rounds | Dec 23 |
+| Dec 22, 2026 | Luxury | Shorts length test: ~40 s scripts (100 to 120 words) vs the ~30 s default; voice unchanged (kept after the Dec 21 verdict) | Jan 5 |
 | Dec 17, 2026 | all | Long-form: replenish briefs after Tech exhausted its list; screen saved and API picks against logged topics/titles and reviewed aliases. No change to release slots, voice or covers. | first new topic per channel + 7 days |
 
 ### Long-form refill check

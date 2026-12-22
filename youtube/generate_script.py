@@ -274,9 +274,35 @@ def _no_dashes(result: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+DEFAULT_SHORT_WORDS = (70, 90)
+_WRITER_LENGTH = "70–90 words total (~30 sec at 160 wpm)."
+_EDITOR_LENGTH = "8. Length: 70–90 words."
+
+
+def short_word_target(channel_config: dict[str, Any]) -> tuple[int, int]:
+    """Per-channel Short length (channel YAML `script_words: [lo, hi]`), else 70-90."""
+    raw = channel_config.get("script_words")
+    if isinstance(raw, (list, tuple)) and len(raw) == 2:
+        lo, hi = int(raw[0]), int(raw[1])
+        if 60 <= lo < hi <= 120:   # stay inside the polish gate's 60-120 word window
+            return lo, hi
+    return DEFAULT_SHORT_WORDS
+
+
+def with_word_target(prompt: str, lo: int, hi: int) -> str:
+    """Swap the default 70-90 word target in a Short prompt for this channel's target."""
+    if (lo, hi) == DEFAULT_SHORT_WORDS:
+        return prompt
+    secs = round(hi * 60 / 160 / 5) * 5
+    prompt = prompt.replace(_WRITER_LENGTH, f"{lo}–{hi} words total (~{secs} sec at 160 wpm). "
+                            f"The section timings above assume ~30 sec; stretch them to ~{secs} sec.")
+    return prompt.replace(_EDITOR_LENGTH, f"8. Length: {lo}–{hi} words.")
+
+
 def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: int,
                        allowed_title_words: list[str] | None = None,
-                       point_of_view: str = "") -> dict[str, Any]:
+                       point_of_view: str = "",
+                       word_target: tuple[int, int] = DEFAULT_SHORT_WORDS) -> dict[str, Any]:
     """One editor pass over a Short draft. Returns the draft unchanged on any problem."""
     try:
         payload = {k: draft.get(k) for k in EDITOR_REQUIRED_KEYS + EDITOR_OPTIONAL_KEYS}
@@ -287,12 +313,15 @@ def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: in
         if allowed_title_words:
             user += ("\n\nThis video's title MAY use: "
                      + ", ".join(f'"{w}"' for w in allowed_title_words) + ".")
-        response = _create_script_completion(client, EDITOR_PROMPT_SHORT, user, max_tokens)
+        response = _create_script_completion(
+            client, with_word_target(EDITOR_PROMPT_SHORT, *word_target), user, max_tokens)
         edited = json.loads(response.choices[0].message.content or "")
         if not all(edited.get(k) for k in EDITOR_REQUIRED_KEYS):
             raise ValueError("editor output missing keys")
         words = len(str(edited["script"]).split())
         lo, hi = EDITOR_WORD_RANGE
+        if word_target != DEFAULT_SHORT_WORDS:
+            lo, hi = word_target[0] - 15, word_target[1]
         if not lo <= words <= hi:
             raise ValueError(f"editor output is {words} words")
         merged = {**draft, **{k: edited[k] for k in EDITOR_REQUIRED_KEYS}}
@@ -405,7 +434,9 @@ def generate_script(
     # If no keyword match at all - educational/no-affiliate mode
     affiliate = random.choice(high_fit) if high_fit else (random.choice(matched) if matched else None)
 
-    system_prompt = SYSTEM_PROMPT_LONG if video_format == "long" else SYSTEM_PROMPT_SHORT
+    word_target = short_word_target(channel_config)
+    system_prompt = (SYSTEM_PROMPT_LONG if video_format == "long"
+                     else with_word_target(SYSTEM_PROMPT_SHORT, *word_target))
     max_tokens   = 2000 if video_format == "long" else 900
 
     user_prompt = _build_user_prompt(
@@ -427,6 +458,7 @@ def generate_script(
                     # Tech stay unchanged while it runs.
                     point_of_view=(str(channel_config.get("point_of_view") or "")
                                    if channel_config.get("editor_keeps_voice") else ""),
+                    word_target=word_target,
                 )
             result = _no_dashes(result)
             markers = find_non_us_markers(result)
