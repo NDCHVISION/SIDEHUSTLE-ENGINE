@@ -8531,7 +8531,11 @@
     "public_at": "2026-12-20T19:57:11Z",
     "title_used": "a",
     "uploaded_at": "2026-12-20T17:57:14.033067+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-22T00:58:02.917511+00:00",
+    "views": 43,
+    "decision": "kept",
+    "winning_title": "Homeowners Insurance: Check This Before a Fire"
   },
   {
     "video_id": "V8YecufnVm0",
@@ -8542,7 +8546,11 @@
     "public_at": "2026-12-20T19:57:06Z",
     "title_used": "b",
     "uploaded_at": "2026-12-20T17:57:09.158924+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-22T00:58:03.492521+00:00",
+    "views": 7,
+    "decision": "kept",
+    "winning_title": "Vintage Watch Owners Protect This Detail"
   },
   {
     "video_id": "Ad0fWaNxsMg",
@@ -8553,6 +8561,10 @@
     "public_at": "2026-12-20T22:25:41Z",
     "title_used": "b",
     "uploaded_at": "2026-12-20T20:27:06.835384+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-22T00:58:03.944635+00:00",
+    "views": 923,
+    "decision": "kept",
+    "winning_title": "Three Phone Privacy Mistakes to Fix Right Away"
   }
 ]
