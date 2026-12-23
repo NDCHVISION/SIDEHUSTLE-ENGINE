@@ -22,6 +22,10 @@ on:
         description: "Saved ChatGPT script, e.g. youtube/handmade_longform/finance/x.json (blank = write with the OpenAI API)"
         required: false
         default: ""
+      replaces:
+        description: "Video id of a rejected private upload this one replaces (blank = new video)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -63,7 +67,7 @@ jobs:
       - name: Python deps
         run: pip install --prefer-binary -r requirements.txt
       - name: Make long-form video
-        run: python youtube/longform.py --channel "${{ inputs.channel || 'scheduled' }}" --topic "${{ inputs.topic }}" --script-file "${{ inputs.script_file }}"
+        run: python youtube/longform.py --channel "${{ inputs.channel || 'scheduled' }}" --topic "${{ inputs.topic }}" --script-file "${{ inputs.script_file }}" --replaces "${{ inputs.replaces }}"
       - name: Save script and thumbnails for review
         if: always()
         uses: actions/upload-artifact@v4
@@ -72,6 +76,8 @@ jobs:
           path: |
             temp/longform/**/script.json
             temp/longform/**/*thumbnail*.jpg
+            temp/longform/**/footage.json
+            temp/longform/**/footage_sheet.jpg
           if-no-files-found: ignore
       - name: Commit long-form log
         if: success()

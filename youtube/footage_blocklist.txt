@@ -19,3 +19,19 @@ term:greenscreen
 term:chroma-key
 term:countdown
 term:intro-template
+
+# Pandemic footage dates a video (Dec 23, 2026: masked guests filled the Luxury tipping video)
+term:face-mask
+term:facemask
+term:face mask
+term:wearing-mask
+term:wearing-a-mask
+term:wearing-masks
+term:in-masks
+term:masked
+term:surgical-mask
+term:pandemic
+term:covid
+term:coronavirus
+term:quarantine
+term:social-distancing

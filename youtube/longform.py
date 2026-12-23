@@ -29,6 +29,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import textwrap
@@ -624,8 +625,9 @@ def concat_videos(paths: list[str], out: str) -> str:
 
 
 def mix_music(video: str, music: str | None, out: str) -> str:
+    """Always writes `out`: its name is the keyword file name the upload needs."""
     if not music or not Path(music).exists():
-        return video
+        return shutil.copyfile(video, out)
     try:
         subprocess.run([
             "ffmpeg", "-y", "-v", "error", "-i", video, "-stream_loop", "-1", "-i", music,
@@ -637,7 +639,7 @@ def mix_music(video: str, music: str | None, out: str) -> str:
         return out
     except subprocess.CalledProcessError as exc:
         print(f"[longform] Music mix failed ({exc}); keeping narration only")
-        return video
+        return shutil.copyfile(video, out)
 
 
 def pick_music(channel: str, work: Path) -> str | None:
@@ -958,8 +960,40 @@ def one_voice(voices: list[str], sections: list[dict[str, Any]], voice_id: str, 
             for v, sec in zip(voices, sections)]
 
 
-def make_long_video(channel: str, topic: str | None = None, script_file: str | None = None) -> dict[str, Any]:
+def without_replaced(log: list[dict[str, Any]], video_id: str, channel: str) -> list[dict[str, Any]]:
+    """The log without a rejected video, so its saved script can be made again."""
+    kept = [r for r in log if not (r.get("video_id") == video_id and r.get("channel") == channel)]
+    if len(kept) == len(log):
+        raise RuntimeError(f"--replaces {video_id}: no such {channel} long-form in the log")
+    return kept
+
+
+def footage_sheet(videos: list[str], durations: list[float], out: str) -> str | None:
+    """One picture with three frames from every section, for a quick look before release."""
+    from PIL import Image
+
+    frames = []
+    for i, (video, length) in enumerate(zip(videos, durations)):
+        for k in (0.17, 0.5, 0.83):
+            shot = frame_from_video(video, length * k, f"{out}.{i}_{k}.jpg")
+            if shot:
+                with Image.open(shot) as im:
+                    frames.append(im.convert("RGB").resize((480, 270)))
+                Path(shot).unlink(missing_ok=True)
+    if not frames:
+        return None
+    sheet = Image.new("RGB", (480 * 6, 270 * -(-len(frames) // 6)))
+    for n, im in enumerate(frames):
+        sheet.paste(im, (480 * (n % 6), 270 * (n // 6)))
+    sheet.save(out, quality=82)
+    return out
+
+
+def make_long_video(channel: str, topic: str | None = None, script_file: str | None = None,
+                    replaces: str | None = None) -> dict[str, Any]:
     log = _selection_log()
+    if replaces:
+        log = without_replaced(log, replaces, channel)
     topic, script_file, handmade = _choose_input(channel, topic, script_file, log)
 
     from fetch_footage import fetch_footage
@@ -1033,7 +1067,9 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         notify(f"**[{channel.upper()}] Long video NOT made**: narration {why}, even after deepening ({topic})")
         raise RuntimeError(f"Long-form narration too short: {why}")
 
-    used_ids: set[str] = set()
+    # A saved script can name clips turned down by eye ("footage_skip_ids": ["pexels:123"]).
+    used_ids: set[str] = {str(i).lower() for i in (handmade or {}).get("footage_skip_ids") or []}
+    footage_log: list[dict[str, Any]] = []
     section_videos, durations, titles = [], [], []
     for i, sec in enumerate(data["sections"]):
         print(f"[longform] Section {i + 1}/{len(data['sections'])}: {sec['title']}")
@@ -1045,6 +1081,7 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
             exclude_ids=used_ids, records_out=records,
         )
         used_ids |= {r.get("id", "") for r in records}
+        footage_log += [{"section": i + 1, **{k: r.get(k) for k in ("id", "page_url", "query")}} for r in records]
         if not clips:
             clips = fetch_footage(keywords=topic.split()[:4], count=CLIPS_PER_SECTION, orientation="landscape",
                                   topic=topic, exclude_ids=used_ids)
@@ -1057,6 +1094,11 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         durations.append(probe_duration(video))
         titles.append(sec["title"])
 
+    (work / "footage.json").write_text(json.dumps(footage_log, indent=1))
+    try:
+        footage_sheet(section_videos, durations, str(work / "footage_sheet.jpg"))
+    except Exception as exc:  # noqa: BLE001  (a review aid must never stop the video)
+        print(f"[longform] No footage sheet ({exc})")
     joined = concat_videos(section_videos, str(work / "joined.mp4"))
     final_name = keyword_filename(data["title_a"], fallback=f"{channel}_{stamp}")
     final = mix_music(joined, pick_music(channel, work), str(work / final_name))
@@ -1102,7 +1144,10 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         "duration_s": round(total), "words": script_words(data), "sections": titles,
         "thumbnail_texts": texts, "thumbnail_set": thumb_set, "covers": saved, "status": "private_for_review",
         "voice_provider": voice_provider(voices[0]),
+        "footage": [r["id"] for r in footage_log],
     }
+    if replaces:
+        entry["replaces"] = replaces
     if handmade:
         entry["script_file"] = str(script_file)
         entry["script_source"] = "chatgpt_saved"
@@ -1128,6 +1173,7 @@ if __name__ == "__main__":
     parser.add_argument("--topic", default="", help="Defaults to an unused saved script, then the next fresh YAML brief")
     parser.add_argument("--script-file", default="",
                         help="Use a saved ChatGPT script (youtube/handmade_longform/...json) instead of the OpenAI API")
+    parser.add_argument("--replaces", default="", help="Video id of a rejected private upload this one replaces")
     parser.add_argument("--place-covers", action="store_true", help="Only retry covers that didn't take")
     parser.add_argument("--topic-queue", action="store_true",
                         help="Show unused long-form inventory only; no API calls or uploads")
@@ -1146,4 +1192,5 @@ if __name__ == "__main__":
         if not channel:
             print("[longform] No long-form video scheduled today.")
             sys.exit(0)
-    make_long_video(channel, args.topic.strip() or None, args.script_file.strip() or None)
+    make_long_video(channel, args.topic.strip() or None, args.script_file.strip() or None,
+                    args.replaces.strip() or None)

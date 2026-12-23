@@ -1,5 +1,7 @@
 import json
 import sys
+
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "youtube"))
@@ -414,3 +416,16 @@ def test_other_channels_keep_the_explainer(monkeypatch):
     assert lf.style_rules(lf.load_channel_config("luxury"))
     assert not lf.style_rules(lf.load_channel_config("finance"))
     assert not lf.style_rules(lf.load_channel_config("tech"))
+
+
+def test_video_keeps_its_keyword_name_without_music(tmp_path):
+    joined, out = tmp_path / "joined.mp4", tmp_path / "old-phone-trade-in.mp4"
+    joined.write_bytes(b"video")
+    assert str(lf.mix_music(str(joined), None, str(out))) == str(out) and out.read_bytes() == b"video"
+
+
+def test_replaces_frees_only_the_rejected_video():
+    log = [{"channel": "luxury", "video_id": "A"}, {"channel": "luxury", "video_id": "B"}]
+    assert lf.without_replaced(log, "A", "luxury") == [log[1]]
+    with pytest.raises(RuntimeError):
+        lf.without_replaced(log, "A", "tech")
