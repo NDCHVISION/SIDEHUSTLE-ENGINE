@@ -8570,5 +8570,38 @@
     "views": 923,
     "decision": "kept",
     "winning_title": "Three Phone Privacy Mistakes to Fix Right Away"
+  },
+  {
+    "video_id": "f8kmhs1FqeA",
+    "title_a": "SIM Swap Attacks: Lock Your Number",
+    "title_b": "No Service? Your Number May Be at Risk",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-23T21:45:29Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-23T19:46:36.530700+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "jCMr9IVyiQg",
+    "title_a": "What $100 a Month Can Become in 20 Years",
+    "title_b": "The Cost of Waiting to Invest $100 Monthly",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-23T21:45:24Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-23T19:45:26.904850+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "5rIbsrJk07w",
+    "title_a": "Why Wealthy Homes Can Look Plain",
+    "title_b": "The Quiet Details Behind a Luxury Home",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-23T21:46:39Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-23T19:46:41.215434+00:00",
+    "evaluated": false
   }
 ]
