@@ -47,6 +47,7 @@ Compare each channel's 7-day median views for Shorts aged 7 to 14 days with the 
 | Dec 16, 2026 | all | Shorts cover bar re-anchored for the new judge model: it re-scores 8 covers already live and passes new covers that score like them (tolerance and floor clamped); Shorts given up under the old bar get fresh rounds | Dec 23 |
 | Dec 22, 2026 | Luxury | Shorts length test: ~40 s scripts (100 to 120 words) vs the ~30 s default; voice unchanged (kept after the Dec 21 verdict) | Jan 5 |
 | Dec 17, 2026 | all | Long-form: replenish briefs after Tech exhausted its list; screen saved and API picks against logged topics/titles and reviewed aliases. No change to release slots, voice or covers. | first new topic per channel + 7 days |
+| Dec 23, 2026 | Luxury | Long-form pilot: inside-wealth packaging plus story-shaped scripts (`longform_style: story`), shipped together as one format; Shorts, Finance and Tech unchanged | Feb 4 |
 
 ### Long-form refill check
 

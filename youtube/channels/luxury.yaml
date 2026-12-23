@@ -13,6 +13,10 @@ editor_keeps_voice: true    # the editor pass keeps this point of view instead o
 # Shorts (100-120 words) against the ~30 s default (70-90). Only this changes; judge on 7-day views
 # on Jan 5 against the Dec 7-20 Luxury median (90). Remove this line to revert.
 script_words: [100, 120]
+# Long-form pilot, Jan 14-28, 2027 (docs/channel_reviews/2026-12-23_longform_bend_pilot.md):
+# one scene told as a story instead of six teaching sections. Long-form only; Shorts unchanged.
+# Remove this line to go back to the explainer.
+longform_style: story
 target_audience: "US"
 publishing:
   paused: false         # true = stop publishing (no API spend)

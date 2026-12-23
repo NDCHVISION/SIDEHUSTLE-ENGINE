@@ -12,7 +12,7 @@ Source: @wannercashcow, "You can Make $500/Day Making Faceless AI Videos" (X, De
 
 ## The test
 
-One variable: the packaging angle (a rule or scene from inside wealth, instead of an explainer). Voice, length, covers and research route stay the same. Thursdays 5:00 PM CT. The Sunday videos already booked (Jan 3, Jan 10) are the comparison.
+The test is one new format against the explainer: an inside-wealth title plus a script told as one story. The two ship together because a scene title on an explainer script breaks its promise, so a win can't be credited to either part alone. Jan 7 was scripted earlier and tests the title only. Voice, length and research route stay the same. Thursdays 5:00 PM CT. The Sunday videos already booked (Jan 3, Jan 10) are the comparison.
 
 | Date | Working title | Bends |
 | --- | --- | --- |
@@ -22,6 +22,10 @@ One variable: the packaging angle (a rule or scene from inside wealth, instead o
 | Jan 28 | What a Great Restaurant Notices in Your First 10 Seconds | The Michelin long-form |
 
 Cover pattern: two covers in the usual Luxury look, one clearly different (Jan 21), then back.
+
+## Script shape (Jan 14, 21 and 28)
+
+Turned on by `longform_style: story` in `youtube/channels/luxury.yaml`; the rules are `STORY_RULES` in `youtube/longform.py`. Drawn from the storytelling list in @P2Pwriter's Dec 22 post: "but" and "therefore" between sections (South Park), suspense over surprise (Hitchcock), intention and obstacle (Sorkin), a planted detail that pays off (Chekhov), leaving things unsaid (Hemingway) and one moment of change (Dicks). Scenes that aren't documented are labeled as illustrations.
 
 ## Decision (7-day views, read Feb 4)
 

@@ -235,6 +235,40 @@ def validate_script(data: dict[str, Any]) -> list[str]:
     return problems
 
 
+# Story shape for channels with `longform_style: story` in their config. Sent after the
+# base instructions, for the writer and the editor, so other channels are unchanged.
+STORY_RULES = """
+STORY SHAPE (this channel: where it conflicts with the explainer structure or title \
+instructions, this wins. Length, fact, copy and JSON rules still apply in full):
+- ONE SCENE. The video follows one situation from start to finish (one arrival, one \
+dinner, one conversation). Every section moves it forward in time or raises what is at risk.
+- WANT AND OBSTACLE. The opening shows a person who wants something specific and what \
+stands in the way.
+- SUSPENSE, NOT SURPRISE. In the opening, tell the viewer something the people in the \
+scene don't know yet, then make them wait for it. That is the open loop.
+- "BUT" AND "THEREFORE". Each section exists because of the one before it: it changed \
+something, or it got in the way. If two sections could swap places, rewrite them. Never \
+move on with "another thing", "next" or "also".
+- PLANT AND PAY OFF. One small object or detail from the opening returns in the last body \
+section and means something different by then.
+- LEAVE SPACE. Show what someone does and let the viewer draw the conclusion. Reveal the \
+rule, never lecture.
+- ONE TURN. The last body section holds the single moment where the viewer sees the \
+situation differently. It replaces the "practical test". The closing gives that one idea \
+in a line or two instead of three takeaways, then the subscribe line.
+- HONEST SCENES. A scene that is not a documented event must be set up as an illustration \
+("picture a guest", "say a couple walks in"). Never invent a named person, a quote or a \
+staff member's story, and never narrate as if you were there.
+- TITLE. title_a names the scene or the unspoken rule in plain words, under 70 characters. \
+It does not need to be a question or a head-to-head.
+"""
+
+
+def style_rules(cfg: dict[str, Any]) -> str:
+    """Extra script instructions for this channel ("" = the standard explainer)."""
+    return STORY_RULES if cfg.get("longform_style") == "story" else ""
+
+
 def write_script(channel: str, cfg: dict[str, Any], topic: str, research: str) -> dict[str, Any]:
     import openai
     import generate_script as gs
@@ -248,6 +282,7 @@ def write_script(channel: str, cfg: dict[str, Any], topic: str, research: str) -
         + (f"\nRESEARCH BRIEF (use these facts):\n{research}\n" if research else "")
         + ("\nLong videos already published on this channel (don't repeat their angles):\n"
            + "\n".join(f"- {t}" for t in recent[-15:]) + "\n" if recent else "")
+        + style_rules(cfg)
         + f"\nToday's date: {datetime.now(timezone.utc):%B %Y}. Write the script now."
     )
     last: list[str] = []
@@ -371,7 +406,7 @@ def style_problems(data: dict[str, Any]) -> list[str]:
 
 
 def revise_script(client, draft: dict[str, Any], topic: str, research: str,
-                  point_of_view: str = "") -> dict[str, Any]:
+                  point_of_view: str = "", extra_rules: str = "") -> dict[str, Any]:
     """Editor, fact-check and retention pass over an API-written draft.
 
     Returns the revised script, or the draft unchanged if the revision is
@@ -386,6 +421,7 @@ def revise_script(client, draft: dict[str, Any], topic: str, research: str,
             f"Topic: {topic}\n"
             + (f"CHANNEL POINT OF VIEW (keep it):\n{point_of_view}\n" if point_of_view else "")
             + (f"\nRESEARCH BRIEF:\n{research}\n" if research else "\nRESEARCH BRIEF: none was available.\n")
+            + extra_rules
             + f"\nToday's date: {datetime.now(timezone.utc):%B %Y}.\n"
             + f"\nDraft:\n{json.dumps(payload, ensure_ascii=False)}"
         )
@@ -942,7 +978,7 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         data = write_script(channel, cfg, topic, research)
         import openai
         data = revise_script(openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY", "")), data, topic,
-                             research, str(cfg.get("point_of_view", "")))
+                             research, str(cfg.get("point_of_view", "")), style_rules(cfg))
     if not _seen(channel, log).isdisjoint(_topic_keys(data.get("title_a"), data.get("title_b"))):
         raise RuntimeError(f"Repeated long-form title on {channel}; stopping before narration.")
     (work / "script.json").write_text(json.dumps(data, indent=2, ensure_ascii=False))

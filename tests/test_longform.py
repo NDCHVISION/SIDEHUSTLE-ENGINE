@@ -381,3 +381,36 @@ def test_cli_inventory_uses_no_generation(monkeypatch, capsys):
     output = capsys.readouterr().out
     assert "tech: 1 unused" in output and "Next: New" in output
     assert "finance: 1 unused" in output and "luxury: 1 unused" in output
+
+
+# --- Story mode (Luxury long-form pilot, Dec 23, 2026) ---------------------------
+
+def _sent_to_model(monkeypatch, cfg):
+    """The user messages the writer and the editor get for this channel config."""
+    import sys
+    import types
+    from unittest.mock import MagicMock
+    import generate_script as gs
+    sent = []
+
+    def fake(client, system, user, max_tokens):
+        sent.append(user)
+        return _resp(_script())
+
+    monkeypatch.setitem(sys.modules, "openai", types.SimpleNamespace(OpenAI=MagicMock()))
+    monkeypatch.setattr(gs, "_create_script_completion", fake)
+    draft = lf.write_script("luxury", cfg, "A hotel arrival", "brief")
+    lf.revise_script(MagicMock(), draft, "A hotel arrival", "brief", "", lf.style_rules(cfg))
+    return sent
+
+
+def test_story_rules_reach_writer_and_editor(monkeypatch):
+    sent = _sent_to_model(monkeypatch, {"longform_style": "story"})
+    assert len(sent) == 2 and all("STORY SHAPE" in u and "HONEST SCENES" in u for u in sent)
+
+
+def test_other_channels_keep_the_explainer(monkeypatch):
+    assert all("STORY SHAPE" not in u for u in _sent_to_model(monkeypatch, {}))
+    assert lf.style_rules(lf.load_channel_config("luxury"))
+    assert not lf.style_rules(lf.load_channel_config("finance"))
+    assert not lf.style_rules(lf.load_channel_config("tech"))
