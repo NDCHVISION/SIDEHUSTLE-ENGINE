@@ -1,11 +1,15 @@
 """
 youtube/generate_voice.py
-Text-to-speech using ElevenLabs (primary) with gTTS fallback.
+Text-to-speech using ElevenLabs, with a free voice (Kokoro, youtube/free_voice.py)
+when ElevenLabs can't be used: credits spent, key refused, outage.
+
+VOICE_MODE: premium (default) = ElevenLabs, then the free voice; free = always the
+free voice; anything else = the old gTTS path (V2 previews).
 
 Uses eleven_multilingual_v2 (ElevenLabs' highest-quality narration model, the
 same one DreamForge uses) via the with-timestamps endpoint, so word-level
 timings are saved next to the audio (<voice>.mp3.words.json) for synced
-captions. Falls back to the plain endpoint, then gTTS.
+captions.
 Voice settings are tuned per channel personality.
 """
 
@@ -129,6 +133,34 @@ def _generate_gtts(script: str, output_path: str) -> str:
     return str(out)
 
 
+# Which voice made each file, and why ElevenLabs was given up on in this run.
+_PROVIDERS: dict[str, str] = {}
+_eleven_down = ""
+
+
+def voice_provider(path: str) -> str:
+    """"elevenlabs", "kokoro" or "gtts" for a file made in this run ("" if unknown)."""
+    return _PROVIDERS.get(str(path), "")
+
+
+def fallback_reason() -> str:
+    """Why this run left ElevenLabs ("" if it didn't)."""
+    return _eleven_down
+
+
+def _free(script: str, output_path: str, channel: str) -> str:
+    from free_voice import generate_free_voice
+
+    try:
+        out = generate_free_voice(script, output_path, channel)
+    except Exception as exc:  # noqa: BLE001
+        # Quality rule: robotic gTTS is never published. With both voices down, skip the video.
+        why = f"ElevenLabs: {_eleven_down}; " if _eleven_down else ""
+        raise RuntimeError(f"No usable voice ({why}free voice: {exc}); not falling back to gTTS.") from exc
+    _PROVIDERS[out] = "kokoro"
+    return out
+
+
 def generate_voice(
     script: str,
     voice_id: str,
@@ -136,43 +168,43 @@ def generate_voice(
     channel: str = "",
 ) -> str:
     """
-    Generate a voiceover MP3 from a script.
+    Generate a voiceover MP3 from a script and return its path.
 
-    Tries ElevenLabs Turbo v2.5 first.
-    Falls back to gTTS on any failure.
-
-    Args:
-        script:       Plain-text script to convert to speech.
-        voice_id:     ElevenLabs voice ID (empty means gTTS, allowed only when
-                      VOICE_MODE is not premium).
-        output_path:  Destination file path for the MP3.
-        channel:      Channel name for per-channel voice tuning ("finance", "tech", "luxury").
-
-    Returns:
-        Absolute path to the generated MP3 file.
+    premium: ElevenLabs first. If it fails, the free Kokoro voice is used for the rest
+    of the run (owner's decision, Dec 23, 2026: a spent ElevenLabs balance must not stop
+    the channels). gTTS is never published. voice_provider(path) says which voice it was.
     """
+    global _eleven_down
     api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
-    premium = os.environ.get("VOICE_MODE", "premium").strip().lower() == "premium"
+    mode = os.environ.get("VOICE_MODE", "premium").strip().lower()
+
+    if mode == "free":
+        return _free(script, output_path, channel)
+    if mode == "premium":
+        if not _eleven_down:
+            if not (api_key and voice_id):
+                missing = "ELEVENLABS_API_KEY" if not api_key else f"voice id for channel '{channel or '?'}'"
+                _eleven_down = f"{missing} not set"
+            else:
+                try:
+                    out = _generate_elevenlabs(script, voice_id, output_path, channel)
+                    _PROVIDERS[out] = "elevenlabs"
+                    return out
+                except Exception as exc:  # noqa: BLE001
+                    _eleven_down = str(exc)[:200]
+            print(f"[generate_voice] ElevenLabs unavailable ({_eleven_down}); using the free voice")
+        return _free(script, output_path, channel)
 
     if api_key and voice_id:
         try:
-            return _generate_elevenlabs(script, voice_id, output_path, channel)
+            out = _generate_elevenlabs(script, voice_id, output_path, channel)
+            _PROVIDERS[out] = "elevenlabs"
+            return out
         except Exception as exc:  # noqa: BLE001
-            if premium:
-                # Quality rule: in premium mode a robotic gTTS voice is never published.
-                # Failing here skips this channel's upload for the day instead.
-                raise RuntimeError(
-                    f"ElevenLabs failed in premium mode; not falling back to gTTS: {exc}"
-                ) from exc
             print(f"[generate_voice] ElevenLabs failed: {exc}. Falling back to gTTS…")
-    elif premium:
-        # Same rule when the setup is incomplete: a missing key or a missing
-        # voice id (e.g. an unset ELEVENLABS_VOICE_<CHANNEL> secret) used to
-        # drop silently to gTTS and publish a robotic voice.
-        missing = "ELEVENLABS_API_KEY" if not api_key else f"voice id for channel '{channel or '?'}'"
-        raise RuntimeError(f"{missing} not set in premium mode; not falling back to gTTS.")
-
-    return _generate_gtts(script, output_path)
+    out = _generate_gtts(script, output_path)
+    _PROVIDERS[out] = "gtts"
+    return out
 
 
 def generate_voice_with_provenance(
@@ -197,8 +229,7 @@ def generate_voice_with_provenance(
     "missing_api_key", "missing_voice_id", or
     "elevenlabs_call_failed:<error>" (attempted, real exception).
 
-    Purely additive — generate_voice() itself is completely unchanged and
-    remains what youtube/pipeline.py (production) calls. This function
+    generate_voice() is what youtube/pipeline.py (production) calls. This function
     exists for youtube/v2/providers.py's V2 wrapper only.
     """
     if mode != "premium":

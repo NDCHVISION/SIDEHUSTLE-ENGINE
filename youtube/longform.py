@@ -946,13 +946,25 @@ def _choose_input(channel: str, topic: str | None, script_file: str | None,
     return selected, script_file, handmade
 
 
+def one_voice(voices: list[str], sections: list[dict[str, Any]], voice_id: str, channel: str) -> list[str]:
+    """If ElevenLabs gave out partway, redo its sections so one voice carries the whole video."""
+    from generate_voice import generate_voice, voice_provider
+
+    if len({voice_provider(v) for v in voices}) < 2:
+        return voices
+    print("[longform] ElevenLabs stopped partway; redoing its sections in the free voice")
+    return [generate_voice(sec["text"], voice_id, str(Path(v).with_name(Path(v).stem + "_free.mp3")), channel)
+            if voice_provider(v) == "elevenlabs" else v
+            for v, sec in zip(voices, sections)]
+
+
 def make_long_video(channel: str, topic: str | None = None, script_file: str | None = None) -> dict[str, Any]:
     log = _selection_log()
     topic, script_file, handmade = _choose_input(channel, topic, script_file, log)
 
     from fetch_footage import fetch_footage
     from generate_video import generate_video
-    from generate_voice import generate_voice
+    from generate_voice import fallback_reason, generate_voice, voice_provider
     from research import research_topic
     from upload_youtube import token_channel, upload_video, keyword_filename
 
@@ -988,6 +1000,7 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
     # Voice every section first, then measure: the voice's own pace decides the length.
     voices = [generate_voice(sec["text"], voice_id, str(work / f"s{i:02d}_voice.mp3"), channel)
               for i, sec in enumerate(data["sections"])]
+    voices = one_voice(voices, data["sections"], voice_id, channel)
     seconds = [probe_duration(v) for v in voices]
     print(f"[longform] Narration: {format_timestamp(sum(seconds))}")
     client = None
@@ -1011,6 +1024,8 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
             changed = True
         if not changed:
             break
+        voices = one_voice(voices, data["sections"], voice_id, channel)
+        seconds = [probe_duration(v) for v in voices]
         print(f"[longform] Narration now {format_timestamp(sum(seconds))}")
     (work / "script.json").write_text(json.dumps(data, indent=2, ensure_ascii=False))
     if sum(seconds) < MIN_SECONDS:
@@ -1086,6 +1101,7 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         "video_id": video_id, "title": data["title_a"], "title_b": data.get("title_b"),
         "duration_s": round(total), "words": script_words(data), "sections": titles,
         "thumbnail_texts": texts, "thumbnail_set": thumb_set, "covers": saved, "status": "private_for_review",
+        "voice_provider": voice_provider(voices[0]),
     }
     if handmade:
         entry["script_file"] = str(script_file)
@@ -1097,7 +1113,9 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     notify(
         f"**[{channel.upper()}] Long video ready for review (private)** — {data['title_a']} "
-        f"({format_timestamp(total)})\nhttps://studio.youtube.com/video/{video_id}/edit"
+        f"({format_timestamp(total)})"
+        + (f"\nFree voice used, ElevenLabs unavailable: {fallback_reason()}" if fallback_reason() else "")
+        + f"\nhttps://studio.youtube.com/video/{video_id}/edit"
     )
     print(f"[longform] Uploaded PRIVATE for review: https://studio.youtube.com/video/{video_id}/edit")
     return entry

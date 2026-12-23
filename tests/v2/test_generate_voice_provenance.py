@@ -101,7 +101,7 @@ class TestGenerateVoiceWithProvenance:
         unaffected by this addition. Outside premium mode it still uses gTTS
         when ElevenLabs is unavailable."""
         monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
-        monkeypatch.setenv("VOICE_MODE", "free")
+        monkeypatch.setenv("VOICE_MODE", "preview")
         with patch.object(generate_voice, "_generate_gtts", return_value="/fake/out.mp3") as mock_gtts:
             result = generate_voice.generate_voice(
                 script="test script", voice_id="voice_123", output_path="/fake/out.mp3", channel="finance",
@@ -110,31 +110,52 @@ class TestGenerateVoiceWithProvenance:
         mock_gtts.assert_called_once()
 
 
-class TestPremiumNeverUsesGtts:
-    """Quality rule: premium runs never publish a gTTS voice."""
+class TestPremiumFallsBackToFreeVoice:
+    """Owner's decision, Dec 23, 2026: with ElevenLabs out, use the free voice, never gTTS."""
 
-    def test_missing_key_raises_in_premium(self, monkeypatch):
-        monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
-        monkeypatch.setenv("VOICE_MODE", "premium")
-        with patch.object(generate_voice, "_generate_gtts") as mock_gtts:
-            with pytest.raises(RuntimeError):
-                generate_voice.generate_voice("s", "voice_123", "/fake/out.mp3", "finance")
-        mock_gtts.assert_not_called()
-
-    def test_elevenlabs_failure_raises_in_premium(self, monkeypatch):
+    @pytest.fixture(autouse=True)
+    def fresh(self, monkeypatch):
+        monkeypatch.setattr(generate_voice, "_eleven_down", "")
+        monkeypatch.setattr(generate_voice, "_PROVIDERS", {})
         monkeypatch.setenv("ELEVENLABS_API_KEY", "k")
         monkeypatch.setenv("VOICE_MODE", "premium")
-        with patch.object(generate_voice, "_generate_elevenlabs", side_effect=Exception("down")), \
-             patch.object(generate_voice, "_generate_gtts") as mock_gtts:
-            with pytest.raises(RuntimeError):
-                generate_voice.generate_voice("s", "voice_123", "/fake/out.mp3", "finance")
-        mock_gtts.assert_not_called()
 
+    @pytest.fixture
+    def free(self):
+        import free_voice
+        with patch.object(free_voice, "generate_free_voice", side_effect=lambda s, out, ch="": out) as m, \
+             patch.object(generate_voice, "_generate_gtts") as gtts:
+            yield m
+            gtts.assert_not_called()
 
-    def test_missing_voice_id_raises_in_premium(self, monkeypatch):
-        monkeypatch.setenv("ELEVENLABS_API_KEY", "k")
-        monkeypatch.setenv("VOICE_MODE", "premium")
-        with patch.object(generate_voice, "_generate_gtts") as mock_gtts:
-            with pytest.raises(RuntimeError, match="voice id"):
-                generate_voice.generate_voice("s", "", "/fake/out.mp3", "luxury")
-        mock_gtts.assert_not_called()
+    def test_elevenlabs_is_still_first(self, free):
+        with patch.object(generate_voice, "_generate_elevenlabs", return_value="/f/a.mp3"):
+            assert generate_voice.generate_voice("s", "v", "/f/a.mp3", "finance") == "/f/a.mp3"
+        free.assert_not_called()
+        assert generate_voice.voice_provider("/f/a.mp3") == "elevenlabs" and not generate_voice.fallback_reason()
+
+    def test_failure_uses_free_voice_and_stays_on_it(self, free):
+        with patch.object(generate_voice, "_generate_elevenlabs", side_effect=Exception("401")) as eleven:
+            generate_voice.generate_voice("s", "v", "/f/a.mp3", "finance")
+            generate_voice.generate_voice("s", "v", "/f/b.mp3", "finance")
+        assert eleven.call_count == 1 and free.call_count == 2
+        assert generate_voice.voice_provider("/f/b.mp3") == "kokoro" and "401" in generate_voice.fallback_reason()
+
+    def test_missing_key_or_voice_id_uses_free_voice(self, free, monkeypatch):
+        generate_voice.generate_voice("s", "", "/f/a.mp3", "luxury")
+        assert "voice id" in generate_voice.fallback_reason()
+
+    def test_free_mode_never_calls_elevenlabs(self, free, monkeypatch):
+        monkeypatch.setenv("VOICE_MODE", "free")
+        with patch.object(generate_voice, "_generate_elevenlabs") as eleven:
+            generate_voice.generate_voice("s", "v", "/f/a.mp3", "tech")
+        eleven.assert_not_called()
+
+    def test_both_voices_down_raises_instead_of_gtts(self):
+        import free_voice
+        with patch.object(generate_voice, "_generate_elevenlabs", side_effect=Exception("401")), \
+             patch.object(free_voice, "generate_free_voice", side_effect=RuntimeError("no model")), \
+             patch.object(generate_voice, "_generate_gtts") as gtts:
+            with pytest.raises(RuntimeError, match="401.*no model"):
+                generate_voice.generate_voice("s", "v", "/f/a.mp3", "finance")
+        gtts.assert_not_called()

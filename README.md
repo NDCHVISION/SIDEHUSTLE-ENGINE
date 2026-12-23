@@ -370,7 +370,7 @@ SIDEHUSTLE-ENGINE/
 │   ├── hooks/                          ← 50 viral hooks per niche
 │   ├── affiliates/                     ← Affiliate offer YAMLs
 │   ├── generate_script.py              ← GPT-4o script writer
-│   ├── generate_voice.py               ← ElevenLabs / gTTS
+│   ├── generate_voice.py               ← ElevenLabs, free Kokoro voice when it is out
 │   ├── fetch_footage.py                ← Pexels + Pixabay
 │   ├── generate_video.py               ← MoviePy assembler
 │   ├── upload_youtube.py               ← YouTube Data API v3

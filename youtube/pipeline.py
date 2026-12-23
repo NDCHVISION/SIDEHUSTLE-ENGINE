@@ -29,7 +29,7 @@ from fetch_footage import extract_keywords, fetch_footage
 from generate_ai_footage import generate_ai_footage
 from generate_script import generate_script
 from generate_video import generate_video
-from generate_voice import generate_voice
+from generate_voice import fallback_reason, generate_voice, voice_provider
 from research import research_topic
 from upload_instagram import upload_to_instagram
 from upload_tiktok import upload_to_tiktok
@@ -721,7 +721,10 @@ def run_pipeline(channel: str) -> None:
             channel=channel,
         )
         temp_files.extend([voice_path, voice_path + ".words.json"])
-        print(f"[pipeline] Voice: {voice_path}")
+        log_entry["voice_provider"] = voice_provider(voice_path)
+        print(f"[pipeline] Voice: {voice_path} ({log_entry['voice_provider']})")
+        if fallback_reason():
+            _send_discord(f"[{channel}] Free voice used, ElevenLabs unavailable: {fallback_reason()}")
     except Exception as exc:
         _send_discord(f"[{channel}] Step 7 FAILED (generate voice): {exc}", is_error=True)
         raise
