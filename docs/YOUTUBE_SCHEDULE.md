@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-191 Shorts on this channel (69 different topics), 11 long-form.
+192 Shorts on this channel (70 different topics), 11 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -58,6 +58,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 13:40 | finance | What $100/month becomes in 20 years | The Cost of Waiting to Invest $100 Monthly | [jCMr9IVyiQg](https://youtu.be/jCMr9IVyiQg) | uploaded |
 | 2026-12-20 11:51 | finance | How insurance turns one disaster into something affordable | Homeowners Insurance: Check This Before a Fire | [tgP6jI9rDvQ](https://youtu.be/tgP6jI9rDvQ) | uploaded |
 | 2026-12-19 11:44 | finance | How the IRS forces you to withdraw from retirement accounts | Miss a $20,000 RMD? The Tax Could Be $5,000 | [MAUQnJ4Wons](https://youtu.be/MAUQnJ4Wons) | uploaded |
 | 2026-12-18 14:51 | finance | How an HSA's triple tax advantage actually compounds | HSA Investing: Spend Now or Save Receipts? | [QfRAmK-wpAs](https://youtu.be/QfRAmK-wpAs) | uploaded |
@@ -252,7 +253,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-224 Shorts on this channel (64 different topics), 8 long-form.
+225 Shorts on this channel (65 different topics), 8 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -286,6 +287,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 13:39 | tech | Why SIM swap attacks happen and how to lock your phone number | No Service? Your Number May Be at Risk | [f8kmhs1FqeA](https://youtu.be/f8kmhs1FqeA) | uploaded |
 | 2026-12-20 14:20 | tech | The privacy settings to change on a new phone in five minutes | Three Phone Privacy Mistakes to Fix Right Away | [Ad0fWaNxsMg](https://youtu.be/Ad0fWaNxsMg) | uploaded |
 | 2026-12-20 11:51 | tech | Why your phone number is the master key to your accounts | How SIM Swaps Redirect Login Texts | [B5pju9OrkrM](https://youtu.be/B5pju9OrkrM) | held for review |
 | 2026-12-19 11:44 | tech | How to stop your phone from showing private texts on the lock screen | Hide Lock Screen Text on iPhone and Android | [s_a-wOe1gu0](https://youtu.be/s_a-wOe1gu0) | uploaded |
@@ -513,7 +515,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-222 Shorts on this channel (62 different topics), 10 long-form.
+223 Shorts on this channel (63 different topics), 10 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -549,6 +551,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 13:41 | luxury | Why the richest house on the street is usually the plainest | Why Wealthy Homes Can Look Plain | [5rIbsrJk07w](https://youtu.be/5rIbsrJk07w) | uploaded |
 | 2026-12-20 11:51 | luxury | Why the rich repair expensive things instead of replacing them | Vintage Watch Owners Protect This Detail | [V8YecufnVm0](https://youtu.be/V8YecufnVm0) | uploaded |
 | 2026-12-19 11:44 | luxury | How wealthy families pass down rules, not just money | How Wealthy Families Prepare Heirs | [7eJpc3vl6uk](https://youtu.be/7eJpc3vl6uk) | uploaded |
 | 2026-12-18 12:14 | luxury | What a $50,000 hotel night buys that a normal room never will | What a $50,000 Hotel Quote Really Includes | [bY-HBjHIHJE](https://youtu.be/bY-HBjHIHJE) | uploaded |
