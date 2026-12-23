@@ -1,0 +1,37 @@
+# Luxury long-form pilot: bend a proven format (proposed Dec 23, 2026)
+
+Source: @wannercashcow, "You can Make $500/Day Making Faceless AI Videos" (X, Dec 16, 2026). He sells coaching and his income figures are unverified. Only the method is used here.
+
+## Why
+
+- Public long-form, read Dec 23: 18 videos, 212 views in total, median 5 to 6. Even if every view watched to the end, that is about 37 watch hours.
+- Luxury's Michelin video (public Dec 20) went from 11 to 97 views between Dec 21 and Dec 23. Every other long-form is at 18 or under.
+- Luxury Shorts already win on the same angle: The Quiet Rule for Cash and Cards (1K), How a $50,000 Suite Remembers Preferences (959), The Quiet Rule Behind Luxury Spending (854).
+- Small channels are getting long-form views there now: "Why Old Money Never Says Thank You to a Compliment" (259K, 3.6K subs), "What Happens When a President Stays at Your Hotel?" (79K, 172 subs), "What Quietly Rich People Notice About You in 10 Seconds" (38K, 671 subs).
+- Caution: those are spikes. The first channel's next two videos sit at 6.6K and 1.8K; the second channel's neighbors sit at 139 and 43.
+
+## The test
+
+One variable: the packaging angle (a rule or scene from inside wealth, instead of an explainer). Voice, length, covers and research route stay the same. Thursdays 5:00 PM CT. The Sunday videos already booked (Jan 3, Jan 10) are the comparison.
+
+| Date | Working title | Bends |
+| --- | --- | --- |
+| Jan 7 | Why the Wealthy Tip Small and Often, Not Big and Once | Already made (Q4Moxnd3sSY, private). Use title B |
+| Jan 14 | What Happens Inside a Hotel When a Billionaire Checks In | The $50,000 suite Short |
+| Jan 21 | Why Old Money Never Talks About Price | The Quiet Rule Shorts |
+| Jan 28 | What a Great Restaurant Notices in Your First 10 Seconds | The Michelin long-form |
+
+Cover pattern: two covers in the usual Luxury look, one clearly different (Jan 21), then back.
+
+## Decision (7-day views, read Feb 4)
+
+- Two or more of the four at 100+ views: make this the Luxury long-form rule.
+- One: run four more.
+- None: hold Luxury long-form and keep the Shorts.
+
+## Not adopted
+
+- Copying a rival's script structure or uploading its thumbnail for a rework: this is the interchangeable content YouTube's monetization policy targets.
+- AI hosts with invented careers.
+- Bodycam and interrogation footage: off brand.
+- New channels, or $400 to $700 a month in tools, before one format works.
