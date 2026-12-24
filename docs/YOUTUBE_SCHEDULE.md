@@ -253,7 +253,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-225 Shorts on this channel (65 different topics), 12 long-form.
+225 Shorts on this channel (65 different topics), 13 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -274,6 +274,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
+| 2026-12-24 12:51 | Old Phone Trade-In: Check These 3 Things Before Wiping | 9.3 | [z6ClUMjKJ5I](https://youtu.be/z6ClUMjKJ5I) | private for review |
 | 2026-12-24 12:15 | Old Phone Trade-In: Check These 3 Things Before Wiping | 9.3 | [9FD4Fzajy3Y](https://youtu.be/9FD4Fzajy3Y) | private for review |
 | 2026-12-24 00:23 | Old Phone Trade-In: Check These 3 Things Before Wiping | 9.3 | [8h5Yb4uF5Nc](https://youtu.be/8h5Yb4uF5Nc) | private for review |
 | 2026-12-23 21:10 | Old Phone Trade-In: Check These 3 Things Before Wiping | 9.3 | [860FMb2IcQ4](https://youtu.be/860FMb2IcQ4) | private for review |
