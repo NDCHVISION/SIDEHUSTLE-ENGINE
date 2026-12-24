@@ -1,0 +1,51 @@
+# NDCH Finance topic library. One topic per line. Specific > vague.
+# Lane (2026-12-23 review): the number on paper versus the number you keep. Every topic puts
+# the viewer in a scene they know (payday, the dealership, the checkout, the bank app) where a
+# rule they were never told about costs or saves them money. No "how X works" lessons.
+# These go out before the older system topics in v2/config/finance_topic_universe.json.
+You got a $5,000 bonus and the deposit was far smaller: where the rest went
+Your job offer says $70,000. What actually lands in your account every two weeks
+The dealer asks what monthly payment you want, and why you never answer that
+You returned the item, but the store card still charged you interest
+Your bank app shows two balances, and spending from the wrong one costs you
+The gym you quit in March is still charging you in December
+Why the hotel holds money on your debit card days after you check out
+The gas pump that freezes $100 or more on your card for a $30 fill-up
+You paid your card in full and still got an interest charge next month
+Zero percent for 18 months, and the one missed detail that bills you all the interest at once
+The free trial that starts charging you while you sleep, and the one-minute fix
+Your insurance renewal went up and nobody called: the call that can bring it down
+Your car is totaled and the check is less than you still owe
+The rent went up $150 a month. What that raise has to be before taxes to cover it
+You leave your job on Friday. What happens to the 401(k) money your boss put in
+The old 401(k) you forgot at your last job, and how to find it
+Cashing out a $10,000 401(k) when you change jobs: what you actually keep
+Your tax refund was $3,000, and why that is your own money coming back late
+The side job paid you $2,000. The part of it that was never yours
+Your friend asks you to co-sign, and what your credit report says the next morning
+You closed your oldest credit card to be responsible, and your score dropped
+The medical bill in your mailbox may not be the final price: what to ask for first
+Your paycheck has a line you never read, and it may be paying for something you don't use
+The store asks "want to save 20% today?" and what saying yes really costs
+Splitting dinner on a payment app: the mistake that sends money you may never get back
+You sent the money to the wrong person. What your bank can and can't do next
+The ATM charged you twice for one withdrawal: the two fees most people miss
+Why the house you can afford and the house the bank approves are two different numbers
+The mortgage payment that went up on a fixed-rate loan
+The closing table surprise: what buyers pay on top of the down payment
+You make one extra mortgage payment a year. What it takes off the end
+The car loan where you owe more than the car is worth on day one
+A 72-month car loan feels cheaper every month. What the last two years cost you
+The checked box at the airline checkout that quietly adds to your fare
+Paying in dollars on a card machine abroad, and why the screen wants you to say yes
+The delivery app price versus the price at the counter for the same meal
+Your savings account pays almost nothing, and your bank is counting on you not checking
+Your parent dies and the bank asks for one form that skips the court
+The name on your life insurance may still be your ex
+The gift card in your drawer is losing you money, and the rule that protects it
+The payday advance app that costs more than it looks per dollar borrowed
+You were paid late, the bill was not: how one overdraft becomes three
+The warranty pitch at the register, and the cover your card may already give you
+Your raise put you in a new bracket. Why you still take home more
+The collector calls about a debt you don't recognize: the sentence to say first
+Your deposit is due back when you move out. The photo that wins the argument

@@ -2,7 +2,9 @@ channel_name: "NDCH Finance"
 niche: finance
 # The channel's consistent angle, injected into every script prompt (keeps
 # videos distinct, not template-like; see YouTube's inauthentic-content policy).
-point_of_view: "Explain the mechanism behind a money rule: how it actually works, with real numbers, so the viewer can check it themselves. Calm and precise, never hype or get-rich promises."
+point_of_view: "The number on paper versus the number you keep. Put the viewer in a money moment they have lived (payday, the dealership, the checkout, the bank app), show the rule nobody told them that is working against them, then the exact move that keeps the money. Real numbers they can check, plain words, on their side. Calm and a little blunt; never a lesson, never hype, never get-rich promises."
+# Until Dec 23, 2026 this asked for "the mechanism behind a money rule", and Shorts came out as lessons.
+editor_keeps_voice: true    # the editor pass keeps this point of view instead of flattening it
 target_audience: "US"
 publishing:
   paused: false         # true = stop publishing (no API spend)

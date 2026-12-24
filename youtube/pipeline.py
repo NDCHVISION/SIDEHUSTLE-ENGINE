@@ -765,10 +765,10 @@ def run_pipeline(channel: str) -> None:
                 for rec in past.get("footage") or []:
                     if isinstance(rec, dict) and rec.get("id"):
                         recent_ids.add(str(rec["id"]))
-            broll = [q for q in (script_data.get("broll_queries") or []) if isinstance(q, str)][:6]
+            broll = [q for q in (script_data.get("broll_queries") or []) if isinstance(q, str)][:12]
             footage_records: list[dict[str, Any]] = []
             footage_paths = fetch_footage(
-                keywords, count=8, topic=topic,
+                keywords, count=14, topic="" if len(broll) >= 7 else topic,
                 priority_queries=broll,
                 exclude_ids=recent_ids,
                 records_out=footage_records,
@@ -786,7 +786,7 @@ def run_pipeline(channel: str) -> None:
     try:
         music_path = generate_music_bed(channel, str(TEMP_DIR / f"{channel}_music_{datetime.now().strftime('%H%M%S')}.mp3"))
         if music_path:
-            temp_files.append(music_path)
+            temp_files.append(music_path)     # only the plain renderer needs the file
     except Exception as exc:  # noqa: BLE001
         print(f"[pipeline] Music bed failed (non-fatal): {exc}")
 
@@ -796,6 +796,13 @@ def run_pipeline(channel: str) -> None:
     chosen_title = script_data["title_a"] if title_choice == "a" else script_data["title_b"]
     hook_text = hook_card_text(script_data.get("on_screen_hook"), chosen_title)
     log_entry["on_screen_hook"] = hook_text
+    # Opening test (from Dec 24, 2026): the moving 3D object, or the first shot under the
+    # headline. `render.opening` in the log says which one ran.
+    render_info: dict[str, Any] = {}
+    hero = None
+    from heroes import object_day, pick
+    if object_day(datetime.now(timezone.utc).date()):
+        hero = pick(channel, hook_text, chosen_title, topic)
     try:
         print("[pipeline] Generating video…")
         video_filename = f"{channel}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.mp4"
@@ -808,7 +815,12 @@ def run_pipeline(channel: str) -> None:
             output_path=video_path,
             hook_text=hook_text,
             music_path=music_path,
+            channel=channel,
+            hero=hero,
+            seed=datetime.now(timezone.utc).toordinal(),
+            info=render_info,
         )
+        log_entry["render"] = render_info
         temp_files.append(video_path)
         print(f"[pipeline] Video: {video_path}")
     except Exception as exc:

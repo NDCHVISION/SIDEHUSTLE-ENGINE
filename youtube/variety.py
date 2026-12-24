@@ -213,7 +213,9 @@ def select_topic(
     library = load_topic_library(channel, seed_topics)
     never = [t for t in library if _norm(t) not in ever]
     if never:
-        return pick(never)
+        # The hand-written lane file goes before the older system topics (Finance has both).
+        lane = {_norm(t) for t in _read_lines(TOPICS_DIR / f"{channel}_topics.txt")}
+        return pick([t for t in never if _norm(t) in lane] or never)
     fresh_preferred = [p for p in preferred if p and _norm(p) not in blocked]
     if fresh_preferred:
         return pick(fresh_preferred)

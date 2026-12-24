@@ -57,7 +57,8 @@ def test_only_luxury_opts_in():
             assert cfg["editor_keeps_voice"] is True
             assert "never lecture" in cfg["point_of_view"]
         else:
-            assert not cfg.get("title_words_allowed") and not cfg.get("editor_keeps_voice")
+            assert not cfg.get("title_words_allowed")
+            assert bool(cfg.get("editor_keeps_voice")) is (ch == "finance")     # Finance joined on Dec 23, 2026
 
 
 def _entry(days_old, **kw):

@@ -331,10 +331,36 @@ def generate_video(
     shot_seconds: float | None = None,
     use_music: bool = True,
     encode_preset: str = "slow",
+    channel: str = "",
+    hero: str | None = None,
+    chapter: str = "",
+    chapter_no: int = 0,
+    subscribe: bool | None = None,
+    seed: int = 0,
+    info: dict[str, Any] | None = None,
 ) -> str:
     """Render one video. shot_seconds / use_music / encode_preset default to the
     Shorts behaviour; the long-form builder renders sections with longer shots,
     no per-section music (one bed is mixed over the joined video) and a faster preset."""
+    # The NDCH look (youtube/studio_render.py). Anything that goes wrong there falls
+    # back to the plain renderer below, so a day's video is never lost to styling.
+    if os.environ.get("VIDEO_STYLE", "studio").strip().lower() != "plain":
+        timed = read_words_sidecar(voice_path)
+        name = channel or str(channel_config.get("niche") or "finance")
+        try:
+            from studio_render import render
+            done = render(footage_paths, timed, voice_path, output_path, name, video_format=video_format,
+                          hook=hook_text, hero=hero, chapter=chapter, chapter_no=chapter_no, subscribe=subscribe,
+                          music=use_music, seed=seed, shot_seconds=shot_seconds)
+            print(f"[generate_video] Studio look: {done}")
+            if info is not None:
+                info.update(done)
+            return output_path
+        except Exception as exc:  # noqa: BLE001
+            print(f"[generate_video] Studio look failed ({exc}); using the plain renderer")
+            if info is not None:
+                info["fallback"] = str(exc)[:200]
+
     preset = FORMAT_PRESETS.get(video_format, FORMAT_PRESETS["short"])
     tw, th = preset["width"], preset["height"]
 

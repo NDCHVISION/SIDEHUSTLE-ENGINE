@@ -45,11 +45,14 @@ at the very end as the tool that makes the solution easy.
 The #1 rule: if someone stripped out the last 5 seconds, the video should STILL be worth watching.
 
 STRUCTURE (about 30 seconds total):
-1. HOOK (0–3 sec): One sentence that creates instant curiosity using a surprising fact, \
-a counterintuitive claim, or a common mistake most people make. Start with the INSIGHT, \
-not the product. Examples: "67% of people with savings accounts are actually losing money." \
-/ "The budgeting method financial advisors won't tell you about..." \
-/ "Here's why working harder is making you poorer."
+1. HOOK (0–3 sec): One sentence, 14 words at most, that puts the viewer inside a moment \
+where something of theirs is at stake: their money, their phone, their privacy, how others \
+read them. Two of every three people swipe away in the first second, so the stake comes in \
+the first six words, never after a setup. Openings that held people on these channels: \
+"Your stolen iPhone is unlocked, and the thief knows its passcode." / "Your phone lights up \
+at dinner, and everyone can read the text." / "At a hotel valet, the old-money move is \
+handing over one plain card." Openings that lost them: definitions, "many people think", \
+"when market rates rise", anything that sounds like the start of a lesson.
    The first sentence must be about THIS topic and instantly recognizable: a concrete \
 moment, object, number, or setting the viewer has seen or lived. Never open with an \
 abstract metaphor the viewer has to decode, a generic "secret they don't want you to know", \
@@ -60,7 +63,8 @@ Short punchy sentences. Sound like a smart friend, not a textbook. The viewer sh
 they learned something real — even if they never click the link.
 
 3. SOFT CTA (25–28 sec): One sentence naturally connecting the insight to the affiliate tool. \
-"The app I use to actually do this is [name] — link in bio." NOT a sales pitch. Just a tip.
+"The app I use to actually do this is [name] — link in bio." NOT a sales pitch. Just a tip. \
+With no affiliate tool there is no CTA at all: go straight to the loop line.
 
 4. LOOP LINE (28–30 sec): The final sentence leads straight back into the opening line, \
 so when the Short replays it sounds continuous (e.g. it ends on a setup that the first \
@@ -81,14 +85,17 @@ Return ONLY a JSON object with these exact keys (no markdown fences, no extra te
   "description": "<see DESCRIPTION below>",
   "script": "<full voiceover script as plain text — write exactly as spoken>",
   "tags": ["<tag1>", ..., "<tag10>"],
-  "broll_queries": ["<shot 1>", "<shot 2>", "<shot 3>", "<shot 4>", "<shot 5>"],
+  "broll_queries": ["<shot 1>", "<shot 2>", ..., "<shot 10>"],
   "word_count": <integer>
 }
 
-ON-SCREEN HOOK: 3–6 words shown big on screen for the first two seconds, while the first \
-sentence is spoken. It states the stakes or opens the question the first sentence answers, \
-so a viewer who reads it before hearing anything wants the answer (e.g. "Your savings are shrinking", \
-"This fee costs you $400"). Not the title, no hashtags, no emoji, no question words like "did you know", \
+ON-SCREEN HOOK: 2–5 words filling the screen for the first two seconds, while the first \
+sentence is spoken. It is the only thing most people will ever read, so it must work alone, with \
+the sound off, in under a second: plain words, one idea, a stake or a tension about the VIEWER \
+or a person they can picture. Strong: "Thief knows your passcode", "Your savings are shrinking", \
+"This fee costs you $400", "They read your texts", "Rich people skip this". Weak, never write \
+these: "Balance doesn't buy votes", "Real page, unsupported claim", "Bond funds lose value", \
+"Invest $100 for 20 years" (labels, riddles or lesson titles with nobody in them). Not the title, no hashtags, no emoji, no question words like "did you know", \
 and never promise anything the script doesn't deliver.
 
 DESCRIPTION: 60–120 words. Line 1 restates the hook using the main search phrase. \
@@ -97,9 +104,11 @@ actually type into YouTube search about this topic (no keyword stuffing). Then t
 CTA with URL if there is one, otherwise "Follow for more". End with 3–5 relevant hashtags \
 including #Shorts.
 
-broll_queries: five stock-footage searches, 2–4 words each, in script order. Each names a \
+broll_queries: ten stock-footage searches, 2–4 words each, in script order, about one per sentence or clause. Each names a \
 DIFFERENT concrete shot that literally shows what is being said at that point \
 (e.g. "hand tapping phone screen", "luxury watch close up", "credit card bill on table"). \
+The first one is the opening shot: a face, a hand or an object doing something, never a skyline \
+or an empty room. Name what a camera can film, not app screens or documents. \
 No abstract words like success, wealth, or technology on their own.""" + US_AUDIENCE_RULES
 
 
@@ -184,8 +193,8 @@ def _build_user_prompt(
         )
     else:
         affiliate_note = (
-            "\nNO AFFILIATE: End the video with a genuine call to action — "
-            "tell the viewer to follow/subscribe for more tips like this. "
+            "\nNO AFFILIATE: Never ask the viewer to follow, like or subscribe; the video shows "
+            "its own subscribe button. End on the loop line. "
             "Do NOT mention any product, app, or service. "
             "The video should be 100% educational with no commercial angle.\n"
         )
@@ -225,8 +234,10 @@ EDITOR_PROMPT_SHORT = """You are a tough editor for viral faceless YouTube Short
 draft as JSON and return an improved version as JSON with exactly the same keys.
 
 Check and fix, in this order:
-1. First sentence: it must be about THIS topic and stop the scroll (a concrete moment, number, \
-or mistake the viewer recognizes). Rewrite it if it is generic, abstract, or off-topic.
+1. First sentence: 14 words at most, about THIS topic, with the viewer's own stake in the first \
+six words (a concrete moment, number, or mistake they recognize). Rewrite it if it is generic, \
+abstract, off-topic, or sounds like the start of a lesson. Then read the on-screen hook alone, \
+as if muted: if a stranger wouldn't know what they could lose or find out, rewrite it.
 2. Every sentence earns its place. Cut filler, repetition, throat-clearing and hedging.
 3. Facts: keep only claims that are accurate and stated with appropriate certainty. Remove or \
 soften anything you cannot stand behind. Never invent numbers.
@@ -242,7 +253,7 @@ unless the user message says this video's title may.
 9. No em dashes or en dashes in any field. Use a comma, a period or "to" instead.
 
 Keep broll_queries in script order and matching what is said; adjust them if you changed the script. \
-Keep on_screen_hook to 3–6 words that match the first sentence; rewrite it if you changed that sentence. \
+Keep on_screen_hook to 2–5 words that match the first sentence; rewrite it if you changed that sentence. \
 Keep titles under 60 characters. Replace any non-US framing (pounds, UK programs, British spelling) \
 with the US equivalent. Return ONLY the JSON object.""" + US_AUDIENCE_RULES
 

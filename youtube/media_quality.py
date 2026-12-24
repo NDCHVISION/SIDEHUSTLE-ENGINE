@@ -186,9 +186,21 @@ def plan_shots(
 
 def generate_music_bed(channel: str, output_path: str, timeout: int = 90) -> str | None:
     """
-    Ask ElevenLabs for a short instrumental bed (looped by the renderer).
-    Returns the file path, or None on any failure (video renders without it).
+    A short instrumental bed (looped by the renderer), or None on any failure.
+
+    Made for free by youtube/sound.py. It used to come from ElevenLabs, which spent voice
+    credits on music and left videos silent underneath when they ran out (Dec 21, 2026).
+    MUSIC_SOURCE=elevenlabs brings the old source back.
     """
+    if os.environ.get("MUSIC_SOURCE", "free").strip().lower() != "elevenlabs":
+        try:
+            import zlib
+
+            from sound import save_bed
+            return save_bed(channel.lower(), output_path, zlib.crc32(output_path.encode()) % 10000)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[media_quality] Free music bed failed (non-fatal): {exc}")
+            return None
     api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     if not api_key:
         return None

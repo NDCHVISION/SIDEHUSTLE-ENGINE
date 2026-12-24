@@ -776,6 +776,17 @@ def render_thumbnail(photo_path: str | None, text: str, variant: str, channel: s
     return out_path
 
 
+def make_cover(photo: str | None, text: str, variant: str, channel: str, data: dict[str, Any],
+               out_path: str, logo: str | None = None) -> str:
+    """The designed NDCH cover (covers.py); the plain layout above if that can't be drawn."""
+    try:
+        from covers import render_cover
+        return render_cover(photo, text, variant, channel, hero_for(channel, "", data, 0), out_path)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[longform] Designed cover {variant} failed ({exc}); using the plain one")
+        return render_thumbnail(photo, text, variant, channel, out_path, logo)
+
+
 def fetch_thumbnail_photo(query: str, out_path: str) -> str | None:
     key = os.environ.get("PEXELS_API_KEY", "").strip()
     if not key or not query:
@@ -974,6 +985,14 @@ def without_replaced(log: list[dict[str, Any]], video_id: str, channel: str) -> 
     return [r for r in log if not (r.get("channel") == channel and r.get("video_id") in gone)]
 
 
+def hero_for(channel: str, section_title: str, data: dict[str, Any], i: int) -> str | None:
+    """The 3D object on a section's title card: its own subject, or the video's on the first card."""
+    import heroes
+    if i == 0:
+        return heroes.pick(channel, str(data.get("title_a", "")), str(data.get("title_b", "")), " ".join(data.get("tags") or [])[:200])
+    return heroes.pick(channel, section_title, str(data["sections"][i].get("text", ""))[:400], str(data.get("title_a", "")))
+
+
 def clips_needed(seconds: float) -> int:
     """Enough clips that a section rarely shows one twice."""
     return max(MIN_CLIPS_PER_SECTION, min(CLIPS_PER_SECTION, math.ceil(seconds / SHOT_SECONDS_LONG)))
@@ -1083,6 +1102,7 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
     used_ids: set[str] = {str(i).lower() for i in (handmade or {}).get("footage_skip_ids") or []}
     footage_log: list[dict[str, Any]] = []
     section_videos, durations, titles = [], [], []
+    subscribe_in = min(3, len(data["sections"]) - 1)      # once, after the video has given something
     for i, sec in enumerate(data["sections"]):
         print(f"[longform] Section {i + 1}/{len(data['sections'])}: {sec['title']}")
         voice = voices[i]
@@ -1104,6 +1124,8 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
             footage_paths=clips, voice_path=voice, script=sec["text"], channel_config=cfg,
             output_path=str(work / f"s{i:02d}.mp4"), video_format="long", hook_text="",
             shot_seconds=SHOT_SECONDS_LONG, use_music=False, encode_preset="veryfast",
+            channel=channel, chapter=sec["title"] if i else str((data.get("thumbnail_texts") or [sec["title"]])[0]),
+            chapter_no=i, hero=hero_for(channel, sec["title"], data, i), subscribe=i == subscribe_in, seed=i,
         )
         section_videos.append(video)
         durations.append(probe_duration(video))
@@ -1140,8 +1162,8 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
     logo = fetch_channel_logo(channel, str(work / "logo.jpg"))
     texts = (data.get("thumbnail_texts") or [data["title_a"]])
     thumb_stem = Path(final_name).stem  # keyword filename, same as the video's
-    thumbs = [render_thumbnail(photo, texts[min(i, len(texts) - 1)], v, channel,
-                               str(work / f"{thumb_stem}-thumbnail-{v.lower()}.jpg"), logo)
+    thumbs = [make_cover(photo, texts[min(i, len(texts) - 1)], v, channel, data,
+                         str(work / f"{thumb_stem}-thumbnail-{v.lower()}.jpg"), logo)
               for i, v in enumerate(("A", "B", "C"))]
 
     video_id = upload_video(

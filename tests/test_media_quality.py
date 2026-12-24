@@ -118,10 +118,19 @@ class TestVoiceTimestamps:
 
 class TestMusicBed:
     def test_no_key_returns_none(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("MUSIC_SOURCE", "elevenlabs")
         monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
         assert mq.generate_music_bed("finance", str(tmp_path / "m.mp3")) is None
 
+    def test_free_by_default_and_never_calls_the_paid_api(self, monkeypatch, tmp_path):
+        monkeypatch.delenv("MUSIC_SOURCE", raising=False)
+        monkeypatch.setenv("ELEVENLABS_API_KEY", "k")
+        with patch.object(mq.requests, "post", side_effect=AssertionError("paid call")):
+            out = mq.generate_music_bed("tech", str(tmp_path / "m.mp3"))
+        assert out and (tmp_path / "m.mp3").stat().st_size > 50_000
+
     def test_api_failure_is_non_fatal(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("MUSIC_SOURCE", "elevenlabs")
         monkeypatch.setenv("ELEVENLABS_API_KEY", "k")
         with patch.object(mq.requests, "post", side_effect=RuntimeError("down")):
             assert mq.generate_music_bed("luxury", str(tmp_path / "m.mp3")) is None

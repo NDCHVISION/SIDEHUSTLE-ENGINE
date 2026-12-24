@@ -230,7 +230,8 @@ def load_blocklist(path: Path | None = None) -> tuple[set[str], list[str]]:
 
     Lines are either a clip id ("pexels:123456", "pixabay:7890") or
     "term:<word or phrase>", which blocks any clip whose page URL or tags
-    contain it. Blank lines and # comments are ignored.
+    contain it. "pexels:100-140" blocks a run of ids, which is how one shoot is
+    numbered. Blank lines and # comments are ignored.
     """
     path = path or BLOCKLIST_PATH
     ids: set[str] = set()
@@ -244,6 +245,11 @@ def load_blocklist(path: Path | None = None) -> tuple[set[str], list[str]]:
                 term = line[5:].strip().lower()
                 if term:
                     terms.append(term)
+            elif re.fullmatch(r"[a-z]+:\d+-\d+", line.lower()):         # one stock shoot: "pexels:100-140"
+                source, span = line.lower().split(":")
+                lo, hi = (int(x) for x in span.split("-"))
+                if 0 <= hi - lo <= 5000:
+                    ids.update(f"{source}:{i}" for i in range(lo, hi + 1))
             else:
                 ids.add(line.lower())
     except OSError:
@@ -274,6 +280,38 @@ def _clip_block_reason(
     if clip_id and clip_id in exclude_ids:
         return "used in a recent video"
     return None
+
+
+_ALIKE = {w: root for root, words in {
+    "phone": "phone phones smartphone smartphones cellphone cellphones mobile iphone android telephone",
+    "laptop": "laptop laptops notebook macbook computer computers pc",
+    "man": "man men male guy businessman boy", "woman": "woman women female lady businesswoman girl",
+    "money": "money cash dollar dollars banknotes bills", "car": "car cars vehicle automobile driving driver",
+    "house": "house home houses homes residential", "talk": "talking calling call conversation speaking",
+    "paper": "paper papers document documents letter form bill", "type": "typing keyboard texting",
+    "shop": "shop shopping store retail checkout", "restaurant": "restaurant dining diner dinner",
+}.items() for w in words.split()}
+_PLAIN = set("a an the of in on at to with and or for from by his her their using use close up closeup view shot video "
+             "footage person people someone old new while near being".split())
+
+
+def _roots(text: str) -> set[str]:
+    out = set()
+    for w in re.findall(r"[a-z]+", (text or "").lower()):
+        if len(w) > 2 and w not in _PLAIN:
+            w = _ALIKE.get(w, w)
+            out.add(w if len(w) < 5 else re.sub(r"(ing|ed|es|s|e)$", "", w))
+    return out
+
+
+def clip_fit(clip: dict[str, Any]) -> int:
+    """How many of the search's words the clip's own page name or tags repeat, up to two.
+
+    Stock search returns loose matches lower down ("man testing phone" gave a diabetes kit,
+    "unlocking phone hand" a forced car door). The clip's own name tells them apart.
+    """
+    slug = str(clip.get("page_url", "")).rstrip("/").rsplit("/", 1)[-1].replace("-", " ")
+    return min(2, len(_roots(clip.get("query", "")) & _roots(f"{slug} {clip.get('tags', '')}")))
 
 
 def fetch_footage(
@@ -333,15 +371,19 @@ def fetch_footage(
         clips = _search_pexels(kw, CANDIDATES_PER_QUERY, orientation)
         if not clips:
             clips = _search_pixabay(kw, CANDIDATES_PER_QUERY, "horizontal" if orientation == "landscape" else "vertical")
-        pools.append(clips)
+        elif not any(clip_fit(c) for c in clips):      # nothing named like the search: look in the other library too
+            other = _search_pixabay(kw, CANDIDATES_PER_QUERY, "horizontal" if orientation == "landscape" else "vertical")
+            clips = clips + [c for c in other if clip_fit(c)]
+        pools.append(sorted(clips, key=clip_fit, reverse=True))       # stable: the library's own order breaks ties
+    written = [p for p, kw in zip(pools, search_terms) if kw in {(q or "").strip() for q in priority_queries or []}]
 
     chosen: list[dict[str, Any]] = []
     taken_ids: set[str] = set()
     taken_urls: set[str] = set()
     skipped: Counter = Counter()
 
-    def _take(per_query_cap: int, allow_recent: bool) -> None:
-        for pool in pools:
+    def _take(per_query_cap: int, allow_recent: bool, from_pools: list | None = None) -> None:
+        for pool in from_pools if from_pools is not None else pools:
             used_here = sum(1 for c in chosen if c.get("_pool") is pool)
             for clip in pool:
                 if len(chosen) >= count or used_here >= per_query_cap:
@@ -362,6 +404,9 @@ def fetch_footage(
             if len(chosen) >= count:
                 return
 
+    if len(written) >= 5:                            # shots written for this script, twice over, before loose keywords
+        _take(1, allow_recent=False, from_pools=written)
+        _take(MAX_CLIPS_PER_QUERY, allow_recent=False, from_pools=written)
     _take(1, allow_recent=False)                     # one per search first
     if len(chosen) < count:
         _take(MAX_CLIPS_PER_QUERY, allow_recent=False)

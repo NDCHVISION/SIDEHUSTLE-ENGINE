@@ -74,3 +74,27 @@ How a stolen phone gets into your bank app even with a passcode
 What a tap-to-pay skimmer can and can't take from your card
 Why a password manager beats your browser's built-in one for bank logins
 How a fake package-delivery text gets you to pay a $1.99 "redelivery fee"
+# Added 2026-12-23: one phone or one screen, with something private at stake.
+You hand someone your phone to show one photo, and they swipe
+Your phone is face up on the table at a meeting and the preview shows the whole message
+The person next to you on the plane can read your screen: the setting that helps
+You lend your phone to a stranger for one call: how to lock them inside that call screen
+Your ex may still see your location, and the exact screen that shows it
+Your photo of a boarding pass gives away more than your seat
+You screenshot your bank app, and where that picture goes next
+Your shared streaming login tells everyone what you watched last night
+The smart lock code you gave the dog walker last year may still open your door
+The old phone in your drawer may still get your login codes
+Your kid's tablet is signed in to your messages
+Your laptop at the coffee shop while you go to the restroom: the two-key habit
+You connected your phone to a rental car, and your contacts stayed behind
+The group chat backup that may not be as private as the chat
+The Bluetooth name that tells everyone on the train who you are
+Your voice assistant can read your messages aloud from a locked phone
+The AirDrop setting that lets strangers send you a picture
+You sold your old laptop after emptying the trash, and why the files may still be there
+The calendar invite from a stranger that is really a scam link
+The unknown tracker alert on your phone: what to do in the first five minutes
+The work laptop your boss can see more of than you think
+The hidden folder on your phone, and who can still open it
+Your phone number is up for grabs when you change plans: what to do before you let it go

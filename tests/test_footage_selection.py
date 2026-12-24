@@ -18,7 +18,7 @@ def _clips(query, n, start=0, min_dim=1080, tags=""):
 
 def _run(monkeypatch, tmp_path, pools, blocklist="", **kwargs):
     monkeypatch.setattr(ff, "_search_pexels", lambda kw, count, orient: pools.get(kw, []))
-    monkeypatch.setattr(ff, "_search_pixabay", lambda kw, count: [])
+    monkeypatch.setattr(ff, "_search_pixabay", lambda kw, count, orient="vertical": [])
     monkeypatch.setattr(ff, "_download_clip", lambda url, dest: str(dest))
     monkeypatch.setattr(ff, "FOOTAGE_DIR", tmp_path)
     bl = tmp_path / "blocklist.txt"
@@ -70,3 +70,18 @@ def test_every_search_gets_a_clip_before_seconds_and_order_is_kept(monkeypatch, 
     assert {r["query"] for r in recs} == set(qs)
     order = [qs.index(r["query"]) for r in recs]
     assert order == sorted(order)
+
+
+def test_a_clip_named_like_the_search_beats_a_loose_match():
+    from fetch_footage import clip_fit
+    fit = lambda q, slug: clip_fit({"query": q, "page_url": f"https://www.pexels.com/video/{slug}/", "tags": ""})
+    assert fit("man testing phone", "a-man-using-modern-diabetes-products-6824129") < fit("man testing phone", "man-using-his-smartphone-7280528")
+    assert fit("unlocking phone hand", "a-person-forcing-to-open-the-car-door-8104039") == 0
+    assert fit("sim card closeup", "a-person-holding-a-dual-sim-card-holder-slot-4201541") == 2
+
+
+def test_a_whole_shoot_can_be_blocked_by_its_run_of_ids(tmp_path):
+    f = tmp_path / "b.txt"
+    f.write_text("pexels:100-103  # one shoot\npexels:7\n")
+    ids, _ = ff.load_blocklist(f)
+    assert ids == {"pexels:100", "pexels:101", "pexels:102", "pexels:103", "pexels:7"}

@@ -52,6 +52,11 @@ Compare each channel's 7-day median views for Shorts aged 7 to 14 days with the 
 | Dec 23, 2026 | Luxury | Long-form pilot: inside-wealth packaging plus story-shaped scripts (`longform_style: story`), shipped together as one format; Shorts, Finance and Tech unchanged | Feb 4 |
 | Dec 23, 2026 | all | Voice: when ElevenLabs can't be used (credits ran out Dec 21), videos use the free Kokoro voice instead of failing. Each log row has `voice_provider`; read free-voice videos apart from the rest, including in the Luxury length test and long-form pilot | first 10 free-voice Shorts + 7 days |
 | Dec 24, 2026 | Finance | Shorts structure test: one specific open loop mid-script, every other day vs the usual structure (`script_structure` in each log row). Compare 7-day views and average percentage viewed between the two, free-voice videos only against free-voice | Jan 20 (10 Shorts each + 7 days) |
+| Dec 23, 2026 | all | New look (`youtube/studio_render.py`): cover-style headline from the first frame, brand-graded footage, channel type for captions, counting numbers, one subscribe moment, free original music and effects. Ships with stronger hook and no-follow-line script rules, so read before/after as one package | Jan 6 |
+| Dec 24, 2026 | all | Opening test: two days with the moving 3D object, two days with the headline over the first shot, so it does not line up with the Finance structure test, which switches daily (`render.opening` in the log; read with `python youtube/opening_report.py`, within a channel only) | Jan 13, or 8 Shorts per side with 7-day views |
+| Dec 23, 2026 | Finance | Topics move from "how it works" to the number on paper versus the number you keep: 46 new topics go out first, and the point of view changes to match | Jan 6 |
+| Dec 23, 2026 | Tech, Luxury | 23 Tech topics (one phone, something private at stake) and 17 Luxury topics (one room, one unwritten rule) added to the libraries | Jan 6 |
+| Dec 23, 2026 | all | Long-form: designed covers in three layouts (`youtube/covers.py`), title cards for each part, free music. Release slots unchanged | first 3 long-forms per channel + 7 days |
 
 ### Long-form refill check
 
