@@ -123,7 +123,7 @@ def build_report(rows: list[dict[str, Any]]) -> str:
         *(f"| {label} | " + _cells([r for r in tested if r["voice"] == v]) + " |" for v, label in LABEL.items()),
         "", "## All channels, for context only", "",
         f"Shorts posted since {START}, on their own channel. Views are taken at 7+ days; percent watched covers "
-        "the first 8 days, only for Shorts with {MIN_VIEWS_FOR_WATCHED}+ views.", "",
+        f"the first 8 days, only for Shorts with {MIN_VIEWS_FOR_WATCHED}+ views.", "",
         "| Channel | Voice | " + head + " |", "|---|---|---|---|---|---|---|",
     ]
     for ch in CHANNELS:

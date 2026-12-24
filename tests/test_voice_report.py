@@ -87,3 +87,9 @@ def test_percent_watched_needs_enough_views():
                               {"video_id": "good", "views_7d": 60, "viewed_pct_7d": 45.0}])
     assert [r["watched"] for r in rows] == [None, None, 45.0]
     assert [r["views"] for r in rows] == [19, 60, 60]
+
+
+def test_no_unfilled_placeholders_in_the_report():
+    rows = _rows([10], [20])
+    rows[0]["structure"] = "open_loop"
+    assert "{" not in vr.build_report(rows)
