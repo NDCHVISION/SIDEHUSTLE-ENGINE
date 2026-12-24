@@ -274,6 +274,62 @@ def record_week_views(entries: list[dict[str, Any]], now: datetime | None = None
     return count
 
 
+RETENTION_FROM = "2026-12-08"   # voice report baseline; older Shorts aren't backfilled
+RETENTION_WINDOW_DAYS = 7       # publish day plus 7
+RETENTION_READ_AFTER_DAYS = 11  # YouTube Analytics lags 2-3 days behind
+RETENTION_READ_MAX_DAYS = 60
+
+
+def _fetch_viewed_pct(client, video_id: str, start: str, end: str) -> Optional[float]:
+    resp = client.reports().query(
+        ids="channel==MINE", startDate=start, endDate=end,
+        metrics="views,averageViewPercentage", filters=f"video=={video_id}",
+    ).execute()
+    rows = resp.get("rows") or []
+    return float(rows[0][1]) if rows and rows[0][0] else None
+
+
+def record_week_retention(entries: list[dict[str, Any]], now: datetime | None = None,
+                          fetch=None) -> int:
+    """Add viewed_pct_7d (average percent watched, first 8 days) once per Short.
+
+    Views swing with the topic; percent watched says whether people stay, which is
+    what the voice and script-structure tests need. ``fetch(channel, id, start, end)``
+    returns a percentage or None.
+    """
+    now = now or datetime.now(timezone.utc)
+    clients: dict[str, Any] = {}
+
+    def _default_fetch(ch: str, vid: str, start: str, end: str) -> Optional[float]:
+        if ch not in clients:
+            clients[ch] = build("youtubeAnalytics", "v2", credentials=_get_credentials(ch))
+        return _fetch_viewed_pct(clients[ch], vid, start, end)
+
+    fetch = fetch or _default_fetch
+    count = 0
+    for e in entries:
+        if e.get("viewed_pct_7d") is not None or str(e.get("uploaded_at", "")) < RETENTION_FROM:
+            continue
+        try:
+            start = datetime.fromisoformat((e.get("public_at") or e["uploaded_at"]).replace("Z", "+00:00"))
+        except (KeyError, ValueError):
+            continue
+        if not RETENTION_READ_AFTER_DAYS <= (now - start).total_seconds() / 86400 <= RETENTION_READ_MAX_DAYS:
+            continue
+        first = start.date()
+        last = first + timedelta(days=RETENTION_WINDOW_DAYS)
+        try:
+            pct = fetch(e.get("upload_channel") or e["channel"], e["video_id"], first.isoformat(), last.isoformat())
+        except Exception as exc:  # noqa: BLE001
+            print(f"[ab_test] percent watched failed for {e.get('video_id')}: {exc}")
+            continue
+        if pct is None:
+            continue
+        e["viewed_pct_7d"] = round(pct, 1)
+        count += 1
+    return count
+
+
 def check_pending_tests() -> None:
     """
     Read pending_ab_tests.json, evaluate any tests that are 24+ hours old,
@@ -314,9 +370,11 @@ def check_pending_tests() -> None:
         evaluated_count += 1
 
     snapshot_count = record_week_views(entries)
+    retention_count = record_week_retention(entries)
 
     PENDING_AB_TESTS.write_text(json.dumps(entries, indent=2))
-    print(f"\n[ab_test] Done. Evaluated {evaluated_count} test(s), {snapshot_count} 7-day snapshot(s).")
+    print(f"\n[ab_test] Done. Evaluated {evaluated_count} test(s), {snapshot_count} 7-day snapshot(s), "
+          f"{retention_count} percent-watched reading(s).")
 
     # Sync updated pending tests to Vercel KV (non-fatal)
     try:
