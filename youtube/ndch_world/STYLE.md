@@ -63,3 +63,11 @@ explainer, read Feb 4. A new look on Jan 14, 21 or 28 would make that result unr
 4. Finance and Tech wait until Luxury shows a result.
 
 Look-test frames: `docs/ndch_world/`.
+
+## Motion test: gold bell to missing key (Dec 24, 2026)
+
+- `bell_to_key.py` renders 120 frames (`blender -b --factory-startup -P bell_to_key.py -- full`, beside `kit.py`
+  and `hotel.py`, with a `frames/` folder). `finish_clip.py 0 120` adds motion blur and the house finish.
+- Cost on the owner's Ryzen 7 8840HS, CPU and Radeon together: about 80 minutes for 5 seconds at 1080p.
+- Lower the bloom to 0.25 when a crimson area fills much of the frame, or it drifts pink.
+- Fast moves need motion blur. Without it a 50 px per frame glide stutters.
