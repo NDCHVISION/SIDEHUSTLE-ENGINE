@@ -1,0 +1,140 @@
+{
+ "channel": {
+  "kind": "youtube#channel",
+  "etag": "Fpo1QKTwUcVatE7jgsG9qzZTBMk",
+  "id": "UC0XmTrzPjTRifQKxKJj1i_g",
+  "snippet": {
+   "title": "NDCH Luxury",
+   "description": "Welcome to NDCH Luxury.\n\nWe make quick YouTube Shorts about the luxury world, how rich people think, what high-end life looks like, and why some “expensive” things are actually worth it.\n\nYou’ll see videos like:\n• Things rich people never waste money on  \n• Billionaire habits and routines  \n• Luxury hotels, travel, and experiences  \n• What luxury items say about a person (like watches)\n\nWe keep it simple, fast, and fun. New Shorts posted often, subscribe if you like luxury, success, and leveling up.\n\nNote: Some videos may include a recommended product or service link. If you use those links, we may earn a small commission at no extra cost to you.\n",
+   "customUrl": "@ndchluxury",
+   "publishedAt": "2026-04-06T21:41:53.873169Z",
+   "thumbnails": {
+    "default": {
+     "url": "https://yt3.ggpht.com/TMC2ew65iGd4Z9t-9p2bKM5n8NAXiN2YOYn-g3JzzujL9lB18QdibGWKbc8onID6KnbGq0IeKA=s88-c-k-c0x00ffffff-no-rj",
+     "width": 88,
+     "height": 88
+    },
+    "medium": {
+     "url": "https://yt3.ggpht.com/TMC2ew65iGd4Z9t-9p2bKM5n8NAXiN2YOYn-g3JzzujL9lB18QdibGWKbc8onID6KnbGq0IeKA=s240-c-k-c0x00ffffff-no-rj",
+     "width": 240,
+     "height": 240
+    },
+    "high": {
+     "url": "https://yt3.ggpht.com/TMC2ew65iGd4Z9t-9p2bKM5n8NAXiN2YOYn-g3JzzujL9lB18QdibGWKbc8onID6KnbGq0IeKA=s800-c-k-c0x00ffffff-no-rj",
+     "width": 800,
+     "height": 800
+    }
+   },
+   "localized": {
+    "title": "NDCH Luxury",
+    "description": "Welcome to NDCH Luxury.\n\nWe make quick YouTube Shorts about the luxury world, how rich people think, what high-end life looks like, and why some “expensive” things are actually worth it.\n\nYou’ll see videos like:\n• Things rich people never waste money on  \n• Billionaire habits and routines  \n• Luxury hotels, travel, and experiences  \n• What luxury items say about a person (like watches)\n\nWe keep it simple, fast, and fun. New Shorts posted often, subscribe if you like luxury, success, and leveling up.\n\nNote: Some videos may include a recommended product or service link. If you use those links, we may earn a small commission at no extra cost to you.\n"
+   }
+  },
+  "statistics": {
+   "viewCount": "21898",
+   "subscriberCount": "37",
+   "hiddenSubscriberCount": false,
+   "videoCount": "128"
+  },
+  "brandingSettings": {
+   "channel": {
+    "title": "NDCH Luxury",
+    "description": "Welcome to NDCH Luxury.\n\nWe make quick YouTube Shorts about the luxury world, how rich people think, what high-end life looks like, and why some “expensive” things are actually worth it.\n\nYou’ll see videos like:\n• Things rich people never waste money on  \n• Billionaire habits and routines  \n• Luxury hotels, travel, and experiences  \n• What luxury items say about a person (like watches)\n\nWe keep it simple, fast, and fun. New Shorts posted often, subscribe if you like luxury, success, and leveling up.\n\nNote: Some videos may include a recommended product or service link. If you use those links, we may earn a small commission at no extra cost to you.\n"
+   },
+   "image": {
+    "bannerExternalUrl": "https://yt3.googleusercontent.com/YN8-tDTp46YOo9hxLpajMYTx5pnbBDInQjK5sJDbMlAf5-Uzuzgk6n0nduFaN4TH6i4baZdqJA"
+   }
+  }
+ },
+ "playlists": [],
+ "sections": [
+  {
+   "kind": "youtube#channelSection",
+   "etag": "h5H9sv0akyHTn0hA8SMBgaXMHDc",
+   "id": "UC0XmTrzPjTRifQKxKJj1i_g.jNQXAC9IVRw",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UC0XmTrzPjTRifQKxKJj1i_g",
+    "position": 0
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "v1bp3EgwUSwfSEBvq7T1wol7GKE",
+   "id": "UC0XmTrzPjTRifQKxKJj1i_g.LeAltgu_pbM",
+   "snippet": {
+    "type": "recentuploads",
+    "channelId": "UC0XmTrzPjTRifQKxKJj1i_g",
+    "position": 1
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "pTwe839WfN96VDopY8OfU0Vil0A",
+   "id": "UC0XmTrzPjTRifQKxKJj1i_g.nGzAI5pLbMY",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UC0XmTrzPjTRifQKxKJj1i_g",
+    "position": 2
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "FUNjR9w3VT_-N_JgcI3YzizGhlg",
+   "id": "UC0XmTrzPjTRifQKxKJj1i_g.__WLXNpu6u8",
+   "snippet": {
+    "type": "completedevents",
+    "channelId": "UC0XmTrzPjTRifQKxKJj1i_g",
+    "position": 3
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "nd4Y5jt519-eNhwesCJe0k2-N2k",
+   "id": "UC0XmTrzPjTRifQKxKJj1i_g.Zx4DA4xg9IM",
+   "snippet": {
+    "type": "allplaylists",
+    "channelId": "UC0XmTrzPjTRifQKxKJj1i_g",
+    "position": 4
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "ofVeG4vDqAxUP3OU55tYpiVcrW0",
+   "id": "UC0XmTrzPjTRifQKxKJj1i_g.MykmTeTiooA",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UC0XmTrzPjTRifQKxKJj1i_g",
+    "position": 5
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "leO61Ux2jowvL1O-GMqrKmQYZoA",
+   "id": "UC0XmTrzPjTRifQKxKJj1i_g.iJLXf_7B368",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UC0XmTrzPjTRifQKxKJj1i_g",
+    "position": 6
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "svLnd_JYs9TKdbKAfZoXMiwREyg",
+   "id": "UC0XmTrzPjTRifQKxKJj1i_g.UgY69lf0UCE",
+   "snippet": {
+    "type": "multiplechannels",
+    "channelId": "UC0XmTrzPjTRifQKxKJj1i_g",
+    "title": "More from NDCH",
+    "position": 7
+   },
+   "contentDetails": {
+    "channels": [
+     "UCsVbHf7hwbCR4gYeCzhS-cA",
+     "UCsp63kE177odVpCQwUaMA6w",
+     "UCEZzjIoyiGYxBpO5d5SopeA"
+    ]
+   }
+  }
+ ]
+}
