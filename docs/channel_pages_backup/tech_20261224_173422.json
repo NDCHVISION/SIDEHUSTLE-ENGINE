@@ -1,0 +1,142 @@
+{
+ "channel": {
+  "kind": "youtube#channel",
+  "etag": "JWPCcsFU7QasJalfo0JAfpIVeH0",
+  "id": "UCsp63kE177odVpCQwUaMA6w",
+  "snippet": {
+   "title": "NDCH Tech",
+   "description": "Welcome to NDCH Tech.\n\nWe make quick YouTube Shorts that explain tech in a simple way, so you know what’s new, what’s useful, and what’s a waste of money.\n\nYou’ll see videos about:\n• Cool gadgets and smart tech\n• AI tools (what they do and how people use them)\n• Simple tech tips that save time\n• Big tech news explained fast\n\nShort videos. Clear explanations. No confusing words. New Shorts posted often, subscribe and stay ahead.\n\nThis channel is for education and entertainment.\n\nNote: Some videos may include a recommended product or service link. If you use those links, we may earn a small commission at no extra cost to you. \n",
+   "customUrl": "@ndchtech",
+   "publishedAt": "2026-04-06T21:40:54.043353Z",
+   "thumbnails": {
+    "default": {
+     "url": "https://yt3.ggpht.com/tOaxXGQLbqBgFZjdl7jqUzWntS4sWeZCqiCuLRwK60lJtip6-yuye4RXAt3h4hj6NWGITAYPIA=s88-c-k-c0x00ffffff-no-rj",
+     "width": 88,
+     "height": 88
+    },
+    "medium": {
+     "url": "https://yt3.ggpht.com/tOaxXGQLbqBgFZjdl7jqUzWntS4sWeZCqiCuLRwK60lJtip6-yuye4RXAt3h4hj6NWGITAYPIA=s240-c-k-c0x00ffffff-no-rj",
+     "width": 240,
+     "height": 240
+    },
+    "high": {
+     "url": "https://yt3.ggpht.com/tOaxXGQLbqBgFZjdl7jqUzWntS4sWeZCqiCuLRwK60lJtip6-yuye4RXAt3h4hj6NWGITAYPIA=s800-c-k-c0x00ffffff-no-rj",
+     "width": 800,
+     "height": 800
+    }
+   },
+   "localized": {
+    "title": "NDCH Tech",
+    "description": "Welcome to NDCH Tech.\n\nWe make quick YouTube Shorts that explain tech in a simple way, so you know what’s new, what’s useful, and what’s a waste of money.\n\nYou’ll see videos about:\n• Cool gadgets and smart tech\n• AI tools (what they do and how people use them)\n• Simple tech tips that save time\n• Big tech news explained fast\n\nShort videos. Clear explanations. No confusing words. New Shorts posted often, subscribe and stay ahead.\n\nThis channel is for education and entertainment.\n\nNote: Some videos may include a recommended product or service link. If you use those links, we may earn a small commission at no extra cost to you. \n"
+   },
+   "country": "US"
+  },
+  "statistics": {
+   "viewCount": "9786",
+   "subscriberCount": "7",
+   "hiddenSubscriberCount": false,
+   "videoCount": "51"
+  },
+  "brandingSettings": {
+   "channel": {
+    "title": "NDCH Tech",
+    "description": "Welcome to NDCH Tech.\n\nWe make quick YouTube Shorts that explain tech in a simple way, so you know what’s new, what’s useful, and what’s a waste of money.\n\nYou’ll see videos about:\n• Cool gadgets and smart tech\n• AI tools (what they do and how people use them)\n• Simple tech tips that save time\n• Big tech news explained fast\n\nShort videos. Clear explanations. No confusing words. New Shorts posted often, subscribe and stay ahead.\n\nThis channel is for education and entertainment.\n\nNote: Some videos may include a recommended product or service link. If you use those links, we may earn a small commission at no extra cost to you. \n",
+    "country": "US"
+   },
+   "image": {
+    "bannerExternalUrl": "https://yt3.googleusercontent.com/8j1ul2Y_sRFTnzso4115p9Ehp3ZcffRWnoTJgnu51eUKosBSm4Vb6w5cuWKNWUOj9QnYtK8yaw"
+   }
+  }
+ },
+ "playlists": [],
+ "sections": [
+  {
+   "kind": "youtube#channelSection",
+   "etag": "EZ28_cAOiUrIy2jVsAlVKgRZ5zc",
+   "id": "UCsp63kE177odVpCQwUaMA6w.jNQXAC9IVRw",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsp63kE177odVpCQwUaMA6w",
+    "position": 0
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "eE55p-6F37yrg4MGjjWqjyfaPLM",
+   "id": "UCsp63kE177odVpCQwUaMA6w.LeAltgu_pbM",
+   "snippet": {
+    "type": "recentuploads",
+    "channelId": "UCsp63kE177odVpCQwUaMA6w",
+    "position": 1
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "WHiHsWW65vbUwd2FLvFUAuTalXY",
+   "id": "UCsp63kE177odVpCQwUaMA6w.nGzAI5pLbMY",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsp63kE177odVpCQwUaMA6w",
+    "position": 2
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "0bNSBDqhrS0aole7m-WIXy38EfY",
+   "id": "UCsp63kE177odVpCQwUaMA6w.__WLXNpu6u8",
+   "snippet": {
+    "type": "completedevents",
+    "channelId": "UCsp63kE177odVpCQwUaMA6w",
+    "position": 3
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "fMDgxAY61lvNgBXHhZzDtkYBqiA",
+   "id": "UCsp63kE177odVpCQwUaMA6w.Zx4DA4xg9IM",
+   "snippet": {
+    "type": "allplaylists",
+    "channelId": "UCsp63kE177odVpCQwUaMA6w",
+    "position": 4
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "oHW_2nH5_NlD06efsjgxgfeL1Ps",
+   "id": "UCsp63kE177odVpCQwUaMA6w.MykmTeTiooA",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsp63kE177odVpCQwUaMA6w",
+    "position": 5
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "5jZAT1z2166vXehW8V35JHncEDQ",
+   "id": "UCsp63kE177odVpCQwUaMA6w.iJLXf_7B368",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsp63kE177odVpCQwUaMA6w",
+    "position": 6
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "jp4yMoL9EOSqNKHn3x2e4KEy8NY",
+   "id": "UCsp63kE177odVpCQwUaMA6w.UgY69lf0UCE",
+   "snippet": {
+    "type": "multiplechannels",
+    "channelId": "UCsp63kE177odVpCQwUaMA6w",
+    "title": "More from NDCH",
+    "position": 7
+   },
+   "contentDetails": {
+    "channels": [
+     "UCsVbHf7hwbCR4gYeCzhS-cA",
+     "UC0XmTrzPjTRifQKxKJj1i_g",
+     "UCEZzjIoyiGYxBpO5d5SopeA"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,140 @@
+{
+ "channel": {
+  "kind": "youtube#channel",
+  "etag": "3tny6Y1973obsmxDdWVsUoyq4-4",
+  "id": "UCsVbHf7hwbCR4gYeCzhS-cA",
+  "snippet": {
+   "title": "NDCH Finance",
+   "description": "Welcome to NDCH Finance.\n\nWe make quick YouTube Shorts that teach money in a simple way, so you can save more, spend smarter, and build real wealth over time.\n\nYou’ll learn about:\n• Budgeting and saving tips\n• Credit and debt (what to do and what to avoid)\n• Investing basics (stocks, ETFs, and long-term plans)\n• Money habits that help you win\n\nFast. Clear. No confusing words. New Shorts posted often, subscribe and level up your money skills.\n\nThis channel is for education only, not financial advice.\n",
+   "customUrl": "@ndchfinance",
+   "publishedAt": "2026-04-06T21:39:48.261144Z",
+   "thumbnails": {
+    "default": {
+     "url": "https://yt3.ggpht.com/xpPyXhmLaHMNYL9NVkLvr32J19j--lD_X9gdlnCCDHcz5jIk-gCc6q_qOFzWrn90rlgOKbxlqw=s88-c-k-c0x00ffffff-no-rj",
+     "width": 88,
+     "height": 88
+    },
+    "medium": {
+     "url": "https://yt3.ggpht.com/xpPyXhmLaHMNYL9NVkLvr32J19j--lD_X9gdlnCCDHcz5jIk-gCc6q_qOFzWrn90rlgOKbxlqw=s240-c-k-c0x00ffffff-no-rj",
+     "width": 240,
+     "height": 240
+    },
+    "high": {
+     "url": "https://yt3.ggpht.com/xpPyXhmLaHMNYL9NVkLvr32J19j--lD_X9gdlnCCDHcz5jIk-gCc6q_qOFzWrn90rlgOKbxlqw=s800-c-k-c0x00ffffff-no-rj",
+     "width": 800,
+     "height": 800
+    }
+   },
+   "localized": {
+    "title": "NDCH Finance",
+    "description": "Welcome to NDCH Finance.\n\nWe make quick YouTube Shorts that teach money in a simple way, so you can save more, spend smarter, and build real wealth over time.\n\nYou’ll learn about:\n• Budgeting and saving tips\n• Credit and debt (what to do and what to avoid)\n• Investing basics (stocks, ETFs, and long-term plans)\n• Money habits that help you win\n\nFast. Clear. No confusing words. New Shorts posted often, subscribe and level up your money skills.\n\nThis channel is for education only, not financial advice.\n"
+   }
+  },
+  "statistics": {
+   "viewCount": "9090",
+   "subscriberCount": "5",
+   "hiddenSubscriberCount": false,
+   "videoCount": "55"
+  },
+  "brandingSettings": {
+   "channel": {
+    "title": "NDCH Finance",
+    "description": "Welcome to NDCH Finance.\n\nWe make quick YouTube Shorts that teach money in a simple way, so you can save more, spend smarter, and build real wealth over time.\n\nYou’ll learn about:\n• Budgeting and saving tips\n• Credit and debt (what to do and what to avoid)\n• Investing basics (stocks, ETFs, and long-term plans)\n• Money habits that help you win\n\nFast. Clear. No confusing words. New Shorts posted often, subscribe and level up your money skills.\n\nThis channel is for education only, not financial advice.\n"
+   },
+   "image": {
+    "bannerExternalUrl": "https://yt3.googleusercontent.com/W1lT5jZxHB9y4Lb1u9zWBw1bQZYlmYtPiw4bD3bGGDOj6Am6ua7-yKnFWlctCGERIuPFcxuiy5E"
+   }
+  }
+ },
+ "playlists": [],
+ "sections": [
+  {
+   "kind": "youtube#channelSection",
+   "etag": "7n9Tj4bjgYtK5IKMzI2kb8m3Qfk",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.jNQXAC9IVRw",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 0
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "-MROgxZ_eMZzKfVer4BL_bazhnQ",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.LeAltgu_pbM",
+   "snippet": {
+    "type": "recentuploads",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 1
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "yojT8Q01wBxMQQECg6Yc7x_LNgk",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.nGzAI5pLbMY",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 2
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "qD5EPklHnWk2C3fGxOgBBZARnyU",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.__WLXNpu6u8",
+   "snippet": {
+    "type": "completedevents",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 3
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "Vkxt_w0EaMnjFtNyg_DZ7YPRkyA",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.Zx4DA4xg9IM",
+   "snippet": {
+    "type": "allplaylists",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 4
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "yJdh6d5Lthp4g-cynVisYd2WKGo",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.MykmTeTiooA",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 5
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "qxTY46KnKBI_WzeP5nhuSIAnDHc",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.iJLXf_7B368",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 6
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "O1VaZVVcRDT6FhbO9UyPfgv1Tfk",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.UgY69lf0UCE",
+   "snippet": {
+    "type": "multiplechannels",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "title": "More from NDCH",
+    "position": 7
+   },
+   "contentDetails": {
+    "channels": [
+     "UC0XmTrzPjTRifQKxKJj1i_g",
+     "UCsp63kE177odVpCQwUaMA6w",
+     "UCEZzjIoyiGYxBpO5d5SopeA"
+    ]
+   }
+  }
+ ]
+}
