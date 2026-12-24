@@ -1,0 +1,370 @@
+{
+ "channel": {
+  "kind": "youtube#channel",
+  "etag": "Pj31hd-Pt13jV1tDyYHGKuV8RhU",
+  "id": "UCsVbHf7hwbCR4gYeCzhS-cA",
+  "snippet": {
+   "title": "NDCH Finance",
+   "description": "The number on paper is not the number you keep. This is where the rest of it goes.\n\nFees nobody read out loud. Fine print at the dealership. The tax line on your check that no one explained. NDCH Finance takes one money moment you have lived, shows the rule working against you, and gives you the move that keeps the money.\n\nPaychecks. Cards. Cars. Homes. Insurance. Retirement.\n\nFor education only. Not financial, tax or legal advice. Some links may earn us a commission at no extra cost to you.\n\nTHE NDCH CHANNELS\nTech: youtube.com/@NDCHTech\nLuxury: youtube.com/@NDCHLuxury\nNDCH: youtube.com/@ndchvision",
+   "customUrl": "@ndchfinance",
+   "publishedAt": "2026-04-06T21:39:48.261144Z",
+   "thumbnails": {
+    "default": {
+     "url": "https://yt3.ggpht.com/xpPyXhmLaHMNYL9NVkLvr32J19j--lD_X9gdlnCCDHcz5jIk-gCc6q_qOFzWrn90rlgOKbxlqw=s88-c-k-c0x00ffffff-no-rj",
+     "width": 88,
+     "height": 88
+    },
+    "medium": {
+     "url": "https://yt3.ggpht.com/xpPyXhmLaHMNYL9NVkLvr32J19j--lD_X9gdlnCCDHcz5jIk-gCc6q_qOFzWrn90rlgOKbxlqw=s240-c-k-c0x00ffffff-no-rj",
+     "width": 240,
+     "height": 240
+    },
+    "high": {
+     "url": "https://yt3.ggpht.com/xpPyXhmLaHMNYL9NVkLvr32J19j--lD_X9gdlnCCDHcz5jIk-gCc6q_qOFzWrn90rlgOKbxlqw=s800-c-k-c0x00ffffff-no-rj",
+     "width": 800,
+     "height": 800
+    }
+   },
+   "defaultLanguage": "en",
+   "localized": {
+    "title": "NDCH Finance",
+    "description": "The number on paper is not the number you keep. This is where the rest of it goes.\n\nFees nobody read out loud. Fine print at the dealership. The tax line on your check that no one explained. NDCH Finance takes one money moment you have lived, shows the rule working against you, and gives you the move that keeps the money.\n\nPaychecks. Cards. Cars. Homes. Insurance. Retirement.\n\nFor education only. Not financial, tax or legal advice. Some links may earn us a commission at no extra cost to you.\n\nTHE NDCH CHANNELS\nTech: youtube.com/@NDCHTech\nLuxury: youtube.com/@NDCHLuxury\nNDCH: youtube.com/@ndchvision"
+   },
+   "country": "US"
+  },
+  "statistics": {
+   "viewCount": "9097",
+   "subscriberCount": "5",
+   "hiddenSubscriberCount": false,
+   "videoCount": "38"
+  },
+  "brandingSettings": {
+   "channel": {
+    "title": "NDCH Finance",
+    "description": "The number on paper is not the number you keep. This is where the rest of it goes.\n\nFees nobody read out loud. Fine print at the dealership. The tax line on your check that no one explained. NDCH Finance takes one money moment you have lived, shows the rule working against you, and gives you the move that keeps the money.\n\nPaychecks. Cards. Cars. Homes. Insurance. Retirement.\n\nFor education only. Not financial, tax or legal advice. Some links may earn us a commission at no extra cost to you.\n\nTHE NDCH CHANNELS\nTech: youtube.com/@NDCHTech\nLuxury: youtube.com/@NDCHLuxury\nNDCH: youtube.com/@ndchvision",
+    "keywords": "\"personal finance\" \"money tips\" \"credit card interest\" \"take home pay\" 401k \"insurance deductible\" \"car loan\" mortgage \"tax bracket\" \"NDCH Finance\"",
+    "unsubscribedTrailer": "3-c8cWSxSsM",
+    "defaultLanguage": "en",
+    "country": "US"
+   },
+   "image": {
+    "bannerExternalUrl": "https://yt3.googleusercontent.com/75mSu9bJrLQ4UWxmWxpogA2f7yK71s1LON4Z5wQ1O5roMQtYHOKBeu7RAuzk_mqOLF8lfY9Keo8"
+   }
+  }
+ },
+ "playlists": [
+  {
+   "kind": "youtube#playlist",
+   "etag": "XAQhztdhb3MIVl_XEO6KzBgksxY",
+   "id": "PLMBmaXxDFVRE",
+   "snippet": {
+    "publishedAt": "2026-12-24T17:34:10.938389882Z",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "title": "What Luxury Really Costs",
+    "description": "Jets, terminals and bags with waiting lists, priced line by line.",
+    "thumbnails": {
+     "default": {
+      "url": "https://i.ytimg.com/vi/reVvspn-gqI/default.jpg",
+      "width": 120,
+      "height": 90
+     },
+     "medium": {
+      "url": "https://i.ytimg.com/vi/reVvspn-gqI/mqdefault.jpg",
+      "width": 320,
+      "height": 180
+     },
+     "high": {
+      "url": "https://i.ytimg.com/vi/reVvspn-gqI/hqdefault.jpg",
+      "width": 480,
+      "height": 360
+     },
+     "standard": {
+      "url": "https://i.ytimg.com/vi/reVvspn-gqI/sddefault.jpg",
+      "width": 640,
+      "height": 480
+     },
+     "maxres": {
+      "url": "https://i.ytimg.com/vi/reVvspn-gqI/maxresdefault.jpg",
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "channelTitle": "NDCH Finance",
+    "defaultLanguage": "en",
+    "localized": {
+     "title": "What Luxury Really Costs",
+     "description": "Jets, terminals and bags with waiting lists, priced line by line."
+    }
+   },
+   "status": {
+    "privacyStatus": "public"
+   }
+  },
+  {
+   "kind": "youtube#playlist",
+   "etag": "cZixVl3M6kSJxJI3gOWevKPyKOY",
+   "id": "PLAzYFC5Ftl04",
+   "snippet": {
+    "publishedAt": "2026-12-24T17:34:04.125903807Z",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "title": "Before You Sign",
+    "description": "Insurance, cars, homes and leases. What the paperwork costs you after the handshake.",
+    "thumbnails": {
+     "default": {
+      "url": "https://i.ytimg.com/vi/wPR26xfbxEw/default.jpg",
+      "width": 120,
+      "height": 90
+     },
+     "medium": {
+      "url": "https://i.ytimg.com/vi/wPR26xfbxEw/mqdefault.jpg",
+      "width": 320,
+      "height": 180
+     },
+     "high": {
+      "url": "https://i.ytimg.com/vi/wPR26xfbxEw/hqdefault.jpg",
+      "width": 480,
+      "height": 360
+     },
+     "standard": {
+      "url": "https://i.ytimg.com/vi/wPR26xfbxEw/sddefault.jpg",
+      "width": 640,
+      "height": 480
+     },
+     "maxres": {
+      "url": "https://i.ytimg.com/vi/wPR26xfbxEw/maxresdefault.jpg",
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "channelTitle": "NDCH Finance",
+    "defaultLanguage": "en",
+    "localized": {
+     "title": "Before You Sign",
+     "description": "Insurance, cars, homes and leases. What the paperwork costs you after the handshake."
+    }
+   },
+   "status": {
+    "privacyStatus": "public"
+   }
+  },
+  {
+   "kind": "youtube#playlist",
+   "etag": "NjaHT9zhtBNPgYHhPDVpGysMaSw",
+   "id": "PLOhcKnlWETtQ",
+   "snippet": {
+    "publishedAt": "2026-12-24T17:33:54.938070458Z",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "title": "Cards, Debt and Your Bank",
+    "description": "Interest, minimum payments, transfers and the accounts that pay you almost nothing. Know the rule before it bills you.",
+    "thumbnails": {
+     "default": {
+      "url": "https://i.ytimg.com/vi/3-c8cWSxSsM/default.jpg",
+      "width": 120,
+      "height": 90
+     },
+     "medium": {
+      "url": "https://i.ytimg.com/vi/3-c8cWSxSsM/mqdefault.jpg",
+      "width": 320,
+      "height": 180
+     },
+     "high": {
+      "url": "https://i.ytimg.com/vi/3-c8cWSxSsM/hqdefault.jpg",
+      "width": 480,
+      "height": 360
+     },
+     "standard": {
+      "url": "https://i.ytimg.com/vi/3-c8cWSxSsM/sddefault.jpg",
+      "width": 640,
+      "height": 480
+     },
+     "maxres": {
+      "url": "https://i.ytimg.com/vi/3-c8cWSxSsM/maxresdefault.jpg",
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "channelTitle": "NDCH Finance",
+    "defaultLanguage": "en",
+    "localized": {
+     "title": "Cards, Debt and Your Bank",
+     "description": "Interest, minimum payments, transfers and the accounts that pay you almost nothing. Know the rule before it bills you."
+    }
+   },
+   "status": {
+    "privacyStatus": "public"
+   }
+  },
+  {
+   "kind": "youtube#playlist",
+   "etag": "O_w-kCWVolcPj7RV8UvOolNV44w",
+   "id": "PLUbIpPrAj8Hw",
+   "snippet": {
+    "publishedAt": "2026-12-24T17:33:46.152032411Z",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "title": "Keep More of Your Paycheck",
+    "description": "Your salary is a headline. These show what reaches your account, and what you can do about the gap.",
+    "thumbnails": {
+     "default": {
+      "url": "https://i.ytimg.com/vi/qHIjar8olIo/default.jpg",
+      "width": 120,
+      "height": 90
+     },
+     "medium": {
+      "url": "https://i.ytimg.com/vi/qHIjar8olIo/mqdefault.jpg",
+      "width": 320,
+      "height": 180
+     },
+     "high": {
+      "url": "https://i.ytimg.com/vi/qHIjar8olIo/hqdefault.jpg",
+      "width": 480,
+      "height": 360
+     },
+     "standard": {
+      "url": "https://i.ytimg.com/vi/qHIjar8olIo/sddefault.jpg",
+      "width": 640,
+      "height": 480
+     },
+     "maxres": {
+      "url": "https://i.ytimg.com/vi/qHIjar8olIo/maxresdefault.jpg",
+      "width": 1280,
+      "height": 720
+     },
+     "shortsAspectRatio": {
+      "url": "https://i.ytimg.com/vi/qHIjar8olIo/sardefault.jpg",
+      "width": 0,
+      "height": 0
+     }
+    },
+    "channelTitle": "NDCH Finance",
+    "defaultLanguage": "en",
+    "localized": {
+     "title": "Keep More of Your Paycheck",
+     "description": "Your salary is a headline. These show what reaches your account, and what you can do about the gap."
+    }
+   },
+   "status": {
+    "privacyStatus": "public"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "kind": "youtube#channelSection",
+   "etag": "AOi9TAOjt_rIfGswEUCALZH4xpo",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.ebKlgRwnpFY",
+   "snippet": {
+    "type": "singleplaylist",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 0
+   },
+   "contentDetails": {
+    "playlists": [
+     "PLUbIpPrAj8Hw"
+    ]
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "ZL2HZyNY5APteG9udxww-SnyBpU",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.aqsRo9JYx5M",
+   "snippet": {
+    "type": "singleplaylist",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 1
+   },
+   "contentDetails": {
+    "playlists": [
+     "PLOhcKnlWETtQ"
+    ]
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "EJfCveA-vgDrS3d9CBRWDM6qvZo",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.jNQXAC9IVRw",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 2
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "_UG-_VgflGdiUm4N8K6mqTQW0fY",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.LeAltgu_pbM",
+   "snippet": {
+    "type": "recentuploads",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 3
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "U_zdGr0l3CmFByE8UbUytoo1TiE",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.nGzAI5pLbMY",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 4
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "-7wj3CPrUxHpKpVMhME4G9QfBO8",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.__WLXNpu6u8",
+   "snippet": {
+    "type": "completedevents",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 5
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "q5GYchPh9aKcT-PEPprh__K_3-Q",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.Zx4DA4xg9IM",
+   "snippet": {
+    "type": "allplaylists",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 6
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "9OD0jGNw3asfncgDpLvEv-ZfbHQ",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.MykmTeTiooA",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 7
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "HbmxpQ--rjeQvvhUZ1HQul2Uk60",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.iJLXf_7B368",
+   "snippet": {
+    "type": "channelsectiontypeundefined",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "position": 8
+   }
+  },
+  {
+   "kind": "youtube#channelSection",
+   "etag": "A4NtiODN3Fyrwx6obfSLoQPRX04",
+   "id": "UCsVbHf7hwbCR4gYeCzhS-cA.UgY69lf0UCE",
+   "snippet": {
+    "type": "multiplechannels",
+    "channelId": "UCsVbHf7hwbCR4gYeCzhS-cA",
+    "title": "More from NDCH",
+    "position": 9
+   },
+   "contentDetails": {
+    "channels": [
+     "UC0XmTrzPjTRifQKxKJj1i_g",
+     "UCsp63kE177odVpCQwUaMA6w",
+     "UCEZzjIoyiGYxBpO5d5SopeA"
+    ]
+   }
+  }
+ ]
+}
