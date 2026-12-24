@@ -1,6 +1,8 @@
 # Retired Shorts, 2026-12-24
 
-Made **private** (not deleted; restore any of them in YouTube Studio → Content → Visibility → Public).
+Status: pending (approved Dec 23, not applied on YouTube yet; delete this line once the retire run is done)
+
+To be made **private** (not deleted; restore any of them in YouTube Studio → Content → Visibility → Public).
 
 Owner's ask (Dec 23): "remove or retire older videos so that only the strongest stay up".
 
