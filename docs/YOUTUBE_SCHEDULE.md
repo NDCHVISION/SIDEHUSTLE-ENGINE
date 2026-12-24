@@ -518,7 +518,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-223 Shorts on this channel (63 different topics), 12 long-form.
+223 Shorts on this channel (63 different topics), 13 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -539,6 +539,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
+| 2026-12-24 00:33 | Why the Wealthy Tip Small and Often, Not Big and Once | 9.8 | [EQqyqHT6DZo](https://youtu.be/EQqyqHT6DZo) | private for review |
 | 2026-12-23 21:25 | Why the Wealthy Tip Small and Often, Not Big and Once | 9.7 | [KuvrAuw5iG8](https://youtu.be/KuvrAuw5iG8) | private for review |
 | 2026-12-23 19:40 | Why the Wealthy Tip Small and Often, Not Big and Once | 9.7 | [fxXxnr2I39s](https://youtu.be/fxXxnr2I39s) | private for review |
 | 2026-12-18 13:18 | Luxury Tipping Etiquette: Who the Wealthy Tip and How Much | 9.9 | [Q4Moxnd3sSY](https://youtu.be/Q4Moxnd3sSY) | private for review |
