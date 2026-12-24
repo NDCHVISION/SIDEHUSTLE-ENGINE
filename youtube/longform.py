@@ -985,12 +985,12 @@ def without_replaced(log: list[dict[str, Any]], video_id: str, channel: str) -> 
     return [r for r in log if not (r.get("channel") == channel and r.get("video_id") in gone)]
 
 
-def hero_for(channel: str, section_title: str, data: dict[str, Any], i: int) -> str | None:
+def hero_for(channel: str, section_title: str, data: dict[str, Any], i: int, used: list | None = None) -> str | None:
     """The 3D object on a section's title card: its own subject, or the video's on the first card."""
     import heroes
     if i == 0:
         return heroes.pick(channel, str(data.get("title_a", "")), str(data.get("title_b", "")), " ".join(data.get("tags") or [])[:200])
-    return heroes.pick(channel, section_title, str(data["sections"][i].get("text", ""))[:400], str(data.get("title_a", "")))
+    return heroes.pick(channel, section_title, str(data["sections"][i].get("text", ""))[:400], avoid=used or [])
 
 
 def clips_needed(seconds: float) -> int:
@@ -1102,6 +1102,9 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
     used_ids: set[str] = {str(i).lower() for i in (handmade or {}).get("footage_skip_ids") or []}
     footage_log: list[dict[str, Any]] = []
     section_videos, durations, titles = [], [], []
+    section_heroes: list = []                              # a different object on every card
+    for i, sec in enumerate(data["sections"]):
+        section_heroes.append(hero_for(channel, sec["title"], data, i, [h for h in section_heroes if h]))
     subscribe_in = min(3, len(data["sections"]) - 1)      # once, after the video has given something
     for i, sec in enumerate(data["sections"]):
         print(f"[longform] Section {i + 1}/{len(data['sections'])}: {sec['title']}")
@@ -1125,7 +1128,7 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
             output_path=str(work / f"s{i:02d}.mp4"), video_format="long", hook_text="",
             shot_seconds=SHOT_SECONDS_LONG, use_music=False, encode_preset="veryfast",
             channel=channel, chapter=sec["title"] if i else str((data.get("thumbnail_texts") or [sec["title"]])[0]),
-            chapter_no=i, hero=hero_for(channel, sec["title"], data, i), subscribe=i == subscribe_in, seed=i,
+            chapter_no=i, hero=section_heroes[i], subscribe=i == subscribe_in, seed=i,
         )
         section_videos.append(video)
         durations.append(probe_duration(video))

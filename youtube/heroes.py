@@ -61,6 +61,12 @@ RULES: list[tuple[str, str]] = [
 ]
 TECH = {"sim", "phone_nosignal", "qr", "router", "shield", "tv", "camera", "pin", "phone_photos", "phone_text", "mail_alert",
         "laptop_blocked", "laptop", "padlock", "phone_alert", "phone"}
+# When a long video has used the objects its words point to, these come next.
+SPARE = {
+    "finance": ("coins", "document", "calendar", "receipt", "vault", "percent", "envelope", "hourglass", "card"),
+    "tech": ("phone", "padlock", "shield", "laptop", "camera", "phone_text", "router", "phone_alert", "mail_alert"),
+    "luxury": ("key", "bell", "watch", "flute", "wallet", "suitcase", "diamond", "envelope", "hourglass"),
+}
 DEFAULT = {"finance": "dollar", "tech": "phone", "luxury": "key"}
 
 
@@ -74,9 +80,9 @@ def available() -> set[str]:
     return {p.name for p in HERO_DIR.iterdir() if (p / "26.webp").exists()} if HERO_DIR.exists() else set()
 
 
-def pick(channel: str, *texts: str, default: bool = True) -> str | None:
-    """The object for this video. Texts go from most to least telling."""
-    have = available()
+def pick(channel: str, *texts: str, default: bool = True, avoid: tuple | list = ()) -> str | None:
+    """The object for this video. Texts go from most to least telling. `avoid`: already used."""
+    have = available() - set(avoid)
     if channel == "tech":                       # one family of objects per channel: cyan on Tech...
         have = have & TECH
     elif channel == "luxury":                   # ...gold on Luxury; Finance may borrow a phone
@@ -86,8 +92,12 @@ def pick(channel: str, *texts: str, default: bool = True) -> str | None:
         for pattern, name in RULES:
             if name in have and re.search(pattern, low):
                 return name
-    fallback = DEFAULT.get(channel, "dollar")
-    return fallback if default and fallback in have else None
+    if not default:
+        return None
+    for name in (DEFAULT.get(channel, "dollar"), *SPARE.get(channel, ())):
+        if name in have:
+            return name
+    return pick(channel, *texts) if avoid else None
 
 
 @functools.lru_cache(maxsize=3)

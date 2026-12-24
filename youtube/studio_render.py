@@ -242,8 +242,8 @@ class Grade:
         lum = np.array([0.299, 0.587, 0.114])
         self.sat = (np.eye(3) * s + np.outer(np.ones(3), lum) * (1 - s)).astype(np.float32)
         x = np.linspace(0, 1, 256)
-        curve = x + 0.16 * np.sin(2 * math.pi * (x - 0.5)) / 2 * -1 * -1 * 0.55 - 0.035 * (1 - x)
-        curve = np.clip(curve * 0.96, 0, 1)
+        curve = x + 0.16 * np.sin(2 * math.pi * (x - 0.5)) / 2 * -1 * -1 * 0.55 - 0.012 * (1 - x)
+        curve = np.clip(curve, 0, 1)
         self.base = []
         for c in range(3):
             tone = brand["shadow"][c] * (1 - x) + brand["light"][c] * x
@@ -251,8 +251,8 @@ class Grade:
         w, h = lay["w"], lay["h"]
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
         r = np.sqrt(((xx / w - 0.5) / 0.78) ** 2 + ((yy / h - 0.47) / 0.80) ** 2)
-        vig = 1 - 0.55 * np.clip((r - 0.42) / 0.6, 0, 1) ** 1.6
-        low = 1 - 0.30 * np.clip((yy / h - (lay["cap_y"] - 0.14)) / 0.14, 0, 1)       # quiet area behind captions
+        vig = 1 - 0.32 * np.clip((r - 0.42) / 0.6, 0, 1) ** 1.6
+        low = 1 - 0.24 * np.clip((yy / h - (lay["cap_y"] - 0.14)) / 0.14, 0, 1)       # quiet area behind captions
         self.mask = np.repeat((np.clip(vig * low, 0, 1) * 255).astype(np.uint8)[..., None], 3, axis=2)
         rng = np.random.default_rng(5)
         self.grain = [np.repeat(cv2.resize(rng.normal(0, 7, (h // 2, w // 2)).astype(np.float32), (w, h))[..., None], 3, 2)
@@ -262,7 +262,7 @@ class Grade:
     def lut(self, first: np.ndarray) -> np.ndarray:
         """Lift dark clips and calm bright ones toward the same middle."""
         luma = float(cv2.cvtColor(cv2.resize(first, (96, 96)), cv2.COLOR_RGB2GRAY).mean()) / 255
-        gamma = float(np.clip(math.log(0.40) / math.log(min(max(luma, 0.05), 0.92)), 0.72, 1.55))
+        gamma = float(np.clip(math.log(0.48) / math.log(min(max(luma, 0.05), 0.92)), 0.58, 1.45))
         x = np.linspace(0, 1, 256) ** gamma
         return np.stack([np.interp(x, np.linspace(0, 1, 256), b) * 255 for b in self.base], 1).astype(np.uint8)[None]
 
@@ -372,6 +372,11 @@ def _no_orphans(chunks: list[dict], max_chars: int) -> list[dict]:
                 continue
         out.append(dict(c))
     return out
+
+
+def _luma(clip) -> float:
+    return float(np.mean([cv2.cvtColor(cv2.resize(clip.at(clip.seconds * u), (96, 96)), cv2.COLOR_RGB2GRAY).mean()
+                          for u in (0.15, 0.5)])) / 255
 
 
 def _lead_with_the_strongest(clips: list) -> None:
@@ -516,6 +521,9 @@ def render(footage: list[str], words: list[dict], voice_path: str, out_path: str
             print(f"[studio_render] Skipping clip: {exc}")
     if not clips:
         raise ValueError("no usable footage")
+    lit = [c for c in clips if _luma(c) > 0.075]           # a near-black clip is a hole in the video
+    if len(lit) >= max(4, len(clips) // 2):
+        clips = lit
     if video_format == "short":
         _lead_with_the_strongest(clips)
 
@@ -528,7 +536,7 @@ def render(footage: list[str], words: list[dict], voice_path: str, out_path: str
         opening = min(starts, key=lambda t: abs(t - want)) if starts else min(want, total * 0.3)
     fr = heroes.frames(hero, lay["hero"]) if title and hero else None
     align = "center" if short else "left"
-    head = display_text(title, brand, lay["hook_w"], lay["hook_h"], 250 if short else 210, align) if title else None
+    head = display_text(title, brand, lay["hook_w"], lay["hook_h"], 250 if short else 270, align) if title else None
     stage, dust = (_backdrop(brand, lay, lay["hero_y"]), _dust(brand, lay)) if fr else (None, None)
     mark = _mark(118 if short else 96)
     corner = _mark(74 if short else 66)
@@ -660,7 +668,7 @@ def render(footage: list[str], words: list[dict], voice_path: str, out_path: str
                 frame = grade(frame, s["lut"], i)
                 if fr is not None and t - opening < 0.16:      # the flash that carries the push through
                     f = 1 - (t - opening) / 0.16
-                    frame = cv2.addWeighted(frame, 1, np.full_like(frame, brand["accent"][0]), 0.42 * f * f, 0)
+                    frame = cv2.addWeighted(frame, 1, np.full_like(frame, brand["accent"][0]), 0.18 * f * f, 0)
 
             # headline
             leave = opening - 0.02 if fr else opening + 0.12       # off the stage before the footage lands

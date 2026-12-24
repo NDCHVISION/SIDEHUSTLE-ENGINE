@@ -87,3 +87,13 @@ pexels:10599685  # pink rotary phone
 term:specimen
 term:blood
 term:diabetes
+
+# Look-alikes: right words, wrong picture or wrong country (Dec 24, 2026)
+term:phone-booth
+term:telephone-booth
+term:londoner
+term:slippers
+pexels:39740470  # foreign banknotes
+pexels:40697580  # vintage camera
+pexels:10678042  # rotary phone
+pexels:10678044  # rotary phone
