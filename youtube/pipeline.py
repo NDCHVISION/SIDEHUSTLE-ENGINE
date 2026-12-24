@@ -142,6 +142,22 @@ def _load_channel_config(channel: str) -> dict[str, Any]:
     return cfg
 
 
+def review_sheet(video: str, channel: str, every: float = 2.0) -> str | None:
+    """One picture of the finished Short, a frame every 2 s plus its first half second.
+    The workflow keeps it with the log, so the look can be checked before it goes public."""
+    import subprocess
+    out = Path(__file__).resolve().parent.parent / "temp" / "review" / f"{channel}.jpg"
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", video, "-vf",
+                        f"select='eq(n,0)+eq(n,12)+not(mod(n-45,{int(every * 30)}))',scale=270:-2,tile=8x4",
+                        "-fps_mode", "vfr", "-frames:v", "1", "-q:v", "4", str(out)], check=True, timeout=180)
+        return str(out)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[pipeline] No review sheet (non-fatal): {exc}")
+        return None
+
+
 def _publish_delay_minutes() -> int:
     """Minutes between upload and going public (PUBLISH_DELAY_MINUTES, default 120)."""
     try:
@@ -866,6 +882,7 @@ def run_pipeline(channel: str) -> None:
         held_reasons = [f"polish gate could not run: {exc}"]
         log_entry["polish"] = {"holds": held_reasons, "notes": [], "enforced": True}
     held = bool(held_reasons)
+    review_sheet(video_path, channel)
 
     # ── Step 10: Upload to YouTube ────────────────────────────────────────
     try:

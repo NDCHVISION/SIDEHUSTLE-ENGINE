@@ -146,6 +146,7 @@ jobs:
         with:
           name: log-finance
           path: |
+            temp/review/finance.jpg
             pipeline_log.jsonl
             pending_ab_tests.json
             youtube/v2/config/upload_queue.json
@@ -179,6 +180,7 @@ jobs:
         with:
           name: log-tech
           path: |
+            temp/review/tech.jpg
             pipeline_log.jsonl
             pending_ab_tests.json
 
@@ -211,6 +213,7 @@ jobs:
         with:
           name: log-luxury
           path: |
+            temp/review/luxury.jpg
             pipeline_log.jsonl
             pending_ab_tests.json
 
