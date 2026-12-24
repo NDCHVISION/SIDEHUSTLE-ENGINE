@@ -215,8 +215,13 @@ def do_pages(yt, channel: str, write: Writer, parts: set[str]) -> None:
         shown = [((s.get("contentDetails") or {}).get("playlists") or [None])[0] for s in sections]
         for n, pid in enumerate(ids):
             if pid not in shown:
-                write(f"home row {n + 1}: {want['playlists'][n]['title']}", lambda n=n, pid=pid: yt.channelSections().insert(
-                    part="snippet,contentDetails", body={"snippet": {"type": "singlePlaylist", "position": n}, "contentDetails": {"playlists": [pid]}}))
+                try:
+                    write(f"home row {n + 1}: {want['playlists'][n]['title']}", lambda n=n, pid=pid: yt.channelSections().insert(
+                        part="snippet,contentDetails", body={"snippet": {"type": "singlePlaylist", "position": n}, "contentDetails": {"playlists": [pid]}}))
+                except Budget:
+                    raise
+                except Exception as exc:  # noqa: BLE001  (a page holds 12 rows; the rest of the page still matters)
+                    print(f"::warning::home row not added: {exc}")
 
     if "covers" in parts:
         done = BACKUP / "covers_set.json"
