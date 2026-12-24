@@ -29,7 +29,7 @@ from fetch_footage import extract_keywords, fetch_footage
 from generate_ai_footage import generate_ai_footage
 from generate_script import generate_script
 from generate_video import generate_video
-from generate_voice import fallback_reason, generate_voice, voice_provider
+from generate_voice import fallback_reason, generate_voice, planned_voice, voice_provider
 from research import research_topic
 from upload_instagram import upload_to_instagram
 from upload_tiktok import upload_to_tiktok
@@ -731,12 +731,16 @@ def run_pipeline(channel: str) -> None:
     # ── Step 7: Generate voice ────────────────────────────────────────────
     try:
         print("[pipeline] Generating voice…")
+        voice_plan = planned_voice(cfg)
+        if cfg.get("free_voice_alternate"):
+            log_entry["voice_plan"] = voice_plan   # the voice test; voice_provider says what was used
         voice_path = str(TEMP_DIR / f"{channel}_voice_{datetime.now().strftime('%H%M%S')}.mp3")
         voice_path = generate_voice(
             script=script_data["script"],
             voice_id=cfg.get("voice_id", "") if os.environ.get("VOICE_MODE", "premium") == "premium" else "",
             output_path=voice_path,
             channel=channel,
+            prefer_free=voice_plan == "kokoro",
         )
         temp_files.extend([voice_path, voice_path + ".words.json"])
         log_entry["voice_provider"] = voice_provider(voice_path)

@@ -15,10 +15,10 @@ def _log(vid, day, channel="finance", voice=None, **kw):
                        "status": "success", "youtube_video_id": vid, "title_a": vid, "voice_provider": voice, **kw})
 
 
-def _rows(free, paid, channel="finance"):
-    return ([{"day": "2026-12-23", "channel": channel, "voice": "kokoro", "id": "k", "title": "k",
+def _rows(free, paid, channel="tech", plan=True):
+    return ([{"day": "2026-12-29", "channel": channel, "voice": "kokoro", "plan": "kokoro" if plan else None, "id": "k", "title": "k",
               "structure": "classic", "views": v, "watched": None} for v in free]
-            + [{"day": "2026-12-10", "channel": channel, "voice": "elevenlabs", "id": "e", "title": "e",
+            + [{"day": "2026-12-28", "channel": channel, "voice": "elevenlabs", "plan": "elevenlabs" if plan else None, "id": "e", "title": "e",
                 "structure": "classic", "views": v, "watched": None} for v in paid])
 
 
@@ -47,12 +47,20 @@ def test_verdicts():
     assert "clearly higher" in vr.verdict(_rows([90] * 10, [40] * 10))
 
 
-def test_luxury_never_decides():
-    assert "Too early" in vr.verdict(_rows([1] * 20, [500] * 20, channel="luxury"))
+def test_only_the_tech_test_decides():
+    assert "Not started" in vr.verdict(_rows([1] * 20, [500] * 20, channel="luxury"))
+    assert "Not started" in vr.verdict(_rows([1] * 20, [500] * 20, plan=False))
+
+
+def test_free_voice_shorts_before_credits_renew_and_fallback_days_dont_count():
+    rows = _rows([20] * 3, [50] * 3)
+    early = {**rows[0], "day": "2026-12-26"}
+    fallback = {**rows[0], "plan": "elevenlabs"}
+    assert len(vr.voice_test_rows(rows + [early, fallback])) == 6
 
 
 def test_open_loop_split_only_when_the_test_runs():
-    rows = _rows([10], [20])
+    rows = _rows([10], [20], channel="finance")
     assert "open-loop test" not in vr.build_report(rows)
     rows[0]["structure"] = "open_loop"
     assert "open-loop test" in vr.build_report(rows)

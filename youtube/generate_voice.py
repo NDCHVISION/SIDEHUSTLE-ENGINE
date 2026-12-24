@@ -15,6 +15,7 @@ Voice settings are tuned per channel personality.
 
 import base64
 import os
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import requests
@@ -161,18 +162,34 @@ def _free(script: str, output_path: str, channel: str) -> str:
     return out
 
 
+def planned_voice(channel_config: dict, day: "date | None" = None) -> str:
+    """"kokoro" or "elevenlabs": the voice this channel's Short should use today.
+
+    Channel YAML `free_voice_alternate: true` puts the free voice on every other day (UTC),
+    so both voices share the same weeks, look and topics and can be compared. Daily is on
+    purpose: the 3D-object opening test (heroes.object_day) switches every two days, so each
+    voice gets both openings.
+    """
+    if not channel_config.get("free_voice_alternate"):
+        return "elevenlabs"
+    day = day or datetime.now(timezone.utc).date()
+    return "kokoro" if day.toordinal() % 2 == 0 else "elevenlabs"
+
+
 def generate_voice(
     script: str,
     voice_id: str,
     output_path: str,
     channel: str = "",
+    prefer_free: bool = False,
 ) -> str:
     """
     Generate a voiceover MP3 from a script and return its path.
 
     premium: ElevenLabs first. If it fails, the free Kokoro voice is used for the rest
     of the run (owner's decision, Dec 23, 2026: a spent ElevenLabs balance must not stop
-    the channels). gTTS is never published. voice_provider(path) says which voice it was.
+    the channels). gTTS is never published. prefer_free (a voice-test day) tries the free
+    voice first and ElevenLabs only if that fails. voice_provider(path) says which voice it was.
     """
     global _eleven_down
     api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
@@ -181,6 +198,11 @@ def generate_voice(
     if mode == "free":
         return _free(script, output_path, channel)
     if mode == "premium":
+        if prefer_free:
+            try:
+                return _free(script, output_path, channel)
+            except RuntimeError as exc:
+                print(f"[generate_voice] Free voice failed on its test day ({exc}); trying ElevenLabs")
         if not _eleven_down:
             if not (api_key and voice_id):
                 missing = "ELEVENLABS_API_KEY" if not api_key else f"voice id for channel '{channel or '?'}'"
