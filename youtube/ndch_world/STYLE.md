@@ -1,6 +1,6 @@
 # NDCH World: the house look for Blender scenes
 
-Status: look test, Dec 23, 2026. Not used in any published video yet.
+Status: look approved by the owner Dec 24, 2026. Not used in any published video yet; first use waits for the Feb 4 verdict.
 Test case: Jan 14, "What Happens Inside a Hotel When a Billionaire Checks In".
 
 ## The idea
@@ -71,3 +71,23 @@ Look-test frames: `docs/ndch_world/`.
 - Cost on the owner's Ryzen 7 8840HS, CPU and Radeon together: about 80 minutes for 5 seconds at 1080p.
 - Lower the bloom to 0.25 when a crimson area fills much of the frame, or it drifts pink.
 - Fast moves need motion blur. Without it a 50 px per frame glide stutters.
+
+## Key-shot plan for the first video after Feb 4
+
+The topic isn't chosen yet: it follows the pilot verdict. Whatever wins, the video gets four built shots, about
+20 seconds in total, and footage carries the rest. At the measured rate that is roughly 5 to 6 hours of rendering, overnight.
+
+| # | Where | Job | Color | Length |
+| --- | --- | --- | --- | --- |
+| 1 | First seconds | Set the place and the one thing that is off | Gold | 5 s |
+| 2 | Early | Close on the planted detail | Gold | 4 s |
+| 3 | The turn | Same place or object, seen differently | Crimson | 6 s |
+| 4 | Last line | Back to the detail, now understood | Gold | 5 s |
+
+Raise the bar before then:
+
+- [ ] Real surface detail on hero objects: brushed metal, stone veining, wear, dust in the light.
+- [ ] Sound: room tone, the bell, one low hit on the turn.
+- [ ] Slower middle on camera moves, so the eye can count the keys.
+- [ ] Better people, or keep them distant and from behind.
+- [ ] Gather reference frames for the chosen topic before modeling.
