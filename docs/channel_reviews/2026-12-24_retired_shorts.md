@@ -24,6 +24,14 @@ This tidies what a visitor sees. It is not a reach trick: YouTube does not penal
 
 Trend checks that read the public Shorts tabs will show higher medians from here on, because the weak ones are gone. Use `views_7d` in `pending_ab_tests.json` for before and after comparisons.
 
+## Video IDs made private
+
+**Finance (17):** EoCwdkDXYW0, FrVWGEq6YGw, SEJJHogCLoE, 9qh2_TUfafo, 3XZxmmzSgQs, emabC1r6Yq4, fh7Q2FJz9Lg, fDHHgjn0yKY, _OTMeP6Lgos, PznEeABxBxc, dXFGWBHJLdA, Y5Y0KoHOArM, RJFHfySvcXs, b8voK8GtOoc, wOUzLhLqrss, GK_RhvUoUx0, EM8ZTuoh7as
+
+**Tech (22):** hzVblL3_lPs, p9psDyiwfEE, n3v1c_nvymA, jrLYnEYrmNM, sb0MXntmaMI, vZNavNScfjw, 3XUIBVPbM_o, WdOwiSSIZ8Q, j63_8l9RvJI, J2tyL0z6oUg, d_xKYnjs-jo, Lhn_wKMThuI, mVRgUL8z05w, bJYR3g9GRhc, qUstkC0wGiI, QwMTHsScXNM, vJUztKyPfoA, jQDJdfCqMS0, f4kSUs5HpYs, nXcAi3xfV4Q, ZmyRFyM-9xs, UbK58CwXmoA
+
+**Luxury (75):** syP48kZBqvY, M75EPHTMkG4, lRHz9jFmibg, o-p_4xztCjA, Om9o7rG7ISo, d79iF7iDSug, I0n9JXbMeLg, lAL--G0bPwo, QfoTQCNgTbk, 1HROoqbcOZo, 3rcDld4v5rc, Irfk3s-hN2w, Ypsd6dcO_5Y, BKBBtB8Y7sM, efpXRwwjI0U, ZylmwOk2Xpc, m61PjIIkf3Q, vtpVqrNB83o, QL0xU9MeTKw, B8C1GknbD1Y, bICjwZbJNlc, qn1wHuwHo3I, pIYkOk7bWaA, jJX_bgn_NQw, 8jOjPY2VxIg, 7ReXDKWVEBs, YgPSbwZTw0g, Oayyyu25c7Y, b_WFBIQ4Ej4, Nroz3rFGGKg, KRUSjWzP_r8, EeXBmCmbRC0, hmM5ZFk0UR8, MWtH6I9ZfRw, Y34lhZVJJgM, jW5CCUfifag, rjDq4lKyzFk, M0FtDRm6YUM, G8WIEBN3ClY, 3s9dexg8Nww, TRbLZh79HCo, pnhSvdfLf0M, isoKeS-xVoQ, HhQd_g41sQM, AkQAoTvDtrc, YDO3wOE8oRI, RBHCTf7goqY, BpAhu4lbcj0, 35TfA5jzcGg, GVUvqLf5444, 1gKKrzecEa4, kgwNLoJUfsI, 94OOLKogDT8, 9SsyHCsU7gU, JVWXoIpuG68, M56SLfRbV3A, wSfK6N02qR4, ddPll5cPYgE, z8Ac-5rAzhE, qR5mn2U14Zg, yedYlDgVw7c, n-n4N4mqegc, k2mx0OZmf5k, IElc5MzqQTE, hrUSyPw5iC4, Y14YUeGttts, RD-wXxS5qYU, zEfM0Ayktdo, o4mYhREvHE4, y9GYTDojgTM, 44qt6_Fy97M, 2n9ZlfDmpqY, d1ap4cplTVo, T7pPOnu2DHc, O5rQOHdyafk
+
 ## What left
 
 ### NDCH Finance

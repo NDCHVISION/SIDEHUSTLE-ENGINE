@@ -84,3 +84,21 @@ def render_cover(photo_path: str | None, text: str, variant: str, channel: str, 
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(frame).save(out_path, "JPEG", quality=93, subsampling=0)      # well under YouTube's 2 MB
     return out_path
+
+
+def render_short_cover(text: str, channel: str, hero: str, out_path: str) -> str:
+    """A 1080x1920 cover: the opening frame of a Short, held still. Everything stays inside the
+    middle 2:3, which is all the Shorts grid shows."""
+    brand, lay = sr.BRAND.get(channel, sr.BRAND["finance"]), sr.LAYOUT["short"]
+    w, h = lay["w"], lay["h"]
+    frame = sr._backdrop(brand, lay, 0.58)
+    sr._dust(brand, lay)(frame, 1.0)
+    head = sr.display_text(text, brand, lay["hook_w"], 560, 230)
+    top = 420
+    sr.blit(frame, sr._mark(170), w / 2, 290)
+    sr.blit(frame, head, w / 2, top + (head.shape[0] - 120) / 2)
+    y = top + head.shape[0] - 120 + 470
+    _object(frame, hero, 980, w / 2, min(y, 1230))
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(frame).save(out_path, "JPEG", quality=93, subsampling=0)
+    return out_path

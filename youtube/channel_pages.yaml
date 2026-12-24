@@ -1,0 +1,97 @@
+# What each channel page shows. `python youtube/channel_pages.py` makes YouTube match this file.
+# Rules for the words: no em dashes, no posting promises, nothing cheery. The first sentence
+# is all a visitor sees before "more", so it has to carry the channel.
+# Playlist videos can be scheduled ones: YouTube shows them once they are public.
+
+finance:
+  description: |
+    The number on paper is not the number you keep. This is where the rest of it goes.
+
+    Fees nobody read out loud. Fine print at the dealership. The tax line on your check that no one explained. NDCH Finance takes one money moment you have lived, shows the rule working against you, and gives you the move that keeps the money.
+
+    Paychecks. Cards. Cars. Homes. Insurance. Retirement.
+
+    For education only. Not financial, tax or legal advice. Some links may earn us a commission at no extra cost to you.
+
+    THE NDCH CHANNELS
+    Tech: youtube.com/@NDCHTech
+    Luxury: youtube.com/@NDCHLuxury
+    NDCH: youtube.com/@ndchvision
+  keywords: '"personal finance" "money tips" "credit card interest" "take home pay" "401k" "insurance deductible" "car loan" "mortgage" "tax bracket" "NDCH Finance"'
+  trailer: 3-c8cWSxSsM          # Debt payoff: same debt, $612 more
+  playlists:
+    - title: Keep More of Your Paycheck
+      about: Your salary is a headline. These show what reaches your account, and what you can do about the gap.
+      videos: [qHIjar8olIo, Y3vyDO8k-FY, GTaboop7TCg, 4OtDlTCDGHk, CJqj5JHvopk, wnltJh6B4Uk, qq-ZE5eTKrU, FWcICTHGtpI, tmUlMupwFT0]
+    - title: Cards, Debt and Your Bank
+      about: Interest, minimum payments, transfers and the accounts that pay you almost nothing. Know the rule before it bills you.
+      videos: [3-c8cWSxSsM, 87EOBujnaRo, BI1JLOpX8qM, kDCtwBfhw2Q, b1fBU2UCXas, OHjiBhDVpcU, Zc2qiM6P21w, okev5NK_Vuo, yvjG2OZi6oo]
+    - title: Before You Sign
+      about: Insurance, cars, homes and leases. What the paperwork costs you after the handshake.
+      videos: [wPR26xfbxEw, CNqtZ8IJX0Q, gsukwXgtitU, tgP6jI9rDvQ, YUeLgt3NWlw, YjLalseRBPw]
+    - title: What Luxury Really Costs
+      about: Jets, terminals and bags with waiting lists, priced line by line.
+      videos: [reVvspn-gqI, MhBrhAjHpXg, UDNo5vbpMA0, jDi5UmmBPco]
+
+tech:
+  description: |
+    Your phone knows more than you think. So does whoever gets hold of it.
+
+    NDCH Tech shows what your devices give away, how the scams are built, and the one setting that shuts it down. One screen, one risk, one fix. No jargon. No gadget hype.
+
+    Phones. Passwords. Scams. Wi-Fi. Cameras. Data brokers.
+
+    For education only. Some links may earn us a commission at no extra cost to you.
+
+    THE NDCH CHANNELS
+    Finance: youtube.com/@NDCHFinance
+    Luxury: youtube.com/@NDCHLuxury
+    NDCH: youtube.com/@ndchvision
+    Instagram: @ndchtech
+  keywords: '"phone privacy" "iphone settings" "android settings" "scam alert" "phishing" "password manager" "passkeys" "wifi security" "data brokers" "NDCH Tech"'
+  trailer: S5dJhYNmKbQ          # Bank phone number spoofing
+  playlists:
+    - title: Lock Down Your Phone
+      about: The settings that decide who sees your texts, your photos and your location.
+      videos: [nppyZTGZkm0, s_a-wOe1gu0, Ad0fWaNxsMg, aEBoHIpDnYw, PDQsPlRNqHI, iCCGl0Jx_Vk, u86XB2xI38Q, f8kmhs1FqeA]
+    - title: Know the Scam
+      about: The call, the text, the sticker on the meter. How each one works, so you see it coming.
+      videos: [ljagn2r6NW0, S5dJhYNmKbQ, fnLEu8tQSzw, e_ZrB0WgQq0, k7T0dki6pPs]
+    - title: Passwords, Wi-Fi and Accounts
+      about: The doors into your life online, and how to lock each one.
+      videos: [ykdxkBcVod8, cYVazc6WHEw, NOs4KINOMKc, rcHThwp_elI, 5fNk9pgEkZY, JZ3jVHQrAA0, WwLtwHiet8o, 46LuLOAcMpQ]
+
+luxury:
+  description: |
+    Real wealth is quiet. This is what it looks like from inside the room.
+
+    The hotels where the staff already know your name. The tables that were never full. The houses with nothing to prove. NDCH Luxury decodes the unwritten rules the wealthy follow and never say out loud.
+
+    Old money. Five stars. Watches. Private rooms. Restraint.
+
+    For education and entertainment. Some links may earn us a commission at no extra cost to you.
+
+    THE NDCH CHANNELS
+    Finance: youtube.com/@NDCHFinance
+    Tech: youtube.com/@NDCHTech
+    NDCH: youtube.com/@ndchvision
+  keywords: '"old money" "quiet luxury" "luxury lifestyle" "five star hotel" "michelin star" "luxury watches" "billionaire lifestyle" "wealth habits" "private island" "NDCH Luxury"'
+  trailer: wYO3FrcWYks          # Michelin
+  playlists:
+    - title: The Quiet Rules of Old Money
+      about: Nobody hands you the list. These are the rules, one at a time.
+      videos: [ZoNVivFRpt4, u1URe3bOOeg, xZTTwVm_6k0, gLFcp5PHCLE, P8YFnSpuZjA, vY80XAaX368, 8kyzLU_RWsc, peP9gzvg-2M, 3PLNu3RC78Y, bea4SdoRde0]
+    - title: Inside Five Stars
+      about: What inspectors, concierges and suite staff see that guests never do.
+      videos: [wYO3FrcWYks, daD-WDIqk0M, zc5SAc8xMik, EbkDUftFYQw, FrKkrlAgTVc, 1WLxokJRK6Y, dHT_VTELJDM]
+    - title: What the Rich Really Buy
+      about: Bags, watches, islands and yachts. What holds its value, and what only looks like it does.
+      videos: [MP0_h00IOvo, gxc8Ukp4vxo, 1NvZ0n64nlg, RHI-EQOsYQ8, jZyRGoCCpWY, hK74u5MMyfc, 9weq2kl3OaM, AdoZ4dOQiIw, gHVBw18hT6g]
+    - title: How Billionaires Actually Live
+      about: Plain houses, slow Sundays and doors that do not have names on them.
+      videos: [d-VxHHd2QdY, Y8mBJen2Xxc, HSCAJC8BWYU, po6gzHw16iM, buBMjMx5250, GQCIe06iC0A, zcXatpXyoTs]
+
+# Covers still in an old or missing style. text, object, and layout (A/B/C, or short).
+covers:
+  finance: {87EOBujnaRo: ["$8,442 in interest", card, A]}
+  luxury: {bY-HBjHIHJE: ["The $50,000 hotel bill", bell, short]}

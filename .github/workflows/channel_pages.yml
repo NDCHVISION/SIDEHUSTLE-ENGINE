@@ -1,0 +1,77 @@
+name: Channel Pages
+
+# Makes the channel pages match youtube/channel_pages.yaml, or retires (sets to private) the
+# Shorts named in a review file. Dry run unless "go" is ticked. Never deletes anything.
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: pages, or retire the listed Shorts
+        type: choice
+        options: [pages, retire]
+        default: pages
+      channel:
+        description: Channel
+        type: choice
+        options: [all, finance, tech, luxury]
+        default: all
+      list:
+        description: Review file for retire (docs/channel_reviews, no .md)
+        default: ""
+      parts:
+        description: For pages, which parts
+        default: branding,playlists,covers
+      go:
+        description: Really change YouTube (unticked = dry run)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: channel-pages
+  cancel-in-progress: false
+
+env:
+  YOUTUBE_CLIENT_ID:             ${{ secrets.YOUTUBE_CLIENT_ID }}
+  YOUTUBE_CLIENT_SECRET:         ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+  YOUTUBE_REFRESH_TOKEN_FINANCE: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FINANCE }}
+  YOUTUBE_REFRESH_TOKEN_TECH:    ${{ secrets.YOUTUBE_REFRESH_TOKEN_TECH }}
+  YOUTUBE_REFRESH_TOKEN_LUXURY:  ${{ secrets.YOUTUBE_REFRESH_TOKEN_LUXURY }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install --prefer-binary -r requirements.txt
+      - name: Run
+        env:
+          WHAT: ${{ inputs.what }}
+          CHANNEL: ${{ inputs.channel }}
+          LIST: ${{ inputs.list }}
+          PARTS: ${{ inputs.parts }}
+          GO: ${{ inputs.go }}
+        run: |
+          args=("$WHAT" --channel "$CHANNEL" --list "$LIST" --parts "$PARTS")
+          [ "$GO" = "true" ] && args+=(--go)
+          python youtube/channel_pages.py "${args[@]}"
+      - name: Keep the backup of the old page
+        if: always()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/channel_pages_backup 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "channel pages: backup and markers [skip ci]"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -q && git push -q; then exit 0; fi
+            git rebase --abort 2>/dev/null || true; sleep $((i * 5))
+          done
+          echo "::error::Could not save the page backup"; exit 1
