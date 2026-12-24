@@ -14,6 +14,7 @@ import re
 import os
 import random
 import time
+from datetime import date, datetime, timezone
 from typing import Any
 
 import openai
@@ -299,10 +300,62 @@ def with_word_target(prompt: str, lo: int, hi: int) -> str:
     return prompt.replace(_EDITOR_LENGTH, f"8. Length: {lo}–{hi} words.")
 
 
+# One mid-video open loop (Finance test). Swapped in for the single value block.
+_WRITER_VALUE_START = "2. VALUE DELIVERY (3–25 sec):"
+_WRITER_VALUE_END = "3. SOFT CTA (25–28 sec):"
+_WRITER_OPEN_LOOP = """2. VALUE, PART ONE (3–10 sec): Pay off the hook right away with the first useful fact. \
+Use the research facts provided. Short punchy sentences. Sound like a smart friend, not a textbook.
+
+   OPEN LOOP (one sentence, at about 10–12 sec): Point at one specific thing in THIS topic that is \
+still unresolved, so the viewer needs the next part. It must name something concrete from the \
+script (e.g. "The fee isn't the expensive part." / "The match has a catch, and it's the timing."). \
+Exactly one loop. Never a stock teaser that could sit on any video: no "wait for it", "that's not \
+the craziest part", "but it gets worse", "stay until the end" or "here's where it gets interesting".
+
+   VALUE, PART TWO (12–25 sec): Close the loop explicitly with the strongest fact or step in the \
+video. It must be fully answered before the call to action. If the research has no real second \
+beat, use the most useful check the viewer can run as the answer; never invent a twist or a number.
+
+"""
+_EDITOR_LOOP_ANCHOR = "7. Loop: the last sentence"
+_EDITOR_OPEN_LOOP = """Mid-video open loop (check this as part of 4): roughly a third of the way in, one short \
+sentence raises one specific unresolved point about THIS topic, and a later sentence answers it \
+before the call to action. Keep it when you cut for length. If it is missing, vague, a stock teaser, \
+exaggerated, or never answered, rewrite it from facts already in the draft.
+"""
+
+
+def short_script_structure(channel_config: dict[str, Any], day: date | None = None) -> str:
+    """Which Short structure today's script uses: "open_loop" or "classic".
+
+    Channel YAML `script_structure: open_loop` turns it on. With
+    `script_structure_alternate: true` it runs every other day (UTC), so both
+    versions share the same weeks, voice and season and can be compared.
+    """
+    if channel_config.get("script_structure") != "open_loop":
+        return "classic"
+    if channel_config.get("script_structure_alternate"):
+        day = day or datetime.now(timezone.utc).date()
+        return "open_loop" if day.toordinal() % 2 == 0 else "classic"
+    return "open_loop"
+
+
+def with_structure(prompt: str, structure: str) -> str:
+    """Add the one-open-loop structure to a Short writer or editor prompt."""
+    if structure != "open_loop":
+        return prompt
+    if _WRITER_VALUE_START in prompt:
+        head, rest = prompt.split(_WRITER_VALUE_START, 1)
+        _, tail = rest.split(_WRITER_VALUE_END, 1)
+        return head + _WRITER_OPEN_LOOP + _WRITER_VALUE_END + tail
+    return prompt.replace(_EDITOR_LOOP_ANCHOR, _EDITOR_OPEN_LOOP + _EDITOR_LOOP_ANCHOR, 1)
+
+
 def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: int,
                        allowed_title_words: list[str] | None = None,
                        point_of_view: str = "",
-                       word_target: tuple[int, int] = DEFAULT_SHORT_WORDS) -> dict[str, Any]:
+                       word_target: tuple[int, int] = DEFAULT_SHORT_WORDS,
+                       structure: str = "classic") -> dict[str, Any]:
     """One editor pass over a Short draft. Returns the draft unchanged on any problem."""
     try:
         payload = {k: draft.get(k) for k in EDITOR_REQUIRED_KEYS + EDITOR_OPTIONAL_KEYS}
@@ -314,7 +367,7 @@ def _edit_short_script(client, draft: dict[str, Any], topic: str, max_tokens: in
             user += ("\n\nThis video's title MAY use: "
                      + ", ".join(f'"{w}"' for w in allowed_title_words) + ".")
         response = _create_script_completion(
-            client, with_word_target(EDITOR_PROMPT_SHORT, *word_target), user, max_tokens)
+            client, with_structure(with_word_target(EDITOR_PROMPT_SHORT, *word_target), structure), user, max_tokens)
         edited = json.loads(response.choices[0].message.content or "")
         if not all(edited.get(k) for k in EDITOR_REQUIRED_KEYS):
             raise ValueError("editor output missing keys")
@@ -435,8 +488,9 @@ def generate_script(
     affiliate = random.choice(high_fit) if high_fit else (random.choice(matched) if matched else None)
 
     word_target = short_word_target(channel_config)
+    structure = short_script_structure(channel_config)
     system_prompt = (SYSTEM_PROMPT_LONG if video_format == "long"
-                     else with_word_target(SYSTEM_PROMPT_SHORT, *word_target))
+                     else with_structure(with_word_target(SYSTEM_PROMPT_SHORT, *word_target), structure))
     max_tokens   = 2000 if video_format == "long" else 900
 
     user_prompt = _build_user_prompt(
@@ -459,6 +513,7 @@ def generate_script(
                     point_of_view=(str(channel_config.get("point_of_view") or "")
                                    if channel_config.get("editor_keeps_voice") else ""),
                     word_target=word_target,
+                    structure=structure,
                 )
             result = _no_dashes(result)
             markers = find_non_us_markers(result)
@@ -467,6 +522,8 @@ def generate_script(
                 raise ValueError(f"script has non-US content: {', '.join(markers)}")
             result["affiliate"] = affiliate or {}
             result["video_format"] = video_format
+            if video_format == "short":
+                result["script_structure"] = structure
             result["word_count"] = len(result.get("script", "").split())
             return result
 

@@ -705,6 +705,8 @@ def run_pipeline(channel: str) -> None:
         log_entry["title_b"] = script_data.get("title_b")
         # What the video actually says first (the "hook" field is only the style example).
         log_entry["opening_line"] = _first_sentence(script_data.get("script", ""))
+        # Finance open-loop test: which structure wrote it (None = handmade script).
+        log_entry["script_structure"] = script_data.get("script_structure")
         log_entry["script"] = " ".join(str(script_data.get("script", "")).split())
     except Exception as exc:
         _send_discord(f"[{channel}] Step 6 FAILED (generate script): {exc}", is_error=True)
