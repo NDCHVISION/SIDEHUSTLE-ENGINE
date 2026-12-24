@@ -97,3 +97,12 @@ pexels:39740470  # foreign banknotes
 pexels:40697580  # vintage camera
 pexels:10678042  # rotary phone
 pexels:10678044  # rotary phone
+
+# Turned down by eye (Dec 24, 2026, tipping rebuild)
+term:vintage-camera
+pexels:40697579  # camera case, came up for "leather luggage"
+pixabay:89066    # school uniforms, came up for "doorman uniform"
+pexels:8782870   # aerial suburb, came up for "city map tablet"
+term:insulin
+pexels:6824257   # insulin pen, came up for "counting on fingers"
+pexels:40697581  # vintage camera
