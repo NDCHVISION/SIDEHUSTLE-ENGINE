@@ -3,6 +3,7 @@ youtube/channel_pages.py
 Make the three channel pages match youtube/channel_pages.yaml, and retire weak Shorts.
 
   pages    banner, description, keywords, trailer, playlists, home sections, listed covers
+  propose  apply the retirement rule to today's numbers and write a review file (changes nothing)
   retire   set the Shorts listed in docs/channel_reviews/<file>.md to private (never deletes)
 
 Dry run unless --go. Before changing anything it saves the page as it was to
@@ -108,6 +109,49 @@ def do_retire(yt, channel: str, ids: list[str], write: Writer) -> list[str]:
     return changed
 
 
+MIN_AGE_DAYS = 14
+BAR = {"finance": 50, "tech": 50, "luxury": 100}       # Luxury's library is older and deeper
+
+
+def propose(videos: list[dict], channel: str, protected: set[str], now: datetime | None = None) -> list[tuple]:
+    """(id, views, date, title) of public Shorts under the channel's bar after two weeks."""
+    now, out = now or datetime.now(timezone.utc), []
+    for v in videos:
+        d, s = v["contentDetails"]["duration"], v["snippet"]
+        minutes = int((re.search(r"(\d+)M", d) or [0, 0])[1]) + 60 * ("H" in d)
+        age = (now - datetime.fromisoformat(s["publishedAt"].replace("Z", "+00:00"))).days
+        views = int(v.get("statistics", {}).get("viewCount", 0))
+        if v["status"]["privacyStatus"] == "public" and minutes < 3 and age >= MIN_AGE_DAYS and views < BAR[channel] and v["id"] not in protected:
+            out.append((v["id"], views, s["publishedAt"][:10], s["title"].replace(" #Shorts", "")))
+    return sorted(out, key=lambda r: r[1])
+
+
+def do_propose(yt, channel: str) -> list[tuple]:
+    up = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids = [i["contentDetails"]["videoId"] for i in _all(yt.playlistItems().list, part="contentDetails", playlistId=up)]
+    videos: list[dict] = []
+    for i in range(0, len(ids), 50):
+        videos += yt.videos().list(part="status,snippet,contentDetails,statistics", id=",".join(ids[i:i + 50])).execute().get("items", [])
+    protected = {v for p in yaml.safe_load(PAGES.read_text(encoding="utf-8"))[channel]["playlists"] for v in p["videos"]}
+    rows = propose(videos, channel, protected)
+    for r in rows:
+        print(f"  {r[1]:>5}  {r[2]}  {r[0]}  {r[3][:60]}")
+    return rows
+
+
+def write_proposal(found: dict[str, list[tuple]]) -> Path:
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    lines = [f"# Shorts to retire, proposed {day}", "", "Proposed by `channel_pages.py propose`; nothing has changed on YouTube. Look it over, "
+             "take out any id worth keeping, then run the Channel Pages workflow with `retire` and this file's name.", "",
+             f"Rule: public Shorts at least {MIN_AGE_DAYS} days old and under {BAR['finance']} views (Finance, Tech) or {BAR['luxury']} (Luxury), "
+             "not on a playlist. Long videos are never retired.", "", "## Video IDs made private", ""]
+    lines += [f"**{ch.title()} ({len(r)}):** " + ", ".join(x[0] for x in r) + "\n" for ch, r in found.items() if r]
+    lines += ["## Titles", ""] + [f"- {ch}: {x[1]} views, {x[2]}, {x[3]} ({x[0]})" for ch, r in found.items() for x in r]
+    path = REVIEWS / f"{day}_retire_proposal.md"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
 def _cover(channel: str, vid: str, spec: list, out: Path) -> str:
     from covers import render_cover, render_short_cover
     text, hero, layout = spec
@@ -192,7 +236,7 @@ def do_pages(yt, channel: str, write: Writer, parts: set[str]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["pages", "retire"])
+    ap.add_argument("what", choices=["pages", "propose", "retire"])
     ap.add_argument("--channel", required=True, choices=[*CHANNELS, "all"])
     ap.add_argument("--list", default="", help="review file name in docs/channel_reviews, without .md")
     ap.add_argument("--parts", default="branding,playlists,covers")
@@ -200,11 +244,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-writes", type=int, default=130)
     a = ap.parse_args(argv)
     write, failed = Writer(a.go, a.max_writes), []
+    found: dict[str, list[tuple]] = {}
     for ch in CHANNELS if a.channel == "all" else [a.channel]:
         print(f"== {ch}")
         try:
             yt = youtube_service(ch)
-            if a.what == "pages":
+            if a.what == "propose":
+                found[ch] = do_propose(yt, ch)
+            elif a.what == "pages":
                 do_pages(yt, ch, write, set(a.parts.split(",")))
             else:
                 text = (REVIEWS / f"{Path(a.list).name}.md").read_text(encoding="utf-8")
@@ -215,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:  # noqa: BLE001
             print(f"::error::{ch}: {exc}")
             failed.append(ch)
+    if any(found.values()):
+        print(f"wrote {write_proposal(found).relative_to(ROOT)}")
     print(f"{write.n} writes, about {write.n * 50} quota units" + ("" if a.go else " (dry run: nothing changed)"))
     return 1 if failed else 0
 

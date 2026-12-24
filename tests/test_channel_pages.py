@@ -76,3 +76,23 @@ def test_stops_at_the_write_limit():
     with pytest.raises(cp.Budget):
         cp.do_retire(yt, "tech", [c * 11 for c in "abc"], cp.Writer(True, 2))
     assert len(yt.sent) == 2
+
+
+def test_propose_spares_new_long_strong_and_playlisted_videos():
+    from datetime import datetime, timezone
+    now = datetime(2027, 1, 31, tzinfo=timezone.utc)
+
+    def v(i, views, day, length="PT34S"):
+        x = _v(i * 11, length=length)
+        x["snippet"]["publishedAt"], x["statistics"] = f"2027-01-{day}T12:00:00Z", {"viewCount": str(views)}
+        return x
+    vids = [v("a", 3, "02"), v("b", 3, "25"), v("c", 3, "02", "PT10M5S"), v("d", 70, "02"), v("e", 3, "02")]
+    assert [r[0] for r in cp.propose(vids, "tech", {"e" * 11}, now)] == ["a" * 11]
+    assert [r[0] for r in cp.propose(vids, "luxury", set(), now)] == ["a" * 11, "e" * 11, "d" * 11]
+
+
+def test_a_proposal_can_be_read_back_as_a_retire_list(tmp_path, monkeypatch):
+    monkeypatch.setattr(cp, "REVIEWS", tmp_path)
+    path = cp.write_proposal({"tech": [("a" * 11, 3, "2027-01-02", "Billionaire")], "finance": [], "luxury": [("b" * 11, 9, "2027-01-02", "x")]})
+    text = path.read_text(encoding="utf-8")
+    assert cp.retired_ids(text, "tech") == ["a" * 11] and cp.retired_ids(text, "luxury") == ["b" * 11] and cp.retired_ids(text, "finance") == []

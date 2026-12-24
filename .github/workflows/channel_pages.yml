@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: pages, or retire the listed Shorts
+        description: pages, propose a retirement list, or retire a reviewed list
         type: choice
-        options: [pages, retire]
+        options: [pages, propose, retire]
         default: pages
       channel:
         description: Channel
@@ -67,7 +67,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/channel_pages_backup 2>/dev/null || true
+          git add docs/channel_pages_backup docs/channel_reviews 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -q -m "channel pages: backup and markers [skip ci]"
           for i in 1 2 3 4 5; do

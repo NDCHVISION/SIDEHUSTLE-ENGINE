@@ -117,7 +117,7 @@ def made_private() -> dict[str, str]:
     out: dict[str, str] = {}
     for path in sorted(REVIEWS.glob("*.md")) if REVIEWS.exists() else []:
         text = path.read_text(encoding="utf-8")
-        if "## Video IDs made private" not in text:
+        if "## Video IDs made private" not in text or path.stem.endswith("_retire_proposal"):
             continue
         block = text.split("## Video IDs made private", 1)[1].split("\n## ", 1)[0]
         for vid in re.findall(r"(?<![\w-])[A-Za-z0-9_-]{11}(?![\w-])", block):
