@@ -117,3 +117,8 @@ def test_opening_test_is_independent_of_the_finance_structure_test():
     days = [date(2026, 12, 24) + timedelta(n) for n in range(40)]
     pairs = Counter((heroes.object_day(d), short_script_structure(cfg, d)) for d in days)
     assert len(pairs) == 4 and set(pairs.values()) == {10}
+
+
+def test_glow_fades_out_before_its_edge():
+    g = sr._glow(heroes.at_angle(heroes.frames("phone_photos", 700), -9), 1.0)
+    assert max(g[0].max(), g[-1].max(), g[:, 0].max(), g[:, -1].max()) < 1 < g.max()

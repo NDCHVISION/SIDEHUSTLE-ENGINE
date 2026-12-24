@@ -475,9 +475,15 @@ def _pill(brand: dict, pressed: bool) -> np.ndarray:
     return _premult(im)
 
 
+GLOW_ROOM = 1.6
+
+
 def _glow(rgba: np.ndarray, strength: float) -> np.ndarray:
-    """Light spilling off an object's bright parts, as something to add to the frame."""
+    """Light spilling off an object's bright parts, as something to add to the frame.
+    Comes back GLOW_ROOM times the object's size, so the light fades out before its edge."""
     small = cv2.resize(rgba[..., :3], None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
+    m = int(round(small.shape[0] * (GLOW_ROOM - 1) / 2))
+    small = cv2.copyMakeBorder(small, m, m, m, m, cv2.BORDER_CONSTANT)
     hot = np.clip(small - 96, 0, 255) * 1.5
     return np.clip(cv2.GaussianBlur(hot, (0, 0), 15) * strength, 0, 255)
 
@@ -623,7 +629,7 @@ def render(footage: list[str], words: list[dict], voice_path: str, out_path: str
                 if out > 0:                                    # push through the object into the footage
                     k *= 1 + 1.5 * out ** 2
                 small = _glow(obj, 0.85)
-                size = int(obj.shape[1] * k)
+                size = int(obj.shape[1] * k * GLOW_ROOM)
                 _add(frame, cv2.resize(small, (size, size)), hx, hy)
                 blit(frame, obj, hx, hy + 6 * math.sin(t * 2.2), k)
                 if out > 0:

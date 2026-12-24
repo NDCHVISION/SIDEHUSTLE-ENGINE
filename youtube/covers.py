@@ -43,7 +43,7 @@ def _headline(text: str, brand: dict, w: int, h: int, size: int, align: str, max
 
 def _object(frame: np.ndarray, name: str, size: int, cx: float, cy: float, glow: float = 1.0) -> None:
     obj = heroes.at_angle(heroes.frames(name, size), REST)
-    sr._add(frame, cv2.resize(sr._glow(obj, glow), (size, size)), cx, cy)
+    sr._add(frame, cv2.resize(sr._glow(obj, glow), (int(size * sr.GLOW_ROOM),) * 2), cx, cy)
     sr.blit(frame, obj, cx, cy)
 
 
