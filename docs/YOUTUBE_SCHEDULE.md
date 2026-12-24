@@ -253,7 +253,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-225 Shorts on this channel (65 different topics), 9 long-form.
+225 Shorts on this channel (65 different topics), 10 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -274,6 +274,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 21:10 | Old Phone Trade-In: Check These 3 Things Before Wiping | 9.3 | [860FMb2IcQ4](https://youtu.be/860FMb2IcQ4) | private for review |
 | 2026-12-23 19:17 | Old Phone Trade-In: Check These 3 Things Before Wiping | 9.3 | [yAEyPhLqoPM](https://youtu.be/yAEyPhLqoPM) | private for review |
 | 2026-12-09 07:52 | Two-Factor Authentication Ranked: SMS vs Apps vs Security Keys | 10.8 | [cYVazc6WHEw](https://youtu.be/cYVazc6WHEw) | scheduled 2026-12-29 17:00 CT |
 | 2026-12-03 02:18 | Home Wi-Fi Router Security: The Settings to Change Tonight | 10.8 | [rcHThwp_elI](https://youtu.be/rcHThwp_elI) | scheduled 2026-12-24 17:00 CT |
