@@ -85,3 +85,27 @@ def test_a_whole_shoot_can_be_blocked_by_its_run_of_ids(tmp_path):
     f.write_text("pexels:100-103  # one shoot\npexels:7\n")
     ids, _ = ff.load_blocklist(f)
     assert ids == {"pexels:100", "pexels:101", "pexels:102", "pexels:103", "pexels:7"}
+
+
+def test_pexels_hourly_limit_is_waited_out(monkeypatch):
+    import fetch_footage as ff
+
+    class R:
+        def __init__(self, code): self.status_code = code
+    codes, naps = iter([429, 429, 200]), []
+    monkeypatch.setattr(ff, "_waited", 0.0)
+    monkeypatch.setenv("PEXELS_WAIT_SECONDS", "600")
+    monkeypatch.setattr(ff.requests, "get", lambda *a, **k: R(next(codes)))
+    monkeypatch.setattr(ff.time, "sleep", naps.append)
+    assert ff._pexels_get().status_code == 200 and naps == [120.0, 120.0]
+
+
+def test_a_clip_that_does_not_match_its_search_is_the_last_resort(monkeypatch, tmp_path):
+    import fetch_footage as ff
+    monkeypatch.setattr(ff, "FOOTAGE_DIR", tmp_path)
+    monkeypatch.setattr(ff, "_search_pexels", lambda *a: [])
+    monkeypatch.setattr(ff, "_search_pixabay", lambda kw, n, o: [
+        {"url": f"{kw}-moose", "id": f"pixabay:{kw}1", "source": "pixabay", "query": kw, "tags": "moose, animal", "page_url": ""},
+        {"url": f"{kw}-ok", "id": f"pixabay:{kw}2", "source": "pixabay", "query": kw, "tags": kw, "page_url": ""}])
+    monkeypatch.setattr(ff, "_download_clip", lambda url, dest: url)
+    assert not any("moose" in p for p in ff.fetch_footage(["armchair", "lobby"], count=2))

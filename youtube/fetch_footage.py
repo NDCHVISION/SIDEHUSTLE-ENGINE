@@ -6,6 +6,7 @@ Improved keyword extraction for better footage relevance.
 import os
 import random
 import re
+import time
 import uuid
 from collections import Counter
 from dataclasses import dataclass, field as dataclass_field
@@ -100,16 +101,36 @@ def extract_keywords(text: str, top_n: int = 5, topic: str = "", niche: str = ""
 # Pexels
 # ---------------------------------------------------------------------------
 
+_waited = 0.0
+
+
+def _pexels_get(**kwargs: Any) -> requests.Response:
+    """A Pexels search that waits out the hourly limit (429) instead of giving up.
+
+    Dec 24, 2026: two long-forms in one hour used up the limit, and every later search fell
+    through to loosely matched clips (a moose in a tipping video). PEXELS_WAIT_SECONDS caps
+    the total wait per run; the workflows set it.
+    """
+    global _waited
+    while True:
+        resp = requests.get(PEXELS_SEARCH_URL, timeout=REQUEST_TIMEOUT, **kwargs)
+        left = float(os.environ.get("PEXELS_WAIT_SECONDS") or 0) - _waited
+        if resp.status_code != 429 or left <= 0:
+            return resp
+        nap = min(120.0, left)
+        print(f"[fetch_footage] Pexels hourly limit reached; waiting {nap:.0f} s ({left:.0f} s left)")
+        time.sleep(nap)
+        _waited += nap
+
+
 def _search_pexels(keyword: str, count: int, orientation: str) -> list[dict[str, Any]]:
     api_key = os.environ.get("PEXELS_API_KEY", "").strip()
     if not api_key:
         return []
     try:
-        resp = requests.get(
-            PEXELS_SEARCH_URL,
+        resp = _pexels_get(
             headers={"Authorization": api_key},
             params={"query": keyword, "orientation": orientation, "per_page": count},
-            timeout=REQUEST_TIMEOUT,
         )
         resp.raise_for_status()
         videos = resp.json().get("videos", [])
@@ -367,10 +388,13 @@ def fetch_footage(
             search_terms.append(term)
 
     pools: list[list[dict[str, Any]]] = []
+    loose: list[list[dict[str, Any]]] = []           # tags share no word with the search: only if all else runs out
     for kw in search_terms:
         clips = _search_pexels(kw, CANDIDATES_PER_QUERY, orientation)
         if not clips:
-            clips = _search_pixabay(kw, CANDIDATES_PER_QUERY, "horizontal" if orientation == "landscape" else "vertical")
+            other = _search_pixabay(kw, CANDIDATES_PER_QUERY, "horizontal" if orientation == "landscape" else "vertical")
+            clips = [c for c in other if clip_fit(c)]
+            loose.append([c for c in other if not clip_fit(c)])
         elif not any(clip_fit(c) for c in clips):      # nothing named like the search: look in the other library too
             other = _search_pixabay(kw, CANDIDATES_PER_QUERY, "horizontal" if orientation == "landscape" else "vertical")
             clips = clips + [c for c in other if clip_fit(c)]
@@ -414,6 +438,9 @@ def fetch_footage(
         _take(count, allow_recent=False)
     if len(chosen) < count:      # last resort: reuse older clips over failing
         _take(count, allow_recent=True)
+    if len(chosen) < count and any(loose):
+        _take(count, allow_recent=False, from_pools=loose)
+        print("[fetch_footage] WARNING: used clips whose tags do not match the search")
     if skipped:
         print(f"[fetch_footage] Skipped candidates: {dict(skipped)}")
     # Keep clips in search order (script order); later passes appended

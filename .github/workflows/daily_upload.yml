@@ -30,6 +30,7 @@ concurrency:
 # ── Shared environment ────────────────────────────────────────────────────────
 # All three channel jobs use identical secrets — defined once here.
 env:
+  PEXELS_WAIT_SECONDS: "2400"   # wait out the stock search limit rather than use poor matches
   VOICE_MODE: premium
 
   # AI / Script
