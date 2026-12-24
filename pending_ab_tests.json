@@ -8021,7 +8021,8 @@
     "decision": "kept",
     "winning_title": "Matching Card Digits Don\u2019t Prove a Bank Text Is Real",
     "views_7d": 7,
-    "views_7d_age_days": 7.5
+    "views_7d_age_days": 7.5,
+    "viewed_pct_7d": 0.0
   },
   {
     "video_id": "u1URe3bOOeg",
@@ -8038,7 +8039,8 @@
     "decision": "kept",
     "winning_title": "The Quiet Rule Behind Luxury Spending",
     "views_7d": 853,
-    "views_7d_age_days": 7.5
+    "views_7d_age_days": 7.5,
+    "viewed_pct_7d": 50.5
   },
   {
     "video_id": "Zc2qiM6P21w",
@@ -8055,7 +8057,8 @@
     "decision": "kept",
     "winning_title": "Available Check Funds Don't Prove It's Good",
     "views_7d": 60,
-    "views_7d_age_days": 7.5
+    "views_7d_age_days": 7.5,
+    "viewed_pct_7d": 227.9
   },
   {
     "video_id": "ljagn2r6NW0",
@@ -8072,7 +8075,8 @@
     "decision": "kept",
     "winning_title": "How to Verify an Emergency Call",
     "views_7d": 857,
-    "views_7d_age_days": 7.1
+    "views_7d_age_days": 7.1,
+    "viewed_pct_7d": 95.9
   },
   {
     "video_id": "d1ap4cplTVo",
@@ -8089,7 +8093,8 @@
     "decision": "kept",
     "winning_title": "The $500 Wellness Flex Wealth Can't Buy",
     "views_7d": 2,
-    "views_7d_age_days": 7.1
+    "views_7d_age_days": 7.1,
+    "viewed_pct_7d": 0.0
   },
   {
     "video_id": "emabC1r6Yq4",
@@ -8106,7 +8111,8 @@
     "decision": "kept",
     "winning_title": "A Tax Thief Can File Before You Do",
     "views_7d": 40,
-    "views_7d_age_days": 7.1
+    "views_7d_age_days": 7.1,
+    "viewed_pct_7d": 44.7
   },
   {
     "video_id": "NOs4KINOMKc",
@@ -8123,7 +8129,8 @@
     "decision": "kept",
     "winning_title": "Browser Passwords or a Dedicated Manager?",
     "views_7d": 167,
-    "views_7d_age_days": 7.3
+    "views_7d_age_days": 7.3,
+    "viewed_pct_7d": 132.3
   },
   {
     "video_id": "dTL_knZTg1s",
@@ -8140,7 +8147,8 @@
     "decision": "kept",
     "winning_title": "The Deed Detail Behind Trusts and Probate",
     "views_7d": 127,
-    "views_7d_age_days": 7.3
+    "views_7d_age_days": 7.3,
+    "viewed_pct_7d": 100.9
   },
   {
     "video_id": "AahqlIaUQTg",
@@ -8157,7 +8165,8 @@
     "decision": "kept",
     "winning_title": "BNPL Fees: What Happens When You Pay Late",
     "views_7d": 16,
-    "views_7d_age_days": 7.3
+    "views_7d_age_days": 7.3,
+    "viewed_pct_7d": 46.6
   },
   {
     "video_id": "JZ3jVHQrAA0",
@@ -8174,7 +8183,8 @@
     "decision": "kept",
     "winning_title": "Your Wi-Fi Password Isn\u2019t Your Admin Password",
     "views_7d": 19,
-    "views_7d_age_days": 7.3
+    "views_7d_age_days": 7.3,
+    "viewed_pct_7d": 30.4
   },
   {
     "video_id": "DwpRjfBWZ7o",
@@ -8191,7 +8201,8 @@
     "decision": "kept",
     "winning_title": "Tutors, Doctors, and Wealthy Family Advisors",
     "views_7d": 63,
-    "views_7d_age_days": 7.3
+    "views_7d_age_days": 7.3,
+    "viewed_pct_7d": 18.4
   },
   {
     "video_id": "nj0XrfsNkOs",
@@ -8208,7 +8219,8 @@
     "decision": "kept",
     "winning_title": "Why Whole Life Costs More Than Term",
     "views_7d": 16,
-    "views_7d_age_days": 7.3
+    "views_7d_age_days": 7.3,
+    "viewed_pct_7d": 22.1
   },
   {
     "video_id": "UQuvxCIWlqs",
@@ -8225,7 +8237,8 @@
     "decision": "kept",
     "winning_title": "Check This Date Before Buying a Smart Camera",
     "views_7d": 1,
-    "views_7d_age_days": 7.3
+    "views_7d_age_days": 7.3,
+    "viewed_pct_7d": 0.0
   },
   {
     "video_id": "_uC1SudAcrc",
@@ -8242,7 +8255,8 @@
     "decision": "kept",
     "winning_title": "The Luxury of Controlling Who Finds You",
     "views_7d": 90,
-    "views_7d_age_days": 7.2
+    "views_7d_age_days": 7.2,
+    "viewed_pct_7d": 26.9
   },
   {
     "video_id": "qq-ZE5eTKrU",
@@ -8259,7 +8273,8 @@
     "decision": "kept",
     "winning_title": "A 401(k) Dip Doesn't Need a Guess",
     "views_7d": 62,
-    "views_7d_age_days": 7.3
+    "views_7d_age_days": 7.3,
+    "viewed_pct_7d": 37.5
   },
   {
     "video_id": "k7T0dki6pPs",
@@ -8359,7 +8374,9 @@
     "evaluated_at": "2026-12-18T05:48:07.585654+00:00",
     "views": 806,
     "decision": "kept",
-    "winning_title": "What Your Phone Passcode Leaves Exposed"
+    "winning_title": "What Your Phone Passcode Leaves Exposed",
+    "views_7d": 971,
+    "views_7d_age_days": 7.3
   },
   {
     "video_id": "FMII1KlKl94",
@@ -8374,7 +8391,9 @@
     "evaluated_at": "2026-12-18T05:48:08.054540+00:00",
     "views": 12,
     "decision": "kept",
-    "winning_title": "Check Bond Fund Duration Before You Invest"
+    "winning_title": "Check Bond Fund Duration Before You Invest",
+    "views_7d": 12,
+    "views_7d_age_days": 7.3
   },
   {
     "video_id": "0ve1rFGxBsk",
@@ -8389,7 +8408,9 @@
     "evaluated_at": "2026-12-18T05:48:08.524569+00:00",
     "views": 73,
     "decision": "kept",
-    "winning_title": "What Rolex Dealers Ask Before Allocating a Watch"
+    "winning_title": "What Rolex Dealers Ask Before Allocating a Watch",
+    "views_7d": 73,
+    "views_7d_age_days": 7.2
   },
   {
     "video_id": "ZoNVivFRpt4",
