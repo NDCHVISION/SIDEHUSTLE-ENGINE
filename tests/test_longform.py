@@ -429,3 +429,24 @@ def test_replaces_frees_only_the_rejected_video():
     assert lf.without_replaced(log, "A", "luxury") == [log[1]]
     with pytest.raises(RuntimeError):
         lf.without_replaced(log, "A", "tech")
+
+
+def test_replacing_a_replacement_clears_the_whole_chain():
+    log = [{"channel": "luxury", "video_id": "A"}, {"channel": "luxury", "video_id": "B", "replaces": "A"},
+           {"channel": "luxury", "video_id": "C"}]
+    assert lf.without_replaced(log, "B", "luxury") == [log[2]]
+
+
+def test_sections_get_enough_clips_to_avoid_repeats():
+    assert lf.clips_needed(27) == 6 and lf.clips_needed(45) == 10 and lf.clips_needed(78) == 14
+
+
+def test_foreign_money_is_blocked_but_dollars_are_not():
+    import fetch_footage as ff
+    ids, terms = ff.load_blocklist()
+    def why(slug):
+        return ff._clip_block_reason({"id": "pexels:1", "url": "u", "page_url": f"https://www.pexels.com/video/{slug}-1/"},
+                                     set(), ids, terms, set(), set())
+    assert why("counting-polish-zloty-in-leather-wallet") and why("hand-holding-philippine-peso-banknotes")
+    assert why("stack-of-euro-banknotes") and not why("european-old-town-at-dusk")
+    assert not why("a-person-counting-us-dollar-bills") and "pexels:34987234" in ids

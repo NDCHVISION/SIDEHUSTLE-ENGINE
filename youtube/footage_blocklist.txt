@@ -35,3 +35,45 @@ term:covid
 term:coronavirus
 term:quarantine
 term:social-distancing
+
+# Foreign money: the channels are US-based and every amount is in dollars (Dec 23, 2026)
+term:zloty
+term:peso
+term:euros
+term:-euro-
+term:euro-bill
+term:euro-bank
+term:rupee
+term:rupiah
+term:dirham
+term:yuan
+term:renminbi
+term:hryvnia
+term:ruble
+term:rouble
+term:naira
+term:shekel
+term:ringgit
+term:british-pound
+term:pound-note
+term:pounds-sterling
+term:swiss-franc
+term:turkish-lira
+term:thai-baht
+term:korean-won
+term:japanese-yen
+term:foreign-currency
+
+# Clips turned down by eye (Dec 23, 2026)
+pexels:34987234  # Polish money
+pexels:34579106  # Polish money
+pexels:36092434  # Philippine money
+pexels:3007674  # British flag hotel
+pexels:39688219  # Chengdu skyline
+pexels:12405665  # pop-art wall phones
+pexels:3924943  # messy sizzling platter
+pexels:6148852  # Ho-ho-ho New Year card
+pexels:34942532  # Christmas storefront
+pexels:33951522  # Canon store sign
+pexels:6824184  # blood sugar meter
+pexels:5849629  # payroll graphic

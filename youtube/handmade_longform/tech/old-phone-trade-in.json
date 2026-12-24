@@ -27,108 +27,166 @@
       "title": "Don’t Wipe It Yet",
       "text": "Your old phone holds the photos, account codes, and phone service you need. Wipe it before the new phone is ready, and you could lose access to all three. Keep both phones powered on and connected to Wi-Fi. By the end, you’ll know how to check photos, files, sign-ins, authenticator recovery, and carrier service before following the current erase steps. One ordinary cleanup tap can also delete a cloud photo you meant to keep. I’ll show you which tap to avoid before the final wipe.",
       "broll": [
-        "two smartphones side by side in a US home",
-        "phone trade-in counter at a US electronics store",
-        "photo gallery open on a smartphone",
-        "Wi-Fi settings on two phones",
-        "hands holding old and new phones",
-        "phone erase warning screen"
+        "two smartphones table",
+        "hands holding two phones",
+        "scrolling photos phone",
+        "smartphone wifi router",
+        "person worried phone",
+        "old smartphone closeup",
+        "new phone unboxing"
       ]
     },
     {
       "title": "Check Photos and Files",
       "text": "How do you know the transfer actually worked? A photo count or a row of thumbnails is not enough. On the new phone, open recent photos, then older ones, and check a few favorites. Try opening each image fully, especially if you use cloud photo storage. A thumbnail can show up before the original file is available, and items saved only on the old phone may not have transferred.\n\nThen open files on the old phone and find them on the new one. Check a PDF in Downloads, a note, a voice recording, and anything stored in a messaging, work, or cloud-storage app. Tap to open the files, not just to admire their names in a list. Apps can appear on the new phone without their data, and some need a fresh login or a separate download.\n\nMake a short checklist of the files and accounts you would hate to lose. Check contacts, messages, calendar entries, and voicemail too. Once the photos and files pass, the next question is whether you can still get into the accounts tied to the old phone.",
       "broll": [
-        "photo gallery scrolling on a US smartphone",
-        "older family photos opening on a phone",
-        "PDF open in a phone downloads folder",
-        "voice recording playing on a smartphone",
-        "notes app open on a phone",
-        "person writing a phone transfer checklist"
+        "scrolling photo gallery phone",
+        "looking at photos phone",
+        "family photo album",
+        "laptop file folders",
+        "recording voice phone",
+        "writing checklist notebook",
+        "contacts phone hand",
+        "smartphone cloud laptop",
+        "woman smiling at phone photos",
+        "typing notes phone",
+        "calendar planning desk",
+        "man using tablet couch",
+        "printed photographs table",
+        "checking phone desk"
       ]
     },
     {
       "title": "Prove You Can Sign In",
       "text": "Seeing Gmail or your bank app on the new phone proves almost nothing. The app icon may have transferred while your session, password, or trusted-device status did not. Open the accounts that matter and actually sign in: email, banking, insurance, tax, health, password manager, social media, and work accounts. If your password manager is the key to everything else, test it early.\n\nThen trigger at least one fresh sign-in or security check. For example, sign in to your bank and see whether it recognizes the new phone and can deliver or approve its verification request. If it asks for a code, confirm you can receive it or access the approval method. Don’t assume a remembered login will survive a reset. A saved session can hide a broken recovery route until you need it.\n\nCheck that your new phone number is correct on important accounts, especially email and banking. Keep the old phone nearby while you test, in case you still need it to approve a request. But before trusting every security prompt, test the tool that may generate its codes.",
       "broll": [
-        "Gmail sign-in screen on a US smartphone",
-        "mobile banking login on a phone",
-        "password manager app open on a phone",
-        "new-device security prompt on a phone",
-        "verification code screen on a smartphone",
-        "person checking account access at home"
+        "typing password laptop",
+        "credit card and phone",
+        "man using phone kitchen",
+        "fingerprint phone unlock",
+        "face unlock smartphone",
+        "email laptop closeup",
+        "woman laptop home office",
+        "padlock keyboard",
+        "entering pin phone",
+        "reading letter home",
+        "phone notification hand",
+        "man frustrated laptop",
+        "typing smartphone closeup",
+        "bank app phone"
       ]
     },
     {
       "title": "Test Authenticator Recovery",
       "text": "Could you get into your bank if the old phone disappeared right now? Open the authenticator app on the new phone and test codes against the accounts you depend on. Don’t judge by whether the app icon is there. Confirm a code works when you enter it during a real sign-in.\n\nIf the authenticator did not transfer, use the account’s documented transfer process while the old device still works. Some services also provide recovery codes. Find them and confirm you can access them somewhere other than the phone you are about to erase. A screenshot saved only on that phone is not a recovery plan. Check high-value accounts individually. One working code does not prove every account moved.\n\nThis test matters because losing both trusted devices and trusted phone numbers can force Apple Account recovery. Apple says that process may take a few days or longer. That does not mean a reset automatically makes recovery impossible, but you could be waiting without access. Keep the old phone charged until the codes and recovery options are confirmed. Next, check the connection that carries calls and texts, because Wi-Fi can conceal a failed phone transfer.",
       "broll": [
-        "authenticator code screen on a smartphone",
-        "two-factor code entry during a US bank sign-in",
-        "printed account recovery codes on a desk",
-        "phone account security settings",
-        "person entering an authenticator code",
-        "account recovery screen on a phone"
+        "typing code phone",
+        "keyboard typing night",
+        "writing numbers notebook",
+        "putting paper in safe",
+        "man laptop phone desk",
+        "locked safe door",
+        "phone charging desk",
+        "security key usb",
+        "woman checking phone laptop",
+        "clock ticking wall",
+        "waiting impatient man",
+        "folder documents drawer",
+        "phone screen dark room",
+        "thinking man desk"
       ]
     },
     {
       "title": "Test Calls, Texts, and Data",
       "text": "Can the new phone reach the outside world without Wi-Fi? Turn Wi-Fi off. Call a different phone, send a text, and load a webpage using cellular data. Test each one separately. A call that works over Wi-Fi calling does not prove cellular service is active, and a phone with all your apps may still have no working number.\n\nCheck that the phone displays the number you expect, and ask someone to confirm they received your call and text. If you use an eSIM, confirm the plan is active on the new phone before erasing the old one. Moving an eSIM plan and deleting an old eSIM are separate actions. Apple says that after deleting an eSIM, you may need to contact your carrier for a new one. Activation steps vary by phone model and carrier, so follow your carrier’s current instructions if service is missing.\n\nDo not transfer or remove the physical SIM, or erase the old eSIM, until the new phone passes these checks. Keep the old device as a fallback while you confirm service. Now put a surprisingly large photo count in perspective, because even a number that looks reassuring can hide missing originals.",
       "broll": [
-        "Wi-Fi turned off in US phone settings",
-        "cellular webpage loading on a smartphone",
-        "person making a test call in a US home",
-        "text message sent from a new phone",
-        "eSIM settings open on a phone",
-        "customer asking for help at a US carrier store"
+        "woman talking on phone home",
+        "texting closeup hands",
+        "cell tower sky",
+        "sim card tray",
+        "man calling outdoors",
+        "phone store customer",
+        "smartphone in car mount",
+        "walking street with phone",
+        "customer service headset",
+        "friends calling phone",
+        "sim card closeup",
+        "city rooftop antenna",
+        "laughing on phone call",
+        "browsing web phone cafe"
       ]
     },
     {
       "title": "What 2,400 Photos Proves",
       "text": "In a worked example, Maya moves from an iPhone 13 to an iPhone 16 and sees 2,400 photos on the new phone. That number is useful, but it proves only that the new phone is showing 2,400 photo entries. It does not prove every original is stored locally, that old dates transferred correctly, or that videos and app-specific files came along too.\n\nSo Maya checks across time, not just across a total. She opens 10 recent photos and 10 older photos, then checks that three PDFs and two voice recordings open on the new device. Those spot checks do not certify every item, but they can catch gaps without asking her to inspect thousands of pictures one by one. If an older image stays blurry or a file refuses to open, she stops and resolves that before wiping.\n\nThe same logic applies to apps: seeing the icon is not evidence that its data, login, or device registration is ready. A count is a starting clue, not a backup guarantee. Another danger comes from trying to make the old phone look empty before the transfer is finished.",
       "broll": [
-        "photo count displayed on a smartphone",
-        "iPhone 13 and iPhone 16 side by side",
-        "recent photo opening on a phone",
-        "older photo opening on a smartphone",
-        "PDF document opening on a phone",
-        "voice recording playing on a smartphone"
+        "green phone case desk",
+        "woman scrolling photos couch",
+        "vintage photographs hands",
+        "editing photo phone",
+        "reviewing documents tablet",
+        "microphone recording phone",
+        "counting on fingers",
+        "magnifying glass paper",
+        "child birthday photo",
+        "travel photos laptop",
+        "woman checking phone kitchen",
+        "comparing two phones",
+        "hard drive cable laptop",
+        "couple looking at phone"
       ]
     },
     {
       "title": "Erase Without Deleting Copies",
       "text": "Should you delete photos one by one to remove them from the old phone? Don’t. When photos or contacts are synced through iCloud, manually deleting them can also delete them from iCloud and other connected devices. You may remove the very copy you expected to keep. Confirm the new phone has what you need, then use the proper erase process instead of manually clearing synced items.\n\nBefore a trade-in, back up the device, sign out of accounts, and follow the manufacturer’s current reset instructions. Apple’s trade-in guidance also covers Android phones submitted through its program: back up, sign out, and erase the Android device. For an iPhone, Apple’s current erase path is Settings, General, Transfer or Reset iPhone, then Erase All Content and Settings. Erasing removes local data such as photos, contacts, apps, Apple Pay cards, iMessage, and FaceTime data, but it does not delete content already stored in iCloud.\n\nFollow the current steps for your exact phone, and do not rely on a generic data-deletion app. For iPhone, check Find My and Activation Lock as part of signing out and erasing. Apple may require your Apple Account password for an in-store trade-in. Before you decide the old phone can go, run one final test without depending on it.",
       "broll": [
-        "iCloud photo settings on an iPhone in a US home",
-        "account sign-out screen on a smartphone",
-        "Android factory reset settings on a phone",
-        "iPhone erase settings menu",
-        "Find My settings on an iPhone",
-        "phone placed in a US trade-in shipping box"
+        "deleting photos phone",
+        "synced devices laptop phone tablet",
+        "android phone hand",
+        "cloud server room",
+        "signing out laptop",
+        "phone factory settings",
+        "map location phone",
+        "cardboard box packing",
+        "trash can paper",
+        "phone on white desk",
+        "woman thinking phone",
+        "data center lights",
+        "wiping phone screen cloth",
+        "handing over smartphone"
       ]
     },
     {
       "title": "The Final Keep-or-Wipe Test",
       "text": "Could you pass the important checks without using the old phone? This is where the cleanup tap I promised to explain matters: do not delete synced photos one by one to make the old device look empty. Apple says that deleting an iCloud-synced photo can also delete it from iCloud and other connected devices. Use the device’s erase process after verifying the new phone instead.\n\nOn the new phone, open one older photo, one recent photo, and several important files. Sign in to email, your bank, and your password manager. Trigger a fresh security challenge. Use an authenticator code or a verified recovery method. Then turn off Wi-Fi and place a call, send a text, and load a webpage over cellular data.\n\nIf any step fails, stop. Keep the old phone charged, connected, and untouched while you fix the transfer or contact the carrier. Keep it through at least one successful sign-in cycle for your important accounts. Only after those accounts work and the carrier confirms service should you move or remove the SIM, sign out, and follow the current Apple or Android erase instructions. That is the order: prove the new phone works, then erase the old one.",
       "broll": [
-        "person checking older and recent photos on a new phone",
-        "email and bank sign-in on a smartphone",
-        "authenticator recovery test on a phone",
-        "cellular call test outside a US home",
-        "old phone charging beside a new phone",
-        "smartphone ready for a US trade-in shipment"
+        "checking photos new phone",
+        "opening email phone",
+        "typing pin smartphone",
+        "making phone call street",
+        "phone charging nightstand",
+        "man testing phone",
+        "laptop login coffee",
+        "texting friend smiling",
+        "airplane mode phone",
+        "customer support call",
+        "phone plugged charger",
+        "calendar marking date",
+        "relieved man phone",
+        "putting phone in box"
       ]
     },
     {
       "title": "Three Checks Before the Wipe",
       "text": "What are the three checks that decide whether the old phone is ready to go? One: open photos and important files on the new phone. Two: prove your accounts and authenticator recovery work. Three: test calls, texts, and cellular data with Wi-Fi off.\n\nKeep the old phone until those checks pass, then use the current erase steps for your device and carrier. A real test is safer than discovering a missing file or an account that still depends on the old phone after it is gone. Subscribe for the next practical tech deep-dive, so your next device change does not leave you guessing.",
       "broll": [
-        "three-item checklist on a phone screen",
-        "photo and file verification on a smartphone",
-        "authenticator app open on a phone",
-        "cellular service test in a US neighborhood",
-        "old phone beside new phone on a desk",
-        "person sealing a phone trade-in package"
+        "checklist pen paper",
+        "viewing photos phone couch",
+        "unlocking phone hand",
+        "calling friend outside",
+        "two phones desk",
+        "taping cardboard box",
+        "handing package counter"
       ]
     }
   ],
@@ -213,5 +271,19 @@
         "status": "removed"
       }
     ]
-  }
+  },
+  "footage_skip_ids": [
+    "pexels:6785543",
+    "pexels:6786061",
+    "pexels:5920445",
+    "pexels:7224358",
+    "pexels:3819354",
+    "pexels:853819",
+    "pexels:7578628",
+    "pexels:3044654",
+    "pexels:6715788",
+    "pexels:31065243",
+    "pexels:29288894",
+    "pexels:29288847"
+  ]
 }

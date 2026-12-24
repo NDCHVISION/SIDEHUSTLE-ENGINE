@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -58,7 +59,8 @@ TARGET_SECONDS = 500                 # narration aim after voicing (margin for r
 MAX_EXPAND_ROUNDS = 2                # deepen-and-revoice passes before giving up
 MAX_ADD_WORDS_PER_SECTION = 140      # one worked example or case, not padding
 SHOT_SECONDS_LONG = 4.5              # visual change every few seconds, not frantic
-CLIPS_PER_SECTION = 6
+CLIPS_PER_SECTION = 14               # most; six clips came round three times in a 75 s section
+MIN_CLIPS_PER_SECTION = 6
 MUSIC_VOLUME_LONG = 0.07
 THUMB_SIZE = (1280, 720)
 
@@ -108,7 +110,7 @@ Return ONLY a JSON object with these keys:
   "description": "<150–250 words. First two lines summarise the video using the main search phrase. Then what they'll learn, using 4–6 phrases people actually search. Then one short closing line, dark and motivational, ending with 💪. End with 7 hashtags on one line, the channel's own tag first (#NDCHFinance, #NDCHTech or #NDCHLuxury). Do NOT write timestamps; they are added automatically.>",
   "tags": ["<15 search tags>"],
   "sections": [
-    {"title": "<chapter title, under 40 characters>", "text": "<narration for this section>", "broll": ["<6 concrete stock-footage searches, 2–4 words each, in the order they're mentioned>"]}
+    {"title": "<chapter title, under 40 characters>", "text": "<narration for this section>", "broll": ["<10 different concrete stock-footage searches, 2–4 words each, in the order they're mentioned; things a camera can film, never app screens or abstractions>"]}
   ],
   "thumbnail_texts": ["<3 options, 2–4 words each, each a different angle, not a copy of the title. The first asks the video's question in 2–3 words, the way 'BAG OR CAR?' does, so the cover and title_a tell the same story. Each must carry a concrete stake: a dollar figure, percentage or number from the script (e.g. '$27,500 GONE'), or a sharp contrast ('$0 DOWN = TRAP'). Never vague phrases like 'where the value goes'.>"],
   "thumbnail_query": "<a stock PHOTO search showing a person with a clear, honest emotion tied to the topic, e.g. 'worried man looking at car invoice'>"
@@ -360,7 +362,7 @@ anywhere: use a comma, a period or "to".
 
 7. KEEP THE SHAPE. Total narration 1,400 to 1,600 words. If you cut, replace it with a \
 sharper specific from the brief, never with padding. Chapter titles under 40 characters. \
-Each section's broll list stays 6 concrete stock-footage searches in the order things are \
+Each section's broll list stays 10 different concrete stock-footage searches in the order things are \
 said; update them where you changed the text.
 
 8. PACKAGING. title_a under 70 characters, keyword-first, telling the same story as the \
@@ -519,7 +521,7 @@ label illustrations ("say you earn $60,000").
 - Written exactly as spoken, same voice as the rest.
 
 Return ONLY a JSON object: {{"text": "<the full new section narration>", \
-"broll": ["<6 concrete stock-footage searches, 2-4 words each, in the order mentioned>"]}}""" + US_AUDIENCE_RULES
+"broll": ["<10 different concrete stock-footage searches, 2-4 words each, in the order mentioned>"]}}""" + US_AUDIENCE_RULES
 
 
 def narration_wps(words: int, seconds: float) -> float:
@@ -578,7 +580,7 @@ def expand_section(
         return None
     broll = [q for q in new.get("broll") or [] if isinstance(q, str)] or sec.get("broll") or []
     print(f"[longform] Deepened section {index + 1} '{sec.get('title')}': +{grew} words")
-    return {**sec, "text": text, "broll": broll[:6]}
+    return {**sec, "text": text, "broll": broll[:CLIPS_PER_SECTION]}
 
 
 def length_problem(total_seconds: float) -> str | None:
@@ -962,29 +964,39 @@ def one_voice(voices: list[str], sections: list[dict[str, Any]], voice_id: str, 
 
 def without_replaced(log: list[dict[str, Any]], video_id: str, channel: str) -> list[dict[str, Any]]:
     """The log without a rejected video, so its saved script can be made again."""
-    kept = [r for r in log if not (r.get("video_id") == video_id and r.get("channel") == channel)]
-    if len(kept) == len(log):
+    rows = {r.get("video_id"): r for r in log if r.get("channel") == channel}
+    if video_id not in rows:
         raise RuntimeError(f"--replaces {video_id}: no such {channel} long-form in the log")
-    return kept
+    gone: set[str] = set()
+    while video_id in rows and video_id not in gone:  # and anything that one had replaced
+        gone.add(video_id)
+        video_id = rows[video_id].get("replaces") or ""
+    return [r for r in log if not (r.get("channel") == channel and r.get("video_id") in gone)]
+
+
+def clips_needed(seconds: float) -> int:
+    """Enough clips that a section rarely shows one twice."""
+    return max(MIN_CLIPS_PER_SECTION, min(CLIPS_PER_SECTION, math.ceil(seconds / SHOT_SECONDS_LONG)))
 
 
 def footage_sheet(videos: list[str], durations: list[float], out: str) -> str | None:
-    """One picture with three frames from every section, for a quick look before release."""
+    """One picture with a frame about every 5 s of every section, for a look before release."""
     from PIL import Image
 
     frames = []
     for i, (video, length) in enumerate(zip(videos, durations)):
-        for k in (0.17, 0.5, 0.83):
-            shot = frame_from_video(video, length * k, f"{out}.{i}_{k}.jpg")
+        count = max(3, round(length / 5))
+        for n in range(count):
+            shot = frame_from_video(video, length * (n + 0.5) / count, f"{out}.{i}_{n}.jpg")
             if shot:
                 with Image.open(shot) as im:
-                    frames.append(im.convert("RGB").resize((480, 270)))
+                    frames.append(im.convert("RGB").resize((320, 180)))
                 Path(shot).unlink(missing_ok=True)
     if not frames:
         return None
-    sheet = Image.new("RGB", (480 * 6, 270 * -(-len(frames) // 6)))
+    sheet = Image.new("RGB", (320 * 6, 180 * -(-len(frames) // 6)))
     for n, im in enumerate(frames):
-        sheet.paste(im, (480 * (n % 6), 270 * (n // 6)))
+        sheet.paste(im, (320 * (n % 6), 180 * (n // 6)))
     sheet.save(out, quality=82)
     return out
 
@@ -1075,15 +1087,18 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         print(f"[longform] Section {i + 1}/{len(data['sections'])}: {sec['title']}")
         voice = voices[i]
         records: list[dict[str, Any]] = []
+        want = clips_needed(seconds[i])
+        queries = [q for q in sec.get("broll") or [] if isinstance(q, str)][:CLIPS_PER_SECTION]
         clips = fetch_footage(
-            keywords=[], count=CLIPS_PER_SECTION, orientation="landscape",
-            topic=sec["title"], priority_queries=[q for q in sec.get("broll") or [] if isinstance(q, str)][:6],
+            keywords=[], count=want, orientation="landscape",
+            # A chapter title ("What 2,400 Photos Proves") is a poor search; only use it with nothing better.
+            topic="" if queries else sec["title"], priority_queries=queries,
             exclude_ids=used_ids, records_out=records,
         )
         used_ids |= {r.get("id", "") for r in records}
         footage_log += [{"section": i + 1, **{k: r.get(k) for k in ("id", "page_url", "query")}} for r in records]
         if not clips:
-            clips = fetch_footage(keywords=topic.split()[:4], count=CLIPS_PER_SECTION, orientation="landscape",
+            clips = fetch_footage(keywords=topic.split()[:4], count=want, orientation="landscape",
                                   topic=topic, exclude_ids=used_ids)
         video = generate_video(
             footage_paths=clips, voice_path=voice, script=sec["text"], channel_config=cfg,
