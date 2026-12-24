@@ -16,7 +16,7 @@ The test is one new format against the explainer: an inside-wealth title plus a 
 
 | Date | Working title | Bends |
 | --- | --- | --- |
-| Jan 7 | Why the Wealthy Tip Small and Often, Not Big and Once | Already made (Q4Moxnd3sSY, private). Use title B |
+| Jan 7 | Why the Wealthy Tip Small and Often, Not Big and Once | Rebuilt Dec 24 in the new look (hEzTcGOiG18), scheduled Jan 7, 5:00 PM CT |
 | Jan 14 | What Happens Inside a Hotel When a Billionaire Checks In | The $50,000 suite Short |
 | Jan 21 | Why Old Money Never Talks About Price | The Quiet Rule Shorts |
 | Jan 28 | What a Great Restaurant Notices in Your First 10 Seconds | The Michelin long-form |

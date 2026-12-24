@@ -36,3 +36,4 @@ it is booked to go public).
 | yvjG2OZi6oo | finance | Wire Transfer vs ACH vs Zelle: Fees, Speed and Safety | scheduled | 2026-12-29 17:00 |
 | xZTTwVm_6k0 | luxury | Quiet Luxury Explained: Why Expensive Brands Hide Their Logos | scheduled | 2027-01-03 10:00 |
 | AdoZ4dOQiIw | luxury | Superyacht Ownership Costs: What a $20 Million Yacht Costs Yearly | scheduled | 2027-01-10 10:00 |
+| hEzTcGOiG18 | luxury | Why the Wealthy Tip Small and Often, Not Big and Once | scheduled | 2027-01-07 17:00 |

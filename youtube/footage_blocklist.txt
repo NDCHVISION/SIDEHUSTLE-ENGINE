@@ -106,3 +106,7 @@ pexels:8782870   # aerial suburb, came up for "city map tablet"
 term:insulin
 pexels:6824257   # insulin pen, came up for "counting on fingers"
 pexels:40697581  # vintage camera
+term:nameplate   # "Ask your mother" desk sign in a car-loan Short, Dec 24
+pexels:19798257  # Spanish calendar
+pixabay:1735     # Romanian shopping carts
+pixabay:47023    # rickshaw driver, came up for "loan preapproval"
