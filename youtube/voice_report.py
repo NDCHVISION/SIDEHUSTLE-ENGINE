@@ -32,6 +32,7 @@ CHANNELS = ("finance", "tech", "luxury")
 NEW_LOOK_FROM = "2026-12-24"
 TEST_CHANNEL = "tech"
 MIN_PER_VOICE = 10              # cadence rule 4: no decision on fewer than 10 Shorts
+MIN_VIEWS_FOR_WATCHED = 20      # under this, one viewer swings it: first readings ran 0% to 228%
 CLEAR_GAP = 0.5                 # median down 50%+, the same bar as the weekly trend check
 LABEL = {"elevenlabs": "ElevenLabs", "kokoro": "Free voice"}
 
@@ -54,12 +55,15 @@ def load_rows(log_text: str, pending: list[dict[str, Any]]) -> list[dict[str, An
         if voice not in LABEL:
             continue
         e = results.get(vid, {})
+        watched = e.get("viewed_pct_7d")
+        if not watched or (e.get("views_7d") or 0) < MIN_VIEWS_FOR_WATCHED:  # YouTube also reports 0 for "no data"
+            watched = None
         rows.append({
             "day": day, "channel": channel, "voice": voice, "id": vid,
             "title": str(r.get("title_b" if r.get("title_used") == "b" else "title_a") or vid).replace("|", "/"),
             "structure": r.get("script_structure") or "classic",
             "plan": r.get("voice_plan"),
-            "views": e.get("views_7d"), "watched": e.get("viewed_pct_7d"),
+            "views": e.get("views_7d"), "watched": watched,
         })
     return rows
 
@@ -119,7 +123,7 @@ def build_report(rows: list[dict[str, Any]]) -> str:
         *(f"| {label} | " + _cells([r for r in tested if r["voice"] == v]) + " |" for v, label in LABEL.items()),
         "", "## All channels, for context only", "",
         f"Shorts posted since {START}, on their own channel. Views are taken at 7+ days; percent watched covers "
-        "the first 8 days.", "",
+        "the first 8 days, only for Shorts with {MIN_VIEWS_FOR_WATCHED}+ views.", "",
         "| Channel | Voice | " + head + " |", "|---|---|---|---|---|---|---|",
     ]
     for ch in CHANNELS:
@@ -144,7 +148,7 @@ def build_report(rows: list[dict[str, Any]]) -> str:
             "| Posted | Channel | Title | 7-day views | % watched |", "|---|---|---|---|---|"]
     for r in (r for r in rows if r["voice"] == "kokoro"):
         views = "waiting" if r["views"] is None else r["views"]
-        pct = "waiting" if r["watched"] is None else f"{r['watched']:.0f}%"
+        pct = ("waiting" if r["views"] is None else "–") if r["watched"] is None else f"{r['watched']:.0f}%"
         out.append(f"| {r['day']} | {r['channel'].title()} | [{r['title']}](https://youtube.com/shorts/{r['id']}) "
                    f"| {views} | {pct} |")
     return "\n".join(out) + "\n"

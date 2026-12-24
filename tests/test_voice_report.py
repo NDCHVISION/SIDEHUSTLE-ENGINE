@@ -78,3 +78,12 @@ def test_percent_watched_waits_and_is_recorded_once():
     assert ab_test.record_week_retention(entries, now=now, fetch=fetch) == 1
     assert calls == [("tech", "ready", "2026-12-29", "2027-01-05")]
     assert entries[1]["viewed_pct_7d"] == 43.2
+
+
+def test_percent_watched_needs_enough_views():
+    log = "\n".join(_log(v, "2026-12-10") for v in ("few", "zero", "good"))
+    rows = vr.load_rows(log, [{"video_id": "few", "views_7d": 19, "viewed_pct_7d": 228.0},
+                              {"video_id": "zero", "views_7d": 60, "viewed_pct_7d": 0.0},
+                              {"video_id": "good", "views_7d": 60, "viewed_pct_7d": 45.0}])
+    assert [r["watched"] for r in rows] == [None, None, 45.0]
+    assert [r["views"] for r in rows] == [19, 60, 60]
