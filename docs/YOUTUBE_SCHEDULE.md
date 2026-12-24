@@ -516,7 +516,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-223 Shorts on this channel (63 different topics), 10 long-form.
+223 Shorts on this channel (63 different topics), 11 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -537,6 +537,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 19:40 | Why the Wealthy Tip Small and Often, Not Big and Once | 9.7 | [fxXxnr2I39s](https://youtu.be/fxXxnr2I39s) | private for review |
 | 2026-12-18 13:18 | Luxury Tipping Etiquette: Who the Wealthy Tip and How Much | 9.9 | [Q4Moxnd3sSY](https://youtu.be/Q4Moxnd3sSY) | private for review |
 | 2026-12-11 08:28 | Superyacht Ownership Costs: What a $20 Million Yacht Costs Yearly | 11.1 | [AdoZ4dOQiIw](https://youtu.be/AdoZ4dOQiIw) | scheduled 2027-01-10 10:00 CT |
 | 2026-12-04 08:27 | Quiet Luxury Explained: Why Expensive Brands Hide Their Logos | 10.8 | [xZTTwVm_6k0](https://youtu.be/xZTTwVm_6k0) | scheduled 2027-01-03 10:00 CT |
