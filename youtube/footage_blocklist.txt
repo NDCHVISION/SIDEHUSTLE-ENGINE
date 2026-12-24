@@ -79,7 +79,7 @@ pexels:6824184  # blood sugar meter
 pexels:5849629  # payroll graphic
 
 # Turned down by eye (Dec 23, 2026, second long-form rebuilds)
-pexels:7820460-7820840   # one hotel front-desk shoot, everyone in pandemic masks
+pexels:7820460-7821300   # one hotel front-desk shoot, everyone in pandemic masks
 pexels:12162691  # cat, came up for "leather armchair"
 pexels:4230478   # loudspeaker, came up for "leather luggage"
 pexels:40697589  # vintage camera
