@@ -32,6 +32,8 @@ Compare each channel's 7-day median views for Shorts aged 7 to 14 days with the 
 | Stall | 0 net subscribers on a channel for 3 weeks | Review that channel's topic mix |
 | Long-form | 6 long-forms in a row on a channel under that channel's Short median at 7 days | Propose putting long-form on hold there (owner decides) |
 
+**Voice:** `docs/VOICE_REPORT.md` compares the free voice with ElevenLabs on 7-day views and percent watched (generated; don't edit). Read it in the weekly check while both voices are in use.
+
 ## Change log
 
 | Date | Channel | Change | Read it again on |

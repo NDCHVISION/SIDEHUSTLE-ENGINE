@@ -46,6 +46,11 @@ jobs:
           done
         continue-on-error: true
 
+      # Free voice vs ElevenLabs on 7-day views (docs/VOICE_REPORT.md)
+      - name: Refresh voice report
+        run: python youtube/voice_report.py --write
+        continue-on-error: true
+
       - name: Commit updated A/B test results
         run: |
           git config user.name "github-actions[bot]"
@@ -54,6 +59,7 @@ jobs:
           # `git add` refused them and every run's results were thrown away
           # (the pipeline's "proven winners" topics never had data). -f keeps them.
           git add pending_ab_tests.json
+          git add docs/VOICE_REPORT.md 2>/dev/null || true
           git add -f ab_test_log.jsonl 2>/dev/null || true
           for f in analytics_*.json; do [ -f "$f" ] && git add -f "$f"; done
           git diff --cached --quiet || git commit -m "chore: a/b test results $(date -u '+%Y-%m-%d %H:%M UTC') [skip ci]"
