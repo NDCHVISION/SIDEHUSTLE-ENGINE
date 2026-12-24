@@ -1,6 +1,6 @@
 # Retired Shorts, 2026-12-24
 
-Status: pending (approved Dec 23, not applied on YouTube yet; delete this line once the retire run is done)
+Status: pending luxury (Finance 17 and Tech 22 made private Dec 24; Luxury's 75 follow Dec 25; delete this line then)
 
 To be made **private** (not deleted; restore any of them in YouTube Studio → Content → Visibility → Public).
 

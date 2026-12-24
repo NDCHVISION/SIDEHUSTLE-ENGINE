@@ -569,26 +569,26 @@ Nothing queued. The daily Short is generated on the day.
 | 2026-12-12 07:30 | luxury | What the wealthy pay for that you never see: privacy, time and quiet | The Luxury of Controlling Who Finds You | [_uC1SudAcrc](https://youtu.be/_uC1SudAcrc) | uploaded |
 | 2026-12-11 07:34 | luxury | What wealthy families spend on that most families skip: tutors, docto… | Tutors, Doctors, and Wealthy Family Advisors | [DwpRjfBWZ7o](https://youtu.be/DwpRjfBWZ7o) | uploaded |
 | 2026-12-10 07:33 | luxury | How the rich use trusts so their families skip probate | The Deed Detail Behind Trusts and Probate | [dTL_knZTg1s](https://youtu.be/dTL_knZTg1s) | uploaded |
-| 2026-12-09 07:33 | luxury | Why the wealthy invest in health before anything else | The $500 Wellness Flex Wealth Can't Buy | [d1ap4cplTVo](https://youtu.be/d1ap4cplTVo) | made private 2026-12-24 |
+| 2026-12-09 07:33 | luxury | Why the wealthy invest in health before anything else | The $500 Wellness Flex Wealth Can't Buy | [d1ap4cplTVo](https://youtu.be/d1ap4cplTVo) | uploaded |
 | 2026-12-08 07:29 | luxury | What rich people never say out loud about money | The Quiet Rule Behind Luxury Spending | [u1URe3bOOeg](https://youtu.be/u1URe3bOOeg) | uploaded |
 | 2026-12-07 07:30 | luxury | What first-time millionaires buy that old money never would | Why Many Millionaires Skip the Mercedes Badge | [3PLNu3RC78Y](https://youtu.be/3PLNu3RC78Y) | uploaded |
-| 2026-12-06 07:27 | finance | Why a raise disappears before you notice it | Where Your Raise Goes Before You Notice | [MWtH6I9ZfRw](https://youtu.be/MWtH6I9ZfRw) | made private 2026-12-24 |
-| 2026-12-05 07:27 | tech | How to check what Google and Apple know about you | Location History Is Off. What Should You Check? | [zEfM0Ayktdo](https://youtu.be/zEfM0Ayktdo) | made private 2026-12-24 |
+| 2026-12-06 07:27 | finance | Why a raise disappears before you notice it | Where Your Raise Goes Before You Notice | [MWtH6I9ZfRw](https://youtu.be/MWtH6I9ZfRw) | uploaded |
+| 2026-12-05 07:27 | tech | How to check what Google and Apple know about you | Location History Is Off. What Should You Check? | [zEfM0Ayktdo](https://youtu.be/zEfM0Ayktdo) | uploaded |
 | 2026-12-04 07:28 | luxury | How old money spots new money in seconds | Can a Bag Reveal Old Money? | [peP9gzvg-2M](https://youtu.be/peP9gzvg-2M) | uploaded |
-| 2026-12-03 07:35 | finance | What paying only the credit-card minimum actually costs you | What $15 Minimum Payments Really Cost | [IElc5MzqQTE](https://youtu.be/IElc5MzqQTE) | made private 2026-12-24 |
+| 2026-12-03 07:35 | finance | What paying only the credit-card minimum actually costs you | What $15 Minimum Payments Really Cost | [IElc5MzqQTE](https://youtu.be/IElc5MzqQTE) | uploaded |
 | 2026-12-02 15:32 | tech | What happens to your data when you delete an app | What Uninstalling an App Leaves Behind | [KNaMzISC1Wc](https://youtu.be/KNaMzISC1Wc) | uploaded |
 | 2026-12-01 16:19 | luxury | How luxury hotels make a room feel calm without you noticing | One Ceiling Light Can Ruin a Luxury Room | [gF3xhTWpGF4](https://youtu.be/gF3xhTWpGF4) | uploaded |
-| 2026-12-01 12:46 | luxury | How luxury hotels make a room feel calm without you noticing | Luxury Hotel Lighting: Calm by Design | [RD-wXxS5qYU](https://youtu.be/RD-wXxS5qYU) | made private 2026-12-24 |
-| 2026-11-30 07:30 | finance | The exact sales number that makes a small business profitable | Why $10,000 in Sales Can Still Lose Money | [Y14YUeGttts](https://youtu.be/Y14YUeGttts) | made private 2026-12-24 |
-| 2026-11-29 07:27 | tech | How two-factor authentication stops account takeovers | How MFA Stops Stolen Passwords | [k2mx0OZmf5k](https://youtu.be/k2mx0OZmf5k) | made private 2026-12-24 |
-| 2026-11-28 10:52 | luxury | What old-money families teach about spending in public | Why Fit Can Outshine a Logo in Public | [hrUSyPw5iC4](https://youtu.be/hrUSyPw5iC4) | made private 2026-12-24 |
-| 2026-11-27 18:17 | finance | What the same $100/month becomes taxed vs. tax-advantaged | IRA vs. Taxable: Where $100 Goes | [O5rQOHdyafk](https://youtu.be/O5rQOHdyafk) | made private 2026-12-24 |
-| 2026-11-26 16:27 | tech | How to check which devices are logged into your accounts | Why One Sign-Out May Not Log You Out | [44qt6_Fy97M](https://youtu.be/44qt6_Fy97M) | made private 2026-12-24 |
-| 2026-11-25 16:38 | luxury | Why genuine luxury never shows its logo | Check These 4 Luxury Details | [T7pPOnu2DHc](https://youtu.be/T7pPOnu2DHc) | made private 2026-12-24 |
+| 2026-12-01 12:46 | luxury | How luxury hotels make a room feel calm without you noticing | Luxury Hotel Lighting: Calm by Design | [RD-wXxS5qYU](https://youtu.be/RD-wXxS5qYU) | uploaded |
+| 2026-11-30 07:30 | finance | The exact sales number that makes a small business profitable | Why $10,000 in Sales Can Still Lose Money | [Y14YUeGttts](https://youtu.be/Y14YUeGttts) | uploaded |
+| 2026-11-29 07:27 | tech | How two-factor authentication stops account takeovers | How MFA Stops Stolen Passwords | [k2mx0OZmf5k](https://youtu.be/k2mx0OZmf5k) | uploaded |
+| 2026-11-28 10:52 | luxury | What old-money families teach about spending in public | Why Fit Can Outshine a Logo in Public | [hrUSyPw5iC4](https://youtu.be/hrUSyPw5iC4) | uploaded |
+| 2026-11-27 18:17 | finance | What the same $100/month becomes taxed vs. tax-advantaged | IRA vs. Taxable: Where $100 Goes | [O5rQOHdyafk](https://youtu.be/O5rQOHdyafk) | uploaded |
+| 2026-11-26 16:27 | tech | How to check which devices are logged into your accounts | Why One Sign-Out May Not Log You Out | [44qt6_Fy97M](https://youtu.be/44qt6_Fy97M) | uploaded |
+| 2026-11-25 16:38 | luxury | Why genuine luxury never shows its logo | Check These 4 Luxury Details | [T7pPOnu2DHc](https://youtu.be/T7pPOnu2DHc) | uploaded |
 | 2026-11-24 17:08 | finance | How a government subsidy quietly changes what things cost you | How Subsidies Can Shift What You Pay | [6UNB1Qc3ln0](https://youtu.be/6UNB1Qc3ln0) | uploaded |
-| 2026-11-23 20:44 | tech | How to see every app that has your location | “Allow While Using” Isn’t the Whole Story | [2n9ZlfDmpqY](https://youtu.be/2n9ZlfDmpqY) | made private 2026-12-24 |
-| 2026-11-22 17:27 | luxury | What a concierge for the ultra-rich will and won't do | What a Luxury Concierge Can't Make Happen | [o4mYhREvHE4](https://youtu.be/o4mYhREvHE4) | made private 2026-12-24 |
-| 2026-11-22 14:38 | luxury | Why the wealthiest person in the room wears the plainest watch | The Watch Signal Only Collectors Notice | [y9GYTDojgTM](https://youtu.be/y9GYTDojgTM) | made private 2026-12-24 |
+| 2026-11-23 20:44 | tech | How to see every app that has your location | “Allow While Using” Isn’t the Whole Story | [2n9ZlfDmpqY](https://youtu.be/2n9ZlfDmpqY) | uploaded |
+| 2026-11-22 17:27 | luxury | What a concierge for the ultra-rich will and won't do | What a Luxury Concierge Can't Make Happen | [o4mYhREvHE4](https://youtu.be/o4mYhREvHE4) | uploaded |
+| 2026-11-22 14:38 | luxury | Why the wealthiest person in the room wears the plainest watch | The Watch Signal Only Collectors Notice | [y9GYTDojgTM](https://youtu.be/y9GYTDojgTM) | uploaded |
 | 2026-11-20 15:44 | luxury | How exclusive clubs decide who gets in | The Secret Criteria of Elite Club Membership | [6ckCmiPkiqM](https://youtu.be/6ckCmiPkiqM) | uploaded |
 | 2026-11-19 16:02 | luxury | How to tell real luxury quality from marketing | Spotting True Luxury: Avoid These Mistakes | [hzVblL3_lPs](https://youtu.be/hzVblL3_lPs) | made private 2026-12-24 |
 | 2026-11-18 15:46 | luxury | What a Michelin inspector notices that diners never do | The Hidden Details Michelin Inspectors Catch | [K0OdhYeRkF0](https://youtu.be/K0OdhYeRkF0) | uploaded |
@@ -628,38 +628,38 @@ Nothing queued. The daily Short is generated on the day.
 | 2026-09-23 08:19 | luxury | daily habits that build wealth silently | Silent Habits of the Wealthy | [8tLY5I88MYM](https://youtu.be/8tLY5I88MYM) | uploaded |
 | 2026-09-22 08:19 | luxury | morning routines of billionaires | Secrets Behind Billionaire Morning Routines | [EzBUDRxxUZE](https://youtu.be/EzBUDRxxUZE) | uploaded |
 | 2026-09-21 08:20 | luxury | the mindset shift that changed everything | What Wealthy People Never Eat: It's Not About Health | [smA1fqeVMYU](https://youtu.be/smA1fqeVMYU) | uploaded |
-| 2026-09-20 08:15 | luxury | things rich people never waste money on | The Morning Habits of Every Billionaire | [Y34lhZVJJgM](https://youtu.be/Y34lhZVJJgM) | made private 2026-12-24 |
+| 2026-09-20 08:15 | luxury | things rich people never waste money on | The Morning Habits of Every Billionaire | [Y34lhZVJJgM](https://youtu.be/Y34lhZVJJgM) | uploaded |
 | 2026-09-19 08:15 | luxury | habits that separate the wealthy from everyone else | Private Island Lifestyle: The Real Deal | [gHVBw18hT6g](https://youtu.be/gHVBw18hT6g) | uploaded |
 | 2026-09-18 08:18 | luxury | habits that separate the wealthy from everyone else | Purchases Rich People Avoid | [RHI-EQOsYQ8](https://youtu.be/RHI-EQOsYQ8) | uploaded |
-| 2026-09-17 08:20 | luxury | what nobody tells you about being wealthy | What $5M Gets You in Exclusive Clubs | [jW5CCUfifag](https://youtu.be/jW5CCUfifag) | made private 2026-12-24 |
+| 2026-09-17 08:20 | luxury | what nobody tells you about being wealthy | What $5M Gets You in Exclusive Clubs | [jW5CCUfifag](https://youtu.be/jW5CCUfifag) | uploaded |
 | 2026-09-16 08:18 | luxury | daily habits that build wealth silently | Surprising Wealth Habits of Top Chefs | [Mc6CS2fdud8](https://youtu.be/Mc6CS2fdud8) | uploaded |
 | 2026-09-15 08:18 | luxury | things rich people never waste money on | Things the Wealthy Never Spend Money On | [NMsnfxicgWw](https://youtu.be/NMsnfxicgWw) | uploaded |
-| 2026-09-14 08:20 | luxury | habits that separate the wealthy from everyone else | What Every Wealthy Person Has — And Why | [ZylmwOk2Xpc](https://youtu.be/ZylmwOk2Xpc) | made private 2026-12-24 |
+| 2026-09-14 08:20 | luxury | habits that separate the wealthy from everyone else | What Every Wealthy Person Has — And Why | [ZylmwOk2Xpc](https://youtu.be/ZylmwOk2Xpc) | uploaded |
 | 2026-09-13 08:15 | luxury | the mindset shift that changed everything | The Billionaire Reading Secret | [oOaC0I0sFuw](https://youtu.be/oOaC0I0sFuw) | uploaded |
-| 2026-09-12 08:15 | luxury | things rich people never waste money on | Billionaire Reading Habits Revealed | [YDO3wOE8oRI](https://youtu.be/YDO3wOE8oRI) | made private 2026-12-24 |
+| 2026-09-12 08:15 | luxury | things rich people never waste money on | Billionaire Reading Habits Revealed | [YDO3wOE8oRI](https://youtu.be/YDO3wOE8oRI) | uploaded |
 | 2026-09-11 08:18 | luxury | habits that separate the wealthy from everyone else | Things Poor People Buy That the Wealthy Avoid | [1NvZ0n64nlg](https://youtu.be/1NvZ0n64nlg) | uploaded |
 | 2026-09-10 08:17 | luxury | morning routines of billionaires | Why Billionaires Embrace Risk Differently | [UMmPlAPSM-0](https://youtu.be/UMmPlAPSM-0) | uploaded |
 | 2026-09-09 08:17 | luxury | what a $50000 hotel room looks like | Inside a $50,000 Hotel Room Experience | [nIjyeWNZowQ](https://youtu.be/nIjyeWNZowQ) | uploaded |
-| 2026-09-08 08:19 | luxury | daily habits that build wealth silently | Habits of the Ultra-Wealthy You Can Adopt | [kgwNLoJUfsI](https://youtu.be/kgwNLoJUfsI) | made private 2026-12-24 |
-| 2026-09-07 08:19 | luxury | things rich people never waste money on | Secrets to Wealthy People's Calm Demeanor | [GVUvqLf5444](https://youtu.be/GVUvqLf5444) | made private 2026-12-24 |
-| 2026-09-06 08:14 | luxury | habits that separate the wealthy from everyone else | Inside a Real Private Island Lifestyle | [QL0xU9MeTKw](https://youtu.be/QL0xU9MeTKw) | made private 2026-12-24 |
-| 2026-09-05 08:14 | luxury | daily habits that build wealth silently | What Rich People Never Waste Time On | [9SsyHCsU7gU](https://youtu.be/9SsyHCsU7gU) | made private 2026-12-24 |
-| 2026-09-04 08:17 | luxury | luxury brands that are actually worth it | The $5 Million Membership Club Insight | [YgPSbwZTw0g](https://youtu.be/YgPSbwZTw0g) | made private 2026-12-24 |
-| 2026-09-03 08:19 | luxury | what a $50000 hotel room looks like | Secrets of a $50,000 Hotel Stay | [pnhSvdfLf0M](https://youtu.be/pnhSvdfLf0M) | made private 2026-12-24 |
+| 2026-09-08 08:19 | luxury | daily habits that build wealth silently | Habits of the Ultra-Wealthy You Can Adopt | [kgwNLoJUfsI](https://youtu.be/kgwNLoJUfsI) | uploaded |
+| 2026-09-07 08:19 | luxury | things rich people never waste money on | Secrets to Wealthy People's Calm Demeanor | [GVUvqLf5444](https://youtu.be/GVUvqLf5444) | uploaded |
+| 2026-09-06 08:14 | luxury | habits that separate the wealthy from everyone else | Inside a Real Private Island Lifestyle | [QL0xU9MeTKw](https://youtu.be/QL0xU9MeTKw) | uploaded |
+| 2026-09-05 08:14 | luxury | daily habits that build wealth silently | What Rich People Never Waste Time On | [9SsyHCsU7gU](https://youtu.be/9SsyHCsU7gU) | uploaded |
+| 2026-09-04 08:17 | luxury | luxury brands that are actually worth it | The $5 Million Membership Club Insight | [YgPSbwZTw0g](https://youtu.be/YgPSbwZTw0g) | uploaded |
+| 2026-09-03 08:19 | luxury | what a $50000 hotel room looks like | Secrets of a $50,000 Hotel Stay | [pnhSvdfLf0M](https://youtu.be/pnhSvdfLf0M) | uploaded |
 | 2026-09-02 08:19 | luxury | luxury brands that are actually worth it | Why This Club Costs $5M to Join... | [dSxroN5LE_A](https://youtu.be/dSxroN5LE_A) | uploaded |
 | 2026-09-01 08:18 | luxury | what a $50000 hotel room looks like | Inside a $50,000 Luxury Hotel Room | [SIhFLpIkVZI](https://youtu.be/SIhFLpIkVZI) | uploaded |
 | 2026-08-25 08:19 | luxury | what a $50000 hotel room looks like | Inside a $50K Hotel Room: What to Expect | [AmjqHSD-8yM](https://youtu.be/AmjqHSD-8yM) | made private 2026-11-22 |
-| 2026-08-24 08:19 | luxury | things rich people never waste money on | Why Rich People Avoid First-Class Flights | [wSfK6N02qR4](https://youtu.be/wSfK6N02qR4) | made private 2026-12-24 |
+| 2026-08-24 08:19 | luxury | things rich people never waste money on | Why Rich People Avoid First-Class Flights | [wSfK6N02qR4](https://youtu.be/wSfK6N02qR4) | uploaded |
 | 2026-08-23 08:08 | luxury | what nobody tells you about being wealthy | The Truth Behind Ultra-Luxury Lifestyles | [E8yRUGYg8yA](https://youtu.be/E8yRUGYg8yA) | uploaded |
 | 2026-08-22 08:07 | luxury | what nobody tells you about being wealthy | The Health Secret of the Wealthy | [xMNwsUgzMAA](https://youtu.be/xMNwsUgzMAA) | uploaded |
-| 2026-08-21 08:16 | luxury | rules rich people live by | Secrets of the World's Elite Dining | [ddPll5cPYgE](https://youtu.be/ddPll5cPYgE) | made private 2026-12-24 |
-| 2026-08-20 08:16 | luxury | what a $50000 hotel room looks like | What $50k a Night Buys You in a Hotel | [B8C1GknbD1Y](https://youtu.be/B8C1GknbD1Y) | made private 2026-12-24 |
-| 2026-08-19 08:15 | luxury | luxury brands that are actually worth it | Why Freedom Seekers Disguise Their Wealth | [hmM5ZFk0UR8](https://youtu.be/hmM5ZFk0UR8) | made private 2026-12-24 |
+| 2026-08-21 08:16 | luxury | rules rich people live by | Secrets of the World's Elite Dining | [ddPll5cPYgE](https://youtu.be/ddPll5cPYgE) | uploaded |
+| 2026-08-20 08:16 | luxury | what a $50000 hotel room looks like | What $50k a Night Buys You in a Hotel | [B8C1GknbD1Y](https://youtu.be/B8C1GknbD1Y) | uploaded |
+| 2026-08-19 08:15 | luxury | luxury brands that are actually worth it | Why Freedom Seekers Disguise Their Wealth | [hmM5ZFk0UR8](https://youtu.be/hmM5ZFk0UR8) | uploaded |
 | 2026-08-18 08:15 | luxury | the mindset shift that changed everything | Inside a $50K Hotel Room: Unexpected Discoveries | [PNi8yLlIDqM](https://youtu.be/PNi8yLlIDqM) | made private 2026-11-22 |
 | 2026-08-17 08:10 | luxury | things rich people never waste money on | Secrets of the Rich: Hidden 20s Investments | [7c_ElXKZttE](https://youtu.be/7c_ElXKZttE) | made private 2026-11-22 |
 | 2026-08-16 08:08 | luxury | how billionaires spend their weekends | Weekend Secrets of Billionaires Revealed | [VaTKtDdIbe8](https://youtu.be/VaTKtDdIbe8) | uploaded |
-| 2026-08-15 08:07 | luxury | what a $50000 hotel room looks like | Inside a $50K Hotel Room: What They Don't Tell You | [syP48kZBqvY](https://youtu.be/syP48kZBqvY) | made private 2026-12-24 |
-| 2026-08-14 08:26 | luxury | the mindset shift that changed everything | The Secret Concierge Service of the Ultra-Rich | [qR5mn2U14Zg](https://youtu.be/qR5mn2U14Zg) | made private 2026-12-24 |
+| 2026-08-15 08:07 | luxury | what a $50000 hotel room looks like | Inside a $50K Hotel Room: What They Don't Tell You | [syP48kZBqvY](https://youtu.be/syP48kZBqvY) | uploaded |
+| 2026-08-14 08:26 | luxury | the mindset shift that changed everything | The Secret Concierge Service of the Ultra-Rich | [qR5mn2U14Zg](https://youtu.be/qR5mn2U14Zg) | uploaded |
 | 2026-08-12 08:30 | luxury | how billionaires spend their weekends | The Weekend Habits of Billionaires | [-M8T9m5CAjg](https://youtu.be/-M8T9m5CAjg) | uploaded |
 | 2026-08-11 08:30 | luxury | rules rich people live by | How the Rich Network Differently | [NAZwuVhSr18](https://youtu.be/NAZwuVhSr18) | uploaded |
 | 2026-08-10 08:30 | luxury | what nobody tells you about being wealthy | Secrets of Sunday Mornings for the Wealthy | [IzTgmWfqQEQ](https://youtu.be/IzTgmWfqQEQ) | uploaded |
@@ -672,95 +672,95 @@ Nothing queued. The daily Short is generated on the day.
 | 2026-08-03 09:06 | luxury | habits that separate the wealthy from everyone else | Why Wealthy People Value This Investment Most | [KIvfJX_M5_M](https://youtu.be/KIvfJX_M5_M) | uploaded |
 | 2026-08-02 08:35 | luxury | rules rich people live by | What Rich People Never Tell You | [8yqGie1OEJk](https://youtu.be/8yqGie1OEJk) | uploaded |
 | 2026-08-01 08:35 | luxury | daily habits that build wealth silently | Why Wealthy People Never Flaunt Their Net Worth | [N-09GhHSyOo](https://youtu.be/N-09GhHSyOo) | uploaded |
-| 2026-07-29 08:50 | luxury | habits that separate the wealthy from everyone else | What Sets the Wealthiest Families Apart | [z8Ac-5rAzhE](https://youtu.be/z8Ac-5rAzhE) | made private 2026-12-24 |
-| 2026-07-28 08:57 | luxury | how billionaires spend their weekends | Billionaire Weekend Secrets: The Reading Ritual | [M75EPHTMkG4](https://youtu.be/M75EPHTMkG4) | made private 2026-12-24 |
-| 2026-07-27 09:05 | luxury | habits that separate the wealthy from everyone else | The Secret Daily Routines of the Wealthy | [Nroz3rFGGKg](https://youtu.be/Nroz3rFGGKg) | made private 2026-12-24 |
-| 2026-07-26 08:35 | luxury | how billionaires spend their weekends | Lottery Winners' Costly Weekend Mistakes | [m61PjIIkf3Q](https://youtu.be/m61PjIIkf3Q) | made private 2026-12-24 |
-| 2026-07-25 08:35 | luxury | daily habits that build wealth silently | Health Priority of the Wealthiest People | [AkQAoTvDtrc](https://youtu.be/AkQAoTvDtrc) | made private 2026-12-24 |
-| 2026-07-24 08:39 | luxury | habits that separate the wealthy from everyone else | The Secret Behind Logo-Free Luxury | [G8WIEBN3ClY](https://youtu.be/G8WIEBN3ClY) | made private 2026-12-24 |
-| 2026-07-23 08:50 | luxury | how billionaires spend their weekends | Billionaires' Weekend Secrets Revealed | [QfoTQCNgTbk](https://youtu.be/QfoTQCNgTbk) | made private 2026-12-24 |
+| 2026-07-29 08:50 | luxury | habits that separate the wealthy from everyone else | What Sets the Wealthiest Families Apart | [z8Ac-5rAzhE](https://youtu.be/z8Ac-5rAzhE) | uploaded |
+| 2026-07-28 08:57 | luxury | how billionaires spend their weekends | Billionaire Weekend Secrets: The Reading Ritual | [M75EPHTMkG4](https://youtu.be/M75EPHTMkG4) | uploaded |
+| 2026-07-27 09:05 | luxury | habits that separate the wealthy from everyone else | The Secret Daily Routines of the Wealthy | [Nroz3rFGGKg](https://youtu.be/Nroz3rFGGKg) | uploaded |
+| 2026-07-26 08:35 | luxury | how billionaires spend their weekends | Lottery Winners' Costly Weekend Mistakes | [m61PjIIkf3Q](https://youtu.be/m61PjIIkf3Q) | uploaded |
+| 2026-07-25 08:35 | luxury | daily habits that build wealth silently | Health Priority of the Wealthiest People | [AkQAoTvDtrc](https://youtu.be/AkQAoTvDtrc) | uploaded |
+| 2026-07-24 08:39 | luxury | habits that separate the wealthy from everyone else | The Secret Behind Logo-Free Luxury | [G8WIEBN3ClY](https://youtu.be/G8WIEBN3ClY) | uploaded |
+| 2026-07-23 08:50 | luxury | how billionaires spend their weekends | Billionaires' Weekend Secrets Revealed | [QfoTQCNgTbk](https://youtu.be/QfoTQCNgTbk) | uploaded |
 | 2026-07-22 08:45 | luxury | the mindset shift that changed everything | The Private Aviation Secret First-Class Misses | [omTEcSnIA_U](https://youtu.be/omTEcSnIA_U) | uploaded |
 | 2026-07-21 08:46 | luxury | luxury brands that are actually worth it | Billionaire Morning Habits Unveiled | [iBaFMTAcaBg](https://youtu.be/iBaFMTAcaBg) | made private 2026-11-22 |
-| 2026-07-20 08:49 | luxury | how billionaires spend their weekends | How Billionaires Spend Their Weekends | [M56SLfRbV3A](https://youtu.be/M56SLfRbV3A) | made private 2026-12-24 |
-| 2026-07-19 08:32 | luxury | daily habits that build wealth silently | Daily Habits for True Wealth | [TRbLZh79HCo](https://youtu.be/TRbLZh79HCo) | made private 2026-12-24 |
+| 2026-07-20 08:49 | luxury | how billionaires spend their weekends | How Billionaires Spend Their Weekends | [M56SLfRbV3A](https://youtu.be/M56SLfRbV3A) | uploaded |
+| 2026-07-19 08:32 | luxury | daily habits that build wealth silently | Daily Habits for True Wealth | [TRbLZh79HCo](https://youtu.be/TRbLZh79HCo) | uploaded |
 | 2026-07-18 08:29 | luxury | morning routines of billionaires | Secrets Behind a Quiet Billionaire Morning | [ZUuVa1Fof-o](https://youtu.be/ZUuVa1Fof-o) | uploaded |
-| 2026-07-17 08:38 | luxury | daily habits that build wealth silently | What a $200,000 Watch Reveals About You | [RBHCTf7goqY](https://youtu.be/RBHCTf7goqY) | made private 2026-12-24 |
+| 2026-07-17 08:38 | luxury | daily habits that build wealth silently | What a $200,000 Watch Reveals About You | [RBHCTf7goqY](https://youtu.be/RBHCTf7goqY) | uploaded |
 | 2026-07-16 08:45 | luxury | daily habits that build wealth silently | Wealth-Building Habits You Didn't Know | [rkJQUm4HBsY](https://youtu.be/rkJQUm4HBsY) | uploaded |
-| 2026-07-15 08:39 | luxury | what a $50000 hotel room looks like | Inside a $50K Hotel Room Experience | [1HROoqbcOZo](https://youtu.be/1HROoqbcOZo) | made private 2026-12-24 |
+| 2026-07-15 08:39 | luxury | what a $50000 hotel room looks like | Inside a $50K Hotel Room Experience | [1HROoqbcOZo](https://youtu.be/1HROoqbcOZo) | uploaded |
 | 2026-07-14 08:39 | luxury | what nobody tells you about being wealthy | Rich People's Time Secrets | [Prx2tRCFRdo](https://youtu.be/Prx2tRCFRdo) | uploaded |
 | 2026-07-13 09:05 | luxury | things rich people never waste money on | Inside Rich People's Secret Spending Habits | [dPkur2_sSZE](https://youtu.be/dPkur2_sSZE) | uploaded |
-| 2026-07-12 08:34 | luxury | the mindset shift that changed everything | The Morning Question Every Billionaire Asks | [7ReXDKWVEBs](https://youtu.be/7ReXDKWVEBs) | made private 2026-12-24 |
-| 2026-07-11 08:31 | luxury | how billionaires spend their weekends | What Billionaires Do on Weekends | [lAL--G0bPwo](https://youtu.be/lAL--G0bPwo) | made private 2026-12-24 |
+| 2026-07-12 08:34 | luxury | the mindset shift that changed everything | The Morning Question Every Billionaire Asks | [7ReXDKWVEBs](https://youtu.be/7ReXDKWVEBs) | uploaded |
+| 2026-07-11 08:31 | luxury | how billionaires spend their weekends | What Billionaires Do on Weekends | [lAL--G0bPwo](https://youtu.be/lAL--G0bPwo) | uploaded |
 | 2026-07-10 09:00 | luxury | habits that separate the wealthy from everyone else | How the Wealthy Dress Without Thinking | [vY80XAaX368](https://youtu.be/vY80XAaX368) | uploaded |
-| 2026-07-09 09:07 | luxury | how billionaires spend their weekends | Billionaire Weekend Secrets Revealed | [BKBBtB8Y7sM](https://youtu.be/BKBBtB8Y7sM) | made private 2026-12-24 |
-| 2026-07-08 08:52 | luxury | things rich people never waste money on | Why Rich People Skip First-Class Seats | [HhQd_g41sQM](https://youtu.be/HhQd_g41sQM) | made private 2026-12-24 |
+| 2026-07-09 09:07 | luxury | how billionaires spend their weekends | Billionaire Weekend Secrets Revealed | [BKBBtB8Y7sM](https://youtu.be/BKBBtB8Y7sM) | uploaded |
+| 2026-07-08 08:52 | luxury | things rich people never waste money on | Why Rich People Skip First-Class Seats | [HhQd_g41sQM](https://youtu.be/HhQd_g41sQM) | uploaded |
 | 2026-07-07 09:05 | luxury | things rich people never waste money on | What Rich People Never Waste Money On | [iLkByyoKETE](https://youtu.be/iLkByyoKETE) | uploaded |
-| 2026-07-06 09:11 | luxury | daily habits that build wealth silently | The Secret Investment for Wealth in Your 20s | [BpAhu4lbcj0](https://youtu.be/BpAhu4lbcj0) | made private 2026-12-24 |
-| 2026-07-05 08:37 | luxury | what a $50000 hotel room looks like | Inside a $50k Hotel Room: No Logos Needed | [Ypsd6dcO_5Y](https://youtu.be/Ypsd6dcO_5Y) | made private 2026-12-24 |
-| 2026-07-04 08:35 | luxury | the mindset shift that changed everything | Learn from Lottery Winners' Biggest Failures | [rjDq4lKyzFk](https://youtu.be/rjDq4lKyzFk) | made private 2026-12-24 |
-| 2026-07-03 08:50 | luxury | daily habits that build wealth silently | The Morning Routine Billionaires Share | [3rcDld4v5rc](https://youtu.be/3rcDld4v5rc) | made private 2026-12-24 |
-| 2026-07-02 08:52 | luxury | how billionaires spend their weekends | Billionaires' Unique Sunday Rituals | [I0n9JXbMeLg](https://youtu.be/I0n9JXbMeLg) | made private 2026-12-24 |
-| 2026-07-01 09:07 | luxury | what a $50000 hotel room looks like | Why a $50,000 Hotel Room is Worth It | [8jOjPY2VxIg](https://youtu.be/8jOjPY2VxIg) | made private 2026-12-24 |
+| 2026-07-06 09:11 | luxury | daily habits that build wealth silently | The Secret Investment for Wealth in Your 20s | [BpAhu4lbcj0](https://youtu.be/BpAhu4lbcj0) | uploaded |
+| 2026-07-05 08:37 | luxury | what a $50000 hotel room looks like | Inside a $50k Hotel Room: No Logos Needed | [Ypsd6dcO_5Y](https://youtu.be/Ypsd6dcO_5Y) | uploaded |
+| 2026-07-04 08:35 | luxury | the mindset shift that changed everything | Learn from Lottery Winners' Biggest Failures | [rjDq4lKyzFk](https://youtu.be/rjDq4lKyzFk) | uploaded |
+| 2026-07-03 08:50 | luxury | daily habits that build wealth silently | The Morning Routine Billionaires Share | [3rcDld4v5rc](https://youtu.be/3rcDld4v5rc) | uploaded |
+| 2026-07-02 08:52 | luxury | how billionaires spend their weekends | Billionaires' Unique Sunday Rituals | [I0n9JXbMeLg](https://youtu.be/I0n9JXbMeLg) | uploaded |
+| 2026-07-01 09:07 | luxury | what a $50000 hotel room looks like | Why a $50,000 Hotel Room is Worth It | [8jOjPY2VxIg](https://youtu.be/8jOjPY2VxIg) | uploaded |
 | 2026-06-30 09:01 | luxury | what nobody tells you about being wealthy | What the Top 1% Buy That You Don't Know About | [0_JQqqPOSL8](https://youtu.be/0_JQqqPOSL8) | uploaded |
-| 2026-06-29 09:18 | luxury | daily habits that build wealth silently | Michelin Chef's Simple Wealth-Building Habit | [Oayyyu25c7Y](https://youtu.be/Oayyyu25c7Y) | made private 2026-12-24 |
+| 2026-06-29 09:18 | luxury | daily habits that build wealth silently | Michelin Chef's Simple Wealth-Building Habit | [Oayyyu25c7Y](https://youtu.be/Oayyyu25c7Y) | uploaded |
 | 2026-06-28 08:40 | luxury | morning routines of billionaires | Inside Billionaires' Unique Morning Routines | [k7DccgLvCv8](https://youtu.be/k7DccgLvCv8) | uploaded |
-| 2026-06-27 08:39 | luxury | rules rich people live by | How Luxury Items Reveal Wealth Levels | [bICjwZbJNlc](https://youtu.be/bICjwZbJNlc) | made private 2026-12-24 |
+| 2026-06-27 08:39 | luxury | rules rich people live by | How Luxury Items Reveal Wealth Levels | [bICjwZbJNlc](https://youtu.be/bICjwZbJNlc) | uploaded |
 | 2026-06-26 09:01 | luxury | the mindset shift that changed everything | The Habit Behind Every Millionaire's Success | [pfdQC6qrvuQ](https://youtu.be/pfdQC6qrvuQ) | uploaded |
-| 2026-06-25 09:06 | luxury | things rich people never waste money on | Habits That Keep the Rich Wealthy | [efpXRwwjI0U](https://youtu.be/efpXRwwjI0U) | made private 2026-12-24 |
+| 2026-06-25 09:06 | luxury | things rich people never waste money on | Habits That Keep the Rich Wealthy | [efpXRwwjI0U](https://youtu.be/efpXRwwjI0U) | uploaded |
 | 2026-06-24 09:03 | luxury | habits that separate the wealthy from everyone else | The 5-Minute Billionaire Ritual | [PiH6h6azH8s](https://youtu.be/PiH6h6azH8s) | uploaded |
-| 2026-06-23 09:08 | luxury | daily habits that build wealth silently | The Journaling Habit of Top Performers | [isoKeS-xVoQ](https://youtu.be/isoKeS-xVoQ) | made private 2026-12-24 |
-| 2026-06-22 09:45 | luxury | daily habits that build wealth silently | Billionaires’ Secret to Wealth: Boring Homes | [d79iF7iDSug](https://youtu.be/d79iF7iDSug) | made private 2026-12-24 |
+| 2026-06-23 09:08 | luxury | daily habits that build wealth silently | The Journaling Habit of Top Performers | [isoKeS-xVoQ](https://youtu.be/isoKeS-xVoQ) | uploaded |
+| 2026-06-22 09:45 | luxury | daily habits that build wealth silently | Billionaires’ Secret to Wealth: Boring Homes | [d79iF7iDSug](https://youtu.be/d79iF7iDSug) | uploaded |
 | 2026-06-21 08:53 | luxury | how billionaires spend their weekends | How the Wealthy Spend Their Weekends | [b4ynQkFn_n4](https://youtu.be/b4ynQkFn_n4) | uploaded |
 | 2026-06-20 08:52 | luxury | the mindset shift that changed everything | Why the Wealthy Choose Experiences Over Things | [MtnlHa8O_h4](https://youtu.be/MtnlHa8O_h4) | uploaded |
-| 2026-06-19 09:08 | luxury | what nobody tells you about being wealthy | What Jeff Bezos Says Every Morning | [qn1wHuwHo3I](https://youtu.be/qn1wHuwHo3I) | made private 2026-12-24 |
+| 2026-06-19 09:08 | luxury | what nobody tells you about being wealthy | What Jeff Bezos Says Every Morning | [qn1wHuwHo3I](https://youtu.be/qn1wHuwHo3I) | uploaded |
 | 2026-06-18 09:30 | luxury | daily habits that build wealth silently | Why the Wealthy Choose Simplicity Over Extravagance | [rJfO1onBM34](https://youtu.be/rJfO1onBM34) | uploaded |
 | 2026-06-17 09:11 | luxury | the mindset shift that changed everything | Costly Mistakes of Lottery Winners | [0h7b26tKib4](https://youtu.be/0h7b26tKib4) | uploaded |
 | 2026-06-16 09:45 | luxury | the mindset shift that changed everything | The Mindset Shift Billionaires Trust | [zz-SNIfITIw](https://youtu.be/zz-SNIfITIw) | uploaded |
-| 2026-06-15 10:04 | luxury | things rich people never waste money on | Rich People’s Top Health Investment Revealed | [94OOLKogDT8](https://youtu.be/94OOLKogDT8) | made private 2026-12-24 |
+| 2026-06-15 10:04 | luxury | things rich people never waste money on | Rich People’s Top Health Investment Revealed | [94OOLKogDT8](https://youtu.be/94OOLKogDT8) | uploaded |
 | 2026-06-14 08:52 | luxury | rules rich people live by | Secrets Rich People Keep Quiet About Money | [bea4SdoRde0](https://youtu.be/bea4SdoRde0) | uploaded |
 | 2026-06-13 08:50 | luxury | rules rich people live by | Rules Rich People Swear By | [OrLrYXMIZjU](https://youtu.be/OrLrYXMIZjU) | uploaded |
 | 2026-06-12 09:11 | luxury | rules rich people live by | Daily Habits of the Ultra-Rich | [h6X08wbKhus](https://youtu.be/h6X08wbKhus) | uploaded |
-| 2026-06-11 09:18 | luxury | things rich people never waste money on | $200k Watches: Real Wealth Signals? | [vtpVqrNB83o](https://youtu.be/vtpVqrNB83o) | made private 2026-12-24 |
-| 2026-06-10 09:15 | luxury | the mindset shift that changed everything | Unlock Wealth with a Simple Wardrobe Shift | [n-n4N4mqegc](https://youtu.be/n-n4N4mqegc) | made private 2026-12-24 |
+| 2026-06-11 09:18 | luxury | things rich people never waste money on | $200k Watches: Real Wealth Signals? | [vtpVqrNB83o](https://youtu.be/vtpVqrNB83o) | uploaded |
+| 2026-06-10 09:15 | luxury | the mindset shift that changed everything | Unlock Wealth with a Simple Wardrobe Shift | [n-n4N4mqegc](https://youtu.be/n-n4N4mqegc) | uploaded |
 | 2026-06-09 09:21 | luxury | habits that separate the wealthy from everyone else | Habits Wealthy Use Daily for Success | [KR6OBBGy7fU](https://youtu.be/KR6OBBGy7fU) | uploaded |
 | 2026-06-08 09:16 | luxury | luxury brands that are actually worth it | Avoid Costly Luxury Brand Mistakes | [wciLcL_8g0A](https://youtu.be/wciLcL_8g0A) | uploaded |
 | 2026-06-07 08:42 | luxury | daily habits that build wealth silently | Sunday Habits of the Ultra-Wealthy | [buBMjMx5250](https://youtu.be/buBMjMx5250) | uploaded |
 | 2026-06-06 08:38 | luxury | what nobody tells you about being wealthy | The Habit Behind Millionaire Success | [Ruvi84_w4EY](https://youtu.be/Ruvi84_w4EY) | made private 2026-11-22 |
 | 2026-06-05 09:09 | luxury | habits that separate the wealthy from everyone else | Daily Habits of the Ultra-Wealthy | [IWoIGObENQ8](https://youtu.be/IWoIGObENQ8) | uploaded |
-| 2026-06-04 09:11 | luxury | how billionaires spend their weekends | Inside a Billionaire's Weekend Routine | [jJX_bgn_NQw](https://youtu.be/jJX_bgn_NQw) | made private 2026-12-24 |
+| 2026-06-04 09:11 | luxury | how billionaires spend their weekends | Inside a Billionaire's Weekend Routine | [jJX_bgn_NQw](https://youtu.be/jJX_bgn_NQw) | uploaded |
 | 2026-06-03 09:43 | luxury | rules rich people live by | Where Celebrities Truly Disappear | [zcXatpXyoTs](https://youtu.be/zcXatpXyoTs) | uploaded |
 | 2026-06-02 09:34 | luxury | habits that separate the wealthy from everyone else | Habits That Set the Wealthy Apart | [VypJYtbLpcs](https://youtu.be/VypJYtbLpcs) | uploaded |
-| 2026-06-01 10:07 | luxury | what a $50000 hotel room looks like | Inside a $50k Hotel Room Experience | [Om9o7rG7ISo](https://youtu.be/Om9o7rG7ISo) | made private 2026-12-24 |
-| 2026-05-31 08:39 | luxury | what nobody tells you about being wealthy | Surprising Essentials of the Wealthy | [yedYlDgVw7c](https://youtu.be/yedYlDgVw7c) | made private 2026-12-24 |
+| 2026-06-01 10:07 | luxury | what a $50000 hotel room looks like | Inside a $50k Hotel Room Experience | [Om9o7rG7ISo](https://youtu.be/Om9o7rG7ISo) | uploaded |
+| 2026-05-31 08:39 | luxury | what nobody tells you about being wealthy | Surprising Essentials of the Wealthy | [yedYlDgVw7c](https://youtu.be/yedYlDgVw7c) | uploaded |
 | 2026-05-30 08:38 | luxury | how billionaires spend their weekends | Billionaire Weekend Secrets Unveiled | [po6gzHw16iM](https://youtu.be/po6gzHw16iM) | uploaded |
-| 2026-05-29 09:16 | luxury | what nobody tells you about being wealthy | $200K Watches: The Untold Story | [KRUSjWzP_r8](https://youtu.be/KRUSjWzP_r8) | made private 2026-12-24 |
-| 2026-05-28 09:18 | luxury | habits that separate the wealthy from everyone else | The Wardrobe Rule All the Wealthy Follow | [JVWXoIpuG68](https://youtu.be/JVWXoIpuG68) | made private 2026-12-24 |
-| 2026-05-27 09:15 | luxury | how billionaires spend their weekends | How Billionaires Spend Their Weekends | [M0FtDRm6YUM](https://youtu.be/M0FtDRm6YUM) | made private 2026-12-24 |
+| 2026-05-29 09:16 | luxury | what nobody tells you about being wealthy | $200K Watches: The Untold Story | [KRUSjWzP_r8](https://youtu.be/KRUSjWzP_r8) | uploaded |
+| 2026-05-28 09:18 | luxury | habits that separate the wealthy from everyone else | The Wardrobe Rule All the Wealthy Follow | [JVWXoIpuG68](https://youtu.be/JVWXoIpuG68) | uploaded |
+| 2026-05-27 09:15 | luxury | how billionaires spend their weekends | How Billionaires Spend Their Weekends | [M0FtDRm6YUM](https://youtu.be/M0FtDRm6YUM) | uploaded |
 | 2026-05-26 09:12 | luxury | things rich people never waste money on | Why the Ultra-Wealthy Hide Their True Worth | [MVUMEZ5JR9o](https://youtu.be/MVUMEZ5JR9o) | made private 2026-11-22 |
 | 2026-05-25 09:11 | luxury | how billionaires spend their weekends | How Billionaires Approach Risk Differently | [JHFwtum1z3o](https://youtu.be/JHFwtum1z3o) | made private 2026-11-22 |
-| 2026-05-24 08:37 | luxury | daily habits that build wealth silently | Inside a $50K/Night Hotel Room | [lRHz9jFmibg](https://youtu.be/lRHz9jFmibg) | made private 2026-12-24 |
+| 2026-05-24 08:37 | luxury | daily habits that build wealth silently | Inside a $50K/Night Hotel Room | [lRHz9jFmibg](https://youtu.be/lRHz9jFmibg) | uploaded |
 | 2026-05-22 09:12 | luxury | how billionaires spend their weekends | Weekend Secrets of the Ultra Wealthy | [qljQpR0hbyk](https://youtu.be/qljQpR0hbyk) | made private 2026-11-22 |
-| 2026-05-21 09:15 | luxury | what nobody tells you about being wealthy | Wealthy Mistakes: What Lottery Winners Regret | [35TfA5jzcGg](https://youtu.be/35TfA5jzcGg) | made private 2026-12-24 |
+| 2026-05-21 09:15 | luxury | what nobody tells you about being wealthy | Wealthy Mistakes: What Lottery Winners Regret | [35TfA5jzcGg](https://youtu.be/35TfA5jzcGg) | uploaded |
 | 2026-05-20 09:22 | luxury | luxury brands that are actually worth it | Why Genuine Luxury Has No Logo Outside | [T7MJD3AKeM8](https://youtu.be/T7MJD3AKeM8) | uploaded |
 | 2026-05-19 09:15 | luxury | habits that separate the wealthy from everyone else | Inside a $100M Penthouse: Daily Life Secrets | [7dFwb6EO9Vw](https://youtu.be/7dFwb6EO9Vw) | uploaded |
 | 2026-05-18 09:13 | luxury | luxury brands that are actually worth it | Things the Truly Wealthy Never Say About Money | [8OVb1JvHxPk](https://youtu.be/8OVb1JvHxPk) | uploaded |
 | 2026-05-17 08:37 | luxury | luxury brands that are actually worth it | Inside a $50,000/Night Hotel Room | [FrKkrlAgTVc](https://youtu.be/FrKkrlAgTVc) | uploaded |
 | 2026-05-16 08:34 | luxury | things rich people never waste money on | Secrets of the Wealthy: What They Avoid Buying | [XLSLQYdvsOQ](https://youtu.be/XLSLQYdvsOQ) | uploaded |
 | 2026-05-15 08:56 | luxury | how billionaires spend their weekends | Inside Billionaire Weekends: Beyond Instagram | [OuJSEhsxjUE](https://youtu.be/OuJSEhsxjUE) | uploaded |
-| 2026-05-14 08:59 | luxury | what a $50000 hotel room looks like | Inside a $50K Hotel Room: The Luxury Experience | [Irfk3s-hN2w](https://youtu.be/Irfk3s-hN2w) | made private 2026-12-24 |
+| 2026-05-14 08:59 | luxury | what a $50000 hotel room looks like | Inside a $50K Hotel Room: The Luxury Experience | [Irfk3s-hN2w](https://youtu.be/Irfk3s-hN2w) | uploaded |
 | 2026-05-13 09:12 | luxury | things rich people never waste money on | Luxury Concierge Secrets Revealed | [u5PHruf9e-c](https://youtu.be/u5PHruf9e-c) | uploaded |
-| 2026-05-12 09:10 | luxury | how billionaires spend their weekends | Secrets of Billionaire Weekend Habits | [o-p_4xztCjA](https://youtu.be/o-p_4xztCjA) | made private 2026-12-24 |
+| 2026-05-12 09:10 | luxury | how billionaires spend their weekends | Secrets of Billionaire Weekend Habits | [o-p_4xztCjA](https://youtu.be/o-p_4xztCjA) | uploaded |
 | 2026-05-11 09:11 | luxury | rules rich people live by | Things Rich People Never Say About Money | [yjCGWBkfo24](https://youtu.be/yjCGWBkfo24) | uploaded |
 | 2026-05-10 20:31 | luxury | luxury brands that are actually worth it | The Invisible Investment of Wealthy 20-Somethings | [TRJjJuH0ZSA](https://youtu.be/TRJjJuH0ZSA) | uploaded |
 | 2026-05-10 20:12 | luxury | how billionaires spend their weekends | Why Billionaires Prefer Simple Homes | [HSCAJC8BWYU](https://youtu.be/HSCAJC8BWYU) | uploaded |
-| 2026-05-10 08:31 | luxury | luxury brands that are actually worth it | The Luxury Brands Worth Investing In | [1gKKrzecEa4](https://youtu.be/1gKKrzecEa4) | made private 2026-12-24 |
+| 2026-05-10 08:31 | luxury | luxury brands that are actually worth it | The Luxury Brands Worth Investing In | [1gKKrzecEa4](https://youtu.be/1gKKrzecEa4) | uploaded |
 | 2026-05-09 08:30 | luxury | the mindset shift that changed everything | Travel Hack: First Class for Economy Prices | [DsubBej2qiY](https://youtu.be/DsubBej2qiY) | uploaded |
 | 2026-05-08 08:52 | luxury | how billionaires spend their weekends | Billionaire Weekend Habits You Didn't Know | [GQCIe06iC0A](https://youtu.be/GQCIe06iC0A) | uploaded |
 | 2026-05-07 09:04 | luxury | what nobody tells you about being wealthy | The Silent Rules of the Wealthy | [P8YFnSpuZjA](https://youtu.be/P8YFnSpuZjA) | uploaded |
-| 2026-05-06 09:03 | luxury | luxury brands that are actually worth it | Private Aviation Secrets for Luxury Lovers | [EeXBmCmbRC0](https://youtu.be/EeXBmCmbRC0) | made private 2026-12-24 |
-| 2026-05-04 08:53 | luxury | how billionaires spend their weekends | Billionaire Weekends: Beyond Instagram | [pIYkOk7bWaA](https://youtu.be/pIYkOk7bWaA) | made private 2026-12-24 |
+| 2026-05-06 09:03 | luxury | luxury brands that are actually worth it | Private Aviation Secrets for Luxury Lovers | [EeXBmCmbRC0](https://youtu.be/EeXBmCmbRC0) | uploaded |
+| 2026-05-04 08:53 | luxury | how billionaires spend their weekends | Billionaire Weekends: Beyond Instagram | [pIYkOk7bWaA](https://youtu.be/pIYkOk7bWaA) | uploaded |
 | 2026-05-03 08:26 | luxury | what a $50000 hotel room looks like | What Sets a $50k Hotel Room Apart | [dHT_VTELJDM](https://youtu.be/dHT_VTELJDM) | uploaded |
-| 2026-05-02 08:26 | luxury | how billionaires spend their weekends | How Billionaires Spend Their Weekends | [3s9dexg8Nww](https://youtu.be/3s9dexg8Nww) | made private 2026-12-24 |
+| 2026-05-02 08:26 | luxury | how billionaires spend their weekends | How Billionaires Spend Their Weekends | [3s9dexg8Nww](https://youtu.be/3s9dexg8Nww) | uploaded |
 | 2026-05-01 08:32 | luxury | things rich people never waste money on | The Luxury Item That Divides Old Money from New | [gLFcp5PHCLE](https://youtu.be/gLFcp5PHCLE) | uploaded |
 | 2026-04-30 08:50 | luxury | what a $50000 hotel room looks like | Inside a $50k Hotel Room Experience | [1WLxokJRK6Y](https://youtu.be/1WLxokJRK6Y) | uploaded |
 | 2026-04-29 08:53 | luxury | rules rich people live by | Secrets Behind Rich People's 'Boring' Homes | [d-VxHHd2QdY](https://youtu.be/d-VxHHd2QdY) | uploaded |

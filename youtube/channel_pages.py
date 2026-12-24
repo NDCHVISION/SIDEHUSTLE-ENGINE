@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shlex
 import sys
 import time
 from datetime import datetime, timezone
@@ -109,6 +110,7 @@ def do_retire(yt, channel: str, ids: list[str], write: Writer) -> list[str]:
     return changed
 
 
+MAX_ROWS = 10          # home page rows YouTube keeps; 8 are its own defaults (seen Dec 24, 2026)
 MIN_AGE_DAYS = 14
 BAR = {"finance": 50, "tech": 50, "luxury": 100}       # Luxury's library is older and deeper
 
@@ -187,7 +189,9 @@ def do_pages(yt, channel: str, write: Writer, parts: set[str]) -> None:
             up = write("banner upload", lambda: yt.channelBanners().insert(media_body=MediaFileUpload(str(art), mimetype="image/jpeg")))
             if up:
                 b.setdefault("image", {})["bannerExternalUrl"] = up["url"]
-        if fresh or any(ch.get(k) != v for k, v in new.items()):
+        same = {**new, "keywords": shlex.split(new["keywords"])}
+        live = {**ch, "keywords": shlex.split(ch.get("keywords") or "")}   # YouTube drops quotes around single words
+        if fresh or any(live.get(k) != v for k, v in same.items()):
             ch.update(new)
             ch.setdefault("country", "US")
             write("banner, description, keywords, trailer", lambda: yt.channels().update(part="brandingSettings", body={"id": me["id"], "brandingSettings": b}))
@@ -213,8 +217,10 @@ def do_pages(yt, channel: str, write: Writer, parts: set[str]) -> None:
                         "snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": v}}}))
 
         shown = [((s.get("contentDetails") or {}).get("playlists") or [None])[0] for s in sections]
+        room = MAX_ROWS - len(sections)   # past the cap YouTube accepts the call and drops the row
         for n, pid in enumerate(ids):
-            if pid not in shown:
+            if pid not in shown and room > 0:
+                room -= 1
                 try:
                     write(f"home row {n + 1}: {want['playlists'][n]['title']}", lambda n=n, pid=pid: yt.channelSections().insert(
                         part="snippet,contentDetails", body={"snippet": {"type": "singlePlaylist", "position": n}, "contentDetails": {"playlists": [pid]}}))

@@ -96,3 +96,12 @@ def test_a_proposal_can_be_read_back_as_a_retire_list(tmp_path, monkeypatch):
     path = cp.write_proposal({"tech": [("a" * 11, 3, "2027-01-02", "Billionaire")], "finance": [], "luxury": [("b" * 11, 9, "2027-01-02", "x")]})
     text = path.read_text(encoding="utf-8")
     assert cp.retired_ids(text, "tech") == ["a" * 11] and cp.retired_ids(text, "luxury") == ["b" * 11] and cp.retired_ids(text, "finance") == []
+
+
+def test_a_partly_done_retire_list_counts_only_the_finished_channels(tmp_path, monkeypatch):
+    import channel_catalog as cc
+    (tmp_path / "2026-12-24_x.md").write_text(
+        "# x\n\nStatus: pending luxury (later)\n\n## Video IDs made private\n\n"
+        "**Finance (1):** aaaaaaaaaaa\n\n**Luxury (1):** bbbbbbbbbbb\n", encoding="utf-8")
+    monkeypatch.setattr(cc, "REVIEWS", tmp_path)
+    assert set(cc.made_private()) == {"aaaaaaaaaaa"}
