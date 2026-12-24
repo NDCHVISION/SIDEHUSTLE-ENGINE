@@ -49,6 +49,7 @@ Compare each channel's 7-day median views for Shorts aged 7 to 14 days with the 
 | Dec 17, 2026 | all | Long-form: replenish briefs after Tech exhausted its list; screen saved and API picks against logged topics/titles and reviewed aliases. No change to release slots, voice or covers. | first new topic per channel + 7 days |
 | Dec 23, 2026 | Luxury | Long-form pilot: inside-wealth packaging plus story-shaped scripts (`longform_style: story`), shipped together as one format; Shorts, Finance and Tech unchanged | Feb 4 |
 | Dec 23, 2026 | all | Voice: when ElevenLabs can't be used (credits ran out Dec 21), videos use the free Kokoro voice instead of failing. Each log row has `voice_provider`; read free-voice videos apart from the rest, including in the Luxury length test and long-form pilot | first 10 free-voice Shorts + 7 days |
+| Dec 24, 2026 | Finance | Shorts structure test: one specific open loop mid-script, every other day vs the usual structure (`script_structure` in each log row). Compare 7-day views and average percentage viewed between the two, free-voice videos only against free-voice | Jan 20 (10 Shorts each + 7 days) |
 
 ### Long-form refill check
 
