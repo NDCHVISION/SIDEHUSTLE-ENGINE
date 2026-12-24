@@ -8627,5 +8627,38 @@
     "title_used": "a",
     "uploaded_at": "2026-12-23T19:46:41.215434+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "u8RtIh93LGM",
+    "title_a": "Your iPhone Passcode Can Open Hidden Photos",
+    "title_b": "Who Can Open Your Hidden iPhone Photos?",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-24T21:39:10Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-24T19:40:07.370590+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "r4rZ2sxKw2c",
+    "title_a": "Car Dealer Monthly Payment: Don't Name Your Budget",
+    "title_b": "How a Lower Car Payment Can Cost More",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-24T21:39:16Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-24T19:39:19.944983+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "4OD3IZSXfUQ",
+    "title_a": "Old Money Skips This Dinner Question",
+    "title_b": "A Better Question Than \u201cWhat Do You Do?\u201d",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-24T21:40:09Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-24T19:40:13.589593+00:00",
+    "evaluated": false
   }
 ]
