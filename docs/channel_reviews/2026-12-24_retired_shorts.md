@@ -1,8 +1,7 @@
 # Retired Shorts, 2026-12-24
 
-Status: pending luxury (Finance 17 and Tech 22 made private Dec 24; Luxury's 75 follow Dec 25; delete this line then)
 
-To be made **private** (not deleted; restore any of them in YouTube Studio → Content → Visibility → Public).
+Made **private** Dec 24 (Finance, Tech) and Dec 25 (Luxury) (not deleted; restore any of them in YouTube Studio → Content → Visibility → Public).
 
 Owner's ask (Dec 23): "remove or retire older videos so that only the strongest stay up".
 
