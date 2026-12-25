@@ -8428,7 +8428,9 @@
     "evaluated_at": "2026-12-18T22:20:42.426444+00:00",
     "views": 1010,
     "decision": "kept",
-    "winning_title": "The Quiet Rule for Cash and Cards"
+    "winning_title": "The Quiet Rule for Cash and Cards",
+    "views_7d": 1021,
+    "views_7d_age_days": 7.4
   },
   {
     "video_id": "TLSl2GrXmwQ",
@@ -8443,7 +8445,9 @@
     "evaluated_at": "2026-12-18T22:20:42.989814+00:00",
     "views": 8,
     "decision": "kept",
-    "winning_title": "Credit Union vs. Bank: Who Gets a Vote?"
+    "winning_title": "Credit Union vs. Bank: Who Gets a Vote?",
+    "views_7d": 17,
+    "views_7d_age_days": 7.4
   },
   {
     "video_id": "eGIAi12ar88",
@@ -8458,7 +8462,9 @@
     "evaluated_at": "2026-12-19T05:39:07.288526+00:00",
     "views": 16,
     "decision": "kept",
-    "winning_title": "How to Fact-Check an AI Citation"
+    "winning_title": "How to Fact-Check an AI Citation",
+    "views_7d": 16,
+    "views_7d_age_days": 7.3
   },
   {
     "video_id": "46LuLOAcMpQ",
@@ -8604,7 +8610,11 @@
     "public_at": "2026-12-23T21:45:29Z",
     "title_used": "b",
     "uploaded_at": "2026-12-23T19:46:36.530700+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-25T06:50:13.717928+00:00",
+    "views": 37,
+    "decision": "kept",
+    "winning_title": "No Service? Your Number May Be at Risk"
   },
   {
     "video_id": "jCMr9IVyiQg",
@@ -8615,7 +8625,11 @@
     "public_at": "2026-12-23T21:45:24Z",
     "title_used": "b",
     "uploaded_at": "2026-12-23T19:45:26.904850+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-25T06:50:14.358193+00:00",
+    "views": 5,
+    "decision": "kept",
+    "winning_title": "The Cost of Waiting to Invest $100 Monthly"
   },
   {
     "video_id": "5rIbsrJk07w",
@@ -8626,7 +8640,11 @@
     "public_at": "2026-12-23T21:46:39Z",
     "title_used": "a",
     "uploaded_at": "2026-12-23T19:46:41.215434+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-25T06:50:14.771151+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "Why Wealthy Homes Can Look Plain"
   },
   {
     "video_id": "u8RtIh93LGM",

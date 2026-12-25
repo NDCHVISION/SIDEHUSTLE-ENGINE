@@ -17,11 +17,11 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 
 | Channel | Voice | Shorts | With 7-day views | Median views | At 100+ | Median % watched |
 |---|---|---|---|---|---|---|
-| Finance | ElevenLabs | 12 | 8 | 50 | 1 | 46% (n=4) |
+| Finance | ElevenLabs | 12 | 9 | 40 | 1 | 46% (n=4) |
 | Finance | Free voice | 2 | 0 | – | – | – |
-| Tech | ElevenLabs | 12 | 8 | 13 | 3 | 114% (n=2) |
+| Tech | ElevenLabs | 12 | 9 | 16 | 3 | 114% (n=2) |
 | Tech | Free voice | 2 | 0 | – | – | – |
-| Luxury | ElevenLabs | 11 | 7 | 90 | 3 | 43% (n=5) |
+| Luxury | ElevenLabs | 11 | 8 | 108.5 | 4 | 43% (n=5) |
 | Luxury | Free voice | 2 | 0 | – | – | – |
 
 ## Finance: open-loop test, split by voice
