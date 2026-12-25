@@ -8678,5 +8678,38 @@
     "title_used": "a",
     "uploaded_at": "2026-12-24T19:40:13.589593+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "ktfyeYolxq4",
+    "title_a": "Stop iPhone Photo Swipes With Guided Access",
+    "title_b": "Block Photo Swipes on Your iPhone",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-25T21:26:43Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-25T19:27:31.292426+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "2_YvKQH-yrw",
+    "title_a": "Bank App Balances: $500 Isn't $500 to Spend",
+    "title_b": "Current vs. Available Balance at Checkout",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-25T21:27:23Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-25T19:27:27.808654+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "oYlgrCaeX3I",
+    "title_a": "Luxury Spending: What High-Earning Households Skip",
+    "title_b": "A Logo or an Invitation? How Wealthy Buyers Spend",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-25T21:29:48Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-25T19:29:52.199800+00:00",
+    "evaluated": false
   }
 ]
