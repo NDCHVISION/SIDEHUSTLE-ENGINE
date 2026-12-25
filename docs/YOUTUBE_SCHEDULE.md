@@ -275,7 +275,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
-| 2026-12-24 12:51 | Old Phone Trade-In: Check These 3 Things Before Wiping | 9.3 | [z6ClUMjKJ5I](https://youtu.be/z6ClUMjKJ5I) | private for review |
+| 2026-12-24 12:51 | Old Phone Trade-In: Check These 3 Things Before Wiping | 9.3 | [z6ClUMjKJ5I](https://youtu.be/z6ClUMjKJ5I) | scheduled 2027-01-05 17:00 CT |
 | 2026-12-24 12:15 | Old Phone Trade-In: Check These 3 Things Before Wiping | 9.3 | [9FD4Fzajy3Y](https://youtu.be/9FD4Fzajy3Y) | private for review |
 | 2026-12-24 00:23 | Old Phone Trade-In: Check These 3 Things Before Wiping | 9.3 | [8h5Yb4uF5Nc](https://youtu.be/8h5Yb4uF5Nc) | private for review |
 | 2026-12-23 21:10 | Old Phone Trade-In: Check These 3 Things Before Wiping | 9.3 | [860FMb2IcQ4](https://youtu.be/860FMb2IcQ4) | private for review |
