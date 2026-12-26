@@ -8479,7 +8479,9 @@
     "evaluated_at": "2026-12-19T21:37:16.378101+00:00",
     "views": 27,
     "decision": "kept",
-    "winning_title": "Block External Images in Gmail"
+    "winning_title": "Block External Images in Gmail",
+    "views_7d": 56,
+    "views_7d_age_days": 7.4
   },
   {
     "video_id": "bY-HBjHIHJE",
@@ -8494,7 +8496,9 @@
     "evaluated_at": "2026-12-19T21:37:16.991320+00:00",
     "views": 18,
     "decision": "kept",
-    "winning_title": "What a $50,000 Hotel Quote Really Includes"
+    "winning_title": "What a $50,000 Hotel Quote Really Includes",
+    "views_7d": 15,
+    "views_7d_age_days": 7.4
   },
   {
     "video_id": "QfRAmK-wpAs",
@@ -8509,7 +8513,9 @@
     "evaluated_at": "2026-12-20T05:31:29.307938+00:00",
     "views": 3,
     "decision": "kept",
-    "winning_title": "HSA Investing: Spend Now or Save Receipts?"
+    "winning_title": "HSA Investing: Spend Now or Save Receipts?",
+    "views_7d": 7,
+    "views_7d_age_days": 7.3
   },
   {
     "video_id": "MAUQnJ4Wons",
@@ -8655,7 +8661,11 @@
     "public_at": "2026-12-24T21:39:10Z",
     "title_used": "b",
     "uploaded_at": "2026-12-24T19:40:07.370590+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-26T06:30:53.568258+00:00",
+    "views": 110,
+    "decision": "kept",
+    "winning_title": "Who Can Open Your Hidden iPhone Photos?"
   },
   {
     "video_id": "r4rZ2sxKw2c",
@@ -8666,7 +8676,11 @@
     "public_at": "2026-12-24T21:39:16Z",
     "title_used": "a",
     "uploaded_at": "2026-12-24T19:39:19.944983+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-26T06:30:54.096066+00:00",
+    "views": 34,
+    "decision": "kept",
+    "winning_title": "Car Dealer Monthly Payment: Don't Name Your Budget"
   },
   {
     "video_id": "4OD3IZSXfUQ",
@@ -8677,7 +8691,11 @@
     "public_at": "2026-12-24T21:40:09Z",
     "title_used": "a",
     "uploaded_at": "2026-12-24T19:40:13.589593+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-26T06:30:54.417945+00:00",
+    "views": 5,
+    "decision": "kept",
+    "winning_title": "Old Money Skips This Dinner Question"
   },
   {
     "video_id": "ktfyeYolxq4",

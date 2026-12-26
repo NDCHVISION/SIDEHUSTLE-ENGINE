@@ -17,12 +17,12 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 
 | Channel | Voice | Shorts | With 7-day views | Median views | At 100+ | Median % watched |
 |---|---|---|---|---|---|---|
-| Finance | ElevenLabs | 12 | 9 | 40 | 1 | 46% (n=4) |
-| Finance | Free voice | 2 | 0 | – | – | – |
-| Tech | ElevenLabs | 12 | 9 | 16 | 3 | 114% (n=2) |
-| Tech | Free voice | 2 | 0 | – | – | – |
-| Luxury | ElevenLabs | 11 | 8 | 108.5 | 4 | 43% (n=5) |
-| Luxury | Free voice | 2 | 0 | – | – | – |
+| Finance | ElevenLabs | 12 | 10 | 28.5 | 1 | 46% (n=4) |
+| Finance | Free voice | 3 | 0 | – | – | – |
+| Tech | ElevenLabs | 12 | 10 | 17.5 | 3 | 114% (n=2) |
+| Tech | Free voice | 3 | 0 | – | – | – |
+| Luxury | ElevenLabs | 11 | 9 | 90 | 4 | 43% (n=5) |
+| Luxury | Free voice | 3 | 0 | – | – | – |
 
 ## Finance: open-loop test, split by voice
 
@@ -31,7 +31,7 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 | Open loop | ElevenLabs | 0 | 0 | – | – | – |
 | Open loop | Free voice | 1 | 0 | – | – | – |
 | Usual | ElevenLabs | 0 | 0 | – | – | – |
-| Usual | Free voice | 1 | 0 | – | – | – |
+| Usual | Free voice | 2 | 0 | – | – | – |
 
 ## Read it with care
 
@@ -49,3 +49,6 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 | 2026-12-24 | Tech | [Who Can Open Your Hidden iPhone Photos?](https://youtube.com/shorts/u8RtIh93LGM) | waiting | waiting |
 | 2026-12-24 | Finance | [Car Dealer Monthly Payment: Don't Name Your Budget](https://youtube.com/shorts/r4rZ2sxKw2c) | waiting | waiting |
 | 2026-12-24 | Luxury | [Old Money Skips This Dinner Question](https://youtube.com/shorts/4OD3IZSXfUQ) | waiting | waiting |
+| 2026-12-25 | Finance | [Bank App Balances: $500 Isn't $500 to Spend](https://youtube.com/shorts/2_YvKQH-yrw) | waiting | waiting |
+| 2026-12-25 | Luxury | [A Logo or an Invitation? How Wealthy Buyers Spend](https://youtube.com/shorts/oYlgrCaeX3I) | waiting | waiting |
+| 2026-12-25 | Tech | [Stop iPhone Photo Swipes With Guided Access](https://youtube.com/shorts/ktfyeYolxq4) | waiting | waiting |
