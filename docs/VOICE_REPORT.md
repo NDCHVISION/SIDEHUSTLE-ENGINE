@@ -17,19 +17,19 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 
 | Channel | Voice | Shorts | With 7-day views | Median views | At 100+ | Median % watched |
 |---|---|---|---|---|---|---|
-| Finance | ElevenLabs | 12 | 10 | 28.5 | 1 | 46% (n=4) |
-| Finance | Free voice | 3 | 0 | – | – | – |
-| Tech | ElevenLabs | 12 | 10 | 17.5 | 3 | 114% (n=2) |
-| Tech | Free voice | 3 | 0 | – | – | – |
-| Luxury | ElevenLabs | 11 | 9 | 90 | 4 | 43% (n=5) |
-| Luxury | Free voice | 3 | 0 | – | – | – |
+| Finance | ElevenLabs | 12 | 11 | 21 | 1 | 48% (n=5) |
+| Finance | Free voice | 4 | 0 | – | – | – |
+| Tech | ElevenLabs | 12 | 11 | 19 | 4 | 114% (n=2) |
+| Tech | Free voice | 4 | 0 | – | – | – |
+| Luxury | ElevenLabs | 11 | 10 | 81.5 | 4 | 43% (n=5) |
+| Luxury | Free voice | 4 | 0 | – | – | – |
 
 ## Finance: open-loop test, split by voice
 
 | Script | Voice | Shorts | With 7-day views | Median views | At 100+ | Median % watched |
 |---|---|---|---|---|---|---|
 | Open loop | ElevenLabs | 0 | 0 | – | – | – |
-| Open loop | Free voice | 1 | 0 | – | – | – |
+| Open loop | Free voice | 2 | 0 | – | – | – |
 | Usual | ElevenLabs | 0 | 0 | – | – | – |
 | Usual | Free voice | 2 | 0 | – | – | – |
 
@@ -52,3 +52,6 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 | 2026-12-25 | Finance | [Bank App Balances: $500 Isn't $500 to Spend](https://youtube.com/shorts/2_YvKQH-yrw) | waiting | waiting |
 | 2026-12-25 | Luxury | [A Logo or an Invitation? How Wealthy Buyers Spend](https://youtube.com/shorts/oYlgrCaeX3I) | waiting | waiting |
 | 2026-12-25 | Tech | [Stop iPhone Photo Swipes With Guided Access](https://youtube.com/shorts/ktfyeYolxq4) | waiting | waiting |
+| 2026-12-26 | Finance | [Moving Out? Photograph This Before Handing Over Keys](https://youtube.com/shorts/uMm7Xw1AZyQ) | waiting | waiting |
+| 2026-12-26 | Tech | [Deleting the App Doesn't Delete Your Account](https://youtube.com/shorts/XNWcRTyVKhw) | waiting | waiting |
+| 2026-12-26 | Luxury | [What a $2,000 Wine Actually Buys](https://youtube.com/shorts/_cRvt0tZCG0) | waiting | waiting |

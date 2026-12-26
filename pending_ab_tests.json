@@ -8345,7 +8345,8 @@
     "decision": "kept",
     "winning_title": "Why Memorizing Passwords Can Backfire",
     "views_7d": 3,
-    "views_7d_age_days": 7.2
+    "views_7d_age_days": 7.2,
+    "viewed_pct_7d": 0.0
   },
   {
     "video_id": "tmUlMupwFT0",
@@ -8362,7 +8363,8 @@
     "decision": "kept",
     "winning_title": "The 20-Year Cost of Fund Fees",
     "views_7d": 81,
-    "views_7d_age_days": 7.2
+    "views_7d_age_days": 7.2,
+    "viewed_pct_7d": 57.1
   },
   {
     "video_id": "nppyZTGZkm0",
@@ -8530,7 +8532,9 @@
     "evaluated_at": "2026-12-20T21:52:23.030960+00:00",
     "views": 21,
     "decision": "kept",
-    "winning_title": "Miss a $20,000 RMD? The Tax Could Be $5,000"
+    "winning_title": "Miss a $20,000 RMD? The Tax Could Be $5,000",
+    "views_7d": 21,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "s_a-wOe1gu0",
@@ -8545,7 +8549,9 @@
     "evaluated_at": "2026-12-20T21:52:23.500992+00:00",
     "views": 803,
     "decision": "kept",
-    "winning_title": "Hide Lock Screen Text on iPhone and Android"
+    "winning_title": "Hide Lock Screen Text on iPhone and Android",
+    "views_7d": 995,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "7eJpc3vl6uk",
@@ -8560,7 +8566,9 @@
     "evaluated_at": "2026-12-20T21:52:23.867188+00:00",
     "views": 3,
     "decision": "kept",
-    "winning_title": "How Wealthy Families Prepare Heirs"
+    "winning_title": "How Wealthy Families Prepare Heirs",
+    "views_7d": 3,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "tgP6jI9rDvQ",
@@ -8706,7 +8714,11 @@
     "public_at": "2026-12-25T21:26:43Z",
     "title_used": "a",
     "uploaded_at": "2026-12-25T19:27:31.292426+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-26T22:18:30.177057+00:00",
+    "views": 56,
+    "decision": "kept",
+    "winning_title": "Stop iPhone Photo Swipes With Guided Access"
   },
   {
     "video_id": "2_YvKQH-yrw",
@@ -8717,7 +8729,11 @@
     "public_at": "2026-12-25T21:27:23Z",
     "title_used": "a",
     "uploaded_at": "2026-12-25T19:27:27.808654+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-26T22:18:30.591409+00:00",
+    "views": 56,
+    "decision": "kept",
+    "winning_title": "Bank App Balances: $500 Isn't $500 to Spend"
   },
   {
     "video_id": "oYlgrCaeX3I",
@@ -8728,7 +8744,11 @@
     "public_at": "2026-12-25T21:29:48Z",
     "title_used": "b",
     "uploaded_at": "2026-12-25T19:29:52.199800+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-26T22:18:30.906230+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "A Logo or an Invitation? How Wealthy Buyers Spend"
   },
   {
     "video_id": "uMm7Xw1AZyQ",
