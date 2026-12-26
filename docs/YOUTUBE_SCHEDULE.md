@@ -526,7 +526,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-226 Shorts on this channel (65 different topics), 17 long-form.
+227 Shorts on this channel (66 different topics), 17 long-form.
 
 **Repeated topics on this channel:** 12 topics, 161 extra uploads. Most recent first:
 
@@ -569,6 +569,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 14:30 | luxury | What separates a $20 wine from a $2,000 one, and whether you can tast… | What a $2,000 Wine Actually Buys | [_cRvt0tZCG0](https://youtu.be/_cRvt0tZCG0) | uploaded |
 | 2026-12-26 12:15 | luxury | Why luxury brands rarely discount, and what it tells you | What Luxury Outlet Prices Really Tell You | [uXsr1ZuwsLU](https://youtu.be/uXsr1ZuwsLU) | held for review |
 | 2026-12-25 13:23 | luxury | Purchases rich people avoid and what they buy instead | A Logo or an Invitation? How Wealthy Buyers Spend | [oYlgrCaeX3I](https://youtu.be/oYlgrCaeX3I) | uploaded |
 | 2026-12-24 13:36 | luxury | The question old money never asks when meeting someone | Old Money Skips This Dinner Question | [4OD3IZSXfUQ](https://youtu.be/4OD3IZSXfUQ) | uploaded |
