@@ -8729,5 +8729,27 @@
     "title_used": "b",
     "uploaded_at": "2026-12-25T19:29:52.199800+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "uMm7Xw1AZyQ",
+    "title_a": "Move-Out Photos Could Save Your Security Deposit",
+    "title_b": "Moving Out? Photograph This Before Handing Over Keys",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-26T20:18:26Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-26T18:18:29.058675+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "XNWcRTyVKhw",
+    "title_a": "Old Online Accounts Can Still Expose Your Data",
+    "title_b": "Deleting the App Doesn't Delete Your Account",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-26T20:18:48Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-26T18:20:59.860698+00:00",
+    "evaluated": false
   }
 ]
