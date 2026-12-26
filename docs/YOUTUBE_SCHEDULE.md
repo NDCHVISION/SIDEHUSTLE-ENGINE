@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-194 Shorts on this channel (72 different topics), 11 long-form.
+195 Shorts on this channel (73 different topics), 11 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -58,6 +58,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 12:14 | finance | Your deposit is due back when you move out. The photo that wins the a… | Moving Out? Photograph This Before Handing Over Keys | [uMm7Xw1AZyQ](https://youtu.be/uMm7Xw1AZyQ) | uploaded |
 | 2026-12-25 13:23 | finance | Your bank app shows two balances, and spending from the wrong one cos… | Bank App Balances: $500 Isn't $500 to Spend | [2_YvKQH-yrw](https://youtu.be/2_YvKQH-yrw) | uploaded |
 | 2026-12-24 13:36 | finance | The dealer asks what monthly payment you want, and why you never answ… | Car Dealer Monthly Payment: Don't Name Your Budget | [r4rZ2sxKw2c](https://youtu.be/r4rZ2sxKw2c) | uploaded |
 | 2026-12-23 13:40 | finance | What $100/month becomes in 20 years | The Cost of Waiting to Invest $100 Monthly | [jCMr9IVyiQg](https://youtu.be/jCMr9IVyiQg) | uploaded |
@@ -255,7 +256,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-227 Shorts on this channel (67 different topics), 13 long-form.
+228 Shorts on this channel (68 different topics), 13 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -294,6 +295,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 12:14 | tech | Why old accounts you forgot about are a security risk | Deleting the App Doesn't Delete Your Account | [XNWcRTyVKhw](https://youtu.be/XNWcRTyVKhw) | uploaded |
 | 2026-12-25 13:23 | tech | You hand someone your phone to show one photo, and they swipe | Stop iPhone Photo Swipes With Guided Access | [ktfyeYolxq4](https://youtu.be/ktfyeYolxq4) | uploaded |
 | 2026-12-24 13:36 | tech | The hidden folder on your phone, and who can still open it | Who Can Open Your Hidden iPhone Photos? | [u8RtIh93LGM](https://youtu.be/u8RtIh93LGM) | uploaded |
 | 2026-12-23 13:39 | tech | Why SIM swap attacks happen and how to lock your phone number | No Service? Your Number May Be at Risk | [f8kmhs1FqeA](https://youtu.be/f8kmhs1FqeA) | uploaded |
@@ -524,11 +526,11 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-225 Shorts on this channel (65 different topics), 17 long-form.
+226 Shorts on this channel (65 different topics), 17 long-form.
 
-**Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
+**Repeated topics on this channel:** 12 topics, 161 extra uploads. Most recent first:
 
-- ×2 Why luxury brands rarely discount, and what it tells you: [FlgiwNNpLb0](https://youtu.be/FlgiwNNpLb0) 2026-12-15, [lp3DP93GS24](https://youtu.be/lp3DP93GS24) 2026-12-16
+- ×3 Why luxury brands rarely discount, and what it tells you: [FlgiwNNpLb0](https://youtu.be/FlgiwNNpLb0) 2026-12-15, [lp3DP93GS24](https://youtu.be/lp3DP93GS24) 2026-12-16, [uXsr1ZuwsLU](https://youtu.be/uXsr1ZuwsLU) 2026-12-26
 - ×2 How luxury hotels make a room feel calm without you noticing: [RD-wXxS5qYU](https://youtu.be/RD-wXxS5qYU) 2026-12-01, [gF3xhTWpGF4](https://youtu.be/gF3xhTWpGF4) 2026-12-01
 - ×17 the mindset shift that changed everything: [oOaC0I0sFuw](https://youtu.be/oOaC0I0sFuw) 2026-09-13, [smA1fqeVMYU](https://youtu.be/smA1fqeVMYU) 2026-09-21, [Z_iXyahSSI4](https://youtu.be/Z_iXyahSSI4) 2026-09-26, [f7vPtoOAKNU](https://youtu.be/f7vPtoOAKNU) 2026-10-09
 - ×12 luxury brands that are actually worth it: [hmM5ZFk0UR8](https://youtu.be/hmM5ZFk0UR8) 2026-08-19, [dSxroN5LE_A](https://youtu.be/dSxroN5LE_A) 2026-09-02, [YgPSbwZTw0g](https://youtu.be/YgPSbwZTw0g) 2026-09-04, [yH5ef75DPTQ](https://youtu.be/yH5ef75DPTQ) 2026-10-08
@@ -567,6 +569,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 12:15 | luxury | Why luxury brands rarely discount, and what it tells you | What Luxury Outlet Prices Really Tell You | [uXsr1ZuwsLU](https://youtu.be/uXsr1ZuwsLU) | held for review |
 | 2026-12-25 13:23 | luxury | Purchases rich people avoid and what they buy instead | A Logo or an Invitation? How Wealthy Buyers Spend | [oYlgrCaeX3I](https://youtu.be/oYlgrCaeX3I) | uploaded |
 | 2026-12-24 13:36 | luxury | The question old money never asks when meeting someone | Old Money Skips This Dinner Question | [4OD3IZSXfUQ](https://youtu.be/4OD3IZSXfUQ) | uploaded |
 | 2026-12-23 13:41 | luxury | Why the richest house on the street is usually the plainest | Why Wealthy Homes Can Look Plain | [5rIbsrJk07w](https://youtu.be/5rIbsrJk07w) | uploaded |
