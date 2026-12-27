@@ -526,7 +526,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-227 Shorts on this channel (66 different topics), 18 long-form.
+227 Shorts on this channel (66 different topics), 19 long-form.
 
 **Repeated topics on this channel:** 12 topics, 161 extra uploads. Most recent first:
 
@@ -547,6 +547,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
+| 2026-12-26 23:36 | How a Billionaire Checks Into a Hotel Under a Fake Name | 8.3 | [7gR0iosVpsg](https://youtu.be/7gR0iosVpsg) | private for review |
 | 2026-12-26 22:51 | How a Billionaire Checks Into a Hotel Under a Fake Name | 8.3 | [7L4GUpqhGyw](https://youtu.be/7L4GUpqhGyw) | private for review |
 | 2026-12-25 13:41 | Billionaire Hotel Check-In: What the Alias Hides | 9.2 | [0BwJVjiCG2Y](https://youtu.be/0BwJVjiCG2Y) | private for review |
 | 2026-12-24 13:40 | Why the Wealthy Tip Small and Often, Not Big and Once | 9.8 | [hEzTcGOiG18](https://youtu.be/hEzTcGOiG18) | scheduled 2027-01-07 17:00 CT |
