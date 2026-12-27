@@ -64,7 +64,18 @@ def _get_font(size: int) -> ImageFont.FreeTypeFont:
                 return ImageFont.truetype(path, size)
             except Exception:
                 continue
-    return ImageFont.load_default()
+    return _bundled_font(size)
+
+
+BUNDLED_FONT = Path(__file__).parent.parent / "assets" / "fonts" / "Anton-Regular.ttf"
+
+
+def _bundled_font(size: int) -> ImageFont.FreeTypeFont:
+    """Last resort when no system bold font is installed. Never Pillow's
+    load_default(): that is a tiny bitmap font, so captions would come out
+    unreadable and no quality check would notice. The repo ships Anton."""
+    print(f"[fonts] WARNING: no system bold font found; using bundled {BUNDLED_FONT.name}")
+    return ImageFont.truetype(str(BUNDLED_FONT), size)
 
 
 def _make_caption_frame(text: str, preset: dict) -> np.ndarray:
