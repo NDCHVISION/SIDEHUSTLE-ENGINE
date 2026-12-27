@@ -37,3 +37,10 @@ Once a month, after the weekly check:
 3. Run it again with `retire` and the file's name. It sets them to private; nothing is ever deleted.
 
 Long videos stay up whatever their views: watch hours from private videos do not count toward the YouTube Partner Program. Retiring tidies the page a visitor sees. It does not buy reach.
+
+## Dec 26, 2026: why the first Luxury story failed
+
+- The fact-checker labelled every soft line, so a thin brief became 23 disclaimers in nine minutes. Weak fact: cut it. Never hedge it on air.
+- A story needs reported material: a place, a year, a price, a mistake. Research now asks for incidents, not standards.
+- "$24,000 room" was three nights at $8,000. Covers use the real unit price.
+- Two long videos close together used up the stock library's hourly limit. Build them one at a time.

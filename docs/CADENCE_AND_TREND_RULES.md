@@ -59,6 +59,7 @@ Compare each channel's 7-day median views for Shorts aged 7 to 14 days with the 
 | Dec 23, 2026 | all | Long-form: designed covers in three layouts (`youtube/covers.py`), title cards for each part, free music. Release slots unchanged | first 3 long-forms per channel + 7 days |
 | Dec 24, 2026 | Tech | Voice test: free voice every other day, ElevenLabs between (`voice_plan` in each log row). Counts from the first ElevenLabs Short after credits renew (due Dec 28). Replaces the before/after voice read, which the Dec 23 new look made unfair | Jan 29 (10 Shorts each + 11 days for percent watched) |
 | Dec 24, 2026 | all | New channel pages live (banner, description, keywords, trailer, 11 playlists, two playlist rows on each home page). Older weak Shorts made private: Finance 17, Tech 22 (Dec 24), Luxury 75 (Dec 25) | Jan 24 |
+| Dec 26, 2026 | Luxury | Story long-form: first script turned down (23 disclaimers, no conflict, thin research). Story research now asks for documented incidents, scripts over 2 disclaimers are rejected in code, cover prices must be the real unit price, and a cover never repeats the object on the last two. Billionaire check-in rewritten by hand | Feb 4 (pilot verdict) |
 
 ### Long-form refill check
 

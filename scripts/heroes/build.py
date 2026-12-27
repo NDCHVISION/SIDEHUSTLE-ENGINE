@@ -452,6 +452,23 @@ def suitcase():
             ball(x, -0.26, z, 0.11, M.gold)
 
 
+def tag():
+    """A leather luggage tag with the name blacked out."""
+    body = [(-0.66, -1.05), (0.66, -1.05), (0.72, -0.99), (0.72, 0.42), (0.40, 0.78), (-0.40, 0.78), (-0.72, 0.42), (-0.72, -0.99)]
+    framed(body, 0, 0.16, None, M.leather, M.gold, 0.95)
+    plate(rrect(0, -0.38, 1.18, 1.02, 0.06), -0.10, 0.05, M.gold, 0.012)          # window frame
+    plate(rrect(0, -0.38, 1.08, 0.92, 0.04), -0.125, 0.03, M.ivory, 0.006)        # the card
+    text("NAME", -0.33, -0.147, -0.09, 0.13, M.leather, 0.008, bevel=0.001)
+    box(0, -0.150, -0.33, 0.94, 0.012, 0.22, M.black, 0.004)                      # the name, blacked out
+    for z, w in ((-0.56, 0.94), (-0.70, 0.62)):
+        box(-0.47 + w / 2, -0.146, z, w, 0.008, 0.028, M.gold2, 0)
+    tor(0, -0.09, 0.53, 0.125, 0.035, M.gold)                                      # eyelet
+    cyl(0, -0.085, 0.53, 0.10, 0.02, M.black, 0.004)
+    tube([(-0.02, -0.10, 0.53), (-0.17, -0.17, 0.82), (-0.15, -0.05, 1.13), (0.02, 0.05, 1.24), (0.17, 0.08, 1.10),
+          (0.14, 0.10, 0.80), (0.02, 0.05, 0.55)], 0.048, M.leather)
+    plate(rrect(-0.165, 0.94, 0.17, 0.12, 0.02), -0.13, 0.12, M.gold, 0.012)
+
+
 def wallet():
     for x, z, m in ((0.05, 0.46, M.gold), (-0.04, 0.34, M.dark)):
         plate(rrect(x, z, 1.6, 0.9, 0.08), 0.03 if m is M.gold else -0.02, 0.03, m, 0.01)
@@ -634,7 +651,7 @@ HEROES = {
     # gold: Finance and Luxury
     "card": card, "coins": coins, "gauge": gauge, "house": house, "envelope": envelope, "calendar": calendar,
     "document": document, "percent": percent, "hourglass": hourglass, "umbrella": umbrella, "vault": vault,
-    "dollar": dollar, "receipt": receipt, "watch": watch, "bell": bell, "suitcase": suitcase, "wallet": wallet,
+    "dollar": dollar, "receipt": receipt, "watch": watch, "bell": bell, "suitcase": suitcase, "tag": tag, "wallet": wallet,
     "diamond": diamond, "flute": flute, "key": key, "carkey": carkey,
     # cyan: Tech
     "phone": phone, "phone_alert": lambda: phone(icon="alert"), "phone_nosignal": lambda: phone(icon="bars"),

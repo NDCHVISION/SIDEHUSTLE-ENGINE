@@ -37,6 +37,7 @@ RULES: list[tuple[str, str]] = [
     (r"password|passkey|passcode|2fa|two-factor|mfa|authenticator|log-?in\b|log in|hacked|login codes|smart lock|lock your|old accounts|access to your", "padlock"),
     (r"scam|spoof|fake call|caller|robocall|fraud alert|voice clon", "phone_alert"),
     (r"\bapps?\b(?! price)|phone|iphone|android|usb|charger|battery|bluetooth", "phone"),
+    (r"luggage tag|name tag|fake name|false name|code name|\balias(es)?\b|incognito guest", "tag"),
     (r"\bwatch(es)?\b(?! what)|rolex|patek|timepiece", "watch"),
     (r"\bcars?\b|\bauto\b|dealer|gas pump|\blease|leasing|vehicle", "carkey"),
     (r"\btip(ping|s|ped)?\b|concierge|hotel|suite|butler|resort|valet|front desk|\bstaff\b|service worker|house manager", "bell"),

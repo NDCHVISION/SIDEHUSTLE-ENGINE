@@ -262,9 +262,38 @@ in a line or two instead of three takeaways, then the subscribe line.
 - HONEST SCENES. A scene that is not a documented event must be set up as an illustration \
 ("picture a guest", "say a couple walks in"). Never invent a named person, a quote or a \
 staff member's story, and never narrate as if you were there.
+- SAY IT ONCE. Tell the viewer the guest or scene is invented in one short sentence in the \
+opening, then never again. Do not write "in this fictional example", "available sources", \
+"published standards", "not a universal rule" or anything else that sounds like a disclaimer. \
+If a fact is too weak to state plainly, leave it out and use a stronger one.
+- REAL MATERIAL. Build the scene out of documented things that happened: a named place, a \
+year, a price, an object, a phone call, a mistake. At least six across the video, each \
+dropped into the scene where it belongs, never listed. Say where it comes from in a few \
+words only when it helps ("a reporter spent a day there"). Name a private person only if \
+the brief gives the publication and the date.
+- SOMETHING GOES WRONG. By the middle, a specific person or event threatens what the guest \
+wants. The ending answers it with something real, not with advice or a checklist.
+- HONEST PRICES. A price on the cover or in the first line must be the real unit price. \
+Three nights at $8,000 is never "a $24,000 room".
 - TITLE. title_a names the scene or the unspoken rule in plain words, under 70 characters. \
 It does not need to be a question or a head-to-head.
 """
+
+
+_HEDGE_RX = re.compile(
+    r"fictional|illustrat(?:ion|ive)|available sources|published (?:standards?|interviews?|hotel)|universal"
+    r"|not (?:a|an) (?:u\.?s\.? )?(?:rule|proof|standard)|(?:do|does) not establish|vary by property|not a documented",
+    re.IGNORECASE)
+MAX_HEDGES = 2
+
+
+def story_problems(data: dict[str, Any]) -> list[str]:
+    """A story that keeps stopping to cover itself (Dec 25, 2026: 20 disclaimers in nine minutes)."""
+    script = " ".join(str(s.get("text", "")) for s in data.get("sections") or [])
+    found = _HEDGE_RX.findall(script)
+    if len(found) > MAX_HEDGES:
+        return [f"{len(found)} disclaimers ({', '.join(sorted({f.lower() for f in found})[:4])}); say it once, in the opening"]
+    return []
 
 
 def style_rules(cfg: dict[str, Any]) -> str:
@@ -296,7 +325,7 @@ def write_script(channel: str, cfg: dict[str, Any], topic: str, research: str) -
         except ValueError as exc:
             last = [f"bad JSON: {exc}"]
             continue
-        last = validate_script(data)
+        last = validate_script(data) + (story_problems(data) if style_rules(cfg) else [])
         if not last:
             print(f"[longform] Script: {len(data['sections'])} sections, {script_words(data)} words")
             return data
@@ -442,7 +471,7 @@ def revise_script(client, draft: dict[str, Any], topic: str, research: str,
             if isinstance(edited.get(k), str):
                 edited[k] = gs.strip_em_dashes(edited[k])
         merged = {**draft, **{k: edited[k] for k in REVISE_KEYS if edited.get(k)}}
-        problems = validate_script(merged)
+        problems = validate_script(merged) + (story_problems(merged) if extra_rules else [])
         if problems:
             raise ValueError("; ".join(problems))
         new_style = [p for p in style_problems(merged) if p not in style_problems(draft)]
@@ -988,8 +1017,16 @@ def without_replaced(log: list[dict[str, Any]], video_id: str, channel: str) -> 
 def hero_for(channel: str, section_title: str, data: dict[str, Any], i: int, used: list | None = None) -> str | None:
     """The 3D object on a section's title card: its own subject, or the video's on the first card."""
     import heroes
+    chosen = data.get("section_objects") or []             # a saved script can name its own
+    want = data.get("cover_object") if i == 0 else (chosen[i] if i < len(chosen) else None)
+    if want in heroes.available():
+        return want
     if i == 0:
-        return heroes.pick(channel, str(data.get("title_a", "")), str(data.get("title_b", "")), " ".join(data.get("tags") or [])[:200])
+        # Not the object on the channel's last two covers: they sit side by side on the page.
+        rows = [r for r in read_log() if r.get("channel") == channel and r.get("cover_object")]
+        recent = [r["cover_object"] for r in rows if r.get("title") != data.get("title_a")][-2:]
+        return heroes.pick(channel, str(data.get("title_a", "")), str(data.get("title_b", "")), " ".join(data.get("tags") or [])[:200],
+                           avoid=recent)
     return heroes.pick(channel, section_title, str(data["sections"][i].get("text", ""))[:400], avoid=used or [])
 
 
@@ -1049,7 +1086,8 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         data = {k: v for k, v in handmade.items() if k not in ("channel", "topic", "source")}
         print(f"[longform] ChatGPT script: {len(data['sections'])} sections, {script_words(data)} words")
     else:
-        research = research_topic(topic, cfg.get("niche", channel), depth="long") or ""
+        research = research_topic(topic, cfg.get("niche", channel),
+                                  depth="story" if style_rules(cfg) else "long") or ""
         if not research:
             notify(f"**[{channel.upper()}] Long video: Perplexity research failed**, script written without it ({topic})")
         data = write_script(channel, cfg, topic, research)
@@ -1183,7 +1221,7 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         "video_id": video_id, "title": data["title_a"], "title_b": data.get("title_b"),
         "duration_s": round(total), "words": script_words(data), "sections": titles,
         "thumbnail_texts": texts, "thumbnail_set": thumb_set, "covers": saved, "status": "private_for_review",
-        "voice_provider": voice_provider(voices[0]),
+        "voice_provider": voice_provider(voices[0]), "cover_object": section_heroes[0],
         "footage": [r["id"] for r in footage_log],
     }
     if replaces:

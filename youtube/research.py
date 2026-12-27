@@ -50,6 +50,19 @@ Rules:
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 
 
+RESEARCH_PROMPT_STORY = """Find true, specific material for a story-driven US video about: {topic}
+Channel niche: {niche}
+
+I need things that actually happened, not general advice or industry standards. Give me 10 to 14 bullets:
+- Reported scenes: a journalist shadowing staff, a named place, what was asked for, what went wrong.
+- Objects, prices, times, phone calls and mistakes a camera could film.
+- One documented case where the plan failed: a leak, a lawsuit, a robbery, a hack, a public slip.
+- One record or official figure with its date, and exactly what the price covers (per night, per year).
+- How the system or software behind it really works, from its own documentation.
+For every bullet: publication or source, date, and the plain fact. Quote nobody. Name a private person only if the
+source did. Leave out anything you cannot trace to a source. No filler about standards that "vary by property"."""
+
+
 def research_topic(topic: str, niche: str, depth: str = "short") -> str:
     """
     Use Perplexity to research a topic and return a factual brief.
@@ -76,14 +89,14 @@ def research_topic(topic: str, niche: str, depth: str = "short") -> str:
         "messages": [
             {
                 "role": "user",
-                "content": (RESEARCH_PROMPT_LONG if depth == "long" else RESEARCH_PROMPT)
+                "content": {"long": RESEARCH_PROMPT_LONG, "story": RESEARCH_PROMPT_STORY}.get(depth, RESEARCH_PROMPT)
                 .format(topic=topic, niche=niche),
             }
         ],
         "temperature": 0.2,
-        "max_tokens": 1800 if depth == "long" else 400,
+        "max_tokens": 400 if depth == "short" else 1800,
     }
-    timeout = 90 if depth == "long" else REQUEST_TIMEOUT
+    timeout = REQUEST_TIMEOUT if depth == "short" else 90
 
     try:
         # The channel jobs start together, so Perplexity can answer 429 (rate limit);

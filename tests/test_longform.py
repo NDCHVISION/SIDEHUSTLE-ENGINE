@@ -450,3 +450,22 @@ def test_foreign_money_is_blocked_but_dollars_are_not():
     assert why("counting-polish-zloty-in-leather-wallet") and why("hand-holding-philippine-peso-banknotes")
     assert why("stack-of-euro-banknotes") and not why("european-old-town-at-dusk")
     assert not why("a-person-counting-us-dollar-bills") and "pexels:34987234" in ids
+
+
+def test_a_story_that_keeps_disclaiming_is_rejected():
+    import longform as lf
+    good = {"sections": [{"text": "Picture a guest. She's invented. The rest is real."}]}
+    bad = {"sections": [{"text": "In this fictional example, published standards apply. Available sources do not establish a universal rule."}]}
+    assert lf.story_problems(good) == []
+    assert lf.story_problems(bad)
+
+
+def test_saved_script_picks_its_own_objects_and_covers_do_not_repeat(monkeypatch):
+    import heroes
+    import longform as lf
+    monkeypatch.setattr(heroes, "available", lambda: {"bell", "key", "vault", "suitcase"})
+    data = {"title_a": "Inside a hotel suite", "sections": [{"text": ""}, {"text": ""}], "section_objects": ["bell", "vault"]}
+    monkeypatch.setattr(lf, "read_log", lambda *a: [{"channel": "luxury", "cover_object": "bell", "title": "Tipping"}])
+    assert lf.hero_for("luxury", "", data, 0) != "bell"
+    assert lf.hero_for("luxury", "Anything", data, 1) == "vault"
+    assert lf.hero_for("luxury", "", {**data, "cover_object": "bell"}, 0) == "bell"
