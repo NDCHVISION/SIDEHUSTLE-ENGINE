@@ -8782,5 +8782,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-26T20:35:01.667460+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "3H7DSkR2qmc",
+    "title_a": "Lend Your Phone Without Exposing Your Texts",
+    "title_b": "Lock Your Phone to One Call on iPhone and Android",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-27T20:36:13Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-27T18:37:41.267280+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "tX7KYybUTsc",
+    "title_a": "Your $100 Advance Can Mean 209% APR",
+    "title_b": "The Fast-Transfer Fee in Your Advance",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-27T20:36:27Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-27T18:36:31.400564+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Mp3XSCQ4YiA",
+    "title_a": "The Privacy Cost of First-Class Flights",
+    "title_b": "What Private Flights Actually Buy",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-27T20:36:47Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-27T18:36:52.004693+00:00",
+    "evaluated": false
   }
 ]
