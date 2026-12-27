@@ -1,0 +1,37 @@
+name: Tests
+
+# Runs the engine's main test suite (polish gate, final QA, repeat checks,
+# trial reels, voices…) on every PR and on main. Until now only tests/v2 ran
+# in CI, so the rules that keep unpolished videos private were checked only
+# when someone ran pytest by hand. No secrets, no uploads, no spend.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run tests
+        run: PYTHONPATH=youtube python -m pytest -q --ignore=tests/v2

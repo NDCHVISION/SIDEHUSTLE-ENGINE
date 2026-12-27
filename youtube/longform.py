@@ -697,7 +697,8 @@ def _font(size: int):
                  "C:/Windows/Fonts/arialbd.ttf"):
         if Path(path).exists():
             return ImageFont.truetype(path, size)
-    return ImageFont.load_default()
+    from generate_video import _bundled_font  # never Pillow's tiny bitmap default
+    return _bundled_font(size)
 
 
 def _fit_text(draw, text: str, box_w: int, box_h: int, max_size: int = 210, min_size: int = 56):
