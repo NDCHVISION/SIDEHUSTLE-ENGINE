@@ -110,3 +110,13 @@ term:nameplate   # "Ask your mother" desk sign in a car-loan Short, Dec 24
 pexels:19798257  # Spanish calendar
 pixabay:1735     # Romanian shopping carts
 pixabay:47023    # rickshaw driver, came up for "loan preapproval"
+
+# Turned down by eye (Dec 26, 2026, billionaire check-in)
+pexels:6631689   # masked receptionist
+pexels:8044820   # masked traveler
+pexels:8671611   # people with guns, came up for "security guard hallway"
+pexels:36192723  # mosque, came up for "red carpet"
+pexels:6486431   # empty hand
+pexels:8322337   # workshop bench
+term:prayer
+term:mosque
