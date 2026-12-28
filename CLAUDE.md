@@ -20,6 +20,14 @@ Owner's standing rule (Dec 2, 2026): every video has to be polished and on point
 - **Anything else you release** (long-form, a re-upload, a manual post) gets the same bar before it goes public: check it yourself, and if you can't, keep it private and say why.
 - Tests: `PYTHONPATH=youtube python -m pytest tests/test_polish_gate.py`.
 
+## Wording goes through Astra
+
+- **Owner's standing rule (Dec 27, 2026):** any wording an audience will read or hear that a person or an agent writes or changes by hand is confirmed in ChatGPT Astra 6.3 before it is used: titles, descriptions, captions, first comments, channel bios, cover and thumbnail text, long-form scripts and on-screen text.
+- Give Astra the line, where it goes, who reads it and the copy rules. Ask for a score, what reads rough, and smoother options. Keep the smoothest version that still obeys every rule here; Astra never overrides a rule or the owner.
+- Record it in the PR or the brief: "Astra 6.3, <date>, <score>".
+- **The automated daily Shorts are not blocked by this.** Their scripts and titles are written and checked by the pipeline. The rule applies when someone edits a prompt template, a fixed line, a hook list or a finished script by hand.
+- Posting a line exactly as already approved, or fixing a typo, needs no second pass. If Astra can't be reached, keep the approved wording or hold the new line as a draft and say so.
+
 ## Know what's out there, never repeat
 
 - **`docs/YOUTUBE_SCHEDULE.md` is the schedule and catalog** for NDCH Finance, Tech and Luxury: the posting times, what's queued, every Short and long-form on each channel, and the topics that have already been repeated. Check it before planning or uploading anything.
