@@ -19,9 +19,9 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 |---|---|---|---|---|---|---|
 | Finance | ElevenLabs | 12 | 12 | 30.5 | 1 | 48% (n=5) |
 | Finance | Free voice | 5 | 0 | – | – | – |
-| Tech | ElevenLabs | 12 | 12 | 37.5 | 5 | 114% (n=2) |
+| Tech | ElevenLabs | 12 | 12 | 37.5 | 5 | 96% (n=3) |
 | Tech | Free voice | 5 | 0 | – | – | – |
-| Luxury | ElevenLabs | 11 | 11 | 73 | 4 | 43% (n=5) |
+| Luxury | ElevenLabs | 11 | 11 | 73 | 4 | 40% (n=6) |
 | Luxury | Free voice | 5 | 0 | – | – | – |
 
 ## Finance: open-loop test, split by voice

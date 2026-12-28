@@ -1,12 +1,10 @@
 {
   "top_topics": [
-    "public",
-    "port",
-    "shorts",
     "happens",
     "data",
     "phone",
     "trade",
+    "shorts",
     "private",
     "flight",
     "really",
@@ -20,16 +18,18 @@
     "reset",
     "deleting",
     "files",
-    "before"
+    "before",
+    "salary",
+    "spend"
   ],
   "avg_ctr": 0.0,
-  "avg_view_percentage": 45.45,
-  "avg_view_duration": 15.2,
+  "avg_view_percentage": 45.06,
+  "avg_view_duration": 16.4,
   "top_video_titles": [
-    "What to Do at a Public USB Port #Shorts",
     "What Happens to Your Data in a Phone Trade-In? #Shorts",
     "What a Private Jet Flight Really Costs",
     "A Birkin Sellout Doesn\u2019t Prove Rarity #Shorts",
-    "Factory Reset vs. Deleting Files Before a Sale #Shorts"
+    "Factory Reset vs. Deleting Files Before a Sale #Shorts",
+    "A $5,000 Salary Is Not $5,000 to Spend #Shorts"
   ]
 }
