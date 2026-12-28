@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-197 Shorts on this channel (75 different topics), 11 long-form.
+197 Shorts on this channel (75 different topics), 12 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -42,6 +42,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
+| 2026-12-28 17:57 | Bank Interest: $43 or $400 on $10,000? | 10.5 | [n-SzoSYal68](https://youtu.be/n-SzoSYal68) | private for review |
 | 2026-12-07 07:43 | Wire Transfer vs ACH vs Zelle: Fees, Speed and Safety | 10.5 | [yvjG2OZi6oo](https://youtu.be/yvjG2OZi6oo) | scheduled 2026-12-29 17:00 CT |
 | 2026-12-03 02:07 | Tax Credit vs Tax Deduction: How Much Do You Really Save? | 10.3 | [Y3vyDO8k-FY](https://youtu.be/Y3vyDO8k-FY) | scheduled 2026-12-24 17:00 CT |
 | 2026-12-03 00:47 | High-Yield Savings vs Money Market Account vs Money Market Fund | 11.1 | [b1fBU2UCXas](https://youtu.be/b1fBU2UCXas) | scheduled 2026-12-05 10:00 CT |
