@@ -8836,5 +8836,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-27T18:36:52.004693+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "hTUw_9lJGgU",
+    "title_a": "Hotel Netflix: Sign Out After Checkout",
+    "title_b": "Can Hotel Guests Open Your Netflix Profile?",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-28T22:45:40Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-28T20:47:21.236193+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "vAcnKNXO5HA",
+    "title_a": "Your $40,000 Car Loan Can Start Underwater",
+    "title_b": "The $6,905 Average Trade-In Debt Gap",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-28T22:25:18Z",
+    "title_used": "a",
+    "uploaded_at": "2026-12-28T20:25:25.555485+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "Pw6-rHb9U8s",
+    "title_a": "Why Wealthy Buyers Check SUV Resale Value",
+    "title_b": "The Costly SUV Mistake Wealthy Buyers Avoid",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-28T22:45:26Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-28T20:45:29.968521+00:00",
+    "evaluated": false
   }
 ]
