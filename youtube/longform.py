@@ -924,6 +924,17 @@ def channel_for_weekday(weekday: int) -> str | None:
     return {0: "finance", 2: "tech", 4: "luxury"}.get(weekday)
 
 
+def longform_on_hold(channel: str) -> bool:
+    """True when the channel config sets `longform_on_hold: true` (owner decision,
+    e.g. the long-form trigger in docs/CADENCE_AND_TREND_RULES.md). Only the weekly
+    scheduled run skips; a manual run for a named channel still works."""
+    try:
+        cfg = yaml.safe_load((CHANNELS_DIR / f"{channel}.yaml").read_text(encoding="utf-8")) or {}
+    except FileNotFoundError:
+        return False
+    return bool(cfg.get("longform_on_hold"))
+
+
 def notify(message: str) -> None:
     url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     if url:
@@ -1270,6 +1281,9 @@ if __name__ == "__main__":
         channel = channel_for_weekday(datetime.now(ZoneInfo("America/Chicago")).weekday()) or ""
         if not channel:
             print("[longform] No long-form video scheduled today.")
+            sys.exit(0)
+        if longform_on_hold(channel):
+            print(f"[longform] {channel} long-form is on hold (longform_on_hold in its config); skipping.")
             sys.exit(0)
     make_long_video(channel, args.topic.strip() or None, args.script_file.strip() or None,
                     args.replaces.strip() or None)

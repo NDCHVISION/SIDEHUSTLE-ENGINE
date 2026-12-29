@@ -469,3 +469,18 @@ def test_saved_script_picks_its_own_objects_and_covers_do_not_repeat(monkeypatch
     assert lf.hero_for("luxury", "", data, 0) != "bell"
     assert lf.hero_for("luxury", "Anything", data, 1) == "vault"
     assert lf.hero_for("luxury", "", {**data, "cover_object": "bell"}, 0) == "bell"
+
+
+def test_longform_on_hold_reads_channel_config(tmp_path, monkeypatch):
+    (tmp_path / "finance.yaml").write_text("longform_on_hold: true\n", encoding="utf-8")
+    (tmp_path / "tech.yaml").write_text("niche: tech\n", encoding="utf-8")
+    monkeypatch.setattr(lf, "CHANNELS_DIR", tmp_path)
+    assert lf.longform_on_hold("finance") is True
+    assert lf.longform_on_hold("tech") is False
+    assert lf.longform_on_hold("luxury") is False  # no config file
+
+
+def test_finance_longform_is_on_hold_tech_and_luxury_are_not():
+    assert lf.longform_on_hold("finance") is True
+    assert lf.longform_on_hold("tech") is False
+    assert lf.longform_on_hold("luxury") is False
