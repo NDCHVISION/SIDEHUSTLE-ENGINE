@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-197 Shorts on this channel (75 different topics), 12 long-form.
+198 Shorts on this channel (76 different topics), 12 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -59,6 +59,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 07:27 | finance | Salary vs. equity — the real risk-adjusted tradeoff | Salary vs. Equity: Calculate the Exercise Cost | [5Hl1iB-udfc](https://youtu.be/5Hl1iB-udfc) | uploaded |
 | 2026-12-28 14:20 | finance | The car loan where you owe more than the car is worth on day one | Your $40,000 Car Loan Can Start Underwater | [vAcnKNXO5HA](https://youtu.be/vAcnKNXO5HA) | uploaded |
 | 2026-12-27 12:32 | finance | The payday advance app that costs more than it looks per dollar borro… | The Fast-Transfer Fee in Your Advance | [tX7KYybUTsc](https://youtu.be/tX7KYybUTsc) | uploaded |
 | 2026-12-26 12:14 | finance | Your deposit is due back when you move out. The photo that wins the a… | Moving Out? Photograph This Before Handing Over Keys | [uMm7Xw1AZyQ](https://youtu.be/uMm7Xw1AZyQ) | uploaded |
@@ -259,7 +260,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-230 Shorts on this channel (70 different topics), 13 long-form.
+231 Shorts on this channel (71 different topics), 13 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -298,6 +299,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 07:27 | tech | How doorbell cameras store your footage and who can see it | Cloud vs. Local Doorbell Storage | [M5RrczWMVkg](https://youtu.be/M5RrczWMVkg) | uploaded |
 | 2026-12-28 14:43 | tech | What a hotel TV can learn about you when you sign in to your streamin… | Can Hotel Guests Open Your Netflix Profile? | [hTUw_9lJGgU](https://youtu.be/hTUw_9lJGgU) | uploaded |
 | 2026-12-27 12:32 | tech | You lend your phone to a stranger for one call: how to lock them insi… | Lend Your Phone Without Exposing Your Texts | [3H7DSkR2qmc](https://youtu.be/3H7DSkR2qmc) | uploaded |
 | 2026-12-26 12:14 | tech | Why old accounts you forgot about are a security risk | Deleting the App Doesn't Delete Your Account | [XNWcRTyVKhw](https://youtu.be/XNWcRTyVKhw) | uploaded |
@@ -531,7 +533,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-229 Shorts on this channel (68 different topics), 20 long-form.
+230 Shorts on this channel (69 different topics), 20 long-form.
 
 **Repeated topics on this channel:** 12 topics, 161 extra uploads. Most recent first:
 
@@ -577,6 +579,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 07:27 | luxury | Why old-money homes have worn furniture nobody replaces | Vintage Chair Finish Can Hold Its Value | [pmYllPgR07k](https://youtu.be/pmYllPgR07k) | uploaded |
 | 2026-12-28 14:39 | luxury | What the wealthy never waste money on | The Costly SUV Mistake Wealthy Buyers Avoid | [Pw6-rHb9U8s](https://youtu.be/Pw6-rHb9U8s) | uploaded |
 | 2026-12-27 12:32 | luxury | Why the ultra-wealthy avoid first-class flights | What Private Flights Actually Buy | [Mp3XSCQ4YiA](https://youtu.be/Mp3XSCQ4YiA) | uploaded |
 | 2026-12-26 14:30 | luxury | What separates a $20 wine from a $2,000 one, and whether you can tast… | What a $2,000 Wine Actually Buys | [_cRvt0tZCG0](https://youtu.be/_cRvt0tZCG0) | uploaded |
