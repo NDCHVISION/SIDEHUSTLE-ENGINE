@@ -8884,5 +8884,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-28T20:45:29.968521+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "M5RrczWMVkg",
+    "title_a": "Who Can See Your Doorbell Footage?",
+    "title_b": "Cloud vs. Local Doorbell Storage",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-29T15:32:01Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-29T13:33:09.694782+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "5Hl1iB-udfc",
+    "title_a": "A $50,000 Equity Offer Is Not $50,000 Cash",
+    "title_b": "Salary vs. Equity: Calculate the Exercise Cost",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-29T15:30:15Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-29T13:30:19.542731+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "pmYllPgR07k",
+    "title_a": "Old-Money Furniture Gets Repaired, Not Replaced",
+    "title_b": "Vintage Chair Finish Can Hold Its Value",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-29T15:31:25Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-29T13:31:29.374098+00:00",
+    "evaluated": false
   }
 ]
