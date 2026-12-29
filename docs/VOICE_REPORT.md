@@ -18,18 +18,18 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 | Channel | Voice | Shorts | With 7-day views | Median views | At 100+ | Median % watched |
 |---|---|---|---|---|---|---|
 | Finance | ElevenLabs | 12 | 12 | 30.5 | 1 | 48% (n=5) |
-| Finance | Free voice | 5 | 0 | – | – | – |
+| Finance | Free voice | 6 | 0 | – | – | – |
 | Tech | ElevenLabs | 12 | 12 | 37.5 | 5 | 96% (n=3) |
-| Tech | Free voice | 5 | 0 | – | – | – |
-| Luxury | ElevenLabs | 11 | 11 | 73 | 4 | 40% (n=6) |
-| Luxury | Free voice | 5 | 0 | – | – | – |
+| Tech | Free voice | 6 | 0 | – | – | – |
+| Luxury | ElevenLabs | 11 | 11 | 73 | 4 | 43% (n=7) |
+| Luxury | Free voice | 6 | 0 | – | – | – |
 
 ## Finance: open-loop test, split by voice
 
 | Script | Voice | Shorts | With 7-day views | Median views | At 100+ | Median % watched |
 |---|---|---|---|---|---|---|
 | Open loop | ElevenLabs | 0 | 0 | – | – | – |
-| Open loop | Free voice | 2 | 0 | – | – | – |
+| Open loop | Free voice | 3 | 0 | – | – | – |
 | Usual | ElevenLabs | 0 | 0 | – | – | – |
 | Usual | Free voice | 3 | 0 | – | – | – |
 
@@ -58,3 +58,6 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 | 2026-12-27 | Luxury | [What Private Flights Actually Buy](https://youtube.com/shorts/Mp3XSCQ4YiA) | waiting | waiting |
 | 2026-12-27 | Tech | [Lend Your Phone Without Exposing Your Texts](https://youtube.com/shorts/3H7DSkR2qmc) | waiting | waiting |
 | 2026-12-27 | Finance | [The Fast-Transfer Fee in Your Advance](https://youtube.com/shorts/tX7KYybUTsc) | waiting | waiting |
+| 2026-12-28 | Finance | [Your $40,000 Car Loan Can Start Underwater](https://youtube.com/shorts/vAcnKNXO5HA) | waiting | waiting |
+| 2026-12-28 | Luxury | [The Costly SUV Mistake Wealthy Buyers Avoid](https://youtube.com/shorts/Pw6-rHb9U8s) | waiting | waiting |
+| 2026-12-28 | Tech | [Can Hotel Guests Open Your Netflix Profile?](https://youtube.com/shorts/hTUw_9lJGgU) | waiting | waiting |
