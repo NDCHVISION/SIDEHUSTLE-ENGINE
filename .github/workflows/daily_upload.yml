@@ -292,6 +292,12 @@ jobs:
             git rebase --abort 2>/dev/null || true; sleep $((i * 5))
           done
           echo "::error::Could not save the pipeline log"; exit 1
+      - name: Credits and dead-air warnings (rule 3)
+        # Report only: warns Discord when ElevenLabs is low or a channel has
+        # had no Short for 2 days. Never blocks the log commit or a video.
+        if: always()
+        continue-on-error: true
+        run: python3 youtube/credits_check.py --log pipeline_log.jsonl
       - name: Rebuild the YouTube schedule (docs/YOUTUBE_SCHEDULE.md)
         # Separate from the log commit so a clash here can never cost the log.
         if: always()
