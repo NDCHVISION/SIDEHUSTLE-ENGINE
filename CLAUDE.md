@@ -27,6 +27,7 @@ Owner's standing rule (Dec 2, 2026): every video has to be polished and on point
 - Record it in the PR or the brief: "Astra 6.3, <date>, <score>".
 - **The automated daily Shorts are not blocked by this.** Their scripts and titles are written and checked by the pipeline. The rule applies when someone edits a prompt template, a fixed line, a hook list or a finished script by hand.
 - Posting a line exactly as already approved, or fixing a typo, needs no second pass. If Astra can't be reached, keep the approved wording or hold the new line as a draft and say so.
+- **Approved but never scored:** a line approved before Dec 27, 2026 with no Astra score on file gets checked before it goes out or is handed to the owner to paste (owner, Dec 29, 2026).
 
 ## Know what's out there, never repeat
 
