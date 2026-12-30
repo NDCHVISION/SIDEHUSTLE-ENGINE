@@ -38,4 +38,4 @@ it is booked to go public).
 | AdoZ4dOQiIw | luxury | Superyacht Ownership Costs: What a $20 Million Yacht Costs Yearly | scheduled | 2027-01-10 10:00 |
 | hEzTcGOiG18 | luxury | Why the Wealthy Tip Small and Often, Not Big and Once | scheduled | 2027-01-07 17:00 |
 | 7azu-gatiRo | luxury | How a Billionaire Checks Into a Hotel Under a Fake Name | scheduled | 2027-01-14 17:00 |
-| z6ClUMjKJ5I | tech | Old Phone Trade-In: Check These 3 Things Before Wiping | scheduled | 2027-01-05 17:00 |
+| l1_vO-QWv6k | tech | Old Phone Trade-In: Check These 3 Things Before Wiping | scheduled | 2027-01-05 17:00 |
