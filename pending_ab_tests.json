@@ -8489,7 +8489,8 @@
     "decision": "kept",
     "winning_title": "Block External Images in Gmail",
     "views_7d": 56,
-    "views_7d_age_days": 7.4
+    "views_7d_age_days": 7.4,
+    "viewed_pct_7d": 49.9
   },
   {
     "video_id": "bY-HBjHIHJE",
@@ -8506,7 +8507,8 @@
     "decision": "kept",
     "winning_title": "What a $50,000 Hotel Quote Really Includes",
     "views_7d": 15,
-    "views_7d_age_days": 7.4
+    "views_7d_age_days": 7.4,
+    "viewed_pct_7d": 55.1
   },
   {
     "video_id": "QfRAmK-wpAs",
@@ -8523,7 +8525,8 @@
     "decision": "kept",
     "winning_title": "HSA Investing: Spend Now or Save Receipts?",
     "views_7d": 7,
-    "views_7d_age_days": 7.3
+    "views_7d_age_days": 7.3,
+    "viewed_pct_7d": 103.5
   },
   {
     "video_id": "MAUQnJ4Wons",
@@ -8861,7 +8864,11 @@
     "public_at": "2026-12-28T22:45:40Z",
     "title_used": "b",
     "uploaded_at": "2026-12-28T20:47:21.236193+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-30T00:46:26.850283+00:00",
+    "views": 75,
+    "decision": "kept",
+    "winning_title": "Can Hotel Guests Open Your Netflix Profile?"
   },
   {
     "video_id": "vAcnKNXO5HA",
@@ -8872,7 +8879,11 @@
     "public_at": "2026-12-28T22:25:18Z",
     "title_used": "a",
     "uploaded_at": "2026-12-28T20:25:25.555485+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-30T00:46:27.486876+00:00",
+    "views": 12,
+    "decision": "kept",
+    "winning_title": "Your $40,000 Car Loan Can Start Underwater"
   },
   {
     "video_id": "Pw6-rHb9U8s",
@@ -8883,7 +8894,11 @@
     "public_at": "2026-12-28T22:45:26Z",
     "title_used": "b",
     "uploaded_at": "2026-12-28T20:45:29.968521+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-30T00:46:28.088481+00:00",
+    "views": 16,
+    "decision": "kept",
+    "winning_title": "The Costly SUV Mistake Wealthy Buyers Avoid"
   },
   {
     "video_id": "M5RrczWMVkg",
