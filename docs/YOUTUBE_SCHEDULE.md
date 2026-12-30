@@ -261,7 +261,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-232 Shorts on this channel (72 different topics), 15 long-form.
+233 Shorts on this channel (73 different topics), 15 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -302,6 +302,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 10:51 | tech | Your phone is face up on the table at a meeting and the preview shows… | What Your Lock Screen Shows at a Meeting | [dNrGYmVy7hk](https://youtu.be/dNrGYmVy7hk) | uploaded |
 | 2026-12-30 07:28 | tech | How to lock your credit with one free request | One Bureau Frozen? Two Still Need Requests | [DH56eJ0yFY4](https://youtu.be/DH56eJ0yFY4) | held for review |
 | 2026-12-29 07:27 | tech | How doorbell cameras store your footage and who can see it | Cloud vs. Local Doorbell Storage | [M5RrczWMVkg](https://youtu.be/M5RrczWMVkg) | uploaded |
 | 2026-12-28 14:43 | tech | What a hotel TV can learn about you when you sign in to your streamin… | Can Hotel Guests Open Your Netflix Profile? | [hTUw_9lJGgU](https://youtu.be/hTUw_9lJGgU) | uploaded |
