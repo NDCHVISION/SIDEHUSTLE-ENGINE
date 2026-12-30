@@ -554,7 +554,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Title | Minutes | Video | Status |
 | --- | --- | --- | --- | --- |
-| 2026-12-29 21:18 | How a Billionaire Checks Into a Hotel Under a Fake Name | 8.7 | [7azu-gatiRo](https://youtu.be/7azu-gatiRo) | private for review |
+| 2026-12-29 21:18 | How a Billionaire Checks Into a Hotel Under a Fake Name | 8.7 | [7azu-gatiRo](https://youtu.be/7azu-gatiRo) | scheduled 2027-01-14 17:00 CT |
 | 2026-12-27 21:34 | How a Billionaire Checks Into a Hotel Under a Fake Name | 8.3 | [VtFPGIPULOo](https://youtu.be/VtFPGIPULOo) | private for review |
 | 2026-12-26 23:36 | How a Billionaire Checks Into a Hotel Under a Fake Name | 8.3 | [7gR0iosVpsg](https://youtu.be/7gR0iosVpsg) | private for review |
 | 2026-12-26 22:51 | How a Billionaire Checks Into a Hotel Under a Fake Name | 8.3 | [7L4GUpqhGyw](https://youtu.be/7L4GUpqhGyw) | private for review |

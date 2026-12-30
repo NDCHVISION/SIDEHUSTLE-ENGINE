@@ -17,7 +17,7 @@ The test is one new format against the explainer: an inside-wealth title plus a 
 | Date | Working title | Bends |
 | --- | --- | --- |
 | Jan 7 | Why the Wealthy Tip Small and Often, Not Big and Once | Rebuilt Dec 24 in the new look (hEzTcGOiG18), scheduled Jan 7, 5:00 PM CT |
-| Jan 14 | What Happens Inside a Hotel When a Billionaire Checks In | The $50,000 suite Short |
+| Jan 14 | How a Billionaire Checks Into a Hotel Under a Fake Name | The $50,000 suite Short. Final build Dec 29 (7azu-gatiRo, ElevenLabs voice), scheduled Jan 14, 5:00 PM CT. Astra 6.3, Dec 29, 2026: title 9.7, cover 9.8, script 9.2 |
 | Jan 21 | Why Old Money Never Talks About Price | The Quiet Rule Shorts |
 | Jan 28 | What a Great Restaurant Notices in Your First 10 Seconds | The Michelin long-form |
 
