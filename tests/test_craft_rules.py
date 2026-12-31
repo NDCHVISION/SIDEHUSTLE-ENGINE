@@ -42,7 +42,8 @@ def test_searches_drop_only_the_wrong_ones():
     assert cr.searches(["person holding phone", "calculator hand desk"], PHONE) == ["person holding phone"]
 
 
-def test_settings_steps_need_a_graphic():
+def test_settings_steps_need_a_graphic(monkeypatch):
+    monkeypatch.setattr(lf, "TEACHES_GRAPHICS", True)
     text = "On an iPhone, open Settings, then General, and tap Erase."
     data = {"thumbnail_texts": ["WAIT"], "sections": [{"title": "A", "text": "Hi."}, {"title": "B", "text": text}]}
     assert "no graphic" in " ".join(lf.craft_problems(data))
@@ -65,5 +66,5 @@ def test_the_rules_stay_wired_in():
     for line in ("data = repair(", "accept=belongs", "clip_rules.searches(", 'entry["craft_notes"]',
                  "Fix before scheduling", "review_parts(final"):
         assert line in src, f"a lesson was unplugged: {line}"
-    assert '"graphics"' in lf.SYSTEM_PROMPT_LONGFORM and "review/part_" in (
+    assert "review/part_" in (
         Path(lf.__file__).parent.parent / ".github/workflows/longform.yml").read_text(encoding="utf-8")

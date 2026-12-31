@@ -40,6 +40,8 @@ A draft that breaks a rule is rewritten, then repaired up to twice. What is left
 
 The trade-in cover changed to "3 CHECKS FIRST" with a warning on the 3D phone (Dec 30).
 
+**Status, Dec 31, 2026:** the code checks are live. The new prompt lines, and the on-screen graphics that depend on them, wait in PR 157 for their Astra 6.3 check.
+
 ## Next read
 
 Run the next long video through Gemini with the review clips and compare footage match first (4.3 and 3.5 now). Same prompt, new chat, one video per chat. AI scores move between runs, so a change under about half a point means nothing.
