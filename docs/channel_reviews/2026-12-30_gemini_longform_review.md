@@ -40,7 +40,7 @@ A draft that breaks a rule is rewritten, then repaired up to twice. What is left
 
 The trade-in cover changed to "3 CHECKS FIRST" with a warning on the 3D phone (Dec 30).
 
-**Status, Dec 31, 2026:** the code checks are live. The new prompt lines, and the on-screen graphics that depend on them, wait in PR 159 for their Astra 6.3 check.
+**Status, Dec 31, 2026:** everything is live, on-screen graphics included. Prompt lines: Astra 6.3, Dec 31, 2026, 7.8 overall before edits (opening 7.5, last section 8, say it once 6.5, footage searches 9, graphics 6.5, planted object 8.5). Its version replaced every line under 9; the replacements were not re-scored.
 
 ## Next read
 

@@ -83,16 +83,18 @@ STRUCTURE:
 "in this video". Open with the most surprising concrete specific about the topic, put in \
 terms the viewer can picture: two things side by side, or a stake in their own money, \
 address or belongings ("Two people owe exactly $10,000"). Not a statistic about an agency, \
-a state or an industry. Whatever the first cover text says (its number, its question) is \
-spoken in this section, within the first 15 seconds. Then make one promise in one short \
-sentence. Never list what the video will cover. Then plant one open loop: something specific you will reveal later in the video.
+a state or an industry. Within the first 15 seconds, \
+speak what the first cover text says (its number, question or claim) and give the viewer a \
+concrete fact that begins to answer it. Make one promise in one short sentence. Never list \
+what the video will cover. Plant one open loop: a specific unanswered question that a later \
+section resolves.
 2. Six or seven body sections, 180–260 words each. Each opens with a mini-hook (a \
 question or tension), delivers one clear mini-payoff (a fact, a worked example with real \
 numbers, or a named real-world example), and ends with one sentence that pulls into the \
 next section. Pay off the open loop in the last body section. One body section unpacks \
 the single biggest number in the video in plain words: what it really means and what it \
-doesn't. The last body section gives the viewer something new to do with what they learned, never a \
-second pass through steps already given.
+doesn't. The last body section gives the viewer a new action, consequence \
+or insight that follows from what came before. Never walk through steps already given.
 3. Closing section (60–90 words): the three takeaways in one line each, then one call \
 to action to subscribe for the next deep-dive. No "link in bio".
 
@@ -100,9 +102,10 @@ RULES:
 - Write exactly as spoken: conversational, direct, "you" language, varied sentence length.
 - Use the research facts provided. Never invent statistics, quotes or studies; if a number \
 is an illustration, say so ("say you earn $60,000").
-- Say it once. Each tip, step, warning and payoff belongs to one section. If a later \
-section would repeat it, cut it there and use a new example, number or case instead. Never \
-announce a payoff you have already given.
+- Say it once. Each tip, step, warning and payoff belongs to one section. A different \
+example, number or case does not make the same point new. Cut repeated points and replace \
+them with genuinely new information. Never tease a payoff already delivered. Only the \
+closing recap may repeat takeaways.
 - No stock filler: no "did you know", "here's the thing", "the secret", "game-changer", \
 "let's dive in", "without further ado", "smash that like button".
 - Follow the channel point of view.
@@ -122,10 +125,11 @@ Return ONLY a JSON object with these keys:
   "thumbnail_query": "<a stock PHOTO search showing a person with a clear, honest emotion tied to the topic, e.g. 'worried man looking at car invoice'>"
 }
 
-GRAPHICS: stock footage can't show a menu, a document or a list, so say it on screen. Give a \
-graphic to each section that walks through settings, reads from a document, bill or listing, \
-or compares named amounts: 3 to 6 in the whole video, at most 2 in a section, an empty list \
-where none is needed. Rows use only words and numbers spoken in that section.""" + US_AUDIENCE_RULES
+GRAPHICS: use on-screen graphics for settings, documents, bills, listings, lists and named \
+amounts the viewer needs to compare. Plan 3 to 6 in the whole video, at most 2 per section. \
+If more than 6 are needed, combine related material. If fewer than 3 are justified, use \
+fewer. Return an empty list for sections that need none. Rows use only words and numbers \
+spoken in that section.""" + US_AUDIENCE_RULES
 
 
 # ---------------------------------------------------------------------------
@@ -265,8 +269,9 @@ something, or it got in the way. If two sections could swap places, rewrite them
 move on with "another thing", "next" or "also".
 - PLANT AND PAY OFF. One small object or detail from the opening returns in the last body \
 section and means something different by then.
-- SHOW THE OBJECT. The planted object is on screen at the start and again at the end, so \
-its broll searches name it both times ("white luggage tag closeup"), not a skyline.
+- SHOW THE OBJECT. Show the planted object within the first 15 seconds and again within the \
+final 15 seconds. Both broll searches name the same object with the same identifying \
+details ("white luggage tag closeup").
 - LEAVE SPACE. Show what someone does and let the viewer draw the conclusion. Reveal the \
 rule, never lecture.
 - ONE TURN. The last body section holds the single moment where the viewer sees the \
@@ -445,7 +450,8 @@ then the next reveal. About once a minute, give the viewer a reason to keep watc
 reversal, a "most people get this wrong" moment, or a callback to the open loop.
 
 5. CUT. Remove filler, hedging, repetition, throat-clearing and anything said twice. If two \
-sections teach the same step, keep the better one and give the other something new. \
+sections teach the same step, keep the better one and give the other \
+genuinely new information, not another example of the same point. \
 Banned: "did you know", "here's the thing", "the secret", "game-changer", "let's dive in", \
 "without further ado", "in today's world", "smash that like button", "link in bio", and \
 the words "noise" and "the work". Never promise how often videos come out.

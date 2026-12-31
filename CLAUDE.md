@@ -28,7 +28,7 @@ Owner, Dec 30, 2026: lessons get hard-coded so nobody has to remember them. **A 
 | --- | --- |
 | Every tip, step and warning is said once | `craft_problems()` in `youtube/longform.py` |
 | The cover's number is spoken in the opening | `craft_problems()` |
-| A menu path in the narration gets a graphic, and a graphic shows only numbers that are spoken | `craft_problems()`, `youtube/screens.py`. Switches on by itself once the writer's prompt describes graphics (PR 159, waiting on Astra) |
+| A menu path in the narration gets a graphic, and a graphic shows only numbers that are spoken | `craft_problems()`, `youtube/screens.py`. |
 | No stand-in clips (boxes, calculators, fences, rotary phones) and no daylight in a night scene, unless the narration says it | `youtube/clip_rules.py`, on every search and every clip offered |
 | Gemini can watch the video before release | `review_parts()` saves small clips with each build |
 
