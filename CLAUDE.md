@@ -20,6 +20,23 @@ Owner's standing rule (Dec 2, 2026): every video has to be polished and on point
 - **Anything else you release** (long-form, a re-upload, a manual post) gets the same bar before it goes public: check it yourself, and if you can't, keep it private and say why.
 - Tests: `PYTHONPATH=youtube python -m pytest tests/test_polish_gate.py`.
 
+## Long-video craft rules (enforced in code)
+
+Owner, Dec 30, 2026: lessons get hard-coded so nobody has to remember them. **A lesson isn't finished until it is a check in the pipeline with a test.** Writing it in a doc is not enough.
+
+| Rule | Enforced by |
+| --- | --- |
+| Every tip, step and warning is said once | `craft_problems()` in `youtube/longform.py` |
+| The cover's number is spoken in the opening | `craft_problems()` |
+| A menu path in the narration gets a graphic, and a graphic shows only numbers that are spoken | `craft_problems()`, `youtube/screens.py` |
+| No stand-in clips (boxes, calculators, fences, rotary phones) and no daylight in a night scene, unless the narration says it | `youtube/clip_rules.py`, on every search and every clip offered |
+| Gemini can watch the video before release | `review_parts()` saves small clips with each build |
+
+- A draft that breaks a rule is rewritten, then repaired up to twice. Anything still left is printed in the Discord message as "Fix before scheduling" and logged as `craft_notes`. **Don't schedule a video with open notes.**
+- **Before scheduling a long video,** give Gemini the review clips and ask what would raise it to a 9. Put the scores in `docs/channel_reviews/`.
+- Don't loosen these checks without the owner's written OK. Add to them freely.
+- Tests: `PYTHONPATH=youtube python -m pytest tests/test_craft_rules.py tests/test_screens.py`.
+
 ## Wording goes through Astra
 
 - **Owner's standing rule (Dec 27, 2026):** any wording an audience will read or hear that a person or an agent writes or changes by hand is confirmed in ChatGPT Astra 6.3 before it is used: titles, descriptions, captions, first comments, channel bios, cover and thumbnail text, long-form scripts and on-screen text.

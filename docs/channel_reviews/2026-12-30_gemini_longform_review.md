@@ -32,11 +32,13 @@ Reviewer: Gemini (Neon). It got the script, the cover and one frame about every 
 | Show the menu, document or list | `youtube/screens.py`: a script can put up to two graphics in a section, timed to the words. Every number on one must be spoken |
 | Say it once | Writer and editor prompts, plus `craft_problems()`: a section that repeats another goes back for a rewrite |
 | Pay the cover off in the opening | Prompt, plus a check that the cover's number is spoken there |
-| No pun clips, right time of day and era | Footage-search rules in both prompts |
+| No pun clips, right time of day and era | `youtube/clip_rules.py` checks every search and every clip's own name, plus both prompts |
 | The planted object returns at the end | `STORY_RULES`, "SHOW THE OBJECT" |
 | Let Gemini watch the real thing | Each build saves small `review/part_N.mp4` clips with its run |
 
-These checks send a draft back. They never cancel a video.
+A draft that breaks a rule is rewritten, then repaired up to twice. What is left shows in Discord as "Fix before scheduling". The checks never cancel a video. Run against the two reviewed videos, `clip_rules.py` rejects eight of the clips they used, including the calculator, fence, boxes and rotary phone Gemini named.
+
+The trade-in cover changed to "3 CHECKS FIRST" with a warning on the 3D phone (Dec 30).
 
 ## Next read
 

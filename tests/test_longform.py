@@ -497,7 +497,8 @@ def test_craft_check_catches_the_trade_in_repeats_and_its_cover_number():
 
 def test_craft_check_leaves_the_story_scripts_alone():
     for name in ("billionaire-hotel-check-in", "tipping-habits-of-the-wealthy", "quiet-luxury-no-logos"):
-        assert lf.craft_problems(_saved(f"luxury/{name}.json")) == []
+        # its props may still be wrong (the billionaire's rotary phone is), but nothing is said twice
+        assert not [p for p in lf.craft_problems(_saved(f"luxury/{name}.json")) if "repeats" in p or "cover" in p]
 
 
 def test_revision_keeps_the_drafts_graphics():
