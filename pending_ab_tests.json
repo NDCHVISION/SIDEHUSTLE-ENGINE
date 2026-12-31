@@ -8963,7 +8963,11 @@
     "public_at": "2026-12-30T15:31:54Z",
     "title_used": "b",
     "uploaded_at": "2026-12-30T13:31:57.509428+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-31T18:39:37.678266+00:00",
+    "views": 1,
+    "decision": "kept",
+    "winning_title": "The Gross Raise That Covers a $150 Rent Increase"
   },
   {
     "video_id": "RkWd2hcRNr8",
@@ -8974,7 +8978,11 @@
     "public_at": "2026-12-30T15:32:50Z",
     "title_used": "b",
     "uploaded_at": "2026-12-30T13:32:54.390475+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2026-12-31T18:39:38.381113+00:00",
+    "views": 0,
+    "decision": "kept",
+    "winning_title": "What Wealthy Kids Learn About Designer Logos"
   },
   {
     "video_id": "dNrGYmVy7hk",
