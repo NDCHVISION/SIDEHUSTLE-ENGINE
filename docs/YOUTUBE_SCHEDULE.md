@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-199 Shorts on this channel (77 different topics), 12 long-form.
+200 Shorts on this channel (78 different topics), 12 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -59,6 +59,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 07:46 | finance | You leave your job on Friday. What happens to the 401(k) money your b… | Check Your 401(k) Vesting Date Before You Quit | [eT3s2qfRCbw](https://youtu.be/eT3s2qfRCbw) | uploaded |
 | 2026-12-30 07:28 | finance | The rent went up $150 a month. What that raise has to be before taxes… | The Gross Raise That Covers a $150 Rent Increase | [Uyf8Tjjt4DE](https://youtu.be/Uyf8Tjjt4DE) | uploaded |
 | 2026-12-29 07:27 | finance | Salary vs. equity — the real risk-adjusted tradeoff | Salary vs. Equity: Calculate the Exercise Cost | [5Hl1iB-udfc](https://youtu.be/5Hl1iB-udfc) | uploaded |
 | 2026-12-28 14:20 | finance | The car loan where you owe more than the car is worth on day one | Your $40,000 Car Loan Can Start Underwater | [vAcnKNXO5HA](https://youtu.be/vAcnKNXO5HA) | uploaded |
@@ -261,7 +262,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-233 Shorts on this channel (73 different topics), 15 long-form.
+234 Shorts on this channel (74 different topics), 15 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -302,6 +303,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 07:46 | tech | How to tell if someone else has access to your Google or Apple account | A Google Device Timestamp Isn't Always a Login | [gsSw4aSXuiA](https://youtu.be/gsSw4aSXuiA) | uploaded |
 | 2026-12-30 10:51 | tech | Your phone is face up on the table at a meeting and the preview shows… | What Your Lock Screen Shows at a Meeting | [dNrGYmVy7hk](https://youtu.be/dNrGYmVy7hk) | uploaded |
 | 2026-12-30 07:28 | tech | How to lock your credit with one free request | One Bureau Frozen? Two Still Need Requests | [DH56eJ0yFY4](https://youtu.be/DH56eJ0yFY4) | held for review |
 | 2026-12-29 07:27 | tech | How doorbell cameras store your footage and who can see it | Cloud vs. Local Doorbell Storage | [M5RrczWMVkg](https://youtu.be/M5RrczWMVkg) | uploaded |
@@ -538,7 +540,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-231 Shorts on this channel (70 different topics), 21 long-form.
+232 Shorts on this channel (71 different topics), 21 long-form.
 
 **Repeated topics on this channel:** 12 topics, 161 extra uploads. Most recent first:
 
@@ -585,6 +587,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 07:47 | luxury | What the wealthy do in the first hour of their day | What CEOs Protect Before Opening Email | [xFgEzJkPUuE](https://youtu.be/xFgEzJkPUuE) | uploaded |
 | 2026-12-30 07:28 | luxury | The rules old-money families give their kids about spending in public | What Wealthy Kids Learn About Designer Logos | [RkWd2hcRNr8](https://youtu.be/RkWd2hcRNr8) | uploaded |
 | 2026-12-29 07:27 | luxury | Why old-money homes have worn furniture nobody replaces | Vintage Chair Finish Can Hold Its Value | [pmYllPgR07k](https://youtu.be/pmYllPgR07k) | uploaded |
 | 2026-12-28 14:39 | luxury | What the wealthy never waste money on | The Costly SUV Mistake Wealthy Buyers Avoid | [Pw6-rHb9U8s](https://youtu.be/Pw6-rHb9U8s) | uploaded |
