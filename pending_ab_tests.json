@@ -8986,5 +8986,38 @@
     "title_used": "b",
     "uploaded_at": "2026-12-30T16:57:10.516740+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "gsSw4aSXuiA",
+    "title_a": "Unknown Device on Your Google or Apple Account",
+    "title_b": "A Google Device Timestamp Isn't Always a Login",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2026-12-31T15:49:38Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-31T13:51:28.980986+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "eT3s2qfRCbw",
+    "title_a": "Leaving a Job? Your 401(k) Match May Not Be Yours",
+    "title_b": "Check Your 401(k) Vesting Date Before You Quit",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2026-12-31T15:49:53Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-31T13:49:59.076915+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "xFgEzJkPUuE",
+    "title_a": "CEO Morning Routine: First-Hour Habits",
+    "title_b": "What CEOs Protect Before Opening Email",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2026-12-31T15:50:53Z",
+    "title_used": "b",
+    "uploaded_at": "2026-12-31T13:50:56.672466+00:00",
+    "evaluated": false
   }
 ]
