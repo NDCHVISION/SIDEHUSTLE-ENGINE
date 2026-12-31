@@ -83,15 +83,16 @@ STRUCTURE:
 "in this video". Open with the most surprising concrete specific about the topic, put in \
 terms the viewer can picture: two things side by side, or a stake in their own money, \
 address or belongings ("Two people owe exactly $10,000"). Not a statistic about an agency, \
-a state or an industry. Then \
-state the promise: what the viewer will be able to do or understand by the end. Then \
-plant one open loop: something specific you will reveal later in the video.
+a state or an industry. Whatever the first cover text says (its number, its question) is \
+spoken in this section, within the first 15 seconds. Then make one promise in one short \
+sentence. Never list what the video will cover. Then plant one open loop: something specific you will reveal later in the video.
 2. Six or seven body sections, 180–260 words each. Each opens with a mini-hook (a \
 question or tension), delivers one clear mini-payoff (a fact, a worked example with real \
 numbers, or a named real-world example), and ends with one sentence that pulls into the \
 next section. Pay off the open loop in the last body section. One body section unpacks \
 the single biggest number in the video in plain words: what it really means and what it \
-doesn't. The last body section gives a practical test the viewer can run before deciding.
+doesn't. The last body section gives the viewer something new to do with what they learned, never a \
+second pass through steps already given.
 3. Closing section (60–90 words): the three takeaways in one line each, then one call \
 to action to subscribe for the next deep-dive. No "link in bio".
 
@@ -99,6 +100,9 @@ RULES:
 - Write exactly as spoken: conversational, direct, "you" language, varied sentence length.
 - Use the research facts provided. Never invent statistics, quotes or studies; if a number \
 is an illustration, say so ("say you earn $60,000").
+- Say it once. Each tip, step, warning and payoff belongs to one section. If a later \
+section would repeat it, cut it there and use a new example, number or case instead. Never \
+announce a payoff you have already given.
 - No stock filler: no "did you know", "here's the thing", "the secret", "game-changer", \
 "let's dive in", "without further ado", "smash that like button".
 - Follow the channel point of view.
@@ -112,11 +116,16 @@ Return ONLY a JSON object with these keys:
   "description": "<150–250 words. First two lines summarise the video using the main search phrase. Then what they'll learn, using 4–6 phrases people actually search. Then one short closing line, dark and motivational, ending with 💪. End with 7 hashtags on one line, the channel's own tag first (#NDCHFinance, #NDCHTech or #NDCHLuxury). Do NOT write timestamps; they are added automatically.>",
   "tags": ["<15 search tags>"],
   "sections": [
-    {"title": "<chapter title, under 40 characters>", "text": "<narration for this section>", "broll": ["<10 different concrete stock-footage searches, 2–4 words each, in the order they're mentioned; things a camera can film, never app screens or abstractions>"]}
+    {"title": "<chapter title, under 40 characters>", "text": "<narration for this section>", "broll": ["<10 different concrete stock-footage searches, 2–4 words each, in the order they're mentioned; things a camera can film, never app screens or abstractions. Each search names what is really there in that sentence: the person, object or place. No visual puns or stand-ins (no moving boxes for 'transfer', no fence for 'locked out', no calculator for a document). Keep the time of day and the era right: night stays night, and a modern place gets modern phones and clothes>"], "graphics": [{"at": "<4–8 words copied exactly from this section's text, where the graphic appears>", "title": "<under 30 characters>", "rows": ["<up to 5 short rows, or [label, value] pairs, in the order they are said>"], "kind": "<path for menu steps, list for anything else>"}]}
   ],
   "thumbnail_texts": ["<3 options, 2–4 words each, each a different angle, not a copy of the title. The first asks the video's question in 2–3 words, the way 'BAG OR CAR?' does, so the cover and title_a tell the same story. Each must carry a concrete stake: a dollar figure, percentage or number from the script (e.g. '$27,500 GONE'), or a sharp contrast ('$0 DOWN = TRAP'). Never vague phrases like 'where the value goes'.>"],
   "thumbnail_query": "<a stock PHOTO search showing a person with a clear, honest emotion tied to the topic, e.g. 'worried man looking at car invoice'>"
-}""" + US_AUDIENCE_RULES
+}
+
+GRAPHICS: stock footage can't show a menu, a document or a list, so say it on screen. Give a \
+graphic to each section that walks through settings, reads from a document, bill or listing, \
+or compares named amounts: 3 to 6 in the whole video, at most 2 in a section, an empty list \
+where none is needed. Rows use only words and numbers spoken in that section.""" + US_AUDIENCE_RULES
 
 
 # ---------------------------------------------------------------------------
@@ -256,6 +265,8 @@ something, or it got in the way. If two sections could swap places, rewrite them
 move on with "another thing", "next" or "also".
 - PLANT AND PAY OFF. One small object or detail from the opening returns in the last body \
 section and means something different by then.
+- SHOW THE OBJECT. The planted object is on screen at the start and again at the end, so \
+its broll searches name it both times ("white luggage tag closeup"), not a skyline.
 - LEAVE SPACE. Show what someone does and let the viewer draw the conclusion. Reveal the \
 rule, never lecture.
 - ONE TURN. The last body section holds the single moment where the viewer sees the \
@@ -433,7 +444,8 @@ last body section. If it isn't, fix the payoff or change the loop so it is.
 then the next reveal. About once a minute, give the viewer a reason to keep watching: a \
 reversal, a "most people get this wrong" moment, or a callback to the open loop.
 
-5. CUT. Remove filler, hedging, repetition, throat-clearing and anything said twice. \
+5. CUT. Remove filler, hedging, repetition, throat-clearing and anything said twice. If two \
+sections teach the same step, keep the better one and give the other something new. \
 Banned: "did you know", "here's the thing", "the secret", "game-changer", "let's dive in", \
 "without further ado", "in today's world", "smash that like button", "link in bio", and \
 the words "noise" and "the work". Never promise how often videos come out.
@@ -445,7 +457,9 @@ anywhere: use a comma, a period or "to".
 7. KEEP THE SHAPE. Total narration 1,400 to 1,600 words. If you cut, replace it with a \
 sharper specific from the brief, never with padding. Chapter titles under 40 characters. \
 Each section's broll list stays 10 different concrete stock-footage searches in the order things are \
-said; update them where you changed the text.
+said; update them where you changed the text. Replace any search that is a visual pun or a \
+stand-in, or that has the wrong time of day or era. Keep each section's graphics, with "at" \
+copied exactly from the final text and only words and numbers that section says.
 
 8. PACKAGING. title_a under 70 characters, keyword-first, telling the same story as the \
 opening. thumbnail_texts: 3 options of 2 to 4 words, each carrying a concrete stake from \
