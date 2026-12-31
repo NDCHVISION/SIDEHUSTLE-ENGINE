@@ -61,6 +61,7 @@ Compare each channel's 7-day median views for Shorts aged 7 to 14 days with the 
 | Dec 24, 2026 | all | New channel pages live (banner, description, keywords, trailer, 11 playlists, two playlist rows on each home page). Older weak Shorts made private: Finance 17, Tech 22 (Dec 24), Luxury 75 (Dec 25) | Jan 24 |
 | Dec 26, 2026 | Luxury | Story long-form: first script turned down (23 disclaimers, no conflict, thin research). Story research now asks for documented incidents, scripts over 2 disclaimers are rejected in code, cover prices must be the real unit price, and a cover never repeats the object on the last two. Billionaire check-in rewritten by hand | Feb 4 (pilot verdict) |
 | Dec 28, 2026 | Finance | Long-form on hold (`longform_on_hold: true`): 6 of 6 long-forms under the Short median at 7 days (Dec 28 trend check). The weekly Monday run skips Finance; Shorts unchanged. Also: Discord warning when ElevenLabs credits run low or a channel has no Short for 2 days (rule 3, `youtube/credits_check.py`), report only | Jan 25 |
+| Dec 30, 2026 | Tech, Luxury | Long-form craft rules from the Gemini review: on-screen graphics, say it once, cover paid off in the opening, no pun clips, planted object returns. Lands inside the Luxury pilot, so Jan 21 and 28 test the format and these rules together | Feb 4 |
 
 ### Long-form refill check
 

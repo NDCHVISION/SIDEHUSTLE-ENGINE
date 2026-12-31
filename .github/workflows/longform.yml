@@ -79,6 +79,7 @@ jobs:
             temp/longform/**/*thumbnail*.jpg
             temp/longform/**/footage.json
             temp/longform/**/footage_sheet.jpg
+            temp/longform/**/review/part_*.mp4
           if-no-files-found: ignore
       - name: Commit long-form log
         if: success()

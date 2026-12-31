@@ -43,6 +43,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import clip_rules  # noqa: E402
+import screens  # noqa: E402
 from locale_us import US_AUDIENCE_RULES  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
@@ -296,6 +298,52 @@ def story_problems(data: dict[str, Any]) -> list[str]:
     return []
 
 
+_COMMON = set(("a an the and to of in on for with is are was be it its this that your you they them their his her "
+               "she he we i as at by or not do does if so but from can will may one before after then than when what how "
+               "who which into out up only just no have has had more most any all each every same still also about over "
+               "there here my our us me").split())
+TEACHES_GRAPHICS = '"graphics"' in SYSTEM_PROMPT_LONGFORM      # only ask for graphics once the writer is told the format
+MENU_PATH = re.compile(r"\bSettings\b[^.?!]{0,80}(?:,|then|tap|choose|select|open)\s+[A-Z]")
+SAME_POINT, REPEATS = 0.5, 3      # half of a sentence's own words; three such sentences between two sections
+
+
+def _points(text: str) -> list[set[str]]:
+    out = []
+    for s in re.split(r"(?<=[.!?])\s+", text):
+        plain = s.lower().replace("’", "").replace("'", "")
+        words = {re.sub(r"(ing|ed|es|s)$", "", w) for w in re.findall(r"[a-z0-9]+", plain) if w not in _COMMON and len(w) > 2}
+        if len(s.split()) >= 7 and len(words) >= 5:
+            out.append(words)
+    return out
+
+
+def craft_problems(data: dict[str, Any]) -> list[str]:
+    """What cost the Dec 29 long videos points in review: a section that re-teaches another, and a
+    cover number the opening never says. Sent back to the writer, but never the reason a video is lost."""
+    sections = data.get("sections") or []
+    out = []
+    body = [_points(str(s.get("text", ""))) for s in sections[1:-1]]
+    for i, first in enumerate(body):
+        for j in range(i + 1, len(body)):
+            same = sum(1 for a in first for b in body[j] if len(a & b) / min(len(a), len(b)) >= SAME_POINT)
+            if same >= REPEATS:
+                out.append(f"'{sections[j + 1].get('title')}' repeats '{sections[i + 1].get('title')}'; say it once")
+    if sections and (cover := str((data.get("thumbnail_texts") or [""])[0])):
+        opening = str(sections[0].get("text", ""))
+        missing = [n for n in re.findall(r"\d[\d,]*(?:\.\d+)?", cover) if n not in opening]
+        if missing:
+            out.append(f"the cover says {', '.join(missing)} but the opening never does")
+    for s in sections:
+        text = str(s.get("text", ""))
+        out += [f"{s.get('title')}: {p}" for p in screens.problems(s)]
+        if TEACHES_GRAPHICS and MENU_PATH.search(text) and not screens.usable(s):
+            out.append(f"'{s.get('title')}' walks through settings with no graphic showing the path")
+        wrong = [q for q in s.get("broll") or [] if isinstance(q, str) and clip_rules.mismatch(q, text)]
+        if wrong:
+            out.append(f"'{s.get('title')}' asks for footage that isn't what is said: {', '.join(wrong)}")
+    return out
+
+
 def style_rules(cfg: dict[str, Any]) -> str:
     """Extra script instructions for this channel ("" = the standard explainer)."""
     return STORY_RULES if cfg.get("longform_style") == "story" else ""
@@ -326,6 +374,11 @@ def write_script(channel: str, cfg: dict[str, Any], topic: str, research: str) -
             last = [f"bad JSON: {exc}"]
             continue
         last = validate_script(data) + (story_problems(data) if style_rules(cfg) else [])
+        craft = craft_problems(data)
+        if craft and attempt < 3:                      # worth another draft, not worth losing the video
+            last += craft
+        elif craft:
+            print(f"[longform] Script notes: {'; '.join(craft)}")
         if not last:
             print(f"[longform] Script: {len(data['sections'])} sections, {script_words(data)} words")
             return data
@@ -438,7 +491,7 @@ def style_problems(data: dict[str, Any]) -> list[str]:
 
 
 def revise_script(client, draft: dict[str, Any], topic: str, research: str,
-                  point_of_view: str = "", extra_rules: str = "") -> dict[str, Any]:
+                  point_of_view: str = "", extra_rules: str = "", fix: list[str] | None = None) -> dict[str, Any]:
     """Editor, fact-check and retention pass over an API-written draft.
 
     Returns the revised script, or the draft unchanged if the revision is
@@ -454,6 +507,7 @@ def revise_script(client, draft: dict[str, Any], topic: str, research: str,
             + (f"CHANNEL POINT OF VIEW (keep it):\n{point_of_view}\n" if point_of_view else "")
             + (f"\nRESEARCH BRIEF:\n{research}\n" if research else "\nRESEARCH BRIEF: none was available.\n")
             + extra_rules
+            + (f"\nFIX THESE FIRST: {'; '.join(fix)}.\n" if fix else "")
             + f"\nToday's date: {datetime.now(timezone.utc):%B %Y}.\n"
             + f"\nDraft:\n{json.dumps(payload, ensure_ascii=False)}"
         )
@@ -464,7 +518,8 @@ def revise_script(client, draft: dict[str, Any], topic: str, research: str,
         if len(edited["sections"]) != len(draft.get("sections") or []):
             raise ValueError(f"revision changed the section count "
                              f"({len(draft.get('sections') or [])} -> {len(edited['sections'])})")
-        for s in edited["sections"]:
+        for s, old in zip(edited["sections"], draft["sections"]):
+            s.setdefault("graphics", old.get("graphics") or [])      # re-checked against the final words later
             s["text"] = gs.strip_em_dashes(str(s.get("text", "")))
             s["title"] = gs.strip_em_dashes(str(s.get("title", "")))
         for k in ("title_a", "title_b", "description"):
@@ -490,6 +545,20 @@ def revise_script(client, draft: dict[str, Any], topic: str, research: str,
     except Exception as exc:  # noqa: BLE001
         print(f"[longform] Revision pass skipped ({exc}); using the draft.")
         return {**draft, "revision": {"applied": False, "reason": str(exc)[:300]}}
+
+
+def repair(client, data: dict[str, Any], topic: str, research: str, cfg: dict[str, Any], tries: int = 2) -> dict[str, Any]:
+    """Send what craft_problems still finds back to the editor. A new version is kept only if it has fewer."""
+    for _ in range(tries):
+        left = craft_problems(data)
+        if not left:
+            break
+        print(f"[longform] Repairing: {'; '.join(left)}")
+        new = revise_script(client, data, topic, research, str(cfg.get("point_of_view", "")), style_rules(cfg), fix=left)
+        if len(craft_problems(new)) >= len(left):
+            continue
+        data = {**new, "revision": data.get("revision") or new.get("revision")}
+    return data
 
 
 def load_handmade_script(path: str | Path, channel: str) -> dict[str, Any]:
@@ -1047,6 +1116,17 @@ def clips_needed(seconds: float) -> int:
     return max(MIN_CLIPS_PER_SECTION, min(CLIPS_PER_SECTION, math.ceil(seconds / SHOT_SECONDS_LONG)))
 
 
+def review_parts(video: str, folder: Path, seconds: int = 105) -> list[str]:
+    """The finished video as small clips (under 3.8 MB each), so Gemini can watch and hear it before release."""
+    folder.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", video, "-vf", "scale=640:-2,fps=15", "-c:v", "libx264",
+                    "-preset", "veryfast", "-b:v", "190k", "-maxrate", "220k", "-bufsize", "440k", "-pix_fmt", "yuv420p",
+                    "-force_key_frames", f"expr:gte(t,n_forced*{seconds})", "-c:a", "aac", "-ac", "1", "-b:a", "48k",
+                    "-f", "segment", "-segment_time", str(seconds), "-reset_timestamps", "1",
+                    str(folder / "part_%d.mp4")], check=True)
+    return sorted(str(p) for p in folder.glob("part_*.mp4"))
+
+
 def footage_sheet(videos: list[str], durations: list[float], out: str) -> str | None:
     """One picture with a frame about every 5 s of every section, for a look before release."""
     from PIL import Image
@@ -1097,6 +1177,8 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         research = ""
         data = {k: v for k, v in handmade.items() if k not in ("channel", "topic", "source")}
         print(f"[longform] ChatGPT script: {len(data['sections'])} sections, {script_words(data)} words")
+        for note in craft_problems(data):
+            print(f"::warning::[longform] {note}")
     else:
         research = research_topic(topic, cfg.get("niche", channel),
                                   depth="story" if style_rules(cfg) else "long") or ""
@@ -1106,6 +1188,7 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         import openai
         data = revise_script(openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY", "")), data, topic,
                              research, str(cfg.get("point_of_view", "")), style_rules(cfg))
+        data = repair(openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY", "")), data, topic, research, cfg)
     if not _seen(channel, log).isdisjoint(_topic_keys(data.get("title_a"), data.get("title_b"))):
         raise RuntimeError(f"Repeated long-form title on {channel}; stopping before narration.")
     (work / "script.json").write_text(json.dumps(data, indent=2, ensure_ascii=False))
@@ -1161,24 +1244,25 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
         voice = voices[i]
         records: list[dict[str, Any]] = []
         want = clips_needed(seconds[i])
-        queries = [q for q in sec.get("broll") or [] if isinstance(q, str)][:CLIPS_PER_SECTION]
+        queries = clip_rules.searches([q for q in sec.get("broll") or [] if isinstance(q, str)], sec["text"])[:CLIPS_PER_SECTION]
+        belongs = clip_rules.clip_check(sec["text"])
         clips = fetch_footage(
             keywords=[], count=want, orientation="landscape",
             # A chapter title ("What 2,400 Photos Proves") is a poor search; only use it with nothing better.
             topic="" if queries else sec["title"], priority_queries=queries,
-            exclude_ids=used_ids, records_out=records,
+            exclude_ids=used_ids, records_out=records, accept=belongs,
         )
         used_ids |= {r.get("id", "") for r in records}
         footage_log += [{"section": i + 1, **{k: r.get(k) for k in ("id", "page_url", "query")}} for r in records]
         if not clips:
             clips = fetch_footage(keywords=topic.split()[:4], count=want, orientation="landscape",
-                                  topic=topic, exclude_ids=used_ids)
+                                  topic=topic, exclude_ids=used_ids, accept=belongs)
         video = generate_video(
             footage_paths=clips, voice_path=voice, script=sec["text"], channel_config=cfg,
             output_path=str(work / f"s{i:02d}.mp4"), video_format="long", hook_text="",
             shot_seconds=SHOT_SECONDS_LONG, use_music=False, encode_preset="veryfast",
             channel=channel, chapter=sec["title"] if i else str((data.get("thumbnail_texts") or [sec["title"]])[0]),
-            chapter_no=i, hero=section_heroes[i], subscribe=i == subscribe_in, seed=i,
+            chapter_no=i, hero=section_heroes[i], subscribe=i == subscribe_in, seed=i, graphics=screens.usable(sec),
         )
         section_videos.append(video)
         durations.append(probe_duration(video))
@@ -1198,6 +1282,10 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
     except RuntimeError as exc:
         notify(f"**[{channel.upper()}] Long video NOT uploaded**: {exc} ({topic})")
         raise
+    try:
+        review_parts(final, work / "review")
+    except Exception as exc:  # noqa: BLE001  (a review aid must never stop the video)
+        print(f"[longform] No review clips ({exc})")
     if qa_warnings:
         notify(f"**[{channel.upper()}] Long video check**: {'; '.join(qa_warnings)} ({topic})")
     total = probe_duration(final) or sum(durations)
@@ -1238,6 +1326,8 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
     }
     if replaces:
         entry["replaces"] = replaces
+    notes = craft_problems(data)               # what the rewrites didn't fix, so it is seen before it is scheduled
+    entry["craft_notes"] = notes
     if handmade:
         entry["script_file"] = str(script_file)
         entry["script_source"] = "chatgpt_saved"
@@ -1249,6 +1339,7 @@ def make_long_video(channel: str, topic: str | None = None, script_file: str | N
     notify(
         f"**[{channel.upper()}] Long video ready for review (private)** — {data['title_a']} "
         f"({format_timestamp(total)})"
+        + (f"\nFix before scheduling: {'; '.join(notes)}" if notes else "")
         + (f"\nFree voice used, ElevenLabs unavailable: {fallback_reason()}" if fallback_reason() else "")
         + f"\nhttps://studio.youtube.com/video/{video_id}/edit"
     )
