@@ -44,3 +44,13 @@ Long videos stay up whatever their views: watch hours from private videos do not
 - A story needs reported material: a place, a year, a price, a mistake. Research now asks for incidents, not standards.
 - "$24,000 room" was three nights at $8,000. Covers use the real unit price.
 - Two long videos close together used up the stock library's hourly limit. Build them one at a time.
+
+## Dec 30, 2026: what keeps our long videos from a 9
+
+Gemini scored two finished long videos 6.4 and 5.5 (script, cover and frames only). Details: `docs/channel_reviews/2026-12-30_gemini_longform_review.md`.
+
+- Footage match was the weakest score both times (4.3 and 3.5). A clip that contradicts the line, or puns on it, costs more than a plain one.
+- When the script describes a screen, a document or a list, put it on screen. Someone at a laptop shows nothing.
+- A tip belongs to one section. Repeats were the trade-in video's biggest loss.
+- The cover's number or question is answered in the first 15 seconds.
+- The object the opening points at comes back in the last shots.

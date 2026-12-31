@@ -349,6 +349,7 @@ def generate_video(
     subscribe: bool | None = None,
     seed: int = 0,
     info: dict[str, Any] | None = None,
+    graphics: list[dict[str, Any]] | None = None,
 ) -> str:
     """Render one video. shot_seconds / use_music / encode_preset default to the
     Shorts behaviour; the long-form builder renders sections with longer shots,
@@ -362,7 +363,7 @@ def generate_video(
             from studio_render import render
             done = render(footage_paths, timed, voice_path, output_path, name, video_format=video_format,
                           hook=hook_text, hero=hero, chapter=chapter, chapter_no=chapter_no, subscribe=subscribe,
-                          music=use_music, seed=seed, shot_seconds=shot_seconds)
+                          music=use_music, seed=seed, shot_seconds=shot_seconds, graphics=graphics)
             print(f"[generate_video] Studio look: {done}")
             if info is not None:
                 info.update(done)

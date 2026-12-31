@@ -12,7 +12,7 @@ import longform as lf  # noqa: E402
 def _script(words_per_section=230, n=6):
     return {
         "title_a": "New car depreciation explained", "description": "d" * 50,
-        "thumbnail_texts": ["Lose $9K overnight"],
+        "thumbnail_texts": ["BAG OR CAR?"],
         "sections": [{"title": f"Part {i}", "text": " ".join(["w"] * words_per_section), "broll": ["car lot"]} for i in range(n)],
     }
 
@@ -484,3 +484,22 @@ def test_finance_longform_is_on_hold_tech_and_luxury_are_not():
     assert lf.longform_on_hold("finance") is True
     assert lf.longform_on_hold("tech") is False
     assert lf.longform_on_hold("luxury") is False
+
+
+def _saved(name):
+    return json.loads((Path(lf.HANDMADE_DIR) / name).read_text(encoding="utf-8"))
+
+
+def test_craft_check_catches_the_trade_in_repeats_and_its_cover_number():
+    found = " ".join(lf.craft_problems(_saved("tech/old-phone-trade-in.json")))
+    assert "repeats 'Erase Without Deleting Copies'" in found and "2,400" in found
+
+
+def test_craft_check_leaves_the_story_scripts_alone():
+    for name in ("billionaire-hotel-check-in", "tipping-habits-of-the-wealthy", "quiet-luxury-no-logos"):
+        assert lf.craft_problems(_saved(f"luxury/{name}.json")) == []
+
+
+def test_revision_keeps_the_drafts_graphics():
+    src = Path(lf.__file__).read_text(encoding="utf-8")
+    assert 's.setdefault("graphics", old.get("graphics") or [])' in src and "graphics=screens.usable(sec)" in src

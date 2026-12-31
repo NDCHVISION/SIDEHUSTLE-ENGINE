@@ -47,4 +47,9 @@ or generated (`SYSTEM_PROMPT_LONGFORM` in `youtube/longform.py` says the same):
 8. **Audio:** -14 LUFS (±1), true peak at or under -1 dBTP. `youtube/final_qa.py` now
    fails the build if the peak is still over after its limiter and retries.
 
+9. **From the Gemini review (Dec 30, 2026).** Say each step once. The first cover text is answered in
+   the opening. Footage searches name what is really there, with the right time of day and era. Give
+   menus, documents and lists a `graphics` entry (format in `youtube/screens.py`). A saved script that
+   misses these still builds; the run prints a warning.
+
 When a long-form is scheduled or goes public, add it to `docs/longform_releases.md`.

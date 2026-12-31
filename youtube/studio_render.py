@@ -31,6 +31,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
 
 import heroes
+import screens
 import sound
 from media_quality import caption_chunks
 
@@ -505,7 +506,8 @@ def _add(frame: np.ndarray, img: np.ndarray, cx: float, cy: float) -> None:
 def render(footage: list[str], words: list[dict], voice_path: str, out_path: str, channel: str, *,
            video_format: str = "short", hook: str = "", hero: str | None = None, chapter: str = "", chapter_no: int = 0,
            subscribe: bool | None = None, music: bool = True, seed: int = 0, tail: float = 0.4,
-           shot_seconds: float | None = None, encode_preset: str = "medium") -> dict[str, Any]:
+           shot_seconds: float | None = None, encode_preset: str = "medium",
+           graphics: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Render one Short, or one long-form section. Returns what was done, for the log."""
     brand, lay = BRAND.get(channel, BRAND["finance"]), LAYOUT[video_format]
     W, H, short = lay["w"], lay["h"], video_format == "short"
@@ -568,6 +570,8 @@ def render(footage: list[str], words: list[dict], voice_path: str, out_path: str
     # -- captions and numbers ---------------------------------------------
     # Whole words in display type wait until the headline has had its moment.
     nums = number_moments(words, opening + 0.2, 3.4 if short else 8.0, 6 if short else 5)
+    cards = screens.schedule(graphics or [], words, opening + 0.3, total)      # one big thing on screen at a time
+    nums = [m for m in nums if not any(g["start"] - 1.4 < m["start"] < g["end"] for g in cards)]
     chunks = _no_orphans(caption_chunks(words, 3 if short else 5, 18 if short else 34), 23 if short else 40)
     for m in nums:
         m["hide"] = [c for c in chunks if c["start"] <= m["start"] < c["end"] and len(c["words"]) <= m["words"] + 1]
@@ -580,8 +584,9 @@ def render(footage: list[str], words: list[dict], voice_path: str, out_path: str
     pill_at = None
     if subscribe if subscribe is not None else short:
         quiet = [w["start"] for j, w in enumerate(words) if j and re.search(r"[.!?…]$", words[j - 1]["word"])
-                 and total * 0.5 <= w["start"] <= total - 3.2]
-        pill_at = min(quiet, key=lambda t: abs(t - total * 0.64)) if quiet else (total * 0.64 if total > 12 else None)
+                 and total * 0.5 <= w["start"] <= total - 3.2
+                 and not any(g["start"] - 2.9 < w["start"] < g["end"] for g in cards)]
+        pill_at = min(quiet, key=lambda t: abs(t - total * 0.64)) if quiet else (total * 0.64 if total > 12 and not cards else None)
     pills = (_pill(brand, False), _pill(brand, True)) if pill_at is not None else None
 
     # -- sound ------------------------------------------------------------
@@ -595,6 +600,8 @@ def render(footage: list[str], words: list[dict], voice_path: str, out_path: str
             fx.append((max(s["start"] - 0.16, 0), sound.whoosh(0.30, seed + i), 0.15 if short else 0.10))
     for m in nums:
         fx += [(m["start"] + 0.05 * j, sound.tick(), 0.12) for j in range(6)] + [(m["start"] + 0.32, sound.impact(), 0.22)]
+    for g in cards:
+        fx.append((max(g["start"] - 0.10, 0), sound.whoosh(0.30, seed), 0.16))
     if pill_at is not None:
         fx.append((pill_at + 1.05, sound.chime(), 0.13))
     wav = str(Path(out_path).with_suffix(".mix.wav"))
@@ -700,6 +707,17 @@ def render(footage: list[str], words: list[dict], voice_path: str, out_path: str
                 img = _paint(box, [((box[0] - f.getlength(txt, features=f.feat)) / 2, 40, txt, f, brand["accent"])], 24, 0)
                 blit(frame, img, W / 2, H * lay["num_y"], 0.82 + 0.18 * back_out(e / 0.26) + 0.03 * e, fade)
 
+            # a graphic: the menu path, document or list being described
+            g = next((x for x in cards if x["start"] <= t < x["end"]), None)
+            if g is not None:
+                e = t - g["start"]
+                a = min(1, e / 0.18, (g["end"] - t) / 0.20)
+                frame = cv2.addWeighted(frame, 1 - 0.75 * a, cv2.blur(frame, (31, 31)), 0.30 * a, 0)
+                k = screens.rows_shown(g, t)
+                if g.get("_drawn") != k:
+                    g["_drawn"], g["_card"] = k, screens.panel(g, k, brand, lay)
+                blit(frame, g["_card"], W / 2, H * 0.43 + 40 * (1 - ease_out(e / 0.30)), 1.0, a)
+
             # captions
             while ci + 1 < len(chunks) and t >= chunks[ci + 1]["start"]:
                 ci += 1
@@ -734,5 +752,5 @@ def render(footage: list[str], words: list[dict], voice_path: str, out_path: str
     if code:
         raise RuntimeError("ffmpeg could not encode the video")
     return {"opening": "object" if fr else "footage" if title else "none", "hero": hero if fr else None,
-            "shots": len(shots), "clips": len(clips), "numbers": [number_text(m, 1) for m in nums], "seconds": round(total, 2),
+            "shots": len(shots), "clips": len(clips), "numbers": [number_text(m, 1) for m in nums], "graphics": len(cards), "seconds": round(total, 2),
             "subscribe_at": round(pill_at, 2) if pill_at is not None else None}
