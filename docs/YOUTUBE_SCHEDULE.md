@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-200 Shorts on this channel (78 different topics), 12 long-form.
+201 Shorts on this channel (79 different topics), 12 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -59,6 +59,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 07:27 | finance | The store asks "want to save 20% today?" and what saying yes really c… | Before Taking 20% Off, Check the Store Card APR | [EZLFUt_bbmo](https://youtu.be/EZLFUt_bbmo) | uploaded |
 | 2026-12-31 07:46 | finance | You leave your job on Friday. What happens to the 401(k) money your b… | Check Your 401(k) Vesting Date Before You Quit | [eT3s2qfRCbw](https://youtu.be/eT3s2qfRCbw) | uploaded |
 | 2026-12-30 07:28 | finance | The rent went up $150 a month. What that raise has to be before taxes… | The Gross Raise That Covers a $150 Rent Increase | [Uyf8Tjjt4DE](https://youtu.be/Uyf8Tjjt4DE) | uploaded |
 | 2026-12-29 07:27 | finance | Salary vs. equity — the real risk-adjusted tradeoff | Salary vs. Equity: Calculate the Exercise Cost | [5Hl1iB-udfc](https://youtu.be/5Hl1iB-udfc) | uploaded |
@@ -262,7 +263,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-234 Shorts on this channel (74 different topics), 15 long-form.
+235 Shorts on this channel (75 different topics), 15 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -303,6 +304,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 07:27 | tech | How to find and remove your personal info from people-search sites | Remove Your Info From People-Search Sites | [-fPkGB0xWJs](https://youtu.be/-fPkGB0xWJs) | uploaded |
 | 2026-12-31 07:46 | tech | How to tell if someone else has access to your Google or Apple account | A Google Device Timestamp Isn't Always a Login | [gsSw4aSXuiA](https://youtu.be/gsSw4aSXuiA) | uploaded |
 | 2026-12-30 10:51 | tech | Your phone is face up on the table at a meeting and the preview shows… | What Your Lock Screen Shows at a Meeting | [dNrGYmVy7hk](https://youtu.be/dNrGYmVy7hk) | uploaded |
 | 2026-12-30 07:28 | tech | How to lock your credit with one free request | One Bureau Frozen? Two Still Need Requests | [DH56eJ0yFY4](https://youtu.be/DH56eJ0yFY4) | held for review |
@@ -540,11 +542,11 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-232 Shorts on this channel (71 different topics), 21 long-form.
+233 Shorts on this channel (71 different topics), 21 long-form.
 
-**Repeated topics on this channel:** 12 topics, 161 extra uploads. Most recent first:
+**Repeated topics on this channel:** 12 topics, 162 extra uploads. Most recent first:
 
-- ×3 Why luxury brands rarely discount, and what it tells you: [FlgiwNNpLb0](https://youtu.be/FlgiwNNpLb0) 2026-12-15, [lp3DP93GS24](https://youtu.be/lp3DP93GS24) 2026-12-16, [uXsr1ZuwsLU](https://youtu.be/uXsr1ZuwsLU) 2026-12-26
+- ×4 Why luxury brands rarely discount, and what it tells you: [FlgiwNNpLb0](https://youtu.be/FlgiwNNpLb0) 2026-12-15, [lp3DP93GS24](https://youtu.be/lp3DP93GS24) 2026-12-16, [uXsr1ZuwsLU](https://youtu.be/uXsr1ZuwsLU) 2026-12-26, [8Tpqz2QbhFY](https://youtu.be/8Tpqz2QbhFY) 2027-01-01
 - ×2 How luxury hotels make a room feel calm without you noticing: [RD-wXxS5qYU](https://youtu.be/RD-wXxS5qYU) 2026-12-01, [gF3xhTWpGF4](https://youtu.be/gF3xhTWpGF4) 2026-12-01
 - ×17 the mindset shift that changed everything: [oOaC0I0sFuw](https://youtu.be/oOaC0I0sFuw) 2026-09-13, [smA1fqeVMYU](https://youtu.be/smA1fqeVMYU) 2026-09-21, [Z_iXyahSSI4](https://youtu.be/Z_iXyahSSI4) 2026-09-26, [f7vPtoOAKNU](https://youtu.be/f7vPtoOAKNU) 2026-10-09
 - ×12 luxury brands that are actually worth it: [hmM5ZFk0UR8](https://youtu.be/hmM5ZFk0UR8) 2026-08-19, [dSxroN5LE_A](https://youtu.be/dSxroN5LE_A) 2026-09-02, [YgPSbwZTw0g](https://youtu.be/YgPSbwZTw0g) 2026-09-04, [yH5ef75DPTQ](https://youtu.be/yH5ef75DPTQ) 2026-10-08
@@ -587,6 +589,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 07:27 | luxury | Why luxury brands rarely discount, and what it tells you | What an Outlet Tag Really Tells You | [8Tpqz2QbhFY](https://youtu.be/8Tpqz2QbhFY) | held for review |
 | 2026-12-31 07:47 | luxury | What the wealthy do in the first hour of their day | What CEOs Protect Before Opening Email | [xFgEzJkPUuE](https://youtu.be/xFgEzJkPUuE) | uploaded |
 | 2026-12-30 07:28 | luxury | The rules old-money families give their kids about spending in public | What Wealthy Kids Learn About Designer Logos | [RkWd2hcRNr8](https://youtu.be/RkWd2hcRNr8) | uploaded |
 | 2026-12-29 07:27 | luxury | Why old-money homes have worn furniture nobody replaces | Vintage Chair Finish Can Hold Its Value | [pmYllPgR07k](https://youtu.be/pmYllPgR07k) | uploaded |
