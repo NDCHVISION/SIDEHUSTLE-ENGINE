@@ -8597,7 +8597,8 @@
     "decision": "kept",
     "winning_title": "Homeowners Insurance: Check This Before a Fire",
     "views_7d": 45,
-    "views_7d_age_days": 7.1
+    "views_7d_age_days": 7.1,
+    "viewed_pct_7d": 38.3
   },
   {
     "video_id": "V8YecufnVm0",
@@ -8614,7 +8615,8 @@
     "decision": "kept",
     "winning_title": "Vintage Watch Owners Protect This Detail",
     "views_7d": 8,
-    "views_7d_age_days": 7.1
+    "views_7d_age_days": 7.1,
+    "viewed_pct_7d": 100.9
   },
   {
     "video_id": "Ad0fWaNxsMg",
@@ -8631,7 +8633,8 @@
     "decision": "kept",
     "winning_title": "Three Phone Privacy Mistakes to Fix Right Away",
     "views_7d": 1024,
-    "views_7d_age_days": 7.0
+    "views_7d_age_days": 7.0,
+    "viewed_pct_7d": 35.7
   },
   {
     "video_id": "f8kmhs1FqeA",
@@ -8697,7 +8700,9 @@
     "evaluated_at": "2026-12-26T06:30:53.568258+00:00",
     "views": 110,
     "decision": "kept",
-    "winning_title": "Who Can Open Your Hidden iPhone Photos?"
+    "winning_title": "Who Can Open Your Hidden iPhone Photos?",
+    "views_7d": 114,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "r4rZ2sxKw2c",
@@ -8712,7 +8717,9 @@
     "evaluated_at": "2026-12-26T06:30:54.096066+00:00",
     "views": 34,
     "decision": "kept",
-    "winning_title": "Car Dealer Monthly Payment: Don't Name Your Budget"
+    "winning_title": "Car Dealer Monthly Payment: Don't Name Your Budget",
+    "views_7d": 34,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "4OD3IZSXfUQ",
@@ -8727,7 +8734,9 @@
     "evaluated_at": "2026-12-26T06:30:54.417945+00:00",
     "views": 5,
     "decision": "kept",
-    "winning_title": "Old Money Skips This Dinner Question"
+    "winning_title": "Old Money Skips This Dinner Question",
+    "views_7d": 6,
+    "views_7d_age_days": 7.1
   },
   {
     "video_id": "ktfyeYolxq4",
@@ -8993,7 +9002,11 @@
     "public_at": "2026-12-30T18:55:19Z",
     "title_used": "b",
     "uploaded_at": "2026-12-30T16:57:10.516740+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2027-01-01T00:59:12.171482+00:00",
+    "views": 4,
+    "decision": "kept",
+    "winning_title": "What Your Lock Screen Shows at a Meeting"
   },
   {
     "video_id": "gsSw4aSXuiA",

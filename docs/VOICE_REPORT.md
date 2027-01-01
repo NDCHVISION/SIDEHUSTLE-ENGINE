@@ -17,19 +17,19 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 
 | Channel | Voice | Shorts | With 7-day views | Median views | At 100+ | Median % watched |
 |---|---|---|---|---|---|---|
-| Finance | ElevenLabs | 15 | 12 | 30.5 | 1 | 46% (n=6) |
-| Finance | Free voice | 6 | 1 | 5 | 0 | – |
-| Tech | ElevenLabs | 14 | 12 | 37.5 | 5 | 50% (n=5) |
-| Tech | Free voice | 7 | 1 | 37 | 0 | – |
+| Finance | ElevenLabs | 15 | 12 | 30.5 | 1 | 45% (n=7) |
+| Finance | Free voice | 6 | 2 | 19.5 | 0 | – |
+| Tech | ElevenLabs | 14 | 12 | 37.5 | 5 | 47% (n=6) |
+| Tech | Free voice | 7 | 2 | 75.5 | 1 | – |
 | Luxury | ElevenLabs | 14 | 11 | 73 | 4 | 43% (n=7) |
-| Luxury | Free voice | 6 | 1 | 1 | 0 | – |
+| Luxury | Free voice | 6 | 2 | 3.5 | 0 | – |
 
 ## Finance: open-loop test, split by voice
 
 | Script | Voice | Shorts | With 7-day views | Median views | At 100+ | Median % watched |
 |---|---|---|---|---|---|---|
 | Open loop | ElevenLabs | 1 | 0 | – | – | – |
-| Open loop | Free voice | 3 | 0 | – | – | – |
+| Open loop | Free voice | 3 | 1 | 34 | 0 | – |
 | Usual | ElevenLabs | 2 | 0 | – | – | – |
 | Usual | Free voice | 3 | 1 | 5 | 0 | – |
 
@@ -46,9 +46,9 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 | 2026-12-23 | Tech | [No Service? Your Number May Be at Risk](https://youtube.com/shorts/f8kmhs1FqeA) | 37 | – |
 | 2026-12-23 | Finance | [The Cost of Waiting to Invest $100 Monthly](https://youtube.com/shorts/jCMr9IVyiQg) | 5 | – |
 | 2026-12-23 | Luxury | [Why Wealthy Homes Can Look Plain](https://youtube.com/shorts/5rIbsrJk07w) | 1 | – |
-| 2026-12-24 | Tech | [Who Can Open Your Hidden iPhone Photos?](https://youtube.com/shorts/u8RtIh93LGM) | waiting | waiting |
-| 2026-12-24 | Finance | [Car Dealer Monthly Payment: Don't Name Your Budget](https://youtube.com/shorts/r4rZ2sxKw2c) | waiting | waiting |
-| 2026-12-24 | Luxury | [Old Money Skips This Dinner Question](https://youtube.com/shorts/4OD3IZSXfUQ) | waiting | waiting |
+| 2026-12-24 | Tech | [Who Can Open Your Hidden iPhone Photos?](https://youtube.com/shorts/u8RtIh93LGM) | 114 | – |
+| 2026-12-24 | Finance | [Car Dealer Monthly Payment: Don't Name Your Budget](https://youtube.com/shorts/r4rZ2sxKw2c) | 34 | – |
+| 2026-12-24 | Luxury | [Old Money Skips This Dinner Question](https://youtube.com/shorts/4OD3IZSXfUQ) | 6 | – |
 | 2026-12-25 | Finance | [Bank App Balances: $500 Isn't $500 to Spend](https://youtube.com/shorts/2_YvKQH-yrw) | waiting | waiting |
 | 2026-12-25 | Luxury | [A Logo or an Invitation? How Wealthy Buyers Spend](https://youtube.com/shorts/oYlgrCaeX3I) | waiting | waiting |
 | 2026-12-25 | Tech | [Stop iPhone Photo Swipes With Guided Access](https://youtube.com/shorts/ktfyeYolxq4) | waiting | waiting |
