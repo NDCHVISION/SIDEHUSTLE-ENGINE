@@ -9017,7 +9017,11 @@
     "public_at": "2026-12-31T15:49:38Z",
     "title_used": "b",
     "uploaded_at": "2026-12-31T13:51:28.980986+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2027-01-01T18:36:35.995859+00:00",
+    "views": 5,
+    "decision": "kept",
+    "winning_title": "A Google Device Timestamp Isn't Always a Login"
   },
   {
     "video_id": "eT3s2qfRCbw",
@@ -9028,7 +9032,11 @@
     "public_at": "2026-12-31T15:49:53Z",
     "title_used": "b",
     "uploaded_at": "2026-12-31T13:49:59.076915+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2027-01-01T18:36:36.639743+00:00",
+    "views": 4,
+    "decision": "kept",
+    "winning_title": "Check Your 401(k) Vesting Date Before You Quit"
   },
   {
     "video_id": "xFgEzJkPUuE",
@@ -9039,7 +9047,11 @@
     "public_at": "2026-12-31T15:50:53Z",
     "title_used": "b",
     "uploaded_at": "2026-12-31T13:50:56.672466+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2027-01-01T18:36:37.084088+00:00",
+    "views": 3,
+    "decision": "kept",
+    "winning_title": "What CEOs Protect Before Opening Email"
   },
   {
     "video_id": "-fPkGB0xWJs",
