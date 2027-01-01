@@ -542,7 +542,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-233 Shorts on this channel (71 different topics), 21 long-form.
+234 Shorts on this channel (72 different topics), 21 long-form.
 
 **Repeated topics on this channel:** 12 topics, 162 extra uploads. Most recent first:
 
@@ -589,6 +589,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 10:56 | luxury | Why the richest person at the auction rarely lifts a paddle | The $95.2 Million Anonymous Bid | [oVXCHPHRGGQ](https://youtu.be/oVXCHPHRGGQ) | uploaded |
 | 2027-01-01 07:27 | luxury | Why luxury brands rarely discount, and what it tells you | What an Outlet Tag Really Tells You | [8Tpqz2QbhFY](https://youtu.be/8Tpqz2QbhFY) | held for review |
 | 2026-12-31 07:47 | luxury | What the wealthy do in the first hour of their day | What CEOs Protect Before Opening Email | [xFgEzJkPUuE](https://youtu.be/xFgEzJkPUuE) | uploaded |
 | 2026-12-30 07:28 | luxury | The rules old-money families give their kids about spending in public | What Wealthy Kids Learn About Designer Logos | [RkWd2hcRNr8](https://youtu.be/RkWd2hcRNr8) | uploaded |
