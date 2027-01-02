@@ -9091,5 +9091,38 @@
     "title_used": "b",
     "uploaded_at": "2027-01-01T17:01:02.390613+00:00",
     "evaluated": false
+  },
+  {
+    "video_id": "rcEhm4biFzs",
+    "title_a": "Find Your Old 401(k) Before You Cash It Out",
+    "title_b": "How to Track Down a Forgotten 401(k)",
+    "channel": "finance",
+    "upload_channel": "finance",
+    "public_at": "2027-01-02T15:31:11Z",
+    "title_used": "b",
+    "uploaded_at": "2027-01-02T13:31:15.016804+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "wh-oFTSLg8Q",
+    "title_a": "Hacked Instagram? Start Here, Not in DMs",
+    "title_b": "Locked Out of Instagram? Avoid Recovery Scams",
+    "channel": "tech",
+    "upload_channel": "tech",
+    "public_at": "2027-01-02T15:30:27Z",
+    "title_used": "a",
+    "uploaded_at": "2027-01-02T13:33:59.369532+00:00",
+    "evaluated": false
+  },
+  {
+    "video_id": "lcR5tbRO3Vg",
+    "title_a": "The Old-Money Thank-You Note Rule",
+    "title_b": "Why Old-Money Families Still Mail Thank-You Notes",
+    "channel": "luxury",
+    "upload_channel": "luxury",
+    "public_at": "2027-01-02T15:31:41Z",
+    "title_used": "b",
+    "uploaded_at": "2027-01-02T13:31:45.988714+00:00",
+    "evaluated": false
   }
 ]
