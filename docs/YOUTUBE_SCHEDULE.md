@@ -22,7 +22,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Finance
 
-201 Shorts on this channel (79 different topics), 12 long-form.
+202 Shorts on this channel (80 different topics), 12 long-form.
 
 **Repeated topics on this channel:** 11 topics, 122 extra uploads. Most recent first:
 
@@ -59,6 +59,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 07:27 | finance | The old 401(k) you forgot at your last job, and how to find it | How to Track Down a Forgotten 401(k) | [rcEhm4biFzs](https://youtu.be/rcEhm4biFzs) | uploaded |
 | 2027-01-01 07:27 | finance | The store asks "want to save 20% today?" and what saying yes really c… | Before Taking 20% Off, Check the Store Card APR | [EZLFUt_bbmo](https://youtu.be/EZLFUt_bbmo) | uploaded |
 | 2026-12-31 07:46 | finance | You leave your job on Friday. What happens to the 401(k) money your b… | Check Your 401(k) Vesting Date Before You Quit | [eT3s2qfRCbw](https://youtu.be/eT3s2qfRCbw) | uploaded |
 | 2026-12-30 07:28 | finance | The rent went up $150 a month. What that raise has to be before taxes… | The Gross Raise That Covers a $150 Rent Increase | [Uyf8Tjjt4DE](https://youtu.be/Uyf8Tjjt4DE) | uploaded |
@@ -263,7 +264,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Tech
 
-235 Shorts on this channel (75 different topics), 15 long-form.
+236 Shorts on this channel (76 different topics), 15 long-form.
 
 **Repeated topics on this channel:** 12 topics, 160 extra uploads. Most recent first:
 
@@ -304,6 +305,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 07:27 | tech | How to recover a hacked social media account | Hacked Instagram? Start Here, Not in DMs | [wh-oFTSLg8Q](https://youtu.be/wh-oFTSLg8Q) | uploaded |
 | 2027-01-01 07:27 | tech | How to find and remove your personal info from people-search sites | Remove Your Info From People-Search Sites | [-fPkGB0xWJs](https://youtu.be/-fPkGB0xWJs) | uploaded |
 | 2026-12-31 07:46 | tech | How to tell if someone else has access to your Google or Apple account | A Google Device Timestamp Isn't Always a Login | [gsSw4aSXuiA](https://youtu.be/gsSw4aSXuiA) | uploaded |
 | 2026-12-30 10:51 | tech | Your phone is face up on the table at a meeting and the preview shows… | What Your Lock Screen Shows at a Meeting | [dNrGYmVy7hk](https://youtu.be/dNrGYmVy7hk) | uploaded |
@@ -542,7 +544,7 @@ Nothing queued. The daily Short is generated on the day.
 
 ## NDCH Luxury
 
-234 Shorts on this channel (72 different topics), 21 long-form.
+235 Shorts on this channel (73 different topics), 21 long-form.
 
 **Repeated topics on this channel:** 12 topics, 162 extra uploads. Most recent first:
 
@@ -589,6 +591,7 @@ Nothing queued. The daily Short is generated on the day.
 
 | Uploaded (CT) | Niche | Topic | Title | Video | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 07:27 | luxury | The thank-you note rule wealthy families still follow | Why Old-Money Families Still Mail Thank-You Notes | [lcR5tbRO3Vg](https://youtu.be/lcR5tbRO3Vg) | uploaded |
 | 2027-01-01 10:56 | luxury | Why the richest person at the auction rarely lifts a paddle | The $95.2 Million Anonymous Bid | [oVXCHPHRGGQ](https://youtu.be/oVXCHPHRGGQ) | uploaded |
 | 2027-01-01 07:27 | luxury | Why luxury brands rarely discount, and what it tells you | What an Outlet Tag Really Tells You | [8Tpqz2QbhFY](https://youtu.be/8Tpqz2QbhFY) | held for review |
 | 2026-12-31 07:47 | luxury | What the wealthy do in the first hour of their day | What CEOs Protect Before Opening Email | [xFgEzJkPUuE](https://youtu.be/xFgEzJkPUuE) | uploaded |
