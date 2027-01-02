@@ -18,11 +18,11 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 | Channel | Voice | Shorts | With 7-day views | Median views | At 100+ | Median % watched |
 |---|---|---|---|---|---|---|
 | Finance | ElevenLabs | 16 | 12 | 30.5 | 1 | 45% (n=7) |
-| Finance | Free voice | 6 | 2 | 19.5 | 0 | – |
+| Finance | Free voice | 6 | 3 | 34 | 0 | – |
 | Tech | ElevenLabs | 14 | 12 | 37.5 | 5 | 47% (n=6) |
-| Tech | Free voice | 8 | 2 | 75.5 | 1 | – |
+| Tech | Free voice | 8 | 3 | 66 | 1 | – |
 | Luxury | ElevenLabs | 15 | 11 | 73 | 4 | 43% (n=7) |
-| Luxury | Free voice | 6 | 2 | 3.5 | 0 | – |
+| Luxury | Free voice | 6 | 3 | 1 | 0 | – |
 
 ## Finance: open-loop test, split by voice
 
@@ -31,7 +31,7 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 | Open loop | ElevenLabs | 2 | 0 | – | – | – |
 | Open loop | Free voice | 3 | 1 | 34 | 0 | – |
 | Usual | ElevenLabs | 2 | 0 | – | – | – |
-| Usual | Free voice | 3 | 1 | 5 | 0 | – |
+| Usual | Free voice | 3 | 2 | 32 | 0 | – |
 
 ## Read it with care
 
@@ -49,9 +49,9 @@ Shorts posted since 2026-12-08, on their own channel. Views are taken at 7+ days
 | 2026-12-24 | Tech | [Who Can Open Your Hidden iPhone Photos?](https://youtube.com/shorts/u8RtIh93LGM) | 114 | – |
 | 2026-12-24 | Finance | [Car Dealer Monthly Payment: Don't Name Your Budget](https://youtube.com/shorts/r4rZ2sxKw2c) | 34 | – |
 | 2026-12-24 | Luxury | [Old Money Skips This Dinner Question](https://youtube.com/shorts/4OD3IZSXfUQ) | 6 | – |
-| 2026-12-25 | Finance | [Bank App Balances: $500 Isn't $500 to Spend](https://youtube.com/shorts/2_YvKQH-yrw) | waiting | waiting |
-| 2026-12-25 | Luxury | [A Logo or an Invitation? How Wealthy Buyers Spend](https://youtube.com/shorts/oYlgrCaeX3I) | waiting | waiting |
-| 2026-12-25 | Tech | [Stop iPhone Photo Swipes With Guided Access](https://youtube.com/shorts/ktfyeYolxq4) | waiting | waiting |
+| 2026-12-25 | Finance | [Bank App Balances: $500 Isn't $500 to Spend](https://youtube.com/shorts/2_YvKQH-yrw) | 59 | – |
+| 2026-12-25 | Luxury | [A Logo or an Invitation? How Wealthy Buyers Spend](https://youtube.com/shorts/oYlgrCaeX3I) | 0 | – |
+| 2026-12-25 | Tech | [Stop iPhone Photo Swipes With Guided Access](https://youtube.com/shorts/ktfyeYolxq4) | 66 | – |
 | 2026-12-26 | Finance | [Moving Out? Photograph This Before Handing Over Keys](https://youtube.com/shorts/uMm7Xw1AZyQ) | waiting | waiting |
 | 2026-12-26 | Tech | [Deleting the App Doesn't Delete Your Account](https://youtube.com/shorts/XNWcRTyVKhw) | waiting | waiting |
 | 2026-12-26 | Luxury | [What a $2,000 Wine Actually Buys](https://youtube.com/shorts/_cRvt0tZCG0) | waiting | waiting |
