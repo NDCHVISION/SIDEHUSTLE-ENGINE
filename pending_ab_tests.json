@@ -9068,7 +9068,11 @@
     "public_at": "2027-01-01T15:31:00Z",
     "title_used": "a",
     "uploaded_at": "2027-01-01T13:32:03.850972+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2027-01-02T18:35:08.815540+00:00",
+    "views": 9,
+    "decision": "kept",
+    "winning_title": "Remove Your Info From People-Search Sites"
   },
   {
     "video_id": "EZLFUt_bbmo",
@@ -9079,7 +9083,11 @@
     "public_at": "2027-01-01T15:30:09Z",
     "title_used": "b",
     "uploaded_at": "2027-01-01T13:30:12.620091+00:00",
-    "evaluated": false
+    "evaluated": true,
+    "evaluated_at": "2027-01-02T18:35:10.427182+00:00",
+    "views": 9,
+    "decision": "kept",
+    "winning_title": "Before Taking 20% Off, Check the Store Card APR"
   },
   {
     "video_id": "oVXCHPHRGGQ",
